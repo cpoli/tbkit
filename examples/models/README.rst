@@ -8,5 +8,5 @@ and the reciprocal-space :class:`~tbkit.kspace.KSpace` pipelines, k·p
 (continuum) Hamiltonians discretized into lattice models and the fermion
 doubling that comes with it, models
 saved to and loaded from disk, tight-binding models imported from
-Wannier90's ``_hr.dat`` files, and Wannier functions built from any model
+Wannier90's ``_hr.dat`` files, parameters fitted to reference bands, and Wannier functions built from any model
 (isolated or entangled bands), with their Wannier-interpolated model.
