@@ -5,9 +5,9 @@ Every function takes the parameters of the paper that introduced the
 model as keyword arguments and returns a :class:`tbkit.kspace.KSpace`, so
 every band, topology and response tool applies to it. For a finite
 sample in real space, cut it with :mod:`tbkit.bridges`:
-*finite_system* gives a ready-to-use :class:`tbkit.system.System` for
-the spinless models, *finite_model* the sparse Hamiltonian (with the
-site positions) for every model, spinful ones included.
+*finite_system* gives a ready-to-use :class:`tbkit.system.System` (a
+:class:`tbkit.orbital.OrbitalSystem` for the spinful models),
+*finite_model* the sparse Hamiltonian with the site positions.
 
 =================================  ===========  ======================================
 Function                           Dimension    Invariant
@@ -21,6 +21,11 @@ Function                           Dimension    Invariant
 :func:`kane_mele`                  2D, spin     *z2_invariant*
 :func:`bhz`                        2D, spin     *z2_invariant*
 :func:`tmd_three_band`             2D           (trivial; valley Berry curvature)
+:func:`graphene`                   2D           (Dirac points; overlaps and distant bonds)
+:func:`kagome`                     2D           (flat band); *chern_number* with a flux
+:func:`lieb`                       2D           (flat band at zero energy)
+:func:`ssh_2d`                     2D           Zak phases along x and y (*berry_phase*)
+:func:`bbh`                        2D           quadrupole (*higher_order*)
 :func:`topological_insulator_3d`   3D, spin     *z2_indices_3d*
 :func:`weyl_semimetal`             3D           *topology.find_weyl_points*
 =================================  ===========  ======================================
@@ -47,6 +52,7 @@ import tbkit.error_handling as error_handling
 from tbkit.bdg import bdg_kspace
 from tbkit.kspace import KSpace, PAULI
 from tbkit.lattice import Lattice
+from tbkit.higher_order import bbh_model
 import tbkit.lattices as lattices
 
 # Liu, Shan, Yao, Yao and Xiao, Phys. Rev. B 88, 085433 (2013): GGA
@@ -65,6 +71,40 @@ TMD_PARAMETERS: dict[str, dict[str, float]] = {
                   t11=0.207, t12=0.239, t22=0.252, lam=0.107),
     'WTe2': dict(a=3.560, eps1=0.606, eps2=2.102, t0=-0.175, t1=0.342, t2=0.410,
                  t11=0.233, t12=0.270, t22=0.190, lam=0.237),
+}
+
+
+def _third_neighbours(material: str, *values: float) -> dict[str, float]:
+    '''
+    Private function. A line of Table III, with *a* and *lam* of *material*.
+    '''
+    names = ('eps1', 'eps2', 't0', 't1', 't2', 't11', 't12', 't22', 'r0', 'r1', 'r2', 'r11', 'r12',
+             'u0', 'u1', 'u2', 'u11', 'u12', 'u22')
+    known = TMD_PARAMETERS[material]
+    return {'a': known['a'], **dict(zip(names, values)), 'lam': known['lam']}
+
+
+# Same paper, Table III: GGA parameters up to the third neighbours, fitted to
+# the whole Brillouin zone.
+TMD_PARAMETERS_TNN: dict[str, dict[str, float]] = {
+    'MoS2': _third_neighbours(
+        'MoS2', 0.683, 1.707, -0.146, -0.114, 0.506, 0.085, 0.162, 0.073, 0.060, -0.236, 0.067, 0.016, 0.087,
+        -0.038, 0.046, 0.001, 0.266, -0.176, -0.150),
+    'WS2': _third_neighbours(
+        'WS2', 0.717, 1.916, -0.152, -0.097, 0.590, 0.047, 0.178, 0.016, 0.069, -0.261, 0.107, -0.003, 0.109,
+        -0.054, 0.045, 0.002, 0.325, -0.206, -0.163),
+    'MoSe2': _third_neighbours(
+        'MoSe2', 0.684, 1.546, -0.146, -0.130, 0.432, 0.144, 0.117, 0.075, 0.039, -0.209, 0.069, 0.052, 0.060,
+        -0.042, 0.036, 0.008, 0.272, -0.172, -0.150),
+    'WSe2': _third_neighbours(
+        'WSe2', 0.728, 1.655, -0.146, -0.124, 0.507, 0.117, 0.127, 0.015, 0.036, -0.234, 0.107, 0.044, 0.075,
+        -0.061, 0.032, 0.007, 0.329, -0.202, -0.164),
+    'MoTe2': _third_neighbours(
+        'MoTe2', 0.588, 1.303, -0.226, -0.234, 0.036, 0.400, 0.098, 0.017, 0.003, -0.025, -0.169, 0.082, 0.051,
+        0.057, 0.103, 0.187, -0.045, -0.141, 0.087),
+    'WTe2': _third_neighbours(
+        'WTe2', 0.697, 1.380, -0.109, -0.164, 0.368, 0.204, 0.093, 0.038, -0.015, -0.209, 0.107, 0.115, 0.009,
+        -0.066, 0.011, -0.013, 0.312, -0.177, -0.132),
 }
 
 
@@ -438,6 +478,8 @@ def tmd_three_band(
     a: float = 3.190, eps1: float = 1.046, eps2: float = 2.104, t0: float = -0.184,
     t1: float = 0.401, t2: float = 0.507, t11: float = 0.218, t12: float = 0.338,
     t22: float = 0.057, lam: float = 0.073, spin: bool = False,
+    r0: float = 0., r1: float = 0., r2: float = 0., r11: float = 0., r12: float = 0.,
+    u0: float = 0., u1: float = 0., u2: float = 0., u11: float = 0., u12: float = 0., u22: float = 0.,
 ) -> KSpace:
     r'''
     Three-band model of the monolayer group-VIB transition-metal
@@ -468,6 +510,11 @@ def tmd_three_band(
     K by :math:`2\lambda`, the upper state having spin down at K and spin
     up at K' (spin-valley locking).
 
+    The nearest-neighbour model is meant for the band edges near K. With
+    the second (*r*) and third (*u*) neighbours of the paper's Eq. (13)-(24)
+    it follows the first-principles bands in the whole zone:
+    ``tmd_three_band(**TMD_PARAMETERS_TNN['WSe2'])``.
+
     Parameters
     ----------
     a : Positive real number, default 3.190
@@ -481,6 +528,11 @@ def tmd_three_band(
         Spin-orbit coupling (eV), used with ``spin=True``.
     spin : Boolean, default False
         Spin-1/2 orbitals, with spin-orbit coupling.
+    r0, r1, r2, r11, r12 : Real numbers, default 0
+        Second-neighbour hoppings (eV).
+    u0, u1, u2, u11, u12, u22 : Real numbers, default 0
+        Third-neighbour hoppings (eV): the matrix above with *u* for *t*,
+        at :math:`2\mathbf{R}_1`.
 
     Returns
     -------
@@ -489,21 +541,29 @@ def tmd_three_band(
     '''
     error_handling.positive_real(a, 'a')
     error_handling.real_numbers({'eps1': eps1, 'eps2': eps2, 't0': t0, 't1': t1, 't2': t2,
-                                 't11': t11, 't12': t12, 't22': t22, 'lam': lam})
+                                 't11': t11, 't12': t12, 't22': t22, 'lam': lam,
+                                 'r0': r0, 'r1': r1, 'r2': r2, 'r11': r11, 'r12': r12, 'u0': u0,
+                                 'u1': u1, 'u2': u2, 'u11': u11, 'u12': u12, 'u22': u22})
     error_handling.boolean(spin, 'spin')
     lat = Lattice(unit_cell=[{'tag': tag, 'r0': (0., 0.)} for tag in ('z2', 'xy', 'x2y2')],
                   prim_vec=[(a, 0.), (0.5 * a, 0.5 * sqrt(3) * a)])
     ks = KSpace(lat, spin=spin)
-    e_r1 = np.array([[t0, t1, t2], [-t1, t11, t12], [t2, -t12, t22]])
+    q = sqrt(3)
+    first = [[t0, t1, t2], [-t1, t11, t12], [t2, -t12, t22]]
+    # to the second neighbour along +y, -a1 + 2 a2
+    second = [[r0, 0., 2 / q * r1], [0., r11 + q * r12, 0.], [2 / q * r2, 0., r11 - r12 / q]]
+    third = [[u0, u1, u2], [-u1, u11, u12], [u2, -u12, u22]]
     hops = []
-    # R1 = a1, then R1 turned by 120 and 240 degrees; the opposite
-    # neighbours are the Hermitian conjugates
-    for n, R in enumerate([(1, 0), (-1, 1), (0, -1)]):
-        c, s = np.cos(4 * np.pi * n / 3), np.sin(4 * np.pi * n / 3)
-        rot = np.array([[1., 0., 0.], [0., c, s], [0., -s, c]])
-        e_r = rot @ e_r1 @ rot.T
-        hops += [{'i': i, 'j': j, 'R': R, 't': float(e_r[i, j])}
-                 for i in range(3) for j in range(3) if abs(e_r[i, j]) > 1e-14]
+    # each neighbour, then the same turned by 120 and 240 degrees; the
+    # opposite neighbours are the Hermitian conjugates
+    for mat, vectors in ((first, [(1, 0), (-1, 1), (0, -1)]), (second, [(-1, 2), (-1, -1), (2, -1)]),
+                         (third, [(2, 0), (-2, 2), (0, -2)])):
+        for n, R in enumerate(vectors):
+            c, s = np.cos(4 * np.pi * n / 3), np.sin(4 * np.pi * n / 3)
+            rot = np.array([[1., 0., 0.], [0., c, s], [0., -s, c]])
+            e_r = rot @ np.array(mat) @ rot.T
+            hops += [{'i': i, 'j': j, 'R': R, 't': float(e_r[i, j])}
+                     for i in range(3) for j in range(3) if abs(e_r[i, j]) > 1e-14]
     if spin:
         hops.append({'i': 1, 'j': 2, 'R': (0, 0), 't': 1j * lam * PAULI['z']})
     ks.set_hopping(hops)
@@ -589,4 +649,161 @@ def weyl_semimetal(k0: float = np.pi / 2) -> KSpace:
                     {'i': 0, 'j': 0, 'R': (0, 1, 0), 't': -0.5j * PAULI['y'] - 0.5 * PAULI['z']},
                     {'i': 0, 'j': 0, 'R': (0, 0, 1), 't': -0.5 * PAULI['z']}])
     ks.set_onsite({'a': (2. + cos(k0), -2. - cos(k0))})  # (2 + cos k0) sigma_z
+    return ks
+
+
+def kagome(t: float = 1., phi: float = 0.) -> KSpace:
+    r'''
+    Kagome lattice with nearest-neighbour hopping *t* (I. Syozi, Prog.
+    Theor. Phys. 6, 306 (1951)): two graphene-like bands and one exactly flat
+    at :math:`-2t`, which touches them at :math:`\Gamma`. With a phase
+    *phi* on the bonds taken counterclockwise around the triangles
+    (K. Ohgushi, S. Murakami and N. Nagaosa, Phys. Rev. B 62, R6065 (2000)),
+    each triangle holds a flux :math:`3\phi` and each hexagon
+    :math:`-6\phi`: none in all, but the bands are gapped with Chern numbers
+    :math:`\pm 1`, 0, :math:`\mp 1`.
+
+    Parameters
+    ----------
+    t : Real number, default 1
+        Hopping.
+    phi : Real number, default 0
+        Phase of the hoppings.
+
+    Returns
+    -------
+    ks
+        **KSpace** instance on *lattices.kagome()*.
+    '''
+    error_handling.real_numbers({'t': t, 'phi': phi})
+    amp = t * np.exp(1j * phi) if phi else t
+    ks = KSpace(lattices.kagome())
+    # a -> b -> c -> a, in the triangles pointing up and down
+    ks.set_hopping([{'i': i, 'j': j, 'R': R, 't': amp} for i, j, R in
+                    [(0, 1, (0, 0)), (1, 2, (0, 0)), (2, 0, (0, 0)),
+                     (0, 1, (-1, 0)), (1, 2, (1, -1)), (2, 0, (0, 1))]])
+    return ks
+
+
+def lieb(t: float = 1., delta: float = 0.) -> KSpace:
+    r'''
+    Lieb lattice (E. H. Lieb, Phys. Rev. Lett. 62, 1201 (1989)) with
+    nearest-neighbour hopping *t*: a square lattice of corners 'a' with a site
+    on the middle of each edge ('b', 'c'). The edge sites outnumber the
+    corners by one per cell, hence a band exactly flat at zero energy,
+    between :math:`\delta/2 \pm \sqrt{\delta^2/4 + 4t^2(\cos^2 k_x + \cos^2 k_y)}`
+    (nearest-neighbour distance 1).
+
+    Parameters
+    ----------
+    t : Real number, default 1
+        Hopping.
+    delta : Real number, default 0
+        Onsite energy of the corners, which gaps the touching at M.
+
+    Returns
+    -------
+    ks
+        **KSpace** instance on *lattices.lieb()*.
+    '''
+    error_handling.real_numbers({'t': t, 'delta': delta})
+    ks = KSpace(lattices.lieb())
+    ks.set_onsite({'a': delta})
+    ks.set_hopping([{'i': 0, 'j': j, 'R': R, 't': t}
+                    for j, R in [(1, (0, 0)), (1, (-1, 0)), (2, (0, 0)), (2, (0, -1))]])
+    return ks
+
+
+def ssh_2d(v: float = 0.5, w: float = 1.) -> KSpace:
+    r'''
+    Two-dimensional Su-Schrieffer-Heeger model (F. Liu and K. Wakabayashi,
+    Phys. Rev. Lett. 118, 076803 (2017)): a square lattice whose bonds
+    alternate between *v* (in the cell of four sites) and *w* (between cells)
+    along both directions,
+
+    .. math::
+
+        E(\mathbf{k}) = \pm|v + we^{ik_x}| \pm |v + we^{ik_y}|\, .
+
+    For :math:`|v| < |w|` the lowest band has a Zak phase :math:`\pi` along
+    both directions, that is a polarization (1/2, 1/2), without any Berry
+    curvature.
+
+    Parameters
+    ----------
+    v : Real number, default 0.5
+        Hopping within a cell.
+    w : Real number, default 1
+        Hopping between cells.
+
+    Returns
+    -------
+    ks
+        **KSpace** instance (2D, sites 'a', 'b', 'c', 'd', half a lattice
+        constant apart).
+    '''
+    error_handling.real_numbers({'v': v, 'w': w})
+    cell = [{'tag': tag, 'r0': r0} for tag, r0 in zip('abcd', [(0., 0.), (0.5, 0.), (0., 0.5), (0.5, 0.5)])]
+    ks = KSpace(Lattice(unit_cell=cell, prim_vec=_SQUARE))
+    ks.set_hopping([{'i': i, 'j': j, 'R': R, 't': amp} for i, j, axis in [(0, 1, 0), (2, 3, 0), (0, 2, 1), (1, 3, 1)]
+                    for amp, R in [(v, (0, 0)), (w, (-1, 0) if axis == 0 else (0, -1))]])
+    return ks
+
+
+def bbh(gamma: float = 0.5, lam: float = 1., delta: float = 0.) -> KSpace:
+    r'''
+    Quadrupole insulator of Benalcazar, Bernevig and Hughes (Science 357, 61
+    (2017)): *higher_order.bbh_model*, listed here with the other models.
+
+    Parameters
+    ----------
+    gamma, lam, delta : Real numbers, default 0.5, 1, 0
+        Hoppings within and between cells, and corner-state splitting.
+
+    Returns
+    -------
+    ks
+        **KSpace** instance (2D, four orbitals).
+    '''
+    return bbh_model(gamma, lam, delta)
+
+
+def graphene(
+    e_p: float = -0.36, t1: float = -2.78, t2: float = -0.12, t3: float = -0.068,
+    s1: float = 0.106, s2: float = 0.001, s3: float = 0.003, a: float = 2.46,
+) -> KSpace:
+    r'''
+    The :math:`\pi` bands of graphene with hoppings and overlaps up to the
+    third neighbours, in a non-orthogonal basis (S. Reich, J. Maultzsch,
+    C. Thomsen and P. Ordejon, Phys. Rev. B 66, 035412 (2002)). The defaults
+    are the set quoted by R. Kundu (arXiv:0907.4264) for a fit over the whole
+    Brillouin zone. The Dirac points are at
+    :math:`(\epsilon_p - 3t_2)/(1 - 3s_2)`, zero for the defaults, and the
+    overlaps make the conduction band wider than the valence band.
+    ``graphene(0., -2.7, 0., 0., 0., 0., 0.)`` is the textbook model.
+
+    Parameters
+    ----------
+    e_p : Real number, default -0.36
+        Onsite energy (eV).
+    t1, t2, t3 : Real numbers, default -2.78, -0.12, -0.068
+        Hoppings to the first, second and third neighbours (eV).
+    s1, s2, s3 : Real numbers, default 0.106, 0.001, 0.003
+        Overlaps with the first, second and third neighbours.
+    a : Positive real number, default 2.46
+        Lattice constant, in angstrom.
+
+    Returns
+    -------
+    ks
+        **KSpace** instance (2D, sites 'a' and 'b').
+    '''
+    error_handling.positive_real(a, 'a')
+    error_handling.real_numbers({'e_p': e_p, 't1': t1, 't2': t2, 't3': t3, 's1': s1, 's2': s2, 's3': s3})
+    ks = KSpace(lattices.honeycomb(a / sqrt(3)))
+    ks.set_onsite({'a': e_p, 'b': e_p})
+    ks.set_hopping([{'n': n, 't': t} for n, t in ((1, t1), (2, t2), (3, t3)) if t])
+    overlaps = [{'n': n, 't': s} for n, s in ((1, s1), (2, s2), (3, s3)) if s]
+    if overlaps:
+        ks.set_overlap(overlaps)
     return ks

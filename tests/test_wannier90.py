@@ -329,18 +329,37 @@ class TestWriteWannier90(unittest.TestCase):
         km._position_hop = [(0, 2, np.zeros(2), np.array([0.1, 0.]))]
         self.assertRaises(ValueError, km.spin_hall_conductivity, 0., nk=6)
         km.spin_hall_conductivity(0., nk=6, positions=False)
-        for call in (lambda: back.orbital_magnetization(0.5, nk=6),
-                     lambda: berry_curvature_dipole(back, 0.5, 0.1, nk=6),
-                     lambda: shift_current(back, 1., nk=6)):
-            self.assertRaises(ValueError, call)
+        self.assertRaises(ValueError, back.orbital_magnetization, 0.5, nk=6)
         back.orbital_magnetization(0.5, nk=6, positions=False)
-        berry_curvature_dipole(back, 0.5, 0.1, nk=6, positions=False)
         ti = models.topological_insulator_3d()
         ti._position_hop = [(0, 1, np.zeros(3), np.array([0.1, 0., 0.]))]
         self.assertRaises(ValueError, ti.axion_angle, [0, 1], 'M', [2., 2.1], nk=2)
         # with an overlap, the position elements are refused
         back.set_overlap([{'i': 0, 'j': 1, 'R': (0, 0), 't': 0.05}])
         self.assertRaises(ValueError, back.hall_conductivity, 1., nk=6)
+
+    def test_position_elements_nonlinear(self):
+        '''Berry curvature dipole and shift current: the same through *rotated*.'''
+        # no symmetry but translations: three different first-neighbour hoppings
+        ks = KSpace(Lattice([{'tag': 'a', 'r0': (0., 0.)}, {'tag': 'b', 'r0': (0.3, 0.2)}],
+                            [(1., 0.), (0.2, 1.1)]))
+        ks.set_onsite({'a': 0.4, 'b': -0.4})
+        ks.set_hopping([{'i': 0, 'j': 1, 'R': (0, 0), 't': 1.}, {'i': 0, 'j': 1, 'R': (-1, 0), 't': 0.7},
+                        {'i': 0, 'j': 1, 'R': (0, -1), 't': 0.4}, {'i': 0, 'j': 0, 'R': (1, 0), 't': 0.2 + 0.1j}])
+        new = rotated(ks)
+        mus = np.array([-1., 0.8])
+        expected = berry_curvature_dipole(ks, mus, 0.1, nk=24)
+        self.assertGreater(np.abs(expected).min(), 1e-3)
+        np.testing.assert_allclose(berry_curvature_dipole(new, mus, 0.1, nk=24), expected, rtol=0, atol=1e-8)
+        omega = np.array([1.5, 2.5])
+        for component in ('xxx', 'yxx', 'xxy', 'yyy'):
+            expected = shift_current(ks, omega, eta=0.1, nk=24, component=component)
+            self.assertGreater(np.abs(expected).max(), 1e-3)
+            np.testing.assert_allclose(shift_current(new, omega, eta=0.1, nk=24, component=component),
+                                       expected, rtol=0, atol=1e-8)
+        # the centres alone give something else
+        new._position_hop = []
+        self.assertGreater(np.abs(shift_current(new, omega, eta=0.1, nk=24, component='yyy') - expected).max(), 1e-3)
 
     def test_tb_errors(self):
         hal = models.haldane()

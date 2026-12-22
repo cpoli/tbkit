@@ -140,7 +140,7 @@ class TestWannierize(unittest.TestCase):
         wf = wannierize(km, [0, 1], [2, 3], nk=8)
         self.assertTrue(np.allclose(translates_projector(km, wf), band_projector(km, 2, (8, 8)), atol=1e-12))
         self.assertAlmostEqual(wf.spreads[0], wf.spreads[1], places=8)  # Kramers partners
-        self.assertRaises(ValueError, lambda: wf.system)
+        self.assertIn(wf.system.n_rows, wf.functions.shape)  # a row is a site and a spin
 
     def test_trial_array_and_iterations(self):
         gra = KSpace(lattices.honeycomb())
