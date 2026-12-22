@@ -47,8 +47,13 @@ __all__ += ["CornerCharges", "quadrupole_moment", "corner_charges"]
 from tbkit.moire import SupercellKSpace, MoireKSpace, supercell, twisted_bilayer
 __all__ += ["SupercellKSpace", "MoireKSpace", "supercell", "twisted_bilayer"]
 from tbkit.meanfield import NonCollinearResult, hubbard_mean_field_noncollinear
-from tbkit.bdg import GapResult, s_wave_gap
-__all__ += ["NonCollinearResult", "hubbard_mean_field_noncollinear", "GapResult", "s_wave_gap"]
+from tbkit.bdg import BondGapResult, GapResult, bond_gap, s_wave_gap
+__all__ += ["NonCollinearResult", "hubbard_mean_field_noncollinear", "GapResult", "s_wave_gap",
+            "BondGapResult", "bond_gap"]
+from tbkit.meanfield import (
+    ElectronLatticeResult, HartreeFockResult, electron_lattice, hartree_fock, screened_coulomb)
+__all__ += ["HartreeFockResult", "hartree_fock", "screened_coulomb",
+            "ElectronLatticeResult", "electron_lattice"]
 from tbkit.transport import RecursiveTransport
 __all__ += ["RecursiveTransport"]
 # Real-space and 3D topological diagnostics
