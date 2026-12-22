@@ -94,3 +94,6 @@ __all__ += ["boltzmann"]
 # Time-dependent transport: used as tbkit.transient (its main function has the module's name)
 import tbkit.transient
 __all__ += ["transient"]
+# Disorder projected onto one band
+from tbkit.projected import HybridWannier, hybrid_wannier
+__all__ += ["HybridWannier", "hybrid_wannier"]
