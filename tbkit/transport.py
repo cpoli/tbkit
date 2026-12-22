@@ -41,7 +41,8 @@ broadening) and one sparse factorization of the device per energy (the
 formulation of Groth et al. 2014, as in Kwant). *Transport.wave_function*
 and *Transport.ldos* give the scattering states and the local density of
 states they carry. *Transport.transmission* uses the scattering matrix by
-default.
+default. *Transport.bound_states* gives the states that no lead feeds
+(impurity levels, Andreev levels).
 
 With more leads, *Transport.conductance_matrix* and
 *four_terminal_resistance* solve the Landauer-Buttiker equations (Hall
@@ -65,6 +66,7 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
 import tbkit.error_handling as error_handling
+from tbkit.system import _window_pairs
 
 _MUMPS: list = []  # [the python-mumps module, or None without it], once looked for
 _MUMPS_LOCK = threading.Lock()  # MUMPS is not thread-safe: one call at a time
@@ -72,6 +74,8 @@ _MUMPS_WIDTH = 50  # orbitals of the widest lead from which solver 'auto' takes 
 _POOL = threading.local()  # .active is set in the threads of _EnergyWorkers._map
 _SCHUR_FILL = 64  # largest Schur complement of _mumps_schur, in entries per unknown
 _SCHUR_GROWTH = 1e3  # largest Schur entry, over the largest of the matrix, that is trusted
+
+_BOUND_DENSE = 300  # unknowns up to which _BoundProblem.null uses a dense SVD
 
 _T = TypeVar('_T')
 
@@ -143,6 +147,7 @@ def _green_surface_bulk(
     if n_a > 0 and n_b > 0:
         r = np.sqrt(n_b / n_a)
         alpha, beta = alpha * r, beta / r
+    hermitian = np.array_equal(beta, alpha.conj().T) and np.array_equal(h0, h0.conj().T)
     groups, best, choice = [], None, np.zeros(len(z), int)
     for c, n in enumerate((1, 2, 3)):
         hn = (np.kron(np.eye(n), h0) + np.kron(np.eye(n, k=1), alpha)
@@ -150,7 +155,10 @@ def _green_surface_bulk(
         an = np.kron(np.eye(n, k=1 - n), alpha)
         bn = np.kron(np.eye(n, k=n - 1), beta)
         groups.append((hn, an, bn))
-        smin = np.linalg.svd(z[:, None, None] * np.eye(n * m)[None] - hn, compute_uv=False)[:, -1]
+        if hermitian:
+            smin = np.min(np.abs(z[:, None] - np.linalg.eigvalsh(hn)), axis=1)
+        else:
+            smin = np.linalg.svd(z[:, None, None] * np.eye(n * m)[None] - hn, compute_uv=False)[:, -1]
         if best is None:
             best = smin
         else:
@@ -428,6 +436,247 @@ def _lead_modes(
     return LeadModes(phis, ks, vels, np.zeros(len(ks), int)), n_in, u0, u1
 
 
+def _each_lead(leads: list, laws: list, solve: Callable) -> list:
+    r'''
+    Private function. *solve* (h0, v, law) of every lead, computed once for
+    leads of equal matrices.
+    '''
+    out: list = []
+    for l, ((h0, v, _, _), law) in enumerate(zip(leads, laws)):
+        same = next((k for k in range(l) if laws[k] is None and law is None and np.array_equal(leads[k][0], h0)
+                     and np.array_equal(leads[k][1], v)), None)
+        out.append(solve(h0, v, law) if same is None else out[same])
+    return out
+
+
+def _lead_modes_many(
+    h0: NDArray[np.complex128], v: NDArray[np.complex128], energies: NDArray[np.float64],
+    law: list[NDArray[np.complex128]] | None = None, tol: float = 1e-6,
+) -> list[tuple[LeadModes, int, NDArray[np.complex128], NDArray[np.complex128]]]:
+    r'''
+    Private function. *_lead_modes* at many energies, from one batch of
+    eigenproblems. The
+    evanescent modes are spanned by their eigenvectors. The energies where
+    this is not safe (singular :math:`v`, degenerate modes, nearly dependent
+    eigenvectors, thresholds) and the leads with a conservation law go
+    through *_lead_modes*.
+    '''
+    m, n_e = len(h0), len(energies)
+    if law is not None or np.linalg.cond(v) >= 1e4:
+        return [_lead_modes(h0, v, float(e), law, tol) for e in energies]
+    error_handling.hermitian_operator(h0)
+    real = not (np.any(h0.imag) or np.any(v.imag))
+    hr, vr = (h0.real, v.real) if real else (h0, v)
+    inv = np.linalg.inv(vr)
+    a = np.zeros((n_e, 2 * m, 2 * m), hr.dtype)
+    a[:, :m, m:] = np.eye(m)
+    a[:, m:, :m] = -inv @ vr.conj().T
+    a[:, m:, m:] = energies[:, None, None] * inv - inv @ hr
+    lams, vecs = np.linalg.eig(a)
+    lams, vecs = lams.astype('c16'), vecs.astype('c16')
+    size = np.abs(lams)
+    unit = np.abs(size - 1) <= tol
+    phi = vecs[:, :m] / np.linalg.norm(vecs[:, :m], axis=1, keepdims=True)
+    vel = -2 * np.imag(lams * np.sum(phi.conj() * (v @ phi), axis=1))
+    # incoming, outgoing, evanescent, growing
+    kind = np.where(unit, np.where(vel < 0, 0, 1), np.where(size < 1, 2, 3))
+    order = np.argsort(kind, axis=1, kind='stable')
+    gaps = np.abs(lams[:, :, None] - lams[:, None]) + 2 * np.eye(2 * m)
+    gaps[~(unit[:, :, None] & unit[:, None])] = 2
+    n_in, n_out, n_dec = (np.sum(kind == i, axis=1) for i in range(3))
+    safe = (np.min(gaps, axis=(1, 2)) > 1e-4) & (n_in == n_out) & (n_in + n_dec == m)
+    safe &= np.min(np.where(unit, np.abs(vel), 1), axis=1) > tol
+    phi = phi / np.sqrt(np.where(unit, np.abs(vel), 1))[:, None]
+    phi = np.take_along_axis(phi, order[:, None], axis=2)
+    lams, vel = (np.take_along_axis(x, order, axis=1) for x in (lams, vel))
+    out = []
+    for i, (n, ok) in enumerate(zip(n_in, safe)):
+        u0 = phi[i, :, n:n + m]
+        u1 = u0 * lams[i, n:n + m]
+        if ok and np.linalg.cond(np.vstack([u0, u1]) / np.linalg.norm(u0, axis=0)) < 1e6:
+            modes = LeadModes(phi[i, :, :2 * n], np.angle(lams[i, :2 * n]), vel[i, :2 * n], np.zeros(2 * n, int))
+            out.append((modes, int(n), u0, u1))
+        else:
+            out.append(_lead_modes(h0, v, float(energies[i]), law, tol))
+    return out
+
+
+def _merge_layers(label: NDArray[np.int64], least: int) -> list[NDArray[np.int64]]:
+    '''
+    Private function. The indices of each value of *label*, in increasing
+    order, with consecutive values merged into layers of at least *least*
+    indices (but the last one).
+    '''
+    order = np.argsort(label, kind='stable')
+    ends = np.append(np.flatnonzero(np.diff(label[order])) + 1, len(label))
+    cuts, start = [], 0
+    for end in ends[:-1]:
+        if end - start >= least:
+            cuts.append(end)
+            start = end
+    return np.split(order, cuts)
+
+
+class _LayeredGreen():
+    r'''
+    Private class. The Green's function :math:`[z - H - V - \sum_l\Sigma_l(z)]^{-1}`
+    of a **Transport** device at many complex energies at once, in any
+    potential :math:`V` (one number per site). The sites are sorted by their
+    distance to the first lead, in number of bonds, so that only consecutive
+    layers are coupled; the recursion over the layers runs on all the energies
+    together, with dense blocks. Behind *tbkit.electrostatics*.
+    '''
+
+    def __init__(self, tr: Transport) -> None:
+        n = tr._ham.shape[0]
+        self.leads = [(h0, v, tau, np.asarray(sites, dtype=int)) for h0, v, tau, sites in tr.leads]
+        self.laws = tr._laws
+        rows, cols = [np.arange(n)], [np.arange(n)]
+        for _, _, _, sites in tr.leads:
+            rr, cc = np.meshgrid(sites, sites, indexing='ij')
+            rows.append(rr.ravel())
+            cols.append(cc.ravel())
+        rc = np.concatenate(rows), np.concatenate(cols)
+        graph = (abs(tr._ham) + sp.csr_matrix((np.ones(len(rc[0])), rc), shape=(n, n))).tocsr()
+        graph = (graph + graph.T).tocsr()
+        label = np.full(n, -1)
+        front = np.unique(tr.leads[0][3]) if tr.leads else np.zeros(1, int)
+        depth = 0
+        while len(front):
+            label[front] = depth
+            depth += 1
+            near = np.unique(graph[front].indices)
+            front = near[label[near] < 0]
+            if not len(front):  # a part without a bond to the others
+                front = np.flatnonzero(label < 0)[:1]
+        self.layers = _merge_layers(label, 8)
+        layer, self.place = np.empty(n, int), np.empty(n, int)
+        for i, s in enumerate(self.layers):
+            layer[s], self.place[s] = i, np.arange(len(s))
+        # the dense blocks (i, i), (i, i + 1) and (i + 1, i)
+        ham = tr._ham.tocoo()
+        widths = np.array([len(s) for s in self.layers])
+        count = len(widths)
+        blocks = []
+        for shift in (0, 1, -1):
+            row = np.arange(max(0, -shift), count - max(0, shift))
+            size = widths[row] * widths[row + shift]
+            start = np.zeros(count + 1, int)
+            start[row + 1] = size
+            start = np.cumsum(start)
+            on = layer[ham.col] - layer[ham.row] == shift
+            i, j = ham.row[on], ham.col[on]
+            flat = start[layer[i]] + self.place[i] * widths[layer[j]] + self.place[j]
+            data = np.zeros(start[-1], 'c16')
+            np.add.at(data, flat, ham.data[on])
+            blocks.append([data[start[k]:start[k + 1]].reshape(widths[k], widths[k + shift]) for k in row])
+        self.diag, self.up, self.down = blocks
+        # the blocks of every lead: (layer, sites of the lead there)
+        self.parts = [[(int(i), np.flatnonzero(layer[sites] == i)) for i in np.unique(layer[sites])]
+                      for _, _, _, sites in self.leads]
+        # energies treated together: at most 2^24 complex numbers in the blocks
+        self.batch = max(1, 2 ** 24 // sum(len(s) ** 2 for s in self.layers))
+
+    def self_energies(self, z: NDArray) -> list[NDArray[np.complex128]]:
+        '''Private method. The self-energy of every lead at *z*, on its sites, shape (nz, n_l, n_l).'''
+        green = _each_lead(self.leads, self.laws, lambda h0, v, _: _green_surface_bulk(
+            z, h0, v, v.conj().T, 1e-12, 10000, 'surface_green')[0])
+        return [tau @ g @ tau.conj().T for g, (_, _, tau, _) in zip(green, self.leads)]
+
+    def injection(self, energies: NDArray[np.float64], found: list, lead: int) -> tuple:
+        r'''
+        Private method. The self-energies at real energies from the modes
+        *found* there (one list of *_lead_modes* per energy), and the sources
+        :math:`S` of *lead* on its sites, one column per incoming mode: the
+        scattering states are :math:`GS` (*Transport._scattering* without the
+        amplitudes in the leads). The last array is False at the energies where
+        a lead cut from the device has a bound state, and
+        :math:`\Sigma` diverges.
+        '''
+        sigma = [np.zeros((len(energies), len(sites), len(sites)), 'c16') for _, _, _, sites in self.leads]
+        source = np.zeros((len(energies), len(self.leads[lead][3]), len(self.leads[lead][0])), 'c16')
+        regular = np.ones(len(energies), bool)
+        for i, e in enumerate(energies):
+            for l, ((h0, v, tau, _), (modes, n_in, u0, u1)) in enumerate(zip(self.leads, found[i])):
+                e_h0 = e * np.eye(len(h0)) - h0
+                surface = e_h0 @ u0 - v @ u1
+                if np.linalg.cond(surface / np.linalg.norm(np.vstack([u0, u1]), axis=0)) > 1e8:
+                    regular[i] = False
+                    break
+                g = u0 @ np.linalg.inv(surface)
+                sigma[l][i] = tau @ g @ tau.conj().T
+                if l == lead:
+                    phi = modes.wave_functions[:, :n_in]
+                    back = e_h0 @ phi - v @ phi * np.exp(1j * modes.momenta[:n_in])
+                    source[i, :, :n_in] = tau @ (phi - g @ back)
+        return sigma, source, regular
+
+    def _forward(self, z, sigma, pot) -> tuple[list, list, list]:
+        '''
+        Private method. The Green's function of every layer connected to the
+        ones before it only, and the couplings up and down with the
+        self-energies.
+        '''
+        up, down = list(self.up), list(self.down)
+        extra: dict = {}
+        for sig, parts, (_, _, _, sites) in zip(sigma, self.parts, self.leads):
+            for i, a in parts:
+                for j, b in parts:
+                    size = len(z), len(self.layers[i]), len(self.layers[j])
+                    block = extra.setdefault((i, j), np.zeros(size, 'c16'))
+                    block[:, self.place[sites[a]][:, None], self.place[sites[b]]] += sig[:, a[:, None], b]
+        green: list = []
+        for i, s in enumerate(self.layers):
+            mat = np.broadcast_to(-self.diag[i], (len(z), len(s), len(s))).copy()
+            mat[:, np.arange(len(s)), np.arange(len(s))] += z[:, None] - pot[s]
+            if (i, i) in extra:
+                mat -= extra[i, i]
+            if i:
+                if (i - 1, i) in extra:
+                    up[i - 1] = up[i - 1] + extra[i - 1, i]
+                    down[i - 1] = down[i - 1] + extra[i, i - 1]
+                mat -= down[i - 1] @ green[-1] @ up[i - 1]
+            green.append(np.linalg.inv(mat))
+        return green, up, down
+
+    def diagonal(self, z: NDArray, sigma: list, pot: NDArray[np.float64]) -> NDArray[np.complex128]:
+        '''Private method. The diagonal of the Green's function, shape (nz, n_sites).'''
+        out = np.empty((len(z), len(pot)), 'c16')
+        for a in range(0, len(z), self.batch):
+            part = slice(a, a + self.batch)
+            green, up, down = self._forward(z[part], [s[part] for s in sigma], pot)
+            full = green[-1]
+            for i in reversed(range(len(green))):
+                if i + 1 < len(green):
+                    left, right = green[i] @ up[i], down[i] @ green[i]
+                    full = green[i] + left @ full @ right
+                out[part, self.layers[i]] = np.diagonal(full, axis1=1, axis2=2)
+        return out
+
+    def solve(
+        self, z: NDArray, sigma: list, pot: NDArray[np.float64], lead: int, source: NDArray[np.complex128],
+    ) -> NDArray[np.complex128]:
+        '''
+        Private method. The Green's function times a *source* on the sites of
+        *lead* (shape (nz, n_l, k)), shape (nz, n_sites, k).
+        '''
+        out = np.empty((len(z), len(pot), source.shape[2]), 'c16')
+        sites = self.leads[lead][3]
+        for a in range(0, len(z), self.batch):
+            part = slice(a, a + self.batch)
+            green, up, down = self._forward(z[part], [s[part] for s in sigma], pot)
+            rhs = np.zeros((len(green[0]), *out.shape[1:]), 'c16')
+            rhs[:, sites] = source[part]
+            psi: list = []
+            for i, s in enumerate(self.layers):
+                psi.append(green[i] @ (rhs[:, s] + down[i - 1] @ psi[-1] if i else rhs[:, s]))
+            for i in reversed(range(len(psi))):
+                if i + 1 < len(psi):
+                    psi[i] = psi[i] + green[i] @ (up[i] @ psi[i + 1])
+                out[part, self.layers[i]] = psi[i]
+        return out
+
+
 def _mumps_module(solver: str, width: int):
     r'''
     Private function. The python-mumps module that the sparse solver
@@ -532,6 +781,97 @@ def _mumps_schur(mumps, mat, rhs, rows: NDArray[np.int64]) -> NDArray[np.complex
     if not np.all(np.isfinite(schur)) or np.abs(schur).max() > _SCHUR_GROWTH * np.abs(mat.data).max():
         return None
     return np.linalg.solve(schur, rhs.tocsr()[idx].toarray())[np.searchsorted(idx, rows)]
+
+
+class BoundStates(NamedTuple):
+    '''
+    The bound states of a device with leads (see *Transport.bound_states*).
+
+    * **energies** -- Real ndarray, shape (n_states,), increasing.
+    * **wave_functions** -- Complex ndarray, shape (n_states, n_sites). One
+      row per state, on the device. The states are orthonormal over the
+      device and its leads: the squared norm of a row is the probability to
+      be in the device, at most 1.
+    '''
+
+    energies: NDArray[np.float64]
+    wave_functions: NDArray[np.complex128]
+
+
+class _BoundProblem():
+    r'''
+    Private class. The matching problem of *Transport.bound_states* at one
+    energy: the equations of *Transport._scattering* without incoming modes,
+    and with the evanescent modes alone. A bound state is a null vector of
+
+    .. math::
+
+        M(E) = \begin{pmatrix}E - H & -\tau U_0\\
+        -\tau^\dagger & (E - h_0)U_0 - vU_1\end{pmatrix}\, ,
+
+    which has more rows than columns where a lead has propagating modes.
+    *norm* is the metric of the scalar product over the whole system, with
+    :math:`\sum_n (S^\dagger)^nU_0^\dagger U_0S^n` for the lead, *S* the
+    matrix that takes the evanescent amplitudes one cell further.
+    '''
+
+    def __init__(self, tr: Transport, energy: float) -> None:
+        found = _each_lead(tr.leads, tr._laws, lambda h0, v, law: _lead_modes(h0, v, energy, law))
+        n = tr._ham.shape[0]
+        self.energy = energy
+        corner: list = []
+        self.lift: list = []  # evanescent amplitudes -> wave function on cell 0
+        norm = [sp.eye(n, dtype='c16')]
+        top, bottom = [], []
+        for (h0, v, tau, sites), (_, n_out, u0, u1) in zip(tr.leads, found):
+            m = len(h0)
+            u0, u1 = u0[:, n_out:], u1[:, n_out:]
+            embed = sp.csr_matrix((np.ones(len(sites)), (sites, np.arange(len(sites)))), shape=(n, len(sites)))
+            top.append(embed @ sp.csr_matrix(-tau @ u0))
+            bottom.append(sp.csr_matrix(-tau.conj().T) @ embed.T)
+            e_h0 = energy * np.eye(m) - h0
+            corner.append(sp.csr_matrix(e_h0 @ u0 - v @ u1))
+            step = np.linalg.lstsq(np.vstack([u0, v @ u1]), np.vstack([u1, e_h0 @ u1 - v.conj().T @ u0]),
+                                   rcond=None)[0]
+            gram = u0.conj().T @ u0
+            if len(gram):
+                gram = LA.solve_discrete_lyapunov(step.conj().T, gram)
+            norm.append(sp.csr_matrix(gram))
+            self.lift.append(u0)
+        self.mat = sp.bmat([[energy * sp.eye(n) - tr._ham, sp.hstack(top)],
+                            [sp.vstack(bottom), sp.block_diag(corner)]], format='csc')
+        self.norm = sp.block_diag(norm, format='csr')
+
+    def null(self, count: int) -> tuple[NDArray, NDArray]:
+        '''
+        The *count* smallest singular values of M and their right singular
+        vectors, by block inverse iteration on M^dagger M.
+        '''
+        mat, size = self.mat, self.mat.shape[1]
+        if size <= _BOUND_DENSE:
+            _, s, vh = np.linalg.svd(mat.toarray(), full_matrices=False)
+            return s[::-1][:count], vh[::-1][:count].conj().T
+        square = (mat.conj().T @ mat).tocsc()
+        lu = spla.splu(square + 1e-15 * abs(square).max() * sp.eye(size, format='csc'))
+        x = np.random.default_rng(0).standard_normal((size, count)) + 0j
+        for _ in range(6):
+            x = np.linalg.qr(lu.solve(x))[0]
+        _, s, vh = np.linalg.svd(mat @ x, full_matrices=False)
+        return s[::-1], (x @ vh.conj().T)[:, ::-1]
+
+    def rayleigh(self, x: NDArray[np.complex128]) -> float:
+        r'''
+        The Rayleigh quotient of H over the whole system in the state *x*:
+        :math:`(E - H)\Psi` is *M x* on the device and on the first cell of
+        the leads, and 0 beyond.
+        '''
+        res = self.mat @ x
+        n = len(x) - sum(u.shape[1] for u in self.lift)
+        overlap, a, b = np.vdot(x[:n], res[:n]), n, n
+        for u in self.lift:
+            overlap += np.vdot(u @ x[a:a + u.shape[1]], res[b:b + len(u)])
+            a, b = a + u.shape[1], b + len(u)
+        return float(self.energy - (overlap / np.vdot(x, self.norm @ x)).real)
 
 
 class SMatrix():
@@ -690,8 +1030,9 @@ class Transport(_EnergyWorkers):
     as a fallback, for non-Hermitian leads, with *eta* = 1e-9) these use the
     Green's function, but only its columns on the sites of the leads, from
     one sparse factorization of :math:`E + i\eta - H - \sum_l\Sigma_l` per
-    energy. Only *get_green* and *self_energy*, which return full matrices,
-    build the dense matrix *ham* (once, the first time it is needed).
+    energy. So does *get_green* for chosen rows and columns, and
+    *self_energy* can return a sparse matrix. Only the full matrices of these
+    two build the dense matrix *ham* (once, the first time it is needed).
 
     The sparse solver is *solver*: ``'mumps'`` (the optional python-mumps
     package, ``conda install -c conda-forge python-mumps``), ``'superlu'``
@@ -942,7 +1283,7 @@ class Transport(_EnergyWorkers):
         self._dense = None
         return added
 
-    def self_energy(self, lead: int, energy: float, eta: float = 1e-9) -> NDArray[np.complex128]:
+    def self_energy(self, lead: int, energy: float, eta: float = 1e-9, sparse: bool = False):
         r'''
         Get the self-energy :math:`\Sigma = \tau g_s \tau^\dagger` of a lead,
         embedded in the device space.
@@ -953,38 +1294,50 @@ class Transport(_EnergyWorkers):
             Lead index (in the order of *add_lead*).
         energy : Real number
         eta : Positive real, default 1e-9
+        sparse : Boolean, default False
+            Return a sparse matrix (its only entries are on the lead sites).
 
         Returns
         -------
-        sigma : Complex ndarray, shape of *ham*
+        sigma : Complex ndarray or sparse csr matrix, shape of *ham*
         '''
         error_handling.lead_index(lead, len(self.leads))
+        error_handling.boolean(sparse, 'sparse')
         h0, v, tau, sites = self.leads[lead]
-        sigma = np.zeros_like(self.ham)
-        sigma[np.ix_(sites, sites)] = tau @ surface_green(h0, v, energy, eta) @ tau.conj().T
-        return sigma
+        rows, cols = np.meshgrid(sites, sites, indexing='ij')
+        sigma = sp.csr_matrix(((tau @ surface_green(h0, v, energy, eta) @ tau.conj().T).ravel(),
+                               (rows.ravel(), cols.ravel())), shape=self._ham.shape)
+        return sigma if sparse else sigma.toarray()
 
-    def get_green(self, energy: float, eta: float = 1e-9) -> NDArray[np.complex128]:
+    def get_green(
+        self, energy: float, eta: float = 1e-9,
+        rows: ArrayLike | None = None, cols: ArrayLike | None = None,
+    ) -> NDArray[np.complex128]:
         r'''
         Get the retarded Green's function of the device with all its leads,
-        :math:`G^r = [E + i\eta - H - \sum_l \Sigma_l]^{-1}`, as a dense
-        matrix (a dense inversion: the methods of this class never call it,
-        and only factorize the sparse matrix).
+        :math:`G^r = [E + i\eta - H - \sum_l \Sigma_l]^{-1}`, or the block
+        :math:`G^r_{ij}` with *i* in *rows* and *j* in *cols*. It takes one
+        sparse factorization and one solve per column: ask only for the
+        columns that you need on a large device.
 
         Parameters
         ----------
         energy : Real number
         eta : Positive real, default 1e-9
+        rows, cols : List of site indices or None, default None
+            Sites of the block, every site for None.
 
         Returns
         -------
-        G : Complex ndarray, shape of *ham*
+        G : Complex ndarray, shape (len(rows), len(cols)), of *ham* by default
         '''
         error_handling.real_number(energy, 'energy')
         error_handling.positive_real(eta, 'eta')
-        sigma = sum((self.self_energy(l, energy, eta) for l in range(len(self.leads))),
-                            np.zeros_like(self.ham))
-        return LA.inv((energy + 1j * eta) * np.eye(len(self.ham)) - self.ham - sigma)
+        n = self._ham.shape[0]
+        for sites in (rows, cols):
+            if sites is not None:
+                error_handling.site_indices(sites, n)
+        return self._green_columns(energy, eta, np.arange(n) if cols is None else cols, rows)[0]
 
     def transmission(
         self, energies: ArrayLike, lead_in: int = 0, lead_out: int = 1, eta: float | None = None,
@@ -1063,7 +1416,7 @@ class Transport(_EnergyWorkers):
         Private method. The number of orbitals of the widest lead, the
         cross-section by which the solver ``'auto'`` chooses (*_mumps_module*).
         '''
-        return max(len(h0) for h0, _, _, _ in self.leads)
+        return max((len(h0) for h0, _, _, _ in self.leads), default=0)
 
     # ------------------------------------------------------------------
     # Scattering matrix and scattering states
@@ -1087,7 +1440,8 @@ class Transport(_EnergyWorkers):
         a = sum(len(h0) for h0, _, _, _ in self.leads[:lead_out])
         return sol[a:a + int(np.sum(modes[lead_out].velocities > 0))]
 
-    def _scattering(self, energy: float, inject: list[int], keep: slice = slice(None)) -> tuple:
+    def _scattering(self, energy: float, inject: list[int], keep: slice = slice(None),
+                    found: list | None = None) -> tuple:
         r'''
         Private method. Solve the scattering problem for every incoming mode
         of the leads *inject* (Groth et al. 2014). In lead :math:`l`, the
@@ -1106,7 +1460,8 @@ class Transport(_EnergyWorkers):
         one sparse system of size n_sites + sum_l m_l, factorized once
         (*_solve*) for every right-hand side. Only the rows
         *keep* of the solution are computed (e.g. the lead amplitudes for the
-        scattering matrix).
+        scattering matrix). *found* are the modes of the leads (*_lead_modes*),
+        if known.
 
         Returns
         -------
@@ -1117,7 +1472,8 @@ class Transport(_EnergyWorkers):
         '''
         error_handling.real_number(energy, 'energy')
         n = self._ham.shape[0]
-        found = [_lead_modes(h0, v, energy, law) for (h0, v, _, _), law in zip(self.leads, self._laws)]
+        if found is None:
+            found = _each_lead(self.leads, self._laws, lambda h0, v, law: _lead_modes(h0, v, energy, law))
         size = n + sum(len(h0) for h0, _, _, _ in self.leads)
         device = (energy * sp.eye(n, dtype='c16') - self._ham).tocoo()
         coo = ([device.row], [device.col], [device.data])
@@ -1228,6 +1584,109 @@ class Transport(_EnergyWorkers):
         '''
         _, sol = self._scattering(energy, list(range(len(self.leads))))
         return np.sum(np.abs(sol[:self._ham.shape[0]]) ** 2, axis=1) / (2 * np.pi)
+
+    def bound_states(self, e_min: float, e_max: float, n_cells: int = 50) -> BoundStates:
+        r'''
+        Get the bound states of the device and its semi-infinite leads with
+        an energy in a window: the states that no lead feeds, missing from
+        *ldos* and *wave_function*. They lie in the gaps of the leads
+        (impurity and end states, Andreev states between superconducting
+        leads), or in their bands when a symmetry decouples them (bound
+        states in the continuum).
+
+        The levels of the device with *n_cells* cells of every lead, from
+        spectrum slicing (*System.get_eig_window*), are the candidates. Each
+        is then solved for with the exact evanescent modes of the
+        semi-infinite leads (*lead_modes*): a bound state is a null vector of
+        the matching equations of *smatrix* without propagating modes. The
+        energies are those of the infinite system, whatever *n_cells*, which
+        only has to be large enough to give a candidate: a state that decays
+        over more cells may be missed. A resonance so narrow that its
+        coupling to the leads is below 1e-7 counts as a bound state.
+
+        Every level of the finite system in the window costs a few
+        factorizations, so keep to the gap when only its states matter.
+
+        Parameters
+        ----------
+        e_min, e_max : Real numbers
+            Energy window.
+        n_cells : Positive integer. Default value 50
+            Cells of every lead in the finite system.
+
+        Returns
+        -------
+        states : **BoundStates**
+            Energies, and wave functions on the device.
+        '''
+        error_handling.energy_window((e_min, e_max), '(e_min, e_max)')
+        error_handling.positive_int(n_cells, 'n_cells')
+        error_handling.lead_index(0, len(self.leads))
+        error_handling.hermitian_matrix(self._ham, self.leads)
+        blocks: list = [self._ham]
+        rows, cols, data, a = [], [], [], self._ham.shape[0]
+        for h0, v, tau, sites in self.leads:
+            m = len(h0)
+            blocks.append(sp.kron(sp.eye(n_cells), h0) + sp.kron(sp.eye(n_cells, k=1), v)
+                          + sp.kron(sp.eye(n_cells, k=-1), v.conj().T))
+            r, c = np.meshgrid(sites, np.arange(a, a + m), indexing='ij')
+            rows.append(r.ravel())
+            cols.append(c.ravel())
+            data.append(np.asarray(tau).ravel())
+            a += n_cells * m
+        link = sp.csc_matrix((np.concatenate(data), (np.concatenate(rows), np.concatenate(cols))), shape=(a, a))
+        closed = sp.block_diag(blocks, format='csc') + link + link.conj().T
+        scale = 1. + abs(closed).max()
+        # the finite system shifts the levels: candidates from a little outside too
+        margin = 1e-3 * scale
+        levels, _ = _window_pairs(closed, e_min - margin, e_max + margin, False, 50)
+        energies: list[float] = []
+        states: list = []
+        for level in levels:
+            if any(abs(level - e) < 1e-9 * scale for e in energies):
+                continue
+            found = self._bound(float(level), 1e-7 * scale)
+            if found is None:
+                continue
+            energy, psi = found
+            if e_min <= energy <= e_max and not any(abs(energy - e) < 1e-9 * scale for e in energies):
+                energies += [energy] * len(psi)
+                states.append(psi)
+        order = np.argsort(energies, kind='stable')
+        wave = np.concatenate(states) if states else np.zeros((0, self._ham.shape[0]), 'c16')
+        return BoundStates(np.array(energies, dtype='f8')[order], wave[order])
+
+    def _bound(self, energy: float, tol: float) -> tuple[float, NDArray[np.complex128]] | None:
+        '''
+        Private method. The bound states nearest to the candidate *energy*:
+        Rayleigh quotient iteration on *_BoundProblem*, until the smallest
+        singular value of its matrix stops falling. Returns None unless that
+        value is below *tol*, else the energy and the states (one row each).
+        '''
+        best = np.inf
+        while True:
+            try:
+                problem = _BoundProblem(self, energy)
+            except ValueError:  # a band edge of a lead
+                break
+            value, x = problem.null(1)
+            if not value[0] < best / 2:
+                break
+            best, kept = value[0], problem
+            energy = problem.rayleigh(x[:, 0])
+        if best > tol:
+            return None
+        count, size = 4, kept.mat.shape[1]
+        while True:
+            values, x = kept.null(min(count, size))
+            if values[-1] > tol or count >= size:
+                break
+            count *= 2
+        x = x[:, values < tol]
+        # orthonormal over the device and the leads
+        chol = np.linalg.cholesky(x.conj().T @ (kept.norm @ x))
+        psi = np.linalg.solve(chol.conj(), x[:self._ham.shape[0]].T)
+        return kept.energy, psi
 
     # ------------------------------------------------------------------
     # Finite temperature: conductance and thermoelectric coefficients
@@ -1548,6 +2007,151 @@ class Transport(_EnergyWorkers):
         out = np.zeros_like(positions)
         np.add.at(out, rows, 0.5 * bonds[:, None] * (positions[cols] - positions[rows]))
         return out
+
+    # ------------------------------------------------------------------
+    # Densities, currents and torques of an operator
+    # ------------------------------------------------------------------
+
+    def _operator(
+        self, energy: float, lead: int | None, op: ArrayLike,
+    ) -> tuple[NDArray[np.complex128], sp.csr_matrix, int]:
+        r'''
+        Private method. The scattering states of a lead (of every lead for
+        None) as columns, the block-diagonal matrix of the site operator
+        *op* on the device, and the number of orbitals of a site.
+        '''
+        n = self._ham.shape[0]
+        mat = np.asarray(op, dtype='c16')
+        error_handling.site_operator(mat, n)
+        m = mat.shape[-1]
+        blocks = np.broadcast_to(mat, (n // m, m, m))
+        if lead is not None:
+            error_handling.lead_index(lead, len(self.leads))
+        _, sol = self._scattering(energy, list(range(len(self.leads))) if lead is None else [lead])
+        k = np.arange(n // m)
+        return sol[:n], sp.bsr_matrix((blocks, k, np.arange(n // m + 1)), shape=(n, n)).tocsr(), m
+
+    def density(self, energy: float, lead: int | None, op: ArrayLike) -> NDArray[np.float64]:
+        r'''
+        Get the density of a site operator :math:`M` (a spin component, an
+        orbital moment) that the scattering states of a lead carry per unit
+        energy, :math:`\rho_i(E) = \frac{1}{2\pi}\sum_a
+        \psi_{a,i}^\dagger M\psi_{a,i}`, with :math:`\psi_{a,i}` the
+        orbitals of site :math:`i`. The identity gives the local density of
+        states (*ldos*). A difference of chemical potentials
+        :math:`\delta\mu` between the leads accumulates :math:`\delta\mu`
+        times the density of the raised lead.
+
+        Parameters
+        ----------
+        energy : Real number
+            Energy, not at a band edge of a lead.
+        lead : Integer or None
+            Injecting lead, None for the sum over every lead (equilibrium).
+        op : Hermitian array, shape (m, m) or (n_sites, m, m)
+            Operator on the *m* orbitals of a site, the same on every site or
+            one per site. Orbitals :math:`m i, \dots, m i + m - 1` of the
+            device belong to site *i* (up and down for *m* = 2, e.g.
+            ``kspace.PAULI['z']``).
+
+        Returns
+        -------
+        rho : Real ndarray, shape (n_sites,)
+
+        Examples
+        --------
+        Example usage::
+
+            sz = tr.density(0.5, 0, np.diag([1, -1]))
+        '''
+        psi, mat, m = self._operator(energy, lead, op)
+        local = np.sum(psi.conj() * (mat @ psi), axis=1).real / (2 * np.pi)
+        return local.reshape(-1, m).sum(1)
+
+    def current(
+        self, energy: float, lead: int | None, op: ArrayLike, positions: ArrayLike | None = None,
+    ) -> NDArray[np.float64]:
+        r'''
+        Get the bond currents of a site operator :math:`M` carried, per unit
+        energy, by the scattering states of a lead,
+
+        .. math::
+
+            J_{i\to j} = -\mathrm{Im}\sum_a\psi_{a,i}^\dagger
+            (M_iH_{ij} + H_{ij}M_j)\psi_{a,j}\, ,
+
+        the symmetrized current :math:`\frac12\{M, v\}`. The identity gives
+        *bond_currents* and its units. :math:`J` is antisymmetric, but it is
+        not conserved when :math:`M` does not commute with the Hamiltonian:
+        :math:`\sum_jJ_{i\to j}` is then the torque *source*.
+
+        Parameters
+        ----------
+        energy : Real number
+            Energy, not at a band edge of a lead.
+        lead : Integer or None
+            Injecting lead, None for the sum over every lead (the equilibrium
+            currents, e.g. the spin currents of Rashba coupling).
+        op : Hermitian array, shape (m, m) or (n_sites, m, m)
+            Operator on the *m* orbitals of a site (see *density*).
+        positions : Real array, shape (n_sites, d), or None, default None
+            Site positions, to get the current vector of every site,
+            :math:`\frac12\sum_jJ_{i\to j}(\mathbf{r}_j - \mathbf{r}_i)`,
+            without building a dense matrix.
+
+        Returns
+        -------
+        J
+            Real ndarray, shape (n_sites, n_sites): J[i, j] is the current
+            from site i to site j. With *positions*, shape (n_sites, d).
+        '''
+        psi, mat, m = self._operator(energy, lead, op)
+        n = self._ham.shape[0] // m
+        pair = (mat @ self._ham + self._ham @ mat).tocoo()
+        i, j = pair.row // m, pair.col // m
+        bond = i != j
+        values = -np.imag(pair.data * np.sum(psi[pair.row].conj() * psi[pair.col], axis=1))[bond]
+        out = sp.csr_matrix((values, (i[bond], j[bond])), shape=(n, n))
+        if positions is None:
+            return out.toarray()
+        r = np.asarray(positions, dtype='f8')
+        error_handling.site_positions(r, n)
+        return 0.5 * (out @ r - np.asarray(out.sum(1)) * r)
+
+    def source(self, energy: float, lead: int | None, op: ArrayLike) -> NDArray[np.float64]:
+        r'''
+        Get the rate at which the Hamiltonian creates a site operator
+        :math:`M`, per unit energy, in the scattering states of a lead (the
+        torque when :math:`M` is a spin): the expectation value of
+        :math:`i[H, M]`,
+
+        .. math::
+
+            \tau_i = \mathrm{Im}\sum_a\sum_j\psi_{a,i}^\dagger
+            (M_iH_{ij} - H_{ij}M_j)\psi_{a,j}\, ,
+
+        the part of a bond being shared between its two sites. The states are
+        stationary, so that :math:`\sum_jJ_{i\to j} = \tau_i` with the
+        bond currents of *current*, on every site that no lead touches. The
+        reaction, the torque *on* a magnetization that is held fixed, is
+        :math:`-\tau`.
+
+        Parameters
+        ----------
+        energy : Real number
+            Energy, not at a band edge of a lead.
+        lead : Integer or None
+            Injecting lead, None for the sum over every lead.
+        op : Hermitian array, shape (m, m) or (n_sites, m, m)
+            Operator on the *m* orbitals of a site (see *density*).
+
+        Returns
+        -------
+        tau : Real ndarray, shape (n_sites,), in the units of *current*
+        '''
+        psi, mat, m = self._operator(energy, lead, op)
+        rate = np.sum(psi.conj() * ((mat @ self._ham - self._ham @ mat) @ psi), axis=1).imag
+        return rate.reshape(-1, m).sum(1)
 
     def transmission_eigenvalues(
         self, energy: float, lead_in: int = 0, lead_out: int = 1, eta: float | None = None,
