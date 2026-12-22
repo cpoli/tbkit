@@ -15,13 +15,16 @@ Function                        Does
 :func:`from_pythtb`             PythTB ``TBModel`` (``tb_model`` in 1.x) -> **KSpace**
 :func:`to_pythtb`               **KSpace** -> PythTB ``TBModel`` (``tb_model`` in 1.x)
 :func:`to_tbmodels`             **KSpace** -> TBmodels ``Model`` (and its HDF5 file)
+:func:`from_tbmodels`           TBmodels ``Model`` -> **KSpace**
 :func:`z2pack_hamiltonian`      **KSpace** -> the callable :math:`H(\mathbf{k})` of Z2Pack
 :func:`to_z2pack`               **KSpace** -> ``z2pack.hm.System``
 :func:`to_qsymm`                **KSpace** -> qsymm ``BlochModel``
+:func:`from_qsymm`              qsymm ``BlochModel`` on a **Lattice** -> **KSpace**
 :func:`from_pybinding`          pybinding ``Lattice`` -> **KSpace**; ``Model`` -> matrix, positions
 :func:`to_pybinding`            **KSpace** -> pybinding ``Lattice``
 :func:`to_kwant`                **System** or **Transport** (with its leads) -> Kwant ``Builder``
 :func:`from_kwant`              finalized Kwant system -> matrix, positions
+:func:`from_kwant_builder`      Kwant ``Builder`` -> **KSpace** (crystal), or **Transport** with its leads
 ==============================  ==========================================
 
 **Conventions.** All these codes, and tbkit, store a hopping as the matrix
@@ -45,6 +48,7 @@ Hermitian, orthogonal tight-binding model.
 from __future__ import annotations
 
 import importlib
+import inspect
 from typing import Any, Callable
 
 import numpy as np
@@ -444,6 +448,51 @@ def to_tbmodels(ks: KSpace, path: str | None = None) -> Any:
     return model
 
 
+def from_tbmodels(model: Any, tags: list[str] | None = None, spin: bool = False) -> KSpace:
+    r'''
+    Get the **KSpace** of a TBmodels ``Model``, whatever it was read from
+    (its HDF5 file, Wannier90 files, a hopping list). TBmodels keeps half of
+    the Hamiltonian, :math:`H(\mathbf{k}) = \sum_{\mathbf{R}} H_{\mathbf{R}}
+    e^{i\mathbf{k}\cdot\mathbf{R}} + h.c.`: the other half is added. Its
+    default (convention 2) is the Bloch Hamiltonian of tbkit. A 1D model is
+    placed along x in the plane, and a model without a unit cell gets unit
+    vectors along the axes.
+
+    Parameters
+    ----------
+    model : ``tbmodels.Model``
+        Of 1 to 3 dimensions.
+    tags : List of strings (1 to 8 characters), default None
+        One per orbital (per site with *spin*); 'a', 'b', ... by default.
+    spin : Boolean, default False
+        If True, the orbitals 2s and 2s + 1 are the spins up and down of the
+        site s, and the **KSpace** is spinful.
+
+    Returns
+    -------
+    ks : **KSpace** instance
+    '''
+    error_handling.boolean(spin, 'spin')
+    dim, nb = int(model.dim), 2 if spin else 1
+    error_handling.model_dim(dim)
+    error_handling.spin_orbitals(model.size, spin)
+    n_sites = model.size // nb
+    tags = _default_tags(n_sites) if tags is None else tags
+    error_handling.site_tags(tags, n_sites)
+    uc = np.eye(dim) if model.uc is None else np.asarray(model.uc, dtype='f8')
+    pos = np.asarray(model.pos, dtype='f8').reshape(-1, dim)[::nb] @ uc
+    pad = ((0, 0), (0, max(0, 2 - dim)))
+    # the matrices are dense or scipy.sparse, as model.set_sparse chose
+    mats = [(R, sp.coo_matrix(mat)) for R, mat in model.hop.items()]
+    R_all = np.array([R for R, mat in mats for _ in range(mat.nnz)], dtype='i8').reshape(-1, dim)
+    rows, cols, values = (np.concatenate([getattr(mat, name) for _, mat in mats] or [np.zeros(0, dtype='i8')])
+                          for name in ('row', 'col', 'data'))
+    R_all, rows, cols, values = _with_conjugates(R_all, rows[:, None], cols[:, None], values[:, None])
+    R_arr, ham = _hr_matrices(R_all, rows, cols, values, model.size)
+    prim_vec = [tuple(float(c) for c in v) for v in np.pad(uc, pad)]
+    return _hr_kspace(prim_vec, np.pad(pos, pad), tags, R_arr, ham, 0., 1e-10, spin)
+
+
 def z2pack_hamiltonian(ks: KSpace) -> Callable[[ArrayLike], NDArray[np.complex128]]:
     r'''
     Get the Bloch Hamiltonian of a **KSpace** as the function of
@@ -550,6 +599,63 @@ def to_qsymm(ks: KSpace) -> Any:
     np.add.at(mats, (rank[which.ravel()], i, j), t)
     ham = {qsymm.model.BlochCoeff(d[f], sympy.Integer(1)): mat for f, mat in zip(first[order], mats)}
     return qsymm.BlochModel(ham, momenta=['k_x', 'k_y', 'k_z'][:ks.dim])
+
+
+def from_qsymm(model: Any, lat: Lattice, spin: bool = False, params: dict[str, complex] | None = None) -> KSpace:
+    r'''
+    Get the **KSpace** of a qsymm ``BlochModel`` :math:`H(\mathbf{k}) =
+    \sum_{\mathbf{d}} H_{\mathbf{d}}\,e^{i\mathbf{k}\cdot\mathbf{d}}`, for
+    example a member of a family that qsymm generated from symmetries
+    (``qsymm.bloch_family``). qsymm keeps the bond vectors
+    :math:`\mathbf{d}` but not the lattice, which *lat* gives: an element
+    (i, j) at :math:`\mathbf{d}` is the hopping to the cell
+    :math:`\mathbf{R} = \mathbf{d}-\boldsymbol\tau_j+\boldsymbol\tau_i`.
+    It is the inverse of :func:`to_qsymm`.
+
+    Parameters
+    ----------
+    model : ``qsymm.BlochModel``
+        Its momenta are along the axes of *KSpace.k_basis* (Cartesian when
+        the lattice fills its space).
+    lat : **Lattice** instance
+        One site per orbital, in the order of the matrices.
+    spin : Boolean, default False
+        If True, the orbitals 2s and 2s + 1 are the spins up and down of the
+        site s, and the **KSpace** is spinful.
+    params : Dictionary {name: number}, default None
+        Values of the symbols in the coefficients of the model.
+
+    Returns
+    -------
+    ks : **KSpace** instance
+
+    Examples
+    --------
+    Example usage::
+
+        family = qsymm.bloch_family(hopping_vectors, symmetries, norbs)
+        ks = interop.from_qsymm(family[0], lat)
+    '''
+    error_handling.boolean(spin, 'spin')
+    error_handling.lat(lat)
+    probe = KSpace(lat, spin=spin)
+    values = {} if params is None else params
+    vectors, mats = [], []
+    for (d, coeff), mat in model.items():
+        number = coeff.subs(values) if hasattr(coeff, 'subs') else coeff
+        error_handling.qsymm_coefficient(number)
+        vectors.append(np.asarray(d, dtype='f8').ravel())
+        mats.append(complex(number) * np.asarray(mat, dtype='c16'))
+    error_handling.qsymm_model(vectors, mats, probe.dim, probe.norb)
+    ham = np.array(mats)
+    p, i, j = np.nonzero(ham)
+    tau, a = probe.orbital_positions(), np.array(lat.prim_vec, dtype='f8')
+    # the bond vectors have no component out of the plane (line) of the lattice
+    cells = ((np.array(vectors)[p] - (tau[j] - tau[i]) @ probe.k_basis) @ np.linalg.inv(a @ probe.k_basis))
+    error_handling.lattice_bonds(cells)
+    R_arr, ham_R = _hr_matrices(np.rint(cells).astype('i8'), i, j, ham[p, i, j], probe.norb)
+    tags = [site['tag'] for site in lat.unit_cell]
+    return _hr_kspace(list(lat.prim_vec), tau[::2 if spin else 1], tags, R_arr, ham_R, 0., 1e-10, spin)
 
 
 #################################
@@ -804,8 +910,9 @@ def from_kwant(fsys: Any, params: dict | None = None) -> tuple[sp.csr_matrix, ND
     r'''
     Get the Hamiltonian matrix and the orbital positions of a finalized
     Kwant system (``builder.finalized()``), with the parameters *params* of
-    its value functions. Its leads are not imported (attach tbkit leads to
-    the result with *Transport*). Build a **Transport** (``Transport(ham)``)
+    its value functions. Its leads are not imported: use
+    *from_kwant_builder* on the Builder for these, or attach tbkit leads to
+    the result with *Transport*. Build a **Transport** (``Transport(ham)``)
     or a *System* from them.
 
     Parameters
@@ -830,3 +937,182 @@ def from_kwant(fsys: Any, params: dict | None = None) -> tuple[sp.csr_matrix, ND
         counts = np.repeat(ranges[:-1, 1], np.diff(ranges[:, 0]))
     error_handling.kwant_orbitals(int(counts.sum()), ham.shape[0])
     return ham, np.repeat(pos, counts, axis=0)
+
+
+def _kwant_value(value: Any, sites: tuple, params: dict) -> NDArray[np.complex128]:
+    '''
+    Private function. A Kwant value (number, matrix, or value function
+    called on *sites* with the *params* named in its signature) as a matrix.
+    '''
+    if callable(value):
+        names = list(inspect.signature(value).parameters)[len(sites):]
+        error_handling.kwant_params(names, params)
+        value = value(*sites, *[params[name] for name in names])
+    return np.atleast_2d(np.asarray(value, dtype='c16'))
+
+
+def _builder_blocks(builder: Any, params: dict) -> tuple[list, NDArray[np.int_], list[tuple]]:
+    r'''
+    Private function. The sites of a Kwant ``Builder`` (in Kwant's sorted
+    order), their numbers of orbitals, and its matrix elements as blocks
+    (site *p*, site *q*, domain of *q*, matrix :math:`\langle p,\mathbf{0}|H|q,\mathbf{R}\rangle`):
+    the onsite blocks, then each hopping followed by its conjugate.
+    '''
+    sites = sorted(builder.sites())
+    index = {site: p for p, site in enumerate(sites)}
+    energies: list = [None] * len(sites)
+    for site, value in builder.site_value_pairs():
+        energies[index[site]] = _kwant_value(value, (site,), params)
+    symmetry, dim = builder.symmetry, builder.symmetry.num_directions
+    blocks = [(p, p, (0,) * dim, e) for p, e in enumerate(energies)]
+    for (tail, head), value in builder.hopping_value_pairs():
+        t = _kwant_value(value, (tail, head), params)
+        R: tuple = ()
+        if dim:  # the hoppings start in the fundamental domain
+            domain = symmetry.which(head)
+            R, head = tuple(int(c) for c in domain), symmetry.act(-domain, head)
+        p, q = index[tail], index[head]
+        blocks += [(p, q, R, t), (q, p, tuple(-c for c in R), t.conj().T)]
+    norbs = np.array([len(e) for e in energies], dtype='i8')
+    for p, q, _, t in blocks:
+        error_handling.kwant_block(t.shape, (int(norbs[p]), int(norbs[q])))
+    return sites, norbs, blocks
+
+
+def _block_entries(blocks: list[tuple], norbs: NDArray[np.int_], dim: int) -> tuple[NDArray, ...]:
+    '''
+    Private function. The lattice vectors, rows, columns and values of the
+    elements of *blocks* (see *_builder_blocks*).
+    '''
+    offsets = np.concatenate([[0], np.cumsum(norbs)])
+    R = np.array([b[2] for b in blocks], dtype='i8').reshape(len(blocks), dim)
+    p, q = np.array([b[:2] for b in blocks], dtype='i8').T
+    n_rows, n_cols = norbs[p], norbs[q]
+    size = n_rows * n_cols
+    block = np.repeat(np.arange(len(blocks)), size)
+    within = np.arange(int(size.sum())) - np.repeat(np.cumsum(size) - size, size)  # row-major in each block
+    rows = offsets[p][block] + within // n_cols[block]
+    cols = offsets[q][block] + within % n_cols[block]
+    return R[block], rows, cols, np.concatenate([b[3].ravel() for b in blocks])
+
+
+def _site_coordinates(sites: list) -> NDArray[np.float64]:
+    '''
+    Private function. The positions of Kwant sites, chains padded to 2D.
+    '''
+    pos = np.array([np.asarray(s.pos, dtype='f8') for s in sites]).reshape(len(sites), -1)
+    return np.pad(pos, ((0, 0), (0, max(0, 2 - pos.shape[1]))))
+
+
+def _lead_law(law: Any, sites: list, params: dict) -> NDArray[np.complex128] | None:
+    '''
+    Private function. The conservation law of a Kwant lead (a matrix, a
+    function of the site, or a dictionary of site families) on its cell.
+    '''
+    if law is None:
+        return None
+    return sla.block_diag(*[_kwant_value(law[s.family] if hasattr(law, 'keys') else law, (s,), params)
+                                        for s in sites])
+
+
+def _add_builder_lead(tr: Transport, lead: Any, index: dict, offsets: NDArray[np.int_], params: dict) -> None:
+    '''
+    Private function. Attach the lead of a Kwant ``Builder`` to *tr*;
+    *index* numbers the sites of the device.
+    '''
+    error_handling.kwant_lead(lead)
+    builder = lead.builder
+    sites, norbs, blocks = _builder_blocks(builder, params)
+    error_handling.kwant_lead_range([b[2][0] for b in blocks])
+    m = int(norbs.sum())
+    h0, v = np.zeros((m, m), 'c16'), np.zeros((m, m), 'c16')
+    R, rows, cols, values = _block_entries(blocks, norbs, 1)
+    for mat, domain in ((h0, 0), (v, 1)):
+        sel = R[:, 0] == domain
+        np.add.at(mat, (rows[sel], cols[sel]), values[sel])
+    # the interface: the sites of the last cell before the lead, in the device
+    cell = {site: p for p, site in enumerate(sites)}
+    domains = [builder.symmetry.which(site) for site in lead.interface]
+    touching = [cell.get(builder.symmetry.act(-d, site), -1) for d, site in zip(domains, lead.interface)]
+    error_handling.kwant_interface(sorted(touching), sorted({b[0] for b in blocks if b[2] == (1,)}),
+                                                 {int(d[0]) for d in domains})
+    first = np.concatenate([[0], np.cumsum(norbs)])
+    lead_rows = np.concatenate([np.arange(first[p], first[p + 1]) for p in touching])
+    device_rows = np.concatenate([np.arange(offsets[index[s]], offsets[index[s] + 1]) for s in lead.interface])
+    tr.add_lead(h0, v, v[lead_rows], device_rows.tolist(), _lead_law(builder.conservation_law, sites, params))
+
+
+def from_kwant_builder(
+    builder: Any, params: dict | None = None, spin: bool = False,
+) -> KSpace | tuple[Transport, NDArray[np.float64]]:
+    r'''
+    Import a Kwant ``Builder``, before its finalization. A Builder with a
+    translational symmetry is a crystal and gives a **KSpace**, whose
+    primitive vectors are the periods of the symmetry. A finite Builder
+    gives a **Transport** with its leads, and the positions of its orbitals.
+
+    The value functions are evaluated with *params*, bond by bond as Kwant
+    does: import again for other parameters. The rows follow Kwant's
+    order: the sites sorted by family and tag, then the orbitals of each
+    site. Leads are numbered as in Kwant, and the conservation law of a
+    lead comes along, so that *tr.smatrix(energy).transmission((l, a), (m, b))*
+    addresses the same blocks as Kwant's scattering matrix. The other
+    discrete symmetries of the Builder are not imported (*tbkit.symmetry*
+    finds those of a KSpace).
+
+    Parameters
+    ----------
+    builder : ``kwant.Builder``
+        Not finalized (see *from_kwant* for a finalized system). Its leads
+        must be translation-invariant Builders, not ``SelfEnergyLead``
+        or ``ModesLead``.
+    params : Dictionary or None, default None
+        Values of the parameters of the value functions.
+    spin : Boolean, default False
+        For a crystal with two orbitals on every site: they are the
+        spin components (up, down) of a spinful **KSpace**, rather than two
+        orbitals at the same position.
+
+    Returns
+    -------
+    ks : **KSpace** instance, for a Builder with a translational symmetry
+    (tr, positions) : **Transport** instance and real ndarray, shape (n_orbitals, space dimension)
+        For a finite Builder. The coordinates of a chain are padded to 2D.
+
+    Examples
+    --------
+    Example usage::
+
+        lat = kwant.lattice.honeycomb(norbs=1)
+        bulk = kwant.Builder(kwant.TranslationalSymmetry(*lat.prim_vecs))
+        bulk[lat.shape(lambda pos: True, (0, 0))] = 0.
+        bulk[lat.neighbors()] = -1.
+        from_kwant_builder(bulk).get_bands((40, 40))
+
+        tr, pos = from_kwant_builder(syst, params={'V': 0.3})  # syst has two leads
+        tr.transmission([0.2])   # = kwant.smatrix(syst.finalized(), 0.2, params={'V': 0.3}).transmission(1, 0)
+    '''
+    error_handling.kwant_builder(builder)
+    error_handling.boolean(spin, 'spin')
+    params = {} if params is None else params
+    error_handling.kwant_params([], params)
+    dim = builder.symmetry.num_directions
+    sites, norbs, blocks = _builder_blocks(builder, params)
+    pos = _site_coordinates(sites)
+    R, rows, cols, values = _block_entries(blocks, norbs, dim)
+    n = int(norbs.sum())
+    if dim:
+        error_handling.kwant_crystal(dim, pos.shape[1], norbs, spin)
+        prim_vec = [tuple(float(c) for c in np.pad(np.asarray(a, dtype='f8'), (0, pos.shape[1] - len(a))))
+                             for a in builder.symmetry.periods]
+        R_arr, ham = _hr_matrices(R, rows, cols, values, n)
+        if not spin:
+            pos = np.repeat(pos, norbs, axis=0)
+        return _hr_kspace(prim_vec, pos, _default_tags(len(pos)), R_arr, ham, 0., 1e-10, spin)
+    error_handling.kwant_finite_spin(spin)
+    tr = Transport(sp.csr_matrix((values, (rows, cols)), shape=(n, n)))
+    offsets = np.concatenate([[0], np.cumsum(norbs)])
+    index = {site: p for p, site in enumerate(sites)}
+    for lead in builder.leads:
+        _add_builder_lead(tr, lead, index, offsets, params)
+    return tr, np.repeat(pos, norbs, axis=0)
