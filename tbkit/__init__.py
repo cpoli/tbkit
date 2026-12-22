@@ -82,3 +82,6 @@ from tbkit.symmetry import (Operation, Irreps, find_symmetries, irreps, rotation
                                      inversion_indicators, corner_charge, symmetrize)
 __all__ += ["Operation", "Irreps", "find_symmetries", "irreps", "rotation_indicator",
             "inversion_indicators", "corner_charge", "symmetrize"]
+# Conversions to physical units: used as tbkit.units
+import tbkit.units
+__all__ += ["units"]
