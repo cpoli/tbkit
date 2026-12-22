@@ -15,7 +15,9 @@ tbkit: Tight-Binding Models in Python
 
     tutorial
     coming_from_kwant
+    coming_from_pybinding
     coming_from_pythtb
+    coming_from_tbmodels
     history/index
     api/gallery/index
     tbkit
@@ -32,8 +34,9 @@ on their own, and educators building a demonstration.
 Start with the :doc:`tutorial`, trace the :doc:`history of Tight-Binding
 breakthroughs </history/index>`, browse the :doc:`example gallery
 </api/gallery/index>`, or jump straight to the :doc:`API reference <tbkit>`.
-Coming from another code? See :doc:`coming_from_kwant` or
-:doc:`coming_from_pythtb`.
+Coming from another code? See :doc:`coming_from_kwant`,
+:doc:`coming_from_pybinding`, :doc:`coming_from_pythtb` or
+:doc:`coming_from_tbmodels`.
 
 For computational physics beyond tight-binding -- quantum mechanics,
 classical mechanics, statistical physics, general relativity, and more
@@ -49,8 +52,8 @@ Building and solving models
 
 Finite lattices, defects, several orbitals per site, real space to k-space
 and back, k·p models discretized into lattice models, saved models and
-Wannier90 imports, maximally localized Wannier functions, and solvers for
-very large lattices.
+Wannier90 imports, parameters fitted to reference bands, maximally
+localized Wannier functions, and solvers for very large lattices.
 
 .. image:: _static/images/readme_models.png
    :alt: An impurity bound state, Slater-Koster sp3 graphene bands with overlaps, and the kernel polynomial method on 45,000 sites
@@ -60,7 +63,8 @@ Fields, strain and disorder
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 What happens to a lattice under a magnetic field (Peierls substitution),
-under strain, and with disorder.
+under strain, and with disorder, and quasicrystals, which have no period
+at all.
 
 .. image:: _static/images/readme_fields.png
    :alt: Graphene's sqrt(n) Landau ladder, triaxial strain as a pseudo-magnetic field, and Anderson localization
@@ -82,8 +86,12 @@ Response and transport
 ~~~~~~~~~~~~~~~~~~~~~~
 
 Hall conductivities at any Fermi level (with the orbital magnetization,
-Nernst and thermal Hall responses), Landauer transport between leads, and
-linear and nonlinear optical response.
+Nernst and thermal Hall responses), Landauer transport between leads
+(with spin densities, spin currents and torques), the transient currents
+of a voltage pulse, semiclassical transport of a
+metal (conductivity, thermopower, magnetoresistance),
+linear and nonlinear optical response, and the response at a finite wave
+vector (nesting, screening, plasmons, spin waves, impurities).
 
 .. image:: _static/images/readme_response.png
    :alt: The anomalous Hall conductivity of the Haldane model, the conductance steps of a quantum point contact, and graphene's universal absorption
@@ -92,8 +100,9 @@ linear and nonlinear optical response.
 Flat bands and interactions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Flat bands from lattice geometry and from a moiré twist, the Hubbard model
-in mean field, and superconductivity.
+Flat bands from lattice geometry and from a moiré twist, disorder
+projected onto one band, the Hubbard model in mean field, density waves and electron crystals, lattice
+distortions, and superconductivity.
 
 .. image:: _static/images/readme_interactions.png
    :alt: The flat bands of twisted bilayer graphene, magnetic zigzag edges in Hubbard mean field, and the Majorana end modes of a Kitaev chain

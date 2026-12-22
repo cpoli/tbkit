@@ -88,7 +88,8 @@ insulator, a Weyl semimetal), each in one call with the parameters of
 its paper, e.g. ``models.haldane(t2=0.1, M=0.2)``. They are
 :class:`~tbkit.kspace.KSpace` models (see below);
 :func:`~tbkit.bridges.finite_system` cuts one into a finite
-:class:`~tbkit.system.System`.
+:class:`~tbkit.system.System` (an :class:`~tbkit.orbital.OrbitalSystem` for a
+model with spin).
 
 Sculpting works on the finite patch. Cutting a disc out of a honeycomb
 sheet, for instance:
@@ -473,7 +474,8 @@ k-d tree instead of a dense distance matrix,
 :meth:`~tbkit.system.System.get_eig_sparse` finds a few eigenstates near
 an energy by shift-invert, and :meth:`~tbkit.system.System.get_eig_window`
 finds all those in an energy window (spectrum slicing, each slice counted
-exactly by Sylvester inertia). For spectral quantities of hundreds of
+exactly by Sylvester inertia); :meth:`~tbkit.system.System.get_eig_region` does
+the same in a rectangle of the complex plane for non-Hermitian Hamiltonians. For spectral quantities of hundreds of
 thousands of sites, :mod:`tbkit.kpm` expands them in Chebyshev
 polynomials -- density of states, local density of states, the
 Kubo-Greenwood conductivity, the spectral function :math:`A(\mathbf{k}, E)`
@@ -550,6 +552,24 @@ any single-particle Hamiltonian::
 
     result = hubbard_mean_field(sys.ham, U=2., n_electrons=sys.lat.sites)
     result.magnetization, result.total_spin, result.energy
+
+:func:`tbkit.meanfield.hartree_fock` does the same for an infinite
+crystal, on a k-mesh of a *KSpace*, with interactions between sites as
+well (``V``, a number for the nearest neighbours or a list of bonds such as
+that of :func:`~tbkit.meanfield.screened_coulomb`). An order that
+enlarges the cell needs the enlarged cell, here the two sites of an
+antiferromagnet on the square lattice::
+
+    from tbkit.meanfield import hartree_fock
+    from tbkit.moire import supercell
+
+    cell = supercell(ks.with_spin(), [[1, 1], [1, -1]])
+    result = hartree_fock(cell, n_electrons=2, U=4., V=0.5, nk=20,
+                          magnetization=[(0, 0, 0.3), (0, 0, -0.3)])
+    result.gap, result.energy
+    result.kspace.get_bands(k_points)   # a KSpace, with all its tools
+
+.. minigallery:: ../../examples/correlations/plot_spin_and_charge_density_waves.py ../../examples/correlations/plot_generalized_wigner_crystal.py
 
 :mod:`tbkit.bdg` builds Bogoliubov-de Gennes Hamiltonians, in real space
 (``bdg_ham`` with the pairings ``pairing_bonds``/``pairing_s_wave``) and

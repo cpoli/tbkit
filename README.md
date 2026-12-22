@@ -172,13 +172,13 @@ edge states crossing a spin-orbit gap.
 
 ### Building and solving models
 
-Finite lattices, defects, several orbitals per site, real space to k-space and back, k·p models discretized into lattice models, saved models, Wannier90 files (`_hr.dat` and `_tb.dat` in, both out), models exchanged with ASE, PythTB, TBmodels, Z2Pack, qsymm, pybinding and Kwant (`tbkit.interop`), maximally localized Wannier functions, and solvers for very large lattices.
+Finite lattices, defects, several orbitals per site, real space to k-space and back, k·p models discretized into lattice models, saved models, Wannier90 files (`_hr.dat` and `_tb.dat` in, both out), models exchanged with ASE, PythTB, TBmodels, Z2Pack, qsymm, pybinding and Kwant (`tbkit.interop`), parameters fitted to reference bands (`fit_bands`), maximally localized Wannier functions, and solvers for very large lattices.
 
 ![An impurity bound state, Slater-Koster sp3 graphene bands with overlaps, and the kernel polynomial method on 45,000 sites](https://raw.githubusercontent.com/cpoli/tbkit/master/docs/source/_static/images/readme_models.png)
 
 ### Fields, strain and disorder
 
-What happens to a lattice under a magnetic field (Peierls substitution), under strain, and with disorder.
+What happens to a lattice under a magnetic field (Peierls substitution), under strain, and with disorder, and quasicrystals, which have no period at all.
 
 ![Graphene's sqrt(n) Landau ladder, triaxial strain as a pseudo-magnetic field, and Anderson localization](https://raw.githubusercontent.com/cpoli/tbkit/master/docs/source/_static/images/readme_fields.png)
 
@@ -190,13 +190,13 @@ Chern numbers, Berry phases, the Z2 invariant (and the four 3D indices), spin an
 
 ### Response and transport
 
-Hall conductivities at any Fermi level (with the orbital magnetization, Nernst and thermal Hall responses), Landauer transport between leads, and linear and nonlinear optical response.
+Hall conductivities at any Fermi level (with the orbital magnetization, Nernst and thermal Hall responses), Landauer transport between leads (with spin densities, spin currents and torques), the transient currents of a voltage pulse, semiclassical transport of a metal (conductivity, thermopower, magnetoresistance), linear and nonlinear optical response, and the response at a finite wave vector (nesting, screening, plasmons, impurities).
 
 ![The anomalous Hall conductivity of the Haldane model, the conductance steps of a quantum point contact, and graphene's universal absorption](https://raw.githubusercontent.com/cpoli/tbkit/master/docs/source/_static/images/readme_response.png)
 
 ### Flat bands and interactions
 
-Flat bands from lattice geometry and from a moiré twist, the Hubbard model in mean field, and superconductivity.
+Flat bands from lattice geometry and from a moiré twist, disorder projected onto one band, the Hubbard model in mean field, density waves and electron crystals, lattice distortions, and superconductivity.
 
 ![The flat bands of twisted bilayer graphene, magnetic zigzag edges in Hubbard mean field, and the Majorana end modes of a Kitaev chain](https://raw.githubusercontent.com/cpoli/tbkit/master/docs/source/_static/images/readme_interactions.png)
 

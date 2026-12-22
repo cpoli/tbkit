@@ -5,8 +5,8 @@ What happens to a lattice under a magnetic field, under strain, and with
 disorder: the Peierls phase and the Aharonov-Bohm effect, Landau levels,
 Zak's magnetic translations and Hofstadter's butterfly, Rashba
 spin-orbit coupling, strain as a pseudo-magnetic field, and disorder
-from Anderson localization, its scaling theory and the transfer-matrix
-localization length to Lifshitz tails,
+from Anderson localization, its scaling theory, the transfer-matrix
+localization length and the corrections to scaling to Lifshitz tails,
 multifractal wave functions, quasiperiodic localization and vacancy
 zero modes. It traces the ideas behind
 :class:`tbkit.system.System`'s field, strain and disorder modifiers and
@@ -449,7 +449,8 @@ in the metal and the second in the insulator.
 :class:`tbkit.kspace.KSpace`); beyond *System.dense_max* sites, the
 neighbours come from a k-d tree, and
 :meth:`~tbkit.system.System.get_eig_sparse` targets the states near an
-energy.
+energy. :func:`tbkit.localization.level_spacing_ratio` measures the level
+statistics.
 
 *References:* E. Abrahams, P. W. Anderson, D. C. Licciardello, and T. V.
 Ramakrishnan, "Scaling Theory of Localization: Absence of Quantum
@@ -558,6 +559,136 @@ standard errors (plus 3%), and that for the cubic Anderson model
 :math:`14t` and :math:`19t`.
 
 .. minigallery:: ../../examples/disorder/plot_transfer_matrix_localization_length.py
+
+1983 -- The Fibonacci Chain: a Spectrum without Bands
+-----------------------------------------------------
+
+M. Kohmoto, L. P. Kadanoff and C. Tang, and independently S. Ostlund,
+R. Pandit, D. Rand, H. J. Schellnhuber and E. D. Siggia, solved an
+electron in a potential that is ordered but not periodic, the Fibonacci
+sequence :math:`L \to LS`, :math:`S \to L`. The transfer matrix of each
+generation is the product of the two previous ones, which turns the
+Schrödinger equation into a map of three traces. The spectrum is a Cantor
+set, and the states are *critical*, neither extended nor localized. A
+year later quasicrystals were found in the laboratory. The gaps carry
+integers although there is no Brillouin zone: the number of states per
+site below each of them is :math:`p + q/\tau`, with :math:`\tau` the
+golden mean.
+
+*Implementation:* :func:`tbkit.lattices.fibonacci` gives the periodic
+approximants as ordinary unit cells, so that
+:class:`~tbkit.kspace.KSpace` computes their bands.
+
+*References:* M. Kohmoto, L. P. Kadanoff, and C. Tang, "Localization
+Problem in One Dimension: Mapping and Escape," Phys. Rev. Lett. 50,
+1870-1872 (1983); S. Ostlund, R. Pandit, D. Rand, H. J. Schellnhuber, and
+E. D. Siggia, "One-Dimensional Schrödinger Equation with an Almost
+Periodic Potential," Phys. Rev. Lett. 50, 1873-1876 (1983).
+
+*Example:* ``examples/disorder/plot_fibonacci_chain.py`` shows the total
+width of the bands falling as a power of the number of sites per cell, and
+reads the integer :math:`q` of the fourteen largest gaps, whose fillings
+equal :math:`q/\tau` modulo 1 within :math:`10^{-4}`.
+
+.. minigallery:: ../../examples/disorder/plot_fibonacci_chain.py
+
+1986 -- Confined States on the Penrose Tiling
+---------------------------------------------
+
+M. Kohmoto and B. Sutherland put one orbital on every vertex of a Penrose
+tiling, with hopping along the edges, and found a central peak of zero
+width that holds about 10% of all the states. These states are strictly
+localized: their amplitude vanishes outside a finite cluster. No disorder
+is needed, since local patterns of the tiling trap the electron by
+interference, as in a flat band, and every pattern of a quasicrystal
+occurs over and over.
+
+*Implementation:* :func:`tbkit.lattices.penrose` and
+:func:`tbkit.lattices.ammann_beenker` generate the vertices of the
+tilings, :meth:`tbkit.lattice.Lattice.from_points` turns any set of points
+into a lattice, and :meth:`tbkit.system.System.set_hopping_distance`
+selects bonds by length.
+
+*References:* M. Kohmoto and B. Sutherland, "Electronic States on a
+Penrose Lattice," Phys. Rev. Lett. 56, 2740-2743 (1986).
+
+*Example:* ``examples/disorder/plot_penrose_confined_states.py`` checks
+the five-fold symmetry of a flake of 3466 vertices, finds 9 to 10.5% of
+the bulk states at :math:`E = 0`, and builds one of them, exact in the
+infinite tiling, on 10 vertices.
+
+.. minigallery:: ../../examples/disorder/plot_penrose_confined_states.py
+
+1992 -- Current-Carrying States in the Lowest Landau Level
+----------------------------------------------------------
+
+The integer quantum Hall effect needs extended states somewhere in each
+disordered Landau level. Y. Huo and R. N. Bhatt projected a random
+potential onto the lowest level, which leaves a matrix as small as the
+number of flux quanta, and computed the Chern number of every eigenstate
+for systems of 8 to 128 flux quanta. The states that carry a Hall current
+gather at a single energy, the centre of the level, where the localization
+length diverges with an exponent :math:`\nu = 2.4 \pm 0.1`. The same
+projection applies to any band of a lattice, whose Bloch states take the
+place of the Landau orbitals.
+
+*Implementation:* :func:`tbkit.projected.hybrid_wannier` writes one
+isolated band of a 2D :class:`~tbkit.kspace.KSpace` in maximally localized
+hybrid Wannier functions on a cylinder;
+:meth:`tbkit.projected.HybridWannier.matrix` projects a potential on them,
+and :meth:`tbkit.projected.HybridWannier.localization_length` gives the
+localization length by the transfer matrix.
+
+*References:* Y. Huo and R. N. Bhatt, "Current carrying states in the
+lowest Landau level," Phys. Rev. Lett. 68, 1375-1378 (1992).
+
+*Example:* ``examples/flat_bands/plot_projected_disorder.py`` projects the
+same white noise onto a Chern band and onto a trivial band of the
+Qi-Wu-Zhang model. The ratio :math:`M/\xi` does not depend on the
+circumference :math:`M` at the centre of the Chern band and grows with it
+away from the centre, while the trivial band is localized at every energy.
+The exponent is not extracted: it needs wider cylinders.
+
+.. minigallery:: ../../examples/flat_bands/plot_projected_disorder.py
+
+1999 -- Slevin and Ohtsuki: Corrections to Scaling at the Anderson Transition
+-----------------------------------------------------------------------------
+
+One-parameter scaling is exact only for large systems, and transfer
+matrices reach small ones. K. Slevin and T. Ohtsuki took the corrections
+into account in the analysis of the Anderson transition. At finite width the curves :math:`\Lambda_M(W)` do not cross at one point:
+an irrelevant variable shifts the crossing by an amount that decays as
+:math:`M^y`, with :math:`y < 0`. They fitted data of 0.1% accuracy or
+better to a scaling function of two variables,
+
+.. math::
+
+   \Lambda = F\!\left[(W - W_c)\,M^{1/\nu},\, M^y\right] ,
+
+expanded in powers of both, and took the errors of the parameters from
+synthetic data sets. For the cubic lattice with box disorder they found
+:math:`W_c = 16.54\,t` and :math:`\nu = 1.57 \pm 0.02`, and the same
+:math:`\nu` for other distributions of the disorder, as universality
+requires.
+
+*Implementation:* :func:`tbkit.localization.scaling_fit` fits
+:math:`\Lambda_M` (or any other dimensionless quantity, such as
+:func:`tbkit.localization.level_spacing_ratio`) to this expansion, with
+the errors of the data as weights. It returns :math:`W_c`, :math:`\nu`
+and :math:`y` with bootstrap intervals, and the goodness of fit.
+
+*References:* K. Slevin and T. Ohtsuki, "Corrections to Scaling at the
+Anderson Transition," Phys. Rev. Lett. 82, 382-385 (1999).
+
+*Example:* ``examples/disorder/plot_anderson_scaling_fit.py`` confirms,
+on synthetic data with the published parameters and 0.1% errors, that
+one-parameter scaling is rejected and puts :math:`W_c` too low, and that
+the fit with corrections recovers :math:`W_c` and :math:`\nu` within
+0.05. On its own transfer-matrix data (:math:`M = 6` with 60000 slices,
+:math:`M = 8` with 25000), the 95% intervals, about :math:`15.7t` to
+:math:`16.55t` and 1.0 to 1.8, contain the published values.
+
+.. minigallery:: ../../examples/disorder/plot_anderson_scaling_fit.py
 
 2006 -- Vacancy-Induced Zero Modes in Graphene
 ----------------------------------------------

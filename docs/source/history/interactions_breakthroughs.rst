@@ -2,7 +2,7 @@ Breakthroughs in Flat Bands and Interactions
 ============================================
 
 Flat bands from lattice geometry and from a moiré twist, the Hubbard model
-and magnetic order in mean field, its exact solution in one dimension and
+and magnetic order in mean field, density waves and electron crystals, its exact solution in one dimension and
 the fractional Chern insulator of a flat Chern band, and superconductivity
 from the BCS gap equation to Kitaev's Majorana chain, the nanowires that
 realize it, and the superfluid weight of flat bands. It traces the ideas
@@ -12,6 +12,45 @@ behind :mod:`tbkit.lattices`, :mod:`tbkit.moire`, :mod:`tbkit.meanfield`,
 .. contents:: Timeline
    :local:
    :depth: 1
+
+1955 -- The Peierls Instability
+-------------------------------------
+
+R. Peierls noticed, while preparing his book on solids, that a
+one-dimensional metal cannot be stable: displacing its atoms with the
+wave vector :math:`2k_F` opens a gap at the Fermi level, and at small
+displacements the electrons gain more than the springs cost. For a
+half-filled chain with hoppings :math:`t(1 - \beta s)` and springs
+:math:`K`, the bonds alternate, and the gap
+
+.. math::
+
+   E_g = \frac{16t}{e}\, e^{-1/\lambda}\, ,\qquad
+   \lambda = \frac{4t\beta^2}{\pi K}\, ,
+
+has the essential singularity that BCS (1957, below) found two years
+later for the superconductor, with the same ratio of the gap to the
+transition temperature. W. P. Su, J. R. Schrieffer and A. J. Heeger took
+the model to polyacetylene in 1979, where the boundary between the two
+patterns of bonds is a mobile soliton that carries a level in the middle
+of the gap.
+
+*Implementation:* :func:`tbkit.meanfield.electron_lattice` relaxes the
+atoms of any :class:`~tbkit.kspace.KSpace` model whose hoppings depend on
+the lengths of the bonds, with or without interactions, at any
+temperature.
+
+*References:* R. E. Peierls, *Quantum Theory of Solids* (Oxford
+University Press, 1955). W. P. Su, J. R. Schrieffer, and A. J. Heeger,
+"Solitons in Polyacetylene," Phys. Rev. Lett. 42, 1698-1701 (1979).
+
+*Example:* ``examples/correlations/plot_peierls_instability.py`` finds
+the dimerization from random displacements, its gap within 2% of the
+weak-coupling law, its melting near :math:`E_g/3.53`, and the soliton of a
+ring of 121 atoms, of profile :math:`\tanh(x\delta/a)`, with one level at
+the middle of the gap.
+
+.. minigallery:: ../../examples/correlations/plot_peierls_instability.py
 
 1957 -- BCS Theory and the Self-Consistent Gap Equation
 -------------------------------------------------------------
@@ -39,6 +78,46 @@ linearized gap equation, :math:`\Delta(0)/T_c = 1.764` to 2%, and the
 proximity effect of a half-superconducting chain.
 
 .. minigallery:: ../../examples/superconductivity/plot_bcs_gap_equation.py
+
+1960/1962 -- Spin-Density Waves
+--------------------------------------
+
+A. W. Overhauser showed that, in the Hartree-Fock approximation, the
+paramagnetic state of an electron gas is never the ground state: a static
+modulation of the spin, a *spin-density wave*, always lowers the energy.
+On a lattice the clearest case is a nested Fermi surface. For the
+half-filled square lattice, the wave vector :math:`(\pi, \pi)` maps the
+Fermi surface onto itself, and any repulsion :math:`U` opens a gap
+:math:`2\Delta` that solves
+
+.. math::
+
+   \frac{1}{U} = \frac{1}{N}\sum_{\mathbf{k}}
+   \frac{1}{2\sqrt{\varepsilon_{\mathbf{k}}^2 + \Delta^2}}\, ,
+
+the gap equation of BCS (1957 above) with a repulsion. A repulsion
+:math:`V` between neighbours favours the charge-density wave of the same
+wave vector instead; in mean field the two exchange at :math:`U = 4V`.
+
+*Implementation:* :func:`tbkit.meanfield.hartree_fock`, the mean field of
+an infinite crystal on a k-mesh, with on-site and extended interactions;
+:func:`tbkit.moire.supercell` for the cell of the order and
+:func:`tbkit.moire.unfold` for its bands in the original Brillouin zone.
+
+*References:* A. W. Overhauser, "Giant Spin Density Waves," Phys. Rev.
+Lett. 4, 462 (1960); A. W. Overhauser, "Spin Density Waves in an Electron
+Gas," Phys. Rev. 128, 1437 (1962); B. Chattopadhyay and D. M. Gaitonde,
+"Phase diagram of the half-filled extended Hubbard model in two
+dimensions," arXiv:cond-mat/9703213 (the boundary :math:`U = 4V`).
+
+*Example:* ``examples/correlations/plot_spin_and_charge_density_waves.py``
+confirms the gap equation to :math:`10^{-6}` from :math:`U = 1.5t` to
+:math:`8t`, equal energies of the two waves at :math:`V = U/4` and the
+order of their energies on either side, and the jump of the charge
+correlations at the same :math:`V` in the exact ground state of eight
+sites, whose energy is below the Hartree-Fock one.
+
+.. minigallery:: ../../examples/correlations/plot_spin_and_charge_density_waves.py
 
 1963 -- The Hubbard Model
 --------------------------------
@@ -296,6 +375,38 @@ Rev. Lett. 62, 1201-1204 (1989).
 .. minigallery::
    ../../examples/flat_bands/plot_flat_bands.py
    ../../examples/correlations/plot_lieb_theorem.py
+
+1994 -- The d-Wave Pairing of the Cuprates
+----------------------------------------------
+
+The gap of a superconductor can change sign over the Fermi surface.
+On a square lattice whose electrons attract each other on neighbouring
+sites, the gap of the bonds along :math:`x` and :math:`y` can have
+opposite signs, :math:`\Delta(\mathbf{k}) \propto \cos k_x - \cos k_y`,
+with four nodes where quasiparticles cost no energy. C. C. Tsuei, J. R.
+Kirtley and co-workers showed that the cuprates pair this way with an
+experiment on the phase alone: a ring of
+:math:`\mathrm{YBa_2Cu_3O_{7-\delta}}` crossing three grains, oriented so
+that a *d* wave changes sign once around it, holds a spontaneous *half*
+flux quantum.
+
+*Implementation:* :func:`tbkit.bdg.bond_gap` solves the gap equation of
+an attraction on any bonds of a :class:`~tbkit.kspace.KSpace` model, and
+gives the free energy that decides between the symmetries; its result is
+a ``KSpace`` of the quasiparticles.
+
+*References:* C. C. Tsuei, J. R. Kirtley, C. C. Chi, L. S. Yu-Jahnes,
+A. Gupta, T. Shaw, J. Z. Sun, and M. B. Ketchen, "Pairing Symmetry and
+Flux Quantization in a Tricrystal Superconducting Ring of
+:math:`\mathrm{YBa_2Cu_3O_{7-\delta}}`," Phys. Rev. Lett. 73, 593-596
+(1994).
+
+*Example:* ``examples/superconductivity/plot_d_wave_pairing.py`` compares
+the free energies of the two symmetries against the filling (*d* wave
+near half filling, extended *s* wave at low filling), and finds the four
+nodes and their linear density of states.
+
+.. minigallery:: ../../examples/superconductivity/plot_d_wave_pairing.py
 
 2000/2011 -- A Topological Flat Band on the Kagome Lattice
 ------------------------------------------------------------------
@@ -595,6 +706,38 @@ and a superfluid weight within 4% of the formula and of the topological
 bound.
 
 .. minigallery:: ../../examples/superconductivity/plot_flat_band_superconductivity.py
+
+2020 -- Generalized Wigner Crystals in Moiré Lattices
+-------------------------------------------------------------
+
+E. Wigner predicted in 1934 that electrons crystallize when their
+repulsion exceeds their kinetic energy. In the moiré superlattice of
+WSe\ :sub:`2`/WS\ :sub:`2` the bands are narrow enough for it, and the
+sites of the crystal are those of the superlattice. E. C. Regan et al. observed
+insulating states at 1/3 and 2/3 of an electron (hole) per site, *generalized
+Wigner crystals* in which the carriers occupy one or two of the three
+sublattices of a :math:`\sqrt3\times\sqrt3` cell. Y. Xu et al. found nearly
+two dozen such fractions the same year. They need the long range of the
+Coulomb interaction: an on-site repulsion does not act between carriers
+on different sites.
+
+*Implementation:* :func:`tbkit.meanfield.screened_coulomb`, the bonds of
+a Coulomb interaction screened by gates (or a Yukawa potential), and
+:func:`tbkit.meanfield.hartree_fock` for the crystal.
+
+*References:* E. C. Regan et al., "Mott and generalized Wigner crystal
+states in WSe2/WS2 moiré superlattices," Nature 579, 359 (2020); Y. Xu et
+al., "Correlated insulating states at fractional fillings of moiré
+superlattices," Nature 587, 214 (2020).
+
+*Example:* ``examples/correlations/plot_generalized_wigner_crystal.py``
+confirms, on a triangular lattice with a gated Coulomb interaction, a
+uniform metal at :math:`V_1 = t` and crystals with a gap above
+:math:`5t` at :math:`V_1 = 15t` for both fillings, a density above 0.8 on
+one site of three at 1/3, and, for four electrons on twelve sites, an exact
+weight of the crystal that grows with :math:`V_1` to more than 0.85.
+
+.. minigallery:: ../../examples/correlations/plot_generalized_wigner_crystal.py
 
 See Also
 --------

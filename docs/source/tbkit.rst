@@ -235,6 +235,14 @@ tbkit.io module
     :undoc-members:
     :show-inheritance:
 
+tbkit.fitting module
+--------------------
+
+.. automodule:: tbkit.fitting
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 tbkit.interop module
 --------------------
 
@@ -264,6 +272,56 @@ tbkit.optics module
 -------------------
 
 .. automodule:: tbkit.optics
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+tbkit.screening module
+----------------------
+
+.. automodule:: tbkit.screening
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+tbkit.electrostatics module
+---------------------------
+
+.. automodule:: tbkit.electrostatics
+    :members:
+    :exclude-members: transport, potential, density, iterations
+    :undoc-members:
+    :show-inheritance:
+
+tbkit.boltzmann module
+----------------------
+
+.. automodule:: tbkit.boltzmann
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+tbkit.projected module
+----------------------
+
+.. automodule:: tbkit.projected
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+tbkit.transient module
+----------------------
+
+.. automodule:: tbkit.transient
+    :members:
+    :exclude-members: times, currents, charge, density
+    :undoc-members:
+    :show-inheritance:
+
+tbkit.units module
+------------------
+
+.. automodule:: tbkit.units
     :members:
     :undoc-members:
     :show-inheritance:
