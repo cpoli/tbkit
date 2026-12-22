@@ -29,6 +29,9 @@ Supercells, band unfolding and moiré bilayers.
   :func:`magic_angle_parameter` gives the Bistritzer-MacDonald
   :math:`\alpha = w/\hbar v k_\theta` and Fermi velocity
   :math:`v^*/v = (1-3\alpha^2)/(1+6\alpha^2)` of the same model.
+* :func:`sparse_bands` gives the few bands nearest an energy (the flat
+  bands at charge neutrality) of a moiré cell too large to diagonalize
+  densely: a sparse :math:`H(\mathbf{k})` and shift-invert Lanczos.
 
 Every Bloch matrix comes from :meth:`KSpace._bloch_ham <tbkit.kspace.KSpace>`
 (the supercells are ordinary **KSpace** models: *k_path*, *mesh_bands*,
@@ -36,9 +39,12 @@ Every Bloch matrix comes from :meth:`KSpace._bloch_ham <tbkit.kspace.KSpace>`
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from typing import Callable
 
 import numpy as np
+import scipy.sparse as sp
+import scipy.sparse.linalg as sla
 from numpy.typing import ArrayLike, NDArray
 from scipy.integrate import quad
 from scipy.spatial import cKDTree
@@ -553,3 +559,79 @@ def magic_angle_parameter(
     k_theta = 2 * k_d * np.sin(theta / 2)
     alpha = abs(w) / (1.5 * abs(t) * a * k_theta)
     return float(abs(w)), float(alpha), float((1 - 3 * alpha ** 2) / (1 + 6 * alpha ** 2))
+
+
+def sparse_bands(
+    model: KSpace, ks: ArrayLike, n_bands: int, energy: float = 0., eigenvec: bool = False,
+) -> NDArray[np.float64] | tuple[NDArray[np.float64], NDArray[np.complex128]]:
+    r'''
+    Get the *n_bands* bands nearest *energy* of a large periodic model,
+    e.g. the flat bands of a twisted bilayer near the magic angle
+    (*twisted_bilayer*, ``m = 31``: 11908 orbitals). :math:`H(\mathbf{k})`
+    is built sparse (*KSpace._bloch_sparse*), factorized once about
+    *energy*, and solved by shift-invert Lanczos (*scipy.sparse.linalg.eigsh*):
+    the cost grows with the number of hoppings rather than as
+    :math:`N^3`, tens of times faster than *get_bands* beyond a few
+    thousand orbitals. The k-points are spread over the threads of
+    *set_workers*.
+
+    Parameters
+    ----------
+    model : **KSpace** instance (Hermitian, without overlap)
+        Any periodic model, a :class:`MoireKSpace` in particular.
+    ks : Real array, shape (nk, dim)
+        k-points, in the coordinates of *get_ham*.
+    n_bands : Positive integer
+        Number of bands, at most ``model.norb - 2``.
+    energy : Real number, default 0
+        Energy the bands are nearest to.
+    eigenvec : Boolean, default False
+        If True, also return the eigenvectors.
+
+    Returns
+    -------
+    en : Real ndarray, shape (nk, n_bands)
+        Energies, sorted ascending at each k.
+    vn : Complex ndarray, shape (nk, norb, n_bands), only if *eigenvec* is True
+        vn[k, :, n] is the eigenvector of en[k, n].
+
+    Examples
+    --------
+    Example usage::
+
+        tbl = twisted_bilayer(31)
+        flat = sparse_bands(tbl, ks, n_bands=4)
+    '''
+    error_handling.kspace(model, KSpace)
+    error_handling.hermitian_kspace(model.is_hermitian(), model._overlap_hop)
+    ks = np.atleast_2d(np.asarray(ks, dtype='f8'))
+    error_handling.ks(ks, model.dim)
+    error_handling.positive_int_lim(n_bands, 'n_bands', model.norb - 2)
+    error_handling.real_number(energy, 'energy')
+    error_handling.boolean(eigenvec, 'eigenvec')
+    hams = model._bloch_sparse(ks @ model.k_basis.T)
+    # a few more Lanczos vectors than bands, so that a degenerate level at
+    # the edge of the window is found whole; never factorize at an
+    # eigenvalue itself (see System.get_eig_window)
+    n_eig = min(n_bands + 4, model.norb - 2)
+    v0 = np.random.default_rng(0).standard_normal(model.norb) + 0j
+
+    def solve(ham):
+        target = energy + 1e-9 * (1. + abs(energy) + abs(ham).max())
+        # the minimum-degree ordering of A^T A fills the factor of these
+        # 2D-local Hamiltonians several times less than the default COLAMD
+        lu = sla.splu((ham - target * sp.identity(model.norb, format='csr')).tocsc(), permc_spec='MMD_ATA')
+        op = sla.LinearOperator(ham.shape, matvec=lambda x: lu.solve(np.asarray(x, dtype='c16')), dtype='c16')
+        en, vec = sla.eigsh(ham, k=n_eig, sigma=target, OPinv=op, v0=v0)
+        keep = np.argsort(np.abs(en - energy), kind='stable')[:n_bands]
+        order = keep[np.argsort(en[keep], kind='stable')]
+        return en[order], vec[:, order]
+    if model.workers > 1 and len(hams) > 1:
+        with ThreadPoolExecutor(model.workers) as pool:
+            out = list(pool.map(solve, hams))
+    else:
+        out = [solve(ham) for ham in hams]
+    en = np.array([o[0] for o in out])
+    if eigenvec:
+        return en, np.array([o[1] for o in out])
+    return en

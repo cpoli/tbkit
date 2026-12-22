@@ -98,6 +98,8 @@ class Operation():
         ks.symmetry_error(c3)
     '''
 
+    _name: str | None
+
     def __init__(
         self, rotation: ArrayLike, translation: ArrayLike | None = None, orbitals: ArrayLike | None = None,
         antiunitary: bool = False, name: str | None = None,
@@ -108,7 +110,34 @@ class Operation():
         self.translation = np.zeros(d) if translation is None else np.array(translation, dtype='f8')
         self.orbitals = None if orbitals is None else np.array(orbitals, dtype='c16')
         self.antiunitary = antiunitary
-        self.name = _name(self.rotation, antiunitary) if name is None else name
+        self.name = name
+
+    @property
+    def name(self) -> str:
+        '''
+        The name given, or one made from the rotation (computed when first read).
+        '''
+        if self._name is None:
+            self._name = _name(self.rotation, self.antiunitary)
+        return self._name
+
+    @name.setter
+    def name(self, value: str | None) -> None:
+        self._name = value
+
+    @classmethod
+    def _unchecked(
+        cls, rotation: NDArray[np.float64], translation: NDArray[np.float64],
+        orbitals: NDArray[np.complex128] | None, antiunitary: bool,
+    ) -> Operation:
+        '''
+        Private method. An operation from arrays already checked (a product of
+        operations), without the checks of *__init__*.
+        '''
+        op = cls.__new__(cls)
+        op.rotation, op.translation, op.orbitals, op.antiunitary, op._name = (
+            rotation, translation, orbitals, antiunitary, None)
+        return op
 
     @classmethod
     def about(
@@ -137,8 +166,9 @@ class Operation():
         orb = None
         if self.orbitals is not None and other.orbitals is not None:
             orb = self.orbitals @ (other.orbitals.conj() if self.antiunitary else other.orbitals)
-        return Operation(self.rotation @ other.rotation, self.rotation @ other.translation + self.translation,
-                                 orb, self.antiunitary != other.antiunitary)
+        return Operation._unchecked(self.rotation @ other.rotation,
+                                    self.rotation @ other.translation + self.translation,
+                                    orb, self.antiunitary != other.antiunitary)
 
     def __pow__(self, n: int) -> Operation:
         '''
@@ -268,24 +298,17 @@ class _Action():
     matrix D of each block.
     '''
 
-    def __init__(self, ks: KSpace, op: Operation) -> None:
+    def __init__(self, ks: KSpace, op: Operation, blocks: tuple | None = None) -> None:
+        '''
+        *blocks*: the result of *_position_blocks(ks)* and the pseudo-inverse
+        of the primitive vectors, when several operations act on one model.
+        '''
         error_handling.is_operation(op)
         error_handling.operation_space(op, ks.space_dim)
-        tau = np.array([dic['r0'] for dic in ks.lat.unit_cell], dtype='f8').reshape(ks.n_sites, -1)
-        keys: list = []
-        entries: list[list[int]] = []
-        for e, r in enumerate(tau):
-            for b, p in enumerate(keys):
-                if np.allclose(r, p, atol=TOL):
-                    entries[b].append(e)
-                    break
-            else:
-                keys.append(r)
-                entries.append([e])
-        pos = np.array(keys)
         a = np.array(ks.lat.prim_vec, dtype='f8')
+        pos, entries, pinv = (*_position_blocks(ks), np.linalg.pinv(a)) if blocks is None else blocks
         diff = (pos @ op.rotation.T + op.translation)[:, None, :] - pos[None, :, :]
-        frac = diff @ np.linalg.pinv(a)
+        frac = diff @ pinv
         ints = np.round(frac)
         ok = np.all(np.abs(frac - ints) < TOL, axis=2) & np.all(np.abs(ints @ a - diff) < TOL, axis=2)
         error_handling.maps_lattice(ok)
@@ -306,22 +329,91 @@ class _Action():
             self.D = [np.eye(n) for n in sizes]
 
 
+def _position_blocks(ks: KSpace) -> tuple[NDArray[np.float64], list[list[int]]]:
+    '''
+    Private function. The distinct positions of the unit cell (in order of
+    first appearance) and the sites at each, as *np.allclose* (atol TOL)
+    against the first site of each position.
+    '''
+    tau = np.array([dic['r0'] for dic in ks.lat.unit_cell], dtype='f8').reshape(ks.n_sites, -1)
+    keys = np.empty_like(tau)
+    entries: list[list[int]] = []
+    for e, r in enumerate(tau):
+        p = keys[:len(entries)]
+        hit = np.flatnonzero(np.all(np.abs(r - p) <= TOL + 1e-5 * np.abs(p), axis=1))
+        if len(hit):
+            entries[hit[0]].append(e)
+        else:
+            keys[len(entries)] = r
+            entries.append([e])
+    return keys[:len(entries)], entries
+
+
+def _image(ks: KSpace, op: Operation, k: NDArray[np.float64]) -> NDArray[np.float64]:
+    r'''
+    Private function. The images :math:`g\mathbf{k}` (Cartesian) of the
+    k-points *k* (shape (nk, dim), coordinates of *get_ham*).
+    '''
+    return (-1. if op.antiunitary else 1.) * (np.atleast_2d(k) @ ks.k_basis.T) @ op.rotation.T
+
+
 def _representations(
-    ks: KSpace, op: Operation, k: NDArray[np.float64],
+    ks: KSpace, op: Operation, k: NDArray[np.float64], blocks: tuple | None = None,
 ) -> tuple[NDArray[np.complex128], NDArray[np.float64]]:
     r'''
     Private function. The matrices :math:`U_g(\mathbf{k})` (shape (nk, norb,
     norb)) at the k-points *k* (shape (nk, dim), coordinates of *get_ham*),
-    and the images :math:`g\mathbf{k}` (same coordinates).
+    and the images :math:`g\mathbf{k}` (same coordinates). *blocks*: see *_Action*.
     '''
-    act = _Action(ks, op)
-    k_cart = np.atleast_2d(k) @ ks.k_basis.T
-    gk = (-1. if op.antiunitary else 1.) * k_cart @ op.rotation.T
+    act = _Action(ks, op, blocks)
+    gk = _image(ks, op, k)
     phase = np.exp(-1j * gk @ act.L_cart.T)
-    u = np.zeros((len(k_cart), ks.norb, ks.norb), dtype='c16')
+    u = np.zeros((len(gk), ks.norb, ks.norb), dtype='c16')
     for b, target in enumerate(act.perm):
         u[:, act.idx[target][:, None], act.idx[b][None, :]] = phase[:, b, None, None] * act.D[b][None]
     return u, gk @ ks.k_basis
+
+
+def _errors(
+    ks: KSpace, ops: list[Operation], k: NDArray[np.float64], sign: float = 1., transpose: bool = False,
+) -> list[float]:
+    r'''
+    Private function. *KSpace.symmetry_error* of each operation of *ops*
+    over the k-points *k* (shape (nk, dim), coordinates of *get_ham*):
+    :math:`H(\mathbf{k})` once, and :math:`H(g\mathbf{k})` once per distinct
+    image (the operations sharing :math:`\pm R`), several images per call
+    of *_bloch_ham* within a memory budget. :math:`U_g(\mathbf{k})` is the
+    constant orbital matrix times the phases of the source orbitals.
+    '''
+    blocks = (*_position_blocks(ks), np.linalg.pinv(np.array(ks.lat.prim_vec, dtype='f8')))
+    actions = [_Action(ks, op, blocks) for op in ops]
+    k_cart = k @ ks.k_basis.T
+    ham = ks._bloch_ham(k_cart)
+    ham = ham.transpose(0, 2, 1) if transpose else ham
+    images: dict = {}
+    for n, op in enumerate(ops):
+        images.setdefault((op.antiunitary, _key(op.rotation)), []).append(n)
+    groups = list(images.values())
+    per_call = max(1, (1 << 22) // max(1, len(k) * ks.norb ** 2))
+    out = [0.] * len(ops)
+    for c in range(0, len(groups), per_call):
+        chunk = groups[c:c + per_call]
+        gk = np.vstack([_image(ks, ops[g[0]], k) for g in chunk]) @ ks.k_basis @ ks.k_basis.T
+        h_img = ks._bloch_ham(gk).reshape(len(chunk), len(k), ks.norb, ks.norb)
+        for h_g, g in zip(h_img, chunk):
+            gk_g = _image(ks, ops[g[0]], k)
+            for n in g:
+                op, act = ops[n], actions[n]
+                u0 = np.zeros((ks.norb, ks.norb), dtype='c16')
+                L = np.zeros((ks.norb, ks.space_dim))  # L_s of the block of each source orbital
+                for b, target in enumerate(act.perm):
+                    u0[np.ix_(act.idx[target], act.idx[b])] = act.D[b]
+                    L[act.idx[b]] = act.L_cart[b]
+                ph = np.exp(-1j * gk_g @ L.T)
+                h = ham.conj() if op.antiunitary else ham
+                rhs = u0 @ (ph[:, :, None] * h * ph.conj()[:, None, :]) @ u0.conj().T
+                out[n] = float(np.max(np.abs(h_g - sign * rhs)))
+    return out
 
 
 def representation(ks: KSpace, op: Operation, k: ArrayLike) -> NDArray[np.complex128]:
@@ -356,12 +448,16 @@ def _lattice_rotations(a: NDArray[np.float64]) -> list[NDArray[np.float64]]:
     norms = np.linalg.norm(vecs, axis=1)
     cands = [vecs[np.abs(norms - np.linalg.norm(v)) < TOL] for v in a]
     inv = np.linalg.inv(a.T)
-    out: list[NDArray[np.float64]] = []
-    for combo in itertools.product(*cands):
-        rot = np.array(combo).T @ inv
-        if np.allclose(rot @ rot.T, np.eye(d), atol=TOL) and not any(np.allclose(rot, r, atol=TOL) for r in out):
-            out.append(rot)
-    return out
+    # every combination of the candidate images of the a_i, in itertools.product order
+    grids = np.meshgrid(*[np.arange(len(c)) for c in cands], indexing='ij')
+    combos = np.stack([c[g.ravel()] for c, g in zip(cands, grids)], axis=1)  # (n, d images, space)
+    rots = combos.transpose(0, 2, 1) @ inv
+    orth = np.all(np.abs(rots @ rots.transpose(0, 2, 1) - np.eye(d)) <= TOL + 1e-5 * np.eye(d), axis=(1, 2))
+    rots = rots[orth]
+    # first of each set of equal matrices (np.allclose with atol TOL)
+    close = np.all(np.abs(rots[:, None] - rots[None]) <= TOL + 1e-5 * np.abs(rots[None]), axis=(2, 3))
+    keep = ~np.any(np.tril(close, -1), axis=1)
+    return list(rots[keep])
 
 
 def _structure_translations(act_data: tuple, rot: NDArray[np.float64]) -> list[NDArray[np.float64]]:
@@ -497,15 +593,15 @@ def find_symmetries(
         orb = None if orbitals is None else np.asarray(orbitals(rot), dtype='c16')
         if orb is not None and ks.spin:
             orb = np.kron(orb, _su2(rot))
-        op = Operation(rot, t, orb)
-        if ks.symmetry_error(op, nk=nk) < tol:
-            unitary.append(op)
+        unitary.append(Operation(rot, t, orb))
         if antiunitary:
             if orb is not None and ks.spin:
                 orb = orb @ np.kron(np.eye(len(orb) // 2), _I_SIGMA_Y)
-            op = Operation(rot, t, orb, antiunitary=True)
-            if ks.symmetry_error(op, nk=nk) < tol:
-                anti.append(op)
+            anti.append(Operation(rot, t, orb, antiunitary=True))
+    cands = unitary + anti
+    errs = _errors(ks, cands, ks._symmetry_mesh(nk, 0))
+    unitary = [op for op, e in zip(cands, errs) if e < tol and not op.antiunitary]
+    anti = [op for op, e in zip(cands, errs) if e < tol and op.antiunitary]
     return unitary + anti
 
 
@@ -514,7 +610,7 @@ def _invariant(ks: KSpace, op: Operation, k: NDArray[np.float64]) -> bool:
     Private function. Whether the operation leaves the k-point invariant
     (modulo a reciprocal lattice vector).
     '''
-    gk = _representations(ks, op, k[None])[1][0]
+    gk = _image(ks, op, k[None])[0] @ ks.k_basis
     vecs = np.array(ks.lat.prim_vec, dtype='f8') @ ks.k_basis
     f = (gk - k) @ vecs.T / (2 * PI)
     return bool(np.all(np.abs(f - np.round(f)) < TOL))
@@ -693,7 +789,8 @@ def _irreps(ks: KSpace, k: NDArray[np.float64], ops: list[Operation], deg_tol: f
     name, irreps = table
     en, vec = ks._eigs(k[None], eigenvec=True)
     en, vec = en[0].real, vec[0]
-    us = np.array([_representations(ks, op, k[None])[0][0] for op in little])
+    blocks = (*_position_blocks(ks), np.linalg.pinv(a))
+    us = np.array([_representations(ks, op, k[None], blocks)[0][0] for op in little])
     levels = np.split(np.arange(ks.norb), np.flatnonzero(np.diff(en) > deg_tol) + 1)
     chars = np.array([np.einsum('ia,gij,ja->g', vec[:, lv].conj(), us, vec[:, lv]) for lv in levels])
     chi = np.array([c for _, c in irreps])
@@ -779,32 +876,34 @@ def _rotation_data(ks: KSpace, op: Operation, bands: list[int]) -> tuple[int, fl
     theta = float(np.arctan2(op.rotation[1, 0], op.rotation[0, 0]))
     n = int(round(2 * PI / abs(theta)))
     rec = ks.rec_vec_k
+    blocks = (*_position_blocks(ks), np.linalg.pinv(np.array(ks.lat.prim_vec, dtype='f8')))
+    cache: dict = {}
 
     def eig(power, k):
-        v = ks._subspaces(k[None], bands)[0]
-        u = _representations(ks, op ** power, k[None])[0][0]
-        m = v.conj().T @ u @ v
-        error_handling.invariant_bands(np.linalg.svd(m, compute_uv=False))
-        return np.linalg.eigvals(m)
+        key = (power, tuple(k))
+        if key not in cache:
+            v = ks._subspaces(k[None], bands)[0]
+            u = _representations(ks, op ** power, k[None], blocks)[0][0]
+            m = v.conj().T @ u @ v
+            error_handling.invariant_bands(np.linalg.svd(m, compute_uv=False))
+            cache[key] = np.linalg.eigvals(m)
+        return cache[key]
 
-    def reduced(k):
-        f = np.linalg.solve(rec.T, k)
-        return (f - np.floor(f + TOL)) @ rec
-
-    seen: list = []
+    # the orbits of op on the grid of fractional coordinates n/6 (mapped onto itself)
+    grid = np.array(list(itertools.product(np.arange(6) / 6, repeat=2)))
+    f = np.linalg.solve(rec.T, (_image(ks, op, grid @ rec) @ ks.k_basis).T).T
+    image = (np.round(f * 6).astype(int) % 6) @ np.array([6, 1])  # index of the image in grid
+    seen = np.zeros(len(grid), bool)
     points = []
-    for k in np.array(list(itertools.product(np.arange(6) / 6, repeat=2))) @ rec:
-        if any(np.allclose(k, p, atol=TOL) for p in seen):
+    for start in range(len(grid)):
+        if seen[start]:
             continue
-        orbit = [k]
-        while True:
-            nxt = reduced(_representations(ks, op, orbit[-1][None])[1][0])
-            if np.allclose(nxt, k, atol=TOL):
-                break
-            orbit.append(nxt)
-        seen += orbit
+        orbit = [start]
+        while image[orbit[-1]] != start:
+            orbit.append(int(image[orbit[-1]]))
+        seen[orbit] = True
         if len(orbit) < n:
-            points.append((k, len(orbit)))
+            points.append((grid[start] @ rec, len(orbit)))
     return n, theta, points, eig
 
 
@@ -967,30 +1066,46 @@ def corner_charge(ks: KSpace, op: Operation, bands: list[int]) -> float:
 def _closure(ks: KSpace, ops: list[Operation]) -> list[Operation]:
     '''
     Private function. The group generated by *ops* (modulo lattice
-    translations, and the phase of the orbital matrices).
+    translations, and the phase of the orbital matrices): the products of
+    the generators with the elements found, breadth first from the identity.
     '''
     a = np.array(ks.lat.prim_vec, dtype='f8')
+    pinv = np.linalg.pinv(a)
     m = None if ops[0].orbitals is None else len(ops[0].orbitals)
     group = [Operation(np.eye(ks.space_dim), orbitals=None if m is None else np.eye(m))]
 
-    def same(g, h):
-        if g.antiunitary != h.antiunitary or not np.allclose(g.rotation, h.rotation, atol=TOL):
-            return False
-        if not _lattice_vector(g.translation - h.translation, a):
-            return False
+    def key(g):
+        f = g.translation @ pinv
+        frac = np.round(f % 1. * 1e6) % 1e6  # modulo the lattice
+        return (g.antiunitary, _key(g.rotation), tuple(frac + 0.), tuple(np.round(g.translation - f @ a, 6) + 0.))
+
+    def same(g, h):  # same element up to the phase of the orbital matrix (same key)
         if g.orbitals is None:
             return True
         overlap = np.trace(g.orbitals.conj().T @ h.orbitals) / len(g.orbitals)
         return bool(np.allclose(h.orbitals, overlap * g.orbitals, atol=TOL))
 
-    todo = list(ops)
-    while todo:
-        g = todo.pop()
-        if any(same(g, h) for h in group):
+    buckets: dict = {key(group[0]): [group[0]]}
+
+    def find(g):
+        return any(same(g, e) for e in buckets.get(key(g), []))
+
+    gens: list[Operation] = []
+    for op in ops:  # a generator already in the group adds nothing
+        if find(group[0] @ op):
             continue
-        group.append(g)
-        error_handling.group_size(len(group))
-        todo += [g @ h for h in group] + [h @ g for h in group]
+        gens.append(op)
+        n = 0
+        while n < len(group):
+            h = group[n]
+            n += 1
+            for s in gens:
+                g = s @ h
+                bucket = buckets.setdefault(key(g), [])
+                if not any(same(g, e) for e in bucket):
+                    bucket.append(g)
+                    group.append(g)
+                    error_handling.group_size(len(group))
     return group
 
 
@@ -1028,32 +1143,56 @@ def symmetrize(ks: KSpace, ops: list[Operation]) -> KSpace:
     group = _closure(ks, ops)
     a = np.array(ks.lat.prim_vec, dtype='f8')
     pinv = np.linalg.pinv(a)
-    # H(R) as a dictionary {integer R: (norb, norb) matrix}
-    hams: dict = {(0,) * ks.dim: np.diag(ks.onsite) + ks._onsite_offdiag}
-    for i, j, R, t in ks._hop:
-        key = tuple(int(x) for x in np.round(np.asarray(R) @ pinv))
-        hams.setdefault(key, np.zeros((ks.norb, ks.norb), dtype='c16'))[i, j] += t
-    out: dict = {}
-    for g in group:
+    norb = ks.norb
+    # H(R) as an array (cells, norb, norb), cells the integer lattice vectors R
+    i, j, d, t = ks._hop_arrays(ks._hop)
+    keys = np.round(d @ pinv).astype(np.int64).reshape(len(t), ks.dim)
+    cells, inv = np.unique(np.vstack([np.zeros((1, ks.dim), np.int64), keys]), axis=0, return_inverse=True)
+    inv = inv.ravel()
+    hams = np.zeros((len(cells), norb, norb), dtype='c16')
+    hams[inv[0]] = np.diag(ks.onsite) + ks._onsite_offdiag
+    np.add.at(hams, (inv[1:], i, j), t)
+
+    def images(g):
+        '''g H g^-1 as (new cells per element, shape (cells, norb, norb, dim), values)'''
         act = _Action(ks, g)
-        m = np.round(a @ g.rotation.T @ pinv)  # integer rotation: R (n @ a) = (n @ m) @ a
-        for key, h in hams.items():
-            h = h.conj() if g.antiunitary else h
-            for s, s_img in enumerate(act.perm):
-                for s2, s2_img in enumerate(act.perm):
-                    new = tuple(int(x) for x in np.array(key) @ m + act.L[s2] - act.L[s])
-                    blk = act.D[s] @ h[np.ix_(act.idx[s], act.idx[s2])] @ act.D[s2].conj().T
-                    mat = out.setdefault(new, np.zeros((ks.norb, ks.norb), dtype='c16'))
-                    mat[np.ix_(act.idx[s_img], act.idx[s2_img])] += blk / len(group)
+        rot = np.round(a @ g.rotation.T @ pinv).astype(np.int64)  # R (n @ a) = (n @ rot) @ a
+        u = np.zeros((norb, norb), dtype='c16')
+        shift = np.zeros((norb, ks.dim), np.int64)  # L_s of the source of each target orbital
+        for s, target in enumerate(act.perm):
+            u[np.ix_(act.idx[target], act.idx[s])] = act.D[s]
+            shift[act.idx[target]] = act.L[s]
+        w = u @ (hams.conj() if g.antiunitary else hams) @ u.conj().T
+        new = (cells @ rot)[:, None, None, :] + (shift[None, :, :] - shift[:, None, :])[None]
+        return new, w
+
+    # the new cells, encoded as integers
+    new_cells = []
+    for g in group:
+        new, _ = images(g)
+        new_cells.append(np.unique(new.reshape(-1, ks.dim), axis=0))
+    out_cells = np.unique(np.vstack(new_cells), axis=0)
+    lo = out_cells.min(axis=0)
+    base = out_cells.max(axis=0) - lo + 1
+    strides = np.cumprod(np.concatenate([[1], base[:-1]])).astype(np.int64)
+    codes = (out_cells - lo) @ strides
+    order = np.argsort(codes)
+    codes, out_cells = codes[order], out_cells[order]
+    out = np.zeros(len(out_cells) * norb * norb, dtype='c16')
+    rc = np.arange(norb * norb).reshape(1, norb, norb)
+    for g in group:
+        new, w = images(g)
+        pos = np.searchsorted(codes, (new - lo) @ strides)
+        flat = (pos * norb * norb + rc).ravel()
+        out += np.bincount(flat, w.real.ravel(), len(out)) + 1j * np.bincount(flat, w.imag.ravel(), len(out))
+    out = out.reshape(len(out_cells), norb, norb) / len(group)
     new_ks = KSpace(ks.lat, spin=ks.spin)
     new_ks._nonreciprocal = ks._nonreciprocal
-    hops = []
-    for key, mat in out.items():
-        R_cart = np.array(key, dtype='f8') @ a
-        if not any(key):
-            new_ks.onsite = np.diag(mat).copy()
-            mat = mat - np.diag(np.diag(mat))
-        for i, j in zip(*np.nonzero(np.abs(mat) > 1e-14)):
-            hops.append((int(i), int(j), R_cart, complex(mat[i, j])))
+    zero = int(np.flatnonzero(~out_cells.any(axis=1))[0])
+    new_ks.onsite = np.diag(out[zero]).copy()
+    out[zero] -= np.diag(np.diag(out[zero]))
+    c, ii, jj = np.nonzero(np.abs(out) > 1e-14)
+    R_cart = out_cells.astype('f8') @ a
+    hops = [(int(x), int(y), R_cart[z], complex(out[z, x, y])) for z, x, y in zip(c, ii, jj)]
     new_ks._hop = hops
     return new_ks

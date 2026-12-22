@@ -1411,8 +1411,8 @@ class Transport(_EnergyWorkers):
         error_handling.positive_int(n_points, 'n_points')
         if temperature > 0:
             energies, weights = _fermi_window(energy, temperature, n_points)
-            return sum(w * g for g, w in zip(self._map(lambda e: self.conductance_matrix(e, eta), energies),
-                                             weights))
+            return np.asarray(sum(w * g for g, w in zip(
+                self._map(lambda e: self.conductance_matrix(e, eta), energies), weights)))
         t = self.transmission_matrix(energy, eta)
         return np.diag(t.sum(axis=0)) - t
 

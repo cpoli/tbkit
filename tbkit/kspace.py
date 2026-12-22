@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+import os
 from itertools import combinations, product
 from typing import Literal, Sequence, overload
 
@@ -25,6 +26,10 @@ from tbkit.transport import _green_surface_bulk
 
 
 PI = np.pi
+
+# KSpace._loops diagonalizes the k-points of this many loop eigenvectors
+# (complex numbers, about 64 MB) at a time
+_LOOP_BATCH = 4000000
 
 #: Pauli matrices (plus the identity, key ``'0'``), for building spinful
 #: hoppings/onsite terms (spin-orbit coupling, Zeeman splitting, ...) when
@@ -130,7 +135,7 @@ class KSpace():
                                 {'i': 0, 'j': 1, 'R': (0, -1), 't': 1.}])
     '''
 
-    workers = 1  # threads diagonalizing over k, see set_workers
+    workers = min(8, os.cpu_count() or 1)  # threads diagonalizing over k, see set_workers
     # _bloch_sum groups the hoppings by lattice vector when they fill at
     # least this fraction of the dense (n_R, norb, norb) blocks; sparser
     # models (large supercells) are summed hopping by hopping
@@ -515,7 +520,41 @@ class KSpace():
         take *params* (default: *self.params*).
         '''
         hops = self._hops(self.params if params is None else params)
-        return self._bloch_sum(hops, k_cart, A=A)[0] + (np.diag(self.onsite) + self._onsite_offdiag)[None]
+        ham = self._bloch_sum(hops, k_cart, A=A)[0]
+        # in place: a dense norb x norb onsite matrix costs as much as the
+        # Bloch sum itself for the large moire cells
+        ham += self._onsite_offdiag[None]
+        diag = np.arange(self.norb)
+        ham[:, diag, diag] += self.onsite[None]
+        return ham
+
+    def _bloch_sparse(self, k_cart: NDArray[np.float64], params: dict | None = None) -> list[sp.csr_matrix]:
+        r'''
+        Private method. *_bloch_ham* as sparse CSR matrices, one per k-point
+        of *k_cart* (shape (nk, space_dim)), for models too large for dense
+        matrices (the moire cells, see *moire.sparse_bands*): the same Bloch
+        sum :math:`\sum t\,e^{i\mathbf{k}\cdot\mathbf{R}}` in the periodic
+        gauge, from the same hopping arrays (*_hop_arrays*) as *_bloch_sum*.
+        The sparsity pattern (the distinct (i, j) pairs, onsite terms
+        included) is built once, and each k-point only sums its values.
+        '''
+        n = self.norb
+        i, j, d, t = self._hop_arrays(self._hops(self.params if params is None else params))
+        oi, oj = np.nonzero(self._onsite_offdiag)
+        diag = np.arange(n)
+        i = np.concatenate([i, diag, oi])
+        j = np.concatenate([j, diag, oj])
+        t_const = np.concatenate([self.onsite.astype('c16'), self._onsite_offdiag[oi, oj]])
+        pairs, inv = np.unique(i * n + j, return_inverse=True)
+        inv = inv.ravel()
+        indptr = np.concatenate([[0], np.cumsum(np.bincount(pairs // n, minlength=n))])
+        indices = pairs % n
+        out = []
+        for k in k_cart:
+            w = np.concatenate([t * np.exp(1j * (d @ k)), t_const])
+            data = (np.bincount(inv, w.real, len(pairs)) + 1j * np.bincount(inv, w.imag, len(pairs)))
+            out.append(sp.csr_matrix((data, indices, indptr), shape=(n, n)))
+        return out
 
     def get_bands(
         self, ks: ArrayLike, eigenvec: bool = False,
@@ -588,7 +627,9 @@ class KSpace():
         Parameters
         ----------
         workers : Positive integer
-            Number of threads (default 1, no threads).
+            Number of threads (default: the number of CPUs, at most 8;
+            1 for no threads). Chunks smaller than about a millisecond of
+            work are not split.
 
         Examples
         --------
@@ -637,7 +678,9 @@ class KSpace():
         (nk, norb, norb). The k-points go in chunks of bounded memory,
         spread over *workers* threads (see *set_workers*).
         '''
-        chunk = max(1, min(400000 // self.norb ** 2, -(-len(ks) // self.workers)))
+        # threads only for chunks of about a millisecond of work or more
+        smallest = max(1, 2 ** 18 // self.norb ** 3)
+        chunk = max(1, min(400000 // self.norb ** 2, max(smallest, -(-len(ks) // self.workers))))
         parts = [ks[c0:c0 + chunk] for c0 in range(0, len(ks), chunk)] or [ks]
         if self.workers > 1 and len(parts) > 1:
             with ThreadPoolExecutor(self.workers) as pool:
@@ -772,7 +815,7 @@ class KSpace():
         else:
             axes = [np.arange(n) / n for n in nk]
         fracs = np.meshgrid(*axes, indexing='ij')
-        ks = sum(f.ravel()[:, None] * b[None, :] for f, b in zip(fracs, self.rec_vec_k))
+        ks = np.asarray(sum(f.ravel()[:, None] * b[None, :] for f, b in zip(fracs, self.rec_vec_k)))
         if self.dim == 1:
             return [fracs[0]], ks
         return list(fracs), ks
@@ -1369,10 +1412,7 @@ class KSpace():
         columns. Otherwise, each hopping is summed on its own.
         '''
         n, nk = self.norb, len(k_cart)
-        i = np.array([h[0] for h in hops], dtype=int)
-        j = np.array([h[1] for h in hops], dtype=int)
-        d = np.array([h[2] for h in hops], dtype='f8').reshape(len(hops), self.space_dim)
-        t = np.array([h[3] for h in hops], dtype='c16')
+        i, j, d, t = self._hop_arrays(hops)
         if positions or A is not None:
             tau = self.orbital_positions()
             bond = d + tau[j] - tau[i]
@@ -1386,7 +1426,8 @@ class KSpace():
                                            tau if positions else None)
         if positions:
             d = bond
-        w = np.exp(1j * (k_cart @ d.T)) * t[None, :]
+        w = _phases(k_cart, d)
+        w *= t[None, :]
         # accumulate term m of k-point p in entry (p, i_m, j_m): repeated
         # (i, j) pairs add up, as they must
         index = (np.arange(nk)[:, None] * n * n + i * n + j).ravel()
@@ -1399,6 +1440,20 @@ class KSpace():
         dmat = np.array([scatter(w * (1j * (d @ u))[None, :]) for u in directions],
                                   dtype='c16').reshape(len(directions), nk, n, n)
         return mat, dmat
+
+    def _hop_arrays(
+        self, hops: list,
+    ) -> tuple[NDArray[np.int_], NDArray[np.int_], NDArray[np.float64], NDArray[np.complex128]]:
+        '''
+        Private method. A hopping list (i, j, R_cartesian, t) as arrays: the
+        orbitals i and j, the lattice vectors R, shape (len(hops), space_dim),
+        and the values t.
+        '''
+        i = np.array([h[0] for h in hops], dtype=int)
+        j = np.array([h[1] for h in hops], dtype=int)
+        d = np.array([h[2] for h in hops], dtype='f8').reshape(len(hops), self.space_dim)
+        t = np.array([h[3] for h in hops], dtype='c16')
+        return i, j, d, t
 
     def _bloch_grouped(
         self, i: NDArray[np.int_], j: NDArray[np.int_], t: NDArray[np.complex128],
@@ -1416,19 +1471,20 @@ class KSpace():
         n, nk = self.norb, len(k_cart)
         blocks = np.zeros((len(cells), n * n), dtype='c16')
         np.add.at(blocks, (cell, i * n + j), t)
-        phases = np.exp(1j * (k_cart @ cells.T))
+        phases = _phases(k_cart, cells)
         mat = (phases @ blocks).reshape(nk, n, n)
         dmat = np.empty((len(directions), nk, n, n), dtype='c16')
         for a, u in enumerate(directions):
-            dmat[a] = ((phases * (1j * (cells @ u))[None, :]) @ blocks).reshape(nk, n, n)
+            # weight the blocks, not the (nk, len(cells)) phases
+            dmat[a] = (phases @ (blocks * (1j * (cells @ u))[:, None])).reshape(nk, n, n)
             if tau is not None:
                 x = tau @ u
                 dmat[a] += 1j * (x[None, :] - x[:, None])[None] * mat
         if tau is not None:
-            orb = np.exp(1j * (k_cart @ tau.T))
-            row, col = orb.conj()[:, :, None], orb[:, None, :]
-            mat = row * mat * col
-            dmat = row[None] * dmat * col[None]
+            orb = _phases(k_cart, tau)
+            gauge = orb.conj()[:, :, None] * orb[:, None, :]
+            mat *= gauge
+            dmat *= gauge[None]
         return mat, dmat
 
     def _bloch_derivatives(
@@ -2565,25 +2621,45 @@ class KSpace():
         k0 -> k0 + b_direction (nk steps), at fixed fractional coordinates
         *fracs_perp* along the other reciprocal vectors.
         '''
-        frac = np.zeros(self.dim)
-        for d, f in fracs_perp.items():
-            frac[d] = f
+        return self._loops(bands, nk, direction, [fracs_perp], positions)[0]
+
+    def _loops(
+        self, bands: list[int], nk: int, direction: int, perps: list[dict[int, float]],
+        positions: bool,
+    ) -> NDArray[np.complex128]:
+        '''
+        Private method. *_loop* for every entry of *perps* at once, shape
+        (len(perps), len(bands), len(bands)): the k-points of many loops go
+        to *_subspaces* together (in batches of bounded memory), so that
+        *set_workers* threads share them.
+        '''
+        frac = np.zeros((len(perps), self.dim))
+        for n, perp in enumerate(perps):
+            for d, f in perp.items():
+                frac[n, d] = f
         b = self.rec_vec_k[direction]
-        k0 = frac @ self.rec_vec_k
+        steps = np.arange(nk)[:, None] * b[None] / nk
         # each link carries exp(-i dk.tau): the Bloch sums then include the
         # orbital positions, so that the phases locate the Wannier centres
         # in space rather than on the cell origin.
         dk_space = self.k_basis @ (b / nk)
         phase = np.exp(-1j * self.orbital_positions() @ dk_space) if positions \
             else np.ones(self.norb)
-        vs = self._subspaces(k0 + np.arange(nk)[:, None] * b[None] / nk, bands)
-        links = vs.conj().transpose(0, 2, 1) @ (phase[:, None] * np.roll(vs, -1, axis=0))
-        # keep only the unitary part of each link (its singular values
-        # tend to 1 as nk grows): the product then stays unitary
-        u, _, vh = np.linalg.svd(links)
-        wilson = np.eye(len(bands), dtype='c16')
-        for unitary in u @ vh:
-            wilson = wilson @ unitary
+        batch = max(1, _LOOP_BATCH // (nk * self.norb ** 2))
+        wilson = np.empty((len(perps), len(bands), len(bands)), dtype='c16')
+        for l0 in range(0, len(perps), batch):
+            k0 = frac[l0:l0 + batch] @ self.rec_vec_k
+            ks = (k0[:, None, :] + steps[None]).reshape(-1, self.dim)
+            vs = self._subspaces(ks, bands).reshape(len(k0), nk, self.norb, len(bands))
+            links = vs.conj().swapaxes(-1, -2) @ (phase[:, None] * np.roll(vs, -1, axis=1))
+            # keep only the unitary part of each link (its singular values
+            # tend to 1 as nk grows): the product then stays unitary
+            u, _, vh = np.linalg.svd(links)
+            unitaries = u @ vh
+            prod = np.broadcast_to(np.eye(len(bands), dtype='c16'), (len(k0), len(bands), len(bands)))
+            for m in range(nk):
+                prod = prod @ unitaries[:, m]
+            wilson[l0:l0 + batch] = prod
         return wilson
 
     def _perp(self, direction: int, k_perp: float | tuple | None) -> dict[int, float]:
@@ -2729,11 +2805,9 @@ class KSpace():
         error_handling.real_number(k_fixed, 'k_fixed')
         error_handling.lims(k_range)
         fracs = np.linspace(k_range[0], k_range[1], nk_perp)
-        centers = np.zeros((nk_perp, len(bands)))
-        for n, f in enumerate(fracs):
-            perp = {d: (f if d == flow else k_fixed) for d in others}
-            wilson = self._loop(bands, nk, direction, perp, positions)
-            centers[n] = np.sort((-np.angle(np.linalg.eigvals(wilson)) / (2*PI)) % 1.)
+        perps = [{d: (f if d == flow else k_fixed) for d in others} for f in fracs]
+        wilson = self._loops(bands, nk, direction, perps, positions)
+        centers = np.sort((-np.angle(np.linalg.eigvals(wilson)) / (2*PI)) % 1., axis=1)
         return fracs, centers
 
     def z2_invariant(
@@ -3015,21 +3089,12 @@ class KSpace():
         error_handling.boolean(anti, 'anti')
         error_handling.positive_int(nk, 'nk')
         error_handling.boolean(transpose, 'transpose')
-        rng = np.random.default_rng(seed)
-        fracs = np.array(np.meshgrid(*[np.arange(nk) / nk] * self.dim, indexing='ij')).reshape(self.dim, -1).T
-        fracs = fracs + rng.uniform(0., 1. / nk, self.dim)
         sign = -1. if anti else 1.
-        from tbkit.symmetry import Operation, _representations
+        from tbkit.symmetry import Operation, _errors
         if isinstance(op, Operation):
-            k_all = fracs @ self.rec_vec_k
-            u, gk = _representations(self, op, k_all)
-            ham = self._bloch_ham(k_all @ self.k_basis.T)
-            ham = ham.conj() if op.antiunitary else ham
-            rhs = u @ (ham.transpose(0, 2, 1) if transpose else ham) @ u.conj().transpose(0, 2, 1)
-            return float(np.max(np.abs(self._bloch_ham(gk @ self.k_basis.T) - sign * rhs)))
+            return _errors(self, [op], self._symmetry_mesh(nk, seed), sign, transpose)[0]
         err = 0.
-        for f in fracs:
-            k = f @ self.rec_vec_k
+        for k in self._symmetry_mesh(nk, seed):
             gk = -k if k_map == 'minus' else k
             ham = self.get_ham(k)
             u = self._operator(op, k)
@@ -3037,6 +3102,15 @@ class KSpace():
             rhs = u @ (ham.T if transpose else ham) @ u.conj().T
             err = max(err, float(np.max(np.abs(self.get_ham(gk) - sign * rhs))))
         return err
+
+    def _symmetry_mesh(self, nk: int, seed: int) -> NDArray[np.float64]:
+        '''
+        Private method. The test mesh of *symmetry_error*: nk points per
+        direction, shifted at random (*seed*), in the coordinates of *get_ham*.
+        '''
+        rng = np.random.default_rng(seed)
+        fracs = np.array(np.meshgrid(*[np.arange(nk) / nk] * self.dim, indexing='ij')).reshape(self.dim, -1).T
+        return (fracs + rng.uniform(0., 1. / nk, self.dim)) @ self.rec_vec_k
 
     def tenfold_class(
         self, time_reversal=None, particle_hole=None, chiral=None, nk: int = 5, tol: float = 1e-8,
@@ -4397,6 +4471,23 @@ def magnetic_supercell(
 #################################
 
 
+def _phases(k: NDArray[np.float64], v: NDArray[np.float64]) -> NDArray[np.complex128]:
+    r'''
+    Private function. The phases :math:`e^{i\mathbf{k}\cdot\mathbf{v}}` of the
+    k-points *k* (shape (nk, dim)) and the vectors *v* (shape (m, dim)),
+    shape (nk, m). The dot product is summed elementwise and the phase
+    written as cos + i sin: faster than a matrix product and a complex
+    exponential, which Accelerate runs one thread at a time.
+    '''
+    arg = k[:, None, 0] * v[None, :, 0]
+    for a in range(1, k.shape[1]):
+        arg += k[:, None, a] * v[None, :, a]
+    out = np.empty(arg.shape, dtype='c16')
+    np.cos(arg, out=out.real)
+    np.sin(arg, out=out.imag)
+    return out
+
+
 def _response_weights(
     en: NDArray[np.float64], mu: float, temperature: float, response: str,
 ) -> NDArray[np.float64]:
@@ -4491,7 +4582,7 @@ def _level_set(values: NDArray[np.float64], level: float) -> NDArray[np.float64]
     shape, dim = values.shape, values.ndim
     offsets = dos._mesh_simplices(dim)
     vals = dos._simplex_values(values - level, offsets).reshape(dim + 1, -1)
-    pattern = sum((vals[m] > 0).astype(int) << m for m in range(dim + 1))
+    pattern = np.asarray(sum((vals[m] > 0).astype(int) << m for m in range(dim + 1)))
     pieces = [np.empty((0, dim, dim))]
     for pat, polygons in _marching_table(dim).items():
         sel = np.nonzero(pattern == pat)[0]

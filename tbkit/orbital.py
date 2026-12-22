@@ -12,6 +12,7 @@ orbital *o* with spin *s* on site *i* is *sys.row(i, o, s)*.
 """
 from __future__ import annotations
 
+from functools import partial
 from typing import Callable
 
 import numpy as np
@@ -21,7 +22,7 @@ import scipy.sparse as sparse
 
 import tbkit.error_handling as error_handling
 from tbkit.lattice import Lattice
-from tbkit.slater_koster import sk_block, orbital_angular_momentum
+from tbkit.slater_koster import _sk_blocks, orbital_angular_momentum
 from tbkit.system import System
 
 SIGMA = [np.array([[0., 1.], [1., 0.]], dtype='c16'),
@@ -72,6 +73,10 @@ class OrbitalSystem(System):
                                              'pp_sigma': 5.04, 'pp_pi': -3.03})
         sys.get_ham()
     '''
+
+    #: Above this many sites, *_bonds* finds bonds with a k-d tree
+    #: (*System._sparse_distances*) instead of all pair distances.
+    bond_tree_min = 200
 
     def __init__(self, lat: Lattice, orbitals: dict[str, list[str]] | None = None,
                  spin: bool = False, periodic: bool | tuple[bool, ...] = False) -> None:
@@ -127,23 +132,47 @@ class OrbitalSystem(System):
         error_handling.spin_index(spin, self.ns)
         return int(self.offset[site] + orbs.index(orbital) * self.ns + spin)
 
-    def _site_orbs(self, site: int) -> list[str]:
-        return self.orbitals[self.lat.coor['tag'][site]]
-
-    def _kron_spin(self, mat: NDArray) -> NDArray:
+    def _kron_spin(self, mats: NDArray) -> NDArray:
         '''
-        Private method. Orbital matrix times the spin identity.
+        Private method. Orbital matrices (shape (m, p, q)) times the spin identity.
         '''
         if not self.spin:
-            return np.asarray(mat, dtype='c16')
-        return np.kron(mat, np.eye(2))
+            return np.asarray(mats, dtype='c16')
+        m, p, q = mats.shape
+        return np.einsum('mpq,st->mpsqt', mats, np.eye(2)).reshape(m, 2 * p, 2 * q)
 
-    def _same_orbitals(self, i: int, j: int) -> NDArray:
+    def _same_orbitals(self, tag_i: str, tag_j: str) -> NDArray:
         '''
-        Private method. Matrix connecting equal orbitals of sites i and j.
+        Private method. Matrix connecting equal orbitals of sites tagged tag_i and tag_j.
         '''
-        oi, oj = self._site_orbs(i), self._site_orbs(j)
+        oi, oj = self.orbitals[tag_i], self.orbitals[tag_j]
         return np.array([[1. if a == b else 0. for b in oj] for a in oi])
+
+    def _pair_blocks(self, i: NDArray, j: NDArray,
+                          make: Callable[[str, str, NDArray], NDArray]) -> list:
+        '''
+        Private method. Bond blocks [(i, j, matrix), ...] in the order of the
+        bonds, *make(tag_i, tag_j, idx)* giving the stacked matrices of the
+        bonds *idx* between sites of those tags.
+        '''
+        tags = self.lat.coor['tag']
+        uni, code = np.unique(tags, return_inverse=True)
+        key = code[i] * len(uni) + code[j]
+        mats: list = [None] * len(i)
+        for k in np.unique(key).tolist():
+            idx = np.flatnonzero(key == k)
+            for b, mat in zip(idx.tolist(), make(uni[k // len(uni)], uni[k % len(uni)], idx)):
+                mats[b] = mat
+        return list(zip(i.tolist(), j.tolist(), mats))
+
+    def _site_blocks(self, make: Callable[[str], NDArray], tags: list[str] | None = None) -> dict:
+        '''
+        Private method. Onsite blocks {site: matrix} of the sites of *tags*
+        (default every tag), one matrix *make(tag)* per tag.
+        '''
+        site_tags = self.lat.coor['tag'].tolist()
+        per_tag = {t: make(t) for t in self.orbitals if tags is None or t in tags}
+        return {i: per_tag[t] for i, t in enumerate(site_tags) if t in per_tag}
 
     # ------------------------------------------------------------------
     # onsite terms
@@ -184,8 +213,8 @@ class OrbitalSystem(System):
         error_handling.spinful(self.spin)
         error_handling.vector3(b, 'b')
         field = sum(c * s for c, s in zip(b, SIGMA))
-        self.onsite_blocks['zeeman'] = {
-            i: np.kron(np.eye(len(self._site_orbs(i))), field) for i in range(self.lat.sites)}
+        self.onsite_blocks['zeeman'] = self._site_blocks(
+            lambda tag: np.kron(np.eye(len(self.orbitals[tag])), field))
 
     def set_atomic_soc(self, lam: float, tags: list[str] | None = None) -> None:
         r'''
@@ -208,19 +237,18 @@ class OrbitalSystem(System):
             tags = [t for t, orbs in self.orbitals.items() if 'px' in orbs]
         error_handling.p_shell(tags, self.orbitals)
         L = orbital_angular_momentum()
-        blocks = {}
-        for i in range(self.lat.sites):
-            orbs = self._site_orbs(i)
-            if self.lat.coor['tag'][i] not in tags:
-                continue
+
+        def soc(tag: str) -> NDArray:
+            orbs = self.orbitals[tag]
             mat = np.zeros((2 * len(orbs), 2 * len(orbs)), 'c16')
             idx = [orbs.index(o) for o in ('px', 'py', 'pz')]
             for k in range(3):
                 emb = np.zeros((len(orbs), len(orbs)), 'c16')
                 emb[np.ix_(idx, idx)] = L[k]
                 mat += 0.5 * lam * np.kron(emb, SIGMA[k])
-            blocks[i] = mat
-        self.onsite_blocks['atomic_soc'] = blocks
+            return mat
+
+        self.onsite_blocks['atomic_soc'] = self._site_blocks(soc, tags)
 
     # ------------------------------------------------------------------
     # bond blocks
@@ -230,7 +258,10 @@ class OrbitalSystem(System):
         '''
         Private method. Bonds of order n (oriented, see *get_bonds*) and their vectors.
         '''
-        self.get_distances(n)
+        if self.lat.sites > self.bond_tree_min:
+            self._sparse_distances(n)
+        else:
+            self.get_distances(n)
         self.nmax = len(self.dist_uni) - 1
         error_handling.positive_int_lim(n, 'n', self.nmax)
         i, j, _ = self.get_bonds(n)
@@ -266,12 +297,17 @@ class OrbitalSystem(System):
                 store.pop(('sk', n), None)
                 continue
             by_pair = error_handling.sk_pair_params(par, tags[i], tags[j])
-            blocks = []
-            for a, b, vec in zip(i, j, d):
-                pair = (tags[a], tags[b])
-                p = par[pair if pair in par else tags[a] + tags[b]] if by_pair else par
-                blocks.append((a, b, self._kron_spin(sk_block(self._site_orbs(a), self._site_orbs(b), vec, p))))
-            store[('sk', n)] = blocks
+            store[('sk', n)] = self._pair_blocks(i, j, partial(self._sk_pair, d=d, par=par, by_pair=by_pair))
+
+    def _sk_pair(self, tag_i: str, tag_j: str, idx: NDArray, d: NDArray, par: dict, by_pair: bool) -> NDArray:
+        '''
+        Private method. Slater-Koster blocks (with spin) of the bonds
+        *d[idx]* from a *tag_i* to a *tag_j* site.
+        '''
+        pair = (tag_i, tag_j)
+        p = par[pair if pair in par else tag_i + tag_j] if by_pair else par
+        error_handling.sk_params(p)
+        return self._kron_spin(_sk_blocks(self.orbitals[tag_i], self.orbitals[tag_j], d[idx], p))
 
     def set_spin_orbit(self, lam: float, n: int = 2) -> None:
         r'''
@@ -300,21 +336,30 @@ class OrbitalSystem(System):
         error_handling.real_number(lam, 'lam')
         error_handling.positive_int(n, 'n')
         ni, nj, _ = self._bonds(1)
-        neighbours: list[set[int]] = [set() for _ in range(self.lat.sites)]
-        for a, b in zip(ni, nj):
-            neighbours[a].add(b)
-            neighbours[b].add(a)
         i, j, _ = self._bonds(n)
-        coords = self._coords()
-        blocks = []
-        for a, b in zip(i, j):
-            nu = 0.
-            for k in neighbours[a] & neighbours[b]:
-                d1, d2 = self._min_image(coords[k] - coords[a]), self._min_image(coords[b] - coords[k])
-                nu += np.sign(d1[0] * d2[1] - d1[1] * d2[0])
-            if nu:
-                blocks.append((a, b, 1j * lam * nu * np.kron(self._same_orbitals(a, b), SIGMA[2])))
-        self.blocks[('soc', n)] = blocks
+        # every path a -> k -> b along two nearest-neighbour bonds
+        u, v = np.concatenate([ni, nj]), np.concatenate([nj, ni])
+        order = np.argsort(u, kind='stable')
+        u, v = u[order], v[order]
+        deg = np.bincount(u, minlength=self.lat.sites)
+        start = np.concatenate([[0], np.cumsum(deg)[:-1]])
+        first = np.repeat(np.arange(len(u)), deg[v])
+        second = start[v[first]] + np.arange(len(first)) - np.repeat(np.cumsum(deg[v]) - deg[v], deg[v])
+        pa, pk, pb = u[first], v[first], v[second]
+        # the paths joining the two ends of a bond i -> j, through a shared neighbour k
+        n_sites = self.lat.sites
+        bond_key, path_key = i * n_sites + j, pa * n_sites + pb
+        sort = np.argsort(bond_key)
+        pos = np.minimum(np.searchsorted(bond_key[sort], path_key), len(sort) - 1)
+        hit = bond_key[sort][pos] == path_key if len(sort) else np.zeros(len(path_key), bool)
+        d1, d2 = self._bond_vectors(pa[hit], pk[hit]), self._bond_vectors(pk[hit], pb[hit])
+        nu = np.zeros(len(i))
+        np.add.at(nu, sort[pos[hit]], np.sign(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]))
+        keep = nu != 0
+        i, j, nu = i[keep], j[keep], nu[keep]
+        self.blocks[('soc', n)] = self._pair_blocks(
+            i, j, lambda ta, tb, idx: (1j * lam * nu[idx])[:, None, None]
+            * np.kron(self._same_orbitals(ta, tb), SIGMA[2])[None])
 
     def set_rashba(self, lam: float, n: int = 1) -> None:
         r'''
@@ -335,12 +380,15 @@ class OrbitalSystem(System):
         error_handling.real_number(lam, 'lam')
         error_handling.positive_int(n, 'n')
         i, j, d = self._bonds(n)
-        blocks = []
-        for a, b, vec in zip(i, j, d):
-            u = vec / np.linalg.norm(vec)
-            spin = 1j * lam * (SIGMA[0] * u[1] - SIGMA[1] * u[0])
-            blocks.append((a, b, np.kron(self._same_orbitals(a, b), spin)))
-        self.blocks[('rashba', n)] = blocks
+        u = d / np.linalg.norm(d, axis=1)[:, None]
+        spin = 1j * lam * (SIGMA[0][None] * u[:, 1, None, None] - SIGMA[1][None] * u[:, 0, None, None])
+
+        def rashba(tag_i: str, tag_j: str, idx: NDArray) -> NDArray:
+            same = self._same_orbitals(tag_i, tag_j)
+            p, q = same.shape
+            return np.einsum('pq,mst->mpsqt', same, spin[idx]).reshape(len(idx), 2 * p, 2 * q)
+
+        self.blocks[('rashba', n)] = self._pair_blocks(i, j, rashba)
 
     def set_hopping_block(self, dict_block: dict[tuple[int, int], NDArray]) -> None:
         r'''
@@ -383,32 +431,54 @@ class OrbitalSystem(System):
             System.set_peierls_phase(self, phase)
         x, y = self.lat.coor['x'], self.lat.coor['y']
         for key, blocks in self.blocks.items():
+            if not blocks:
+                continue
+            a = np.array([blk[0] for blk in blocks], int)
+            b = np.array([blk[1] for blk in blocks], int)
             # the end of the short bond (outside the sample if it wraps around)
-            d = self._bond_vectors(np.array([a for a, _, _ in blocks], int),
-                                          np.array([b for _, b, _ in blocks], int))
-            self.blocks[key] = [(a, b, mat * np.exp(1j * phase(x[a], y[a], x[a] + dx, y[a] + dy)))
-                                          for (a, b, mat), (dx, dy) in zip(blocks, d[:, :2])]
+            d = self._bond_vectors(a, b)
+            factor = np.exp(1j * np.asarray(phase(x[a], y[a], x[a] + d[:, 0], y[a] + d[:, 1])))
+            self.blocks[key] = [(p, q, mat * f) for (p, q, mat), f in zip(blocks, factor.tolist())]
 
     # ------------------------------------------------------------------
     # Hamiltonian and eigenstates
     # ------------------------------------------------------------------
 
+    def _triplets(self, blocks: list) -> list[tuple[NDArray, NDArray, NDArray]]:
+        '''
+        Private method. (rows, columns, values) of bond blocks, one triplet
+        per block shape.
+        '''
+        by_shape: dict = {}
+        for blk in blocks:
+            by_shape.setdefault(blk[2].shape, []).append(blk)
+        out = []
+        for (p, q), group in by_shape.items():
+            m = len(group)
+            a = np.fromiter((g[0] for g in group), int, m)
+            b = np.fromiter((g[1] for g in group), int, m)
+            rr = self.offset[a][:, None, None] + np.arange(p)[None, :, None]
+            cc = self.offset[b][:, None, None] + np.arange(q)[None, None, :]
+            out.append((np.broadcast_to(rr, (m, p, q)).ravel(), np.broadcast_to(cc, (m, p, q)).ravel(),
+                            np.array([g[2] for g in group], dtype='c16').ravel()))
+        return out
+
+    @staticmethod
+    def _csr(triplets: list, n: int) -> sparse.csr_matrix:
+        '''
+        Private method. Sparse matrix of (rows, columns, values) triplets,
+        duplicates summed in their order.
+        '''
+        if not triplets:
+            return sparse.csr_matrix((n, n), dtype='c16')
+        rows, cols, vals = (np.concatenate(x) for x in zip(*triplets))
+        return sparse.csr_matrix((vals.astype('c16'), (rows, cols)), shape=(n, n))
+
     def _assemble(self, blocks: list, n: int) -> sparse.csr_matrix:
         '''
         Private method. Sparse matrix of bond blocks, upper part only.
         '''
-        rows, cols, vals = [], [], []
-        for a, b, mat in blocks:
-            r = self.offset[a] + np.arange(mat.shape[0])
-            c = self.offset[b] + np.arange(mat.shape[1])
-            rr, cc = np.meshgrid(r, c, indexing='ij')
-            rows.append(rr.ravel())
-            cols.append(cc.ravel())
-            vals.append(mat.ravel())
-        if not rows:
-            return sparse.csr_matrix((n, n), dtype='c16')
-        return sparse.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
-                                          shape=(n, n))
+        return self._csr(self._triplets(blocks), n)
 
     def get_ham(self, **params) -> None:
         '''
@@ -424,42 +494,46 @@ class OrbitalSystem(System):
         error_handling.orbital_terms(self.hop, self.blocks)
         self._index()
         n = self.n_rows
-        ham = sparse.csr_matrix((n, n), dtype='c16')
+        # one triangle (scalar hoppings and bond blocks) plus its conjugate
+        # transpose: exactly Hermitian
+        upper = self._triplets([blk for blocks in self.blocks.values() for blk in blocks])
+        full = []
         if self.hop.size:
             error_handling.hop_sites(self.hop, self.lat.sites)
-            rows, cols, vals = [], [], []
             names = sorted({o for orbs in self.orbitals.values() for o in orbs})
             index = {o: np.full(self.lat.sites, -1) for o in names}
-            for site in range(self.lat.sites):
-                for k, o in enumerate(self._site_orbs(site)):
-                    index[o][site] = self.offset[site] + k * self.ns
+            for tag, orbs in self.orbitals.items():
+                sel = self.lat.coor['tag'] == tag
+                for k, o in enumerate(orbs):
+                    index[o][sel] = self.offset[sel] + k * self.ns
             hi, hj = self.hop['i'].astype(int), self.hop['j'].astype(int)
             t = self._hop_t(params)
+            scalar = []
             for o in names:
                 keep = (index[o][hi] >= 0) & (index[o][hj] >= 0)
                 for s in range(self.ns):
-                    rows.append(index[o][hi[keep]] + s)
-                    cols.append(index[o][hj[keep]] + s)
-                    vals.append(t[keep])
-            scalar = sparse.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
-                                                shape=(n, n))
+                    scalar.append((index[o][hi[keep]] + s, index[o][hj[keep]] + s, t[keep]))
             if np.all(self.hop['ang'] >= 0) or np.all(self.hop['ang'] < 0):
-                scalar = scalar + scalar.conj().T
-            ham = ham + scalar
-        bonds = self._assemble([blk for blocks in self.blocks.values() for blk in blocks], n)
-        ham = ham + bonds + bonds.conj().T
+                upper = scalar + upper
+            else:
+                full = scalar
+        tri = self._csr(upper, n)
+        ham = tri + tri.conj().T
+        if full:
+            ham = ham + self._csr(full, n)
         diag = np.zeros(n, 'c16')
         if self.onsite.size == self.lat.sites:
             diag += self.onsite[self.orb_site]
         for tag, energies in self.onsite_orb.items():
-            for site in np.flatnonzero(self.lat.coor['tag'] == tag).tolist():
-                for o, e in energies.items():
-                    k = self._site_orbs(site).index(o)
-                    diag[self.offset[site] + k * self.ns: self.offset[site] + (k + 1) * self.ns] += e
-        ham = ham + sparse.diags(diag)
+            first = self.offset[self.lat.coor['tag'] == tag]
+            for o, e in energies.items():
+                k = self.orbitals[tag].index(o)
+                for s in range(self.ns):
+                    diag[first + k * self.ns + s] += e
+        onsite = [(np.arange(n), np.arange(n), diag)]
         for blocks in self.onsite_blocks.values():
-            ham = ham + self._assemble([(i, i, mat) for i, mat in blocks.items()], n)
-        self.ham = sparse.csr_matrix(ham)
+            onsite += self._triplets([(i, i, mat) for i, mat in blocks.items()])
+        self.ham = sparse.csr_matrix(ham + self._csr(onsite, n))
         self.overlap = None
         overlap = [blk for blocks in self.overlap_blocks.values() for blk in blocks]
         if overlap:

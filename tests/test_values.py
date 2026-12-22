@@ -9,7 +9,7 @@ import unittest
 
 import numpy as np
 
-from tbkit import lattices
+from tbkit import lattices, values
 from tbkit.bdg import bdg_kspace
 from tbkit.graphene import GrapheneLattice, GrapheneSystem
 from tbkit.io import save_model
@@ -161,6 +161,32 @@ class TestSystemValues(unittest.TestCase):
         self.assertAlmostEqual(h[1, 2], -2.)  # (1, 0)-(2, 0): outside, in the square
         self.assertAlmostEqual(h[4, 5], -1.)  # (4, 0)-(5, 0): outside both
 
+    def test_value_rows(self):
+        # the rows of each value function are those of np.isin, through every
+        # search path and the cache (the search is skipped on sweeps)
+        sys = System(square(6, 6))
+
+        def check():
+            keys = sys._bond_keys(slice(None))
+            rows = sys._value_rows()
+            for r, (k, _) in zip(rows, sys._hop_values):
+                np.testing.assert_array_equal(np.arange(len(keys))[r], np.flatnonzero(np.isin(keys, k)))
+            return rows
+        sys.set_hopping([{'n': 1, 't': -1.}, {'n': 2, 't': lambda si, sj, t2: t2}])
+        self.assertIsInstance(check()[0], slice)  # the n = 2 bonds: one block of hop
+        sys.change_hopping_square([{'n': 1, 't': lambda si, sj, t: t}], xlims=[0., 2.], ylims=[0., 2.])
+        rows = check()
+        self.assertNotIsInstance(rows[1], slice)  # the square: scattered rows
+        self.assertIs(sys._value_rows(), rows)  # cached
+        sys.get_ham(t=-2., t2=0.1)
+        h = dense(sys)
+        sys.hop[:] = sys.hop[::-1]  # same array, bonds reordered: searched again
+        self.assertIsNot(check(), rows)
+        sys.get_ham(t=-2., t2=0.1)
+        np.testing.assert_allclose(dense(sys), h)
+        sys.hop = np.concatenate([sys.hop, sys.hop[:3]])  # repeated bonds: np.isin itself
+        check()
+
     def test_orbital_system(self):
         lat = square()
         ref = OrbitalSystem(lat, spin=True)
@@ -237,6 +263,13 @@ class TestKSpaceValues(unittest.TestCase):
         # each bond joins an 'a' site (index 0) and a 'b' site (index 1)
         np.testing.assert_array_equal(si['tag'] != sj['tag'], True)
         np.testing.assert_array_equal(si['index'], (si['tag'] == 'b').astype(int))
+
+    def test_sites_tag_width(self):
+        # the tag field is as wide as the longest tag, never truncating one
+        rec = values.sites(np.zeros((2, 2)), np.array(['a', 'Mo'], dtype='U8'), np.arange(2))
+        self.assertEqual(rec.dtype['tag'], np.dtype('U2'))
+        np.testing.assert_array_equal(rec['tag'], ['a', 'Mo'])
+        self.assertEqual(values.sites(np.zeros((0, 3)), np.array([], dtype='U8'), np.arange(0)).dtype['tag'], np.dtype('U1'))
 
     def test_reversed_bond(self):
         # a hopping given along a negative angle is the conjugate of the stored one

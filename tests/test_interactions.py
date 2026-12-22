@@ -92,6 +92,7 @@ class TestNonCollinear(unittest.TestCase):
             h[2 * i + 2:2 * i + 4, 2 * i:2 * i + 2] = block.conj().T
         res = hubbard_mean_field_noncollinear(h, 2., 5.5, temperature=0.05, spinful=True, seed=1)
         self.assertAlmostEqual(res.density.sum(), 5.5, places=6)
+        self.assertLess(res.iterations, 200)  # the T > 0 Newton steps converge
         self.assertEqual(res.states.shape, (2 * n, 2 * n))
         self.assertEqual(res.total_spin.shape, (3,))
         np.testing.assert_allclose(res.rho, res.rho.conj().transpose(0, 2, 1), atol=1e-12)
@@ -164,6 +165,12 @@ class TestGapEquation(unittest.TestCase):
         self.assertAlmostEqual(d0 / tc_fit, 1.764, delta=0.02 * 1.764)
         above = s_wave_gap(h, V, mu, temperature=1.2 * tc, delta0=d0, tol=1e-6)
         self.assertLess(above.mean_gap, 1e-4)
+        # Newton's method: a few steps even close to T_c (the plain iteration
+        # took hundreds), and the same gap from below as from above
+        near = s_wave_gap(h, V, mu, temperature=0.95 * tc, delta0=d0)
+        self.assertLess(near.iterations, 10)
+        below = s_wave_gap(h, V, mu, temperature=0.95 * tc, delta0=0.5 * near.mean_gap)
+        self.assertLess(abs(below.mean_gap - near.mean_gap), 1e-7)
 
     def test_inhomogeneous(self):
         # attraction on half of a chain only: the gap leaks into the normal

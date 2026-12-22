@@ -3,7 +3,9 @@ Kernel polynomial method: exact identities against diagonalization, and
 stochastic traces; the Kubo-Bastin Hall conductivity on a torus; Chebyshev
 time evolution, the spectral function A(k, E) and the optical conductivity.
 """
+import os
 import unittest
+from unittest import mock
 
 import numpy as np
 import scipy.linalg as LA
@@ -58,6 +60,45 @@ class TestKernels(unittest.TestCase):
         en = LA.eigvalsh(sys.ham.toarray())
         self.assertLessEqual(lo, en.min())
         self.assertGreaterEqual(hi, en.max())
+
+
+class TestThreads(unittest.TestCase):
+    '''Row blocks shared among threads: results independent of the threads.'''
+
+    def tearDown(self):
+        kpm.set_workers(min(4, os.cpu_count() or 1))
+
+    def run_all(self, sys, ham_c, vx, vy):
+        return [kpm.dos(sys.ham, 64, 3, seed=1)[1], kpm.ldos(sys.ham, 5, 64)[1],
+                kpm.dos(ham_c, 64, 3, seed=1)[1],
+                kpm.hall_conductivity(ham_c, vx, vy, n_moments=32, n_random=2, seed=1)[1],
+                kpm.time_evolution(sys.ham, np.eye(sys.ham.shape[0])[0], [1., 2.])[1]]
+
+    def test_workers_and_blocks(self):
+        sys = disordered_square()
+        hal = haldane(M=0.3)
+        ham_c = hal.finite_ham(4, periodic=True, sparse=True)
+        vx, vy = hal.finite_velocity(4, periodic=True, sparse=True)
+        ref = self.run_all(sys, ham_c, vx, vy)  # a single row block
+        with mock.patch.object(kpm, '_BLOCK_WORK', 64), mock.patch.object(kpm, '_BLOCK_NNZ', 16):
+            kpm.set_workers(1)
+            serial = self.run_all(sys, ham_c, vx, vy)
+            kpm.set_workers(3)
+            threaded = self.run_all(sys, ham_c, vx, vy)
+        for got, one, whole in zip(threaded, serial, ref):
+            self.assertTrue(np.array_equal(got, one))  # same blocks, same sums, any number of threads
+            self.assertTrue(np.allclose(got, whole, rtol=1e-10, atol=1e-12))  # other blocks: rounding only
+
+    def test_single_moment(self):
+        sys = disordered_square(3)
+        op = kpm._Operator(sys.ham)
+        vec = np.ones((9, 1))
+        self.assertEqual(len(list(kpm._chebyshev(op, vec, 1))), 1)
+        self.assertTrue(np.array_equal(kpm._chebyshev_sum(op, vec, np.array([2.])), 2 * vec))
+
+    def test_checks(self):
+        self.assertRaises(ValueError, kpm.set_workers, 0)
+        self.assertRaises(TypeError, kpm.set_workers, 2.)
 
 
 class TestDOS(unittest.TestCase):

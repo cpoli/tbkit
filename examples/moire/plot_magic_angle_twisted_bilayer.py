@@ -21,20 +21,25 @@ insulators and superconductivity in exactly those flat bands.
 the atomistic model (the Slater-Koster :math:`p_z` hoppings of Moon and
 Koshino, :func:`~tbkit.moire.pz_hopping`, within and between the layers).
 
-**Why not 1.05° directly?** The commensurate cell at :math:`\theta = 1.05°`
-(:math:`m = 31`) holds 11908 orbitals: one dense Bloch matrix takes 2.3 GB,
-too much for a gallery script. The physics depends on :math:`\alpha` only,
-so we (i) check :math:`v^*/v` against Bistritzer-MacDonald at larger angles,
-where :math:`\alpha` is small, and (ii) reach the magic value of
+The commensurate cell at :math:`\theta = 1.05°` (:math:`m = 31`) holds
+11908 orbitals: one dense Bloch matrix takes 2.3 GB and its full
+diagonalization about five minutes. Only the bands near charge neutrality
+matter, so :func:`tbkit.moire.sparse_bands` factorizes the sparse
+:math:`H(\mathbf k) - E` once and finds the few eigenvalues nearest
+:math:`E` by shift-invert Lanczos, in a few seconds per k-point. We
+(i) check :math:`v^*/v` against Bistritzer-MacDonald at larger angles,
+where :math:`\alpha` is small, (ii) reach the magic value of
 :math:`\alpha` at :math:`\theta = 6°` (364 orbitals) by scaling the
 interlayer hoppings (*interlayer_scale*), the continuum-scaling argument of
-the Bistritzer-MacDonald model.
+the Bistritzer-MacDonald model, and (iii) compute the flat bands at
+:math:`\theta = 1.05°` itself.
 """
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import brentq
 
-from tbkit.moire import commensurate_angle, magic_angle_parameter, twisted_bilayer
+from tbkit.moire import commensurate_angle, magic_angle_parameter, sparse_bands, twisted_bilayer
+from tbkit.system import _inertia
 
 
 def moire_k(tbl):
@@ -111,7 +116,6 @@ for m in (3, 5, 7):
 # model: the bandwidth of the four central bands drops by more than an
 # order of magnitude.
 
-# sphinx_gallery_thumbnail_number = 2
 fig, axes = plt.subplots(1, 2, figsize=(9, 4.5), sharey=False)
 widths = []
 for ax, s, lim in zip(axes, (1., 4.6), (900, 400)):
@@ -140,3 +144,63 @@ assert widths[0] / widths[1] > 15
 print('bandwidth: {:.0f} meV -> {:.0f} meV'.format(1e3 * widths[0], 1e3 * widths[1]))
 fig.suptitle(r'Twisted bilayer, $\theta = 6.01°$, interlayer hopping $\times 1$ and $\times 4.6$')
 fig.tight_layout()
+
+
+# %%
+# The flat bands at 1.05°
+# --------------------------
+# Back to the unscaled model, now at :math:`\theta = 1.05°` (:math:`m =
+# 31`). :func:`~tbkit.moire.sparse_bands` returns the twelve bands nearest
+# the charge-neutrality energy :math:`E_0` along :math:`K\Gamma MK`. First
+# :math:`E_0` itself: the four bands nearest the :math:`\theta = 6.01°`
+# value at the moiré :math:`K` point form a fourfold Dirac point (one cone
+# per valley). Near :math:`\Gamma` the central and remote bands come within
+# a few meV of each other, so "the four levels nearest :math:`E_0`" is not
+# the four central bands there. Their band index is: Sylvester's law of
+# inertia counts the eigenvalues below the bottom of each k-point's window
+# from one sparse factorization (what :meth:`tbkit.System.get_eig_window`
+# uses), and the central bands are :math:`N/2-2` to :math:`N/2+1`.
+#
+# They (red) span 35 meV, while the uncoupled layers' Dirac cones (dashed,
+# with the decoupled velocity :math:`v` measured above) reach
+# :math:`\pm 160` meV on the same path, and they lie about 40 meV from the
+# remote bands (grey) along :math:`MK`. At :math:`\Gamma` the two touch in this
+# rigid model; lattice relaxation, left out here, opens a gap there.
+
+tbl = twisted_bilayer(31)
+assert tbl.norb == 11908
+k = moire_k(tbl)
+tbl_6deg = twisted_bilayer(5)
+e_6deg = central(tbl_6deg, moire_k(tbl_6deg)[None])[0].mean()
+dirac = sparse_bands(tbl, k, 4, energy=e_6deg)[0]
+assert np.ptp(dirac) < 1e-4
+e0 = dirac.mean()
+nodes = [k, 0 * k, tbl.rec_vec_k[0] / 2, k]
+ks = np.concatenate([np.linspace(nodes[i], nodes[i + 1], 5, endpoint=False) for i in range(3)]
+                    + [nodes[-1:]])
+en = sparse_bands(tbl, ks, 12, energy=e0) - e0
+below = [_inertia(h.tocsc(), e0 + e[0] - 1e-6) for h, e in zip(tbl._bloch_sparse(ks @ tbl.k_basis.T), en)]
+first = tbl.norb // 2 - 2 - np.array(below)        # position of band N/2-2 in each window
+assert first.min() >= 1 and first.max() + 4 < 12
+mid = np.take_along_axis(en, first[:, None] + np.arange(4), axis=1)
+width = mid.max() - mid.min()
+lower = np.take_along_axis(en, first[:, None] - 1, axis=1)[:, 0]    # band N/2-3
+upper = np.take_along_axis(en, first[:, None] + 4, axis=1)[:, 0]    # band N/2+2
+gap_mk = min((mid[:, 0] - lower)[10:].min(), (upper - mid[:, 3])[10:].min())
+cones = v0 * np.linalg.norm(ks - k, axis=1)
+assert 0.03 < width < 0.04 and gap_mk > 0.035 and cones.max() > 4 * width
+print('theta = 1.05 deg: central bandwidth {:.0f} meV, {:.0f} meV from the remote bands '
+      'along MK'.format(1e3 * width, 1e3 * gap_mk))
+
+# sphinx_gallery_thumbnail_number = 3
+fig2, ax = plt.subplots(figsize=(5, 4.5))
+x = np.arange(len(ks))
+ax.plot(x, 1e3 * en, c='0.6', lw=1)
+ax.plot(x, 1e3 * mid, c='C3', lw=2)
+ax.plot(x, 1e3 * cones, 'k--', x, -1e3 * cones, 'k--', lw=1)
+ax.set_xticks([0, 5, 10, 15])
+ax.set_xticklabels([r'$K$', r'$\Gamma$', r'$M$', r'$K$'])
+ax.set_ylim(-80, 80)
+ax.set_ylabel('$E - E_0$ (meV)')
+ax.set_title(r'Twisted bilayer, $\theta = 1.05°$ (11908 orbitals)')
+fig2.tight_layout()

@@ -210,6 +210,29 @@ class TestOccupation(unittest.TestCase):
         mu = occupation.fermi_level(e, 4.3, temperature=0.2)
         self.assertAlmostEqual(occupation.fermi_dirac(e, mu, 0.2).sum(), 4.3)
 
+    def test_fermi_level_paths(self):
+        # equal weights (selection, no sort) and unequal ones (sorted), with a
+        # temperature small enough that only a window of levels is summed
+        rng = np.random.default_rng(0)
+        e = rng.normal(size=(400, 3))
+        for w in (None, np.full(e.shape, 1 / 400), rng.uniform(0.1, 2., e.shape)):
+            ww = np.ones(e.shape) if w is None else w
+            for t in (0.001, 0.3):
+                for n_e in (0.37 * ww.sum(), ww.sum() - 1e-6):
+                    mu = occupation.fermi_level(e, n_e, t, weights=w)
+                    self.assertLess(abs(np.sum(ww * occupation.fermi_dirac(e, mu, t)) - n_e), 1e-9)
+            # zero temperature: midway between the two lowest levels
+            order = np.argsort(e, axis=None)
+            self.assertAlmostEqual(occupation.fermi_level(e, ww.ravel()[order[0]], weights=w),
+                                   e.ravel()[order[:2]].mean())
+        # mu deep in a wide gap (Newton bisects): any mu in the gap holds 2
+        mu = occupation.fermi_level([-5., -5., 5., 5.], 2, 0.01)
+        self.assertLess(abs(mu), 5.)
+        self.assertAlmostEqual(occupation.fermi_dirac([-5., -5., 5., 5.], mu, 0.01).sum(), 2.)
+        # no electrons, every level filled
+        self.assertRaises(ValueError, occupation.fermi_level, [-1., 1.], 0, 0.1)
+        self.assertAlmostEqual(occupation.fermi_level([-1., 1.], 2, 0.1), 1. + 50 * 0.1)
+
     def test_checks(self):
         self.assertRaises(ValueError, occupation.fermi_level, [0., 1.], 3)
         self.assertRaises(ValueError, occupation.fermi_level, [0., 1.], -1)

@@ -2,8 +2,10 @@
 Analysis and plotting: tetrahedron density of states, constant-energy
 contours, fat bands and spin textures, high-symmetry paths, plot helpers.
 """
+import os
 import unittest
 from math import factorial
+from unittest import mock
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -116,6 +118,33 @@ class TestTetrahedronDos(unittest.TestCase):
         # all levels equal, default grid
         e_grid, _ = dos.tetrahedron_dos(np.ones((4, 4, 1)))
         self.assertAlmostEqual(e_grid[-1] - e_grid[0], 0.04)
+
+    def test_pairs_split_in_chunks(self):
+        en = cubic().mesh_bands(10).reshape(10, 10, 10, 1)
+        e_grid = np.linspace(-6.5, 6.5, 101)
+        _, rho = dos.tetrahedron_dos(en, e_grid)
+        with mock.patch.object(dos, 'PAIR_CHUNK', 7):
+            _, rho_chunks = dos.tetrahedron_dos(en, e_grid)
+        self.assertLess(np.abs(rho_chunks - rho).max(), 1e-10 * rho.max())
+
+    def test_slabs_and_workers(self):
+        en = cubic().mesh_bands(10).reshape(10, 10, 10, 1)
+        e_grid = np.linspace(-6.5, 6.5, 101)
+        _, whole = dos.tetrahedron_dos(en, e_grid)  # one slab
+        try:
+            with mock.patch.object(dos, 'SLAB', 100):
+                dos.set_workers(1)
+                _, serial = dos.tetrahedron_dos(en, e_grid)
+                dos.set_workers(3)
+                _, threaded = dos.tetrahedron_dos(en, e_grid)
+        finally:
+            dos.set_workers(min(4, os.cpu_count() or 1))
+        self.assertTrue(np.array_equal(threaded, serial))  # same slabs, same sums, any number of threads
+        self.assertLess(np.abs(serial - whole).max(), 1e-10 * whole.max())
+
+    def test_set_workers_checks(self):
+        self.assertRaises(ValueError, dos.set_workers, 0)
+        self.assertRaises(TypeError, dos.set_workers, 2.)
 
     def test_complex_energies_use_real_part(self):
         en = square().mesh_bands(20).reshape(20, 20, 1)

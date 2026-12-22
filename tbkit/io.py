@@ -427,31 +427,36 @@ def _hr_kspace(
     *tol*. With *spin*, *positions* and *tags* are those of the sites, and
     the orbitals their spin components (site-major, see *KSpace*).
     '''
-    num_wann = ham.shape[1]
     unit_cell = [{'tag': tag, 'r0': tuple(float(c) for c in r)} for tag, r in zip(tags, positions)]
     lat = Lattice(unit_cell=unit_cell, prim_vec=list(prim_vec))
     ks = KSpace(lat, spin=spin)
     # Hermitian: every H(R) has its partner H(-R) = H(R)^dagger
     index = {tuple(r): p for p, r in enumerate(R.tolist())}
     partner = [index.get(tuple(-c for c in r)) for r in R.tolist()]
+    # only the nonzero elements matter (cutoff >= 0): p, i, j in the order of R, then row-major
+    p, i, j = np.unravel_index(np.flatnonzero(ham != 0), ham.shape)  # np.nonzero, but faster
+    t = ham[p, i, j]
     hermitian = None not in partner and bool(
-        np.abs(ham - ham[np.array(partner)].conj().transpose(0, 2, 1)).max() <= tol)
+        np.abs(t - ham[np.array(partner, dtype='i8')[p], j, i].conj()).max(initial=0.) <= tol)
     a = np.array(lat.prim_vec, dtype='f8')
-    hops = []
-    for r, h in zip(R.tolist(), ham):
-        nonzero = [c for c in r if c != 0]
-        R_cart = np.array(r, dtype='f8') @ a
-        for m in range(num_wann):
-            for n in range(num_wann):
-                t = complex(h[m, n])
-                if m == n and not nonzero:
-                    ks.onsite[m] = t.real if hermitian else t
-                elif abs(t) > cutoff and (not hermitian or (nonzero and nonzero[0] > 0)
-                                                    or (not nonzero and m < n)):
-                    # as set_hopping stores them: the element, then its conjugate
-                    hops.append((m, n, R_cart, t))
-                    if hermitian:
-                        hops.append((n, m, -R_cart, t.conjugate()))
+    R = np.asarray(R, dtype='i8').reshape(len(ham), -1)
+    origin = ~R.any(axis=1)
+    for q in np.flatnonzero(origin):  # the onsite energies: diagonal of H(0)
+        diag = ham[q].diagonal()
+        ks.onsite[:] = diag.real if hermitian else diag
+    # first nonzero component of each R (0 for R = 0)
+    first = R[np.arange(len(R)), np.argmax(R != 0, axis=1)] if R.size else np.zeros(len(R), dtype='i8')
+    keep = (np.abs(t) > cutoff) & ~(origin[p] & (i == j))
+    if hermitian:  # one element of each conjugate pair
+        keep &= (first[p] > 0) | (origin[p] & (i < j))
+    p, i, j, t = p[keep], i[keep], j[keep], t[keep]
+    R_cart = R.astype('f8') @ a
+    terms = zip(p.tolist(), i.tolist(), j.tolist(), t.tolist(), t.conj().tolist())
+    if hermitian:  # as set_hopping stores them: the element, then its conjugate
+        neg = -R_cart
+        hops = [hop for q, u, v, s, sc in terms for hop in ((u, v, R_cart[q], s), (v, u, neg[q], sc))]
+    else:
+        hops = [(u, v, R_cart[q], s) for q, u, v, s, _ in terms]
     ks._hop = hops
     ks._nonreciprocal = not hermitian
     return ks

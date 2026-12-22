@@ -228,6 +228,37 @@ class TestOrbitalSystem(unittest.TestCase):
         sys.clear_hopping()
         self.assertRaises(RuntimeError, sys.get_ham)
 
+    def test_batched_paths(self):
+        # bonds from the k-d tree (above bond_tree_min sites) equal the dense ones
+        lat = honeycomb(12, 10)
+        orbs = {'a': ['s', 'px', 'py', 'pz'], 'b': ['s', 'px', 'py', 'pz']}
+        hams = []
+        for tree_min in (0, lat.sites):
+            sys = OrbitalSystem(lat, orbitals=orbs, spin=True)
+            sys.bond_tree_min = tree_min
+            sys.set_slater_koster(1, SP3)
+            sys.set_spin_orbit(0.1)
+            sys.get_ham()
+            hams.append(sys.ham.toarray())
+        self.assertTrue(np.array_equal(*hams))
+        # hoppings of both bond orientations, without blocks: as System
+        sq = lattices.square()
+        sq.get_lattice(3, 3)
+        out = []
+        for cls in (OrbitalSystem, System):
+            sys = cls(sq)
+            sys.set_hopping([{'n': 1, 't': 1.}])
+            sys.set_hopping([{'n': 1, 't': 0.5j}], upper_part=False)
+            sys.get_ham()
+            out.append(sys.ham.toarray())
+        self.assertTrue(np.allclose(*out))
+        # a Peierls phase skips an empty list of blocks
+        sqs = OrbitalSystem(sq, spin=True)
+        sqs.set_hopping([{'n': 1, 't': 1.}])
+        sqs.set_spin_orbit(0.1)
+        sqs.set_peierls_phase(lambda x1, y1, x2, y2: 0.1 * (x1 + x2) * (y2 - y1))
+        self.assertEqual(len(sqs.blocks[('soc', 2)]), 0)
+
     def test_system_features(self):
         # onsite by orbital, disorder, charge, plots, marker, sparse solver
         lat = honeycomb(3, 3)

@@ -10,7 +10,7 @@ import scipy.linalg as LA
 import tbkit.lattices as lattices
 from tbkit.higher_order import (bbh_model, wannier_bands, wannier_sector_polarization,
                                                     quadrupole_moment, flake_positions, corner_charges,
-                                                    CornerCharges)
+                                                    CornerCharges, _unitary)
 from tbkit.kspace import KSpace, PAULI
 from tbkit.lattice import Lattice
 
@@ -108,6 +108,19 @@ class TestNestedWilsonLoop(unittest.TestCase):
         nu_y, w_y = wannier_bands(m, [0, 1], nk=(12, 10), direction=1)
         self.assertEqual(nu_y.shape, (12, 10, 2))
         np.testing.assert_allclose(nu_y, np.broadcast_to(nu_y[:, :1], nu_y.shape), atol=1e-10)
+        # an integer nk is the same mesh along both directions
+        np.testing.assert_allclose(wannier_bands(m, [0, 1], nk=8)[0], wannier_bands(m, [0, 1], nk=(8, 8))[0])
+
+    def test_unitary(self):
+        # polar factor of each link: Newton-Schulz when it converges, SVD
+        # (u @ vh) for the links it cannot reach (here a singular one)
+        rng = np.random.default_rng(0)
+        mats = rng.normal(size=(3, 2, 2)) + 1j * rng.normal(size=(3, 2, 2))
+        # links are overlaps of orthonormal frames: singular values in [0, 1]
+        mats /= np.linalg.norm(mats, ord=2, axis=(-2, -1))[:, None, None]
+        mats[1] = [[1., 0.], [0., 0.]]
+        u, _, vh = np.linalg.svd(mats)
+        np.testing.assert_allclose(_unitary(mats), u @ vh, atol=1e-10)
 
     def test_errors(self):
         m = bbh_model()
@@ -185,6 +198,12 @@ class TestCornerCharges(unittest.TestCase):
         np.testing.assert_allclose(np.abs(warm.charges), 0.5, atol=0.01)
         empty = corner_charges(bbh_model(0.5, 1.), 4, n_electrons=0)
         np.testing.assert_allclose(empty.density, 0.)
+        # complex Hamiltonian: the density of the lowest states
+        helical = helical_model()
+        res = corner_charges(helical, 4)
+        en, vec = LA.eigh(helical.finite_ham((4, 4)))
+        np.testing.assert_allclose(res.energies, en, atol=1e-10)
+        np.testing.assert_allclose(res.density, np.sum(np.abs(vec[:, :32]) ** 2, axis=1), atol=1e-10)
 
     def test_flake_positions(self):
         # n1 runs fastest, then n2

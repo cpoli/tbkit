@@ -123,13 +123,13 @@ def _check_model(ks: KSpace, bands) -> list[int]:
 def _occupied_mesh(ks: KSpace, bands: list[int], nk: tuple[int, int]) -> NDArray[np.complex128]:
     '''
     Private function. Eigenvectors of *bands* on the uniform mesh, shape
-    (n1, n2, norb, len(bands)), from one vectorized Bloch sum.
+    (n1, n2, norb, len(bands)), from *KSpace._subspaces* (one vectorized
+    Bloch sum, diagonalized over *set_workers* threads).
     '''
     n1, n2 = nk
     fracs = np.stack(np.meshgrid(np.arange(n1) / n1, np.arange(n2) / n2, indexing='ij'), axis=-1)
-    k_cart = (fracs.reshape(-1, 2) @ ks.rec_vec_k) @ ks.k_basis.T
-    _, vec = np.linalg.eigh(ks._bloch_ham(k_cart))
-    return vec[:, :, bands].reshape(n1, n2, ks.norb, len(bands))
+    vec = ks._subspaces(fracs.reshape(-1, 2) @ ks.rec_vec_k, bands)
+    return vec.reshape(n1, n2, ks.norb, len(bands))
 
 
 def _link_phase(ks: KSpace, direction: int, n: int, positions: bool) -> NDArray[np.complex128]:
@@ -143,30 +143,120 @@ def _link_phase(ks: KSpace, direction: int, n: int, positions: bool) -> NDArray[
     return np.exp(-1j * ks.orbital_positions() @ dk)
 
 
+def _dagger(mat: NDArray[np.complex128]) -> NDArray[np.complex128]:
+    '''
+    Private function. Conjugate transpose of each matrix (last two axes).
+    '''
+    return mat.conj().swapaxes(-1, -2)
+
+
+def _links(vec: NDArray[np.complex128], phase: NDArray[np.complex128]) -> NDArray[np.complex128]:
+    '''
+    Private function. Overlaps F_i = <u_i|e^{-i dk tau}|u_{i+1}> along the
+    first axis of *vec* (shape (n, m, norb, nb)), the last one closing the
+    loop. Shape (n, m, nb, nb).
+    '''
+    return _dagger(vec) @ (phase[:, None] * np.roll(vec, -1, axis=0))
+
+
+# Newton-Schulz polar iteration (see _unitary): steps at most, and the
+# distance |X^dag X - 1| below which one last step makes X unitary to
+# rounding (each step takes 1 - s to 3/2 (1 - s)^2)
+_POLAR_STEPS = 16
+_POLAR_CLOSE = 1e-8
+
+
 def _unitary(mat: NDArray[np.complex128]) -> NDArray[np.complex128]:
     '''
-    Private function. Unitary part u vh of each matrix (last two axes).
+    Private function. Unitary part u vh of each matrix (last two axes), the
+    polar factor of M = u s vh. Newton-Schulz iteration X <- X (3 - X^dag X) / 2,
+    which keeps u and vh and takes every singular value in (0, sqrt 3) to 1:
+    only matrix products over the whole stack (the links of a Wilson loop
+    have their singular values in (0, 1], close to 1 on a fine mesh, so a few
+    steps), instead of one SVD per matrix. SVD for the matrices it leaves
+    far from unitary (nearly singular links).
     '''
-    u, _, vh = np.linalg.svd(mat)
-    return u @ vh
+    eye = np.eye(mat.shape[-1])
+    x = mat
+    for _ in range(_POLAR_STEPS):
+        gram = _dagger(x) @ x
+        far = ~(np.abs(gram - eye).max(axis=(-2, -1)) < _POLAR_CLOSE)  # NaN is far
+        x = x @ (1.5 * eye - 0.5 * gram)
+        if not far.any():
+            return x
+    u, _, vh = np.linalg.svd(mat[far])
+    x[far] = u @ vh
+    return x
 
 
-def _wilson_all(vec: NDArray[np.complex128], phase: NDArray[np.complex128]) -> NDArray[np.complex128]:
+def _wilson_lines(vec: NDArray[np.complex128], phase: NDArray[np.complex128]
+                         ) -> tuple[NDArray[np.complex128], NDArray[np.complex128]]:
     r'''
     Private function. Wilson loops along the first axis of *vec* (shape
-    (n, m, norb, nb)) from every base point: W[i, j] = F_i F_{i+1} ... F_{i-1},
-    F_i = <u_i|e^{-i dk tau}|u_{i+1}> (unitarized). Shape (n, m, nb, nb).
+    (n, m, norb, nb)), F_i = <u_i|e^{-i dk tau}|u_{i+1}> unitarized. Returns
+    the loop from the first base point, W_0 = F_0 F_1 ... F_{n-1} (shape
+    (m, nb, nb)), and the products P_i = F_0 ... F_{i-1} (P_0 = 1, shape
+    (n, m, nb, nb)): the loop from base point i is W_i = P_i^dag W_0 P_i, so
+    one diagonalization per line gives them all (eigenvectors P_i^dag v).
     '''
-    n = vec.shape[0]
-    nxt = np.roll(vec, -1, axis=0)
-    links = _unitary(vec.conj().transpose(0, 1, 3, 2) @ (phase[:, None] * nxt))
-    out = np.zeros(links.shape, 'c16')
+    links = _unitary(_links(vec, phase))
+    n, m, nb = links.shape[:3]
+    prod = np.empty((n + 1, m, nb, nb), 'c16')
+    prod[0] = np.eye(nb)
     for i in range(n):
-        w = np.broadcast_to(np.eye(links.shape[-1], dtype='c16'), links.shape[1:]).copy()
-        for m in range(n):
-            w = w @ links[(i + m) % n]
-        out[i] = w
-    return out
+        prod[i + 1] = prod[i] @ links[i]
+    return prod[n], prod[:n]
+
+
+def _wannier(
+    ks: KSpace, vec: NDArray[np.complex128], direction: int, positions: bool,
+) -> tuple[NDArray[np.float64], NDArray[np.complex128]]:
+    '''
+    Private function. *wannier_bands* from the eigenvectors *vec* of
+    *_occupied_mesh*.
+    '''
+    phase = _link_phase(ks, direction, vec.shape[direction], positions)
+    if direction == 1:
+        vec = vec.transpose(1, 0, 2, 3)
+    wil, prod = _wilson_lines(vec, phase)
+    val, eig = np.linalg.eig(wil)
+    nu = -np.angle(val) / (2 * PI)
+    nu = np.where(nu <= -0.5, nu + 1., nu)
+    order = np.argsort(nu, axis=-1, kind='stable')
+    nu = np.take_along_axis(nu, order, axis=-1)
+    eig = np.take_along_axis(eig, order[..., None, :], axis=-1)
+    # W is unitary: orthonormalize the eigenvectors (degenerate ones included)
+    eig = np.linalg.qr(eig)[0]
+    # the same Wannier bands at every base point, eigenvectors P_i^dag v
+    nu = np.broadcast_to(nu, (vec.shape[0],) + nu.shape).copy()
+    w = vec @ (_dagger(prod) @ eig)
+    if direction == 1:
+        nu, w = nu.transpose(1, 0, 2), w.transpose(1, 0, 2, 3)
+    return nu, w
+
+
+def _sector_polarization(
+    ks: KSpace, vec: NDArray[np.complex128], sector: list[int], direction: int, positions: bool,
+) -> float:
+    '''
+    Private function. *wannier_sector_polarization* from the eigenvectors
+    *vec* of *_occupied_mesh*.
+    '''
+    nu, w = _wannier(ks, vec, direction, positions)
+    error_handling.wannier_gap(nu, sector)
+    other = 1 - direction
+    w = w[..., sector]
+    phase = _link_phase(ks, other, w.shape[other], positions)
+    if other == 1:
+        w = w.transpose(1, 0, 2, 3)
+    # w: (n_other, n_d, norb, ns), links along the first axis. det of the
+    # product of the unitarized links = product of the phases of det F
+    # (det F = det U det |F|), so the angles add up without any SVD
+    angle = np.angle(np.linalg.det(_links(w, phase))).sum(axis=0)
+    # back to (-pi, pi]; the phases are continuous in k_d: unwrap them
+    # before averaging
+    p = -np.unwrap(np.angle(np.exp(1j * angle))) / (2 * PI)
+    return _mod1(float(np.mean(p)))
 
 
 def wannier_bands(
@@ -211,23 +301,7 @@ def wannier_bands(
     error_handling.boolean(positions, 'positions')
     if isinstance(nk, int):
         nk = (nk, nk)
-    vec = _occupied_mesh(ks, bands, nk)
-    phase = _link_phase(ks, direction, nk[direction], positions)
-    if direction == 1:
-        vec = vec.transpose(1, 0, 2, 3)
-    wil = _wilson_all(vec, phase)
-    val, eig = np.linalg.eig(wil)
-    nu = -np.angle(val) / (2 * PI)
-    nu = np.where(nu <= -0.5, nu + 1., nu)
-    order = np.argsort(nu, axis=-1, kind='stable')
-    nu = np.take_along_axis(nu, order, axis=-1)
-    eig = np.take_along_axis(eig, order[..., None, :], axis=-1)
-    # W is unitary: orthonormalize the eigenvectors (degenerate ones included)
-    eig = np.linalg.qr(eig)[0]
-    w = vec @ eig
-    if direction == 1:
-        nu, w = nu.transpose(1, 0, 2), w.transpose(1, 0, 2, 3)
-    return nu, w
+    return _wannier(ks, _occupied_mesh(ks, bands, nk), direction, positions)
 
 
 def wannier_sector_polarization(
@@ -278,23 +352,12 @@ def wannier_sector_polarization(
     if isinstance(sector, int):
         sector = [sector]
     error_handling.band_indices(sector, len(bands))
-    nu, w = wannier_bands(ks, bands, nk, direction, positions)
-    error_handling.wannier_gap(nu, sector)
-    other = 1 - direction
-    w = w[..., sector]
-    n_other = w.shape[other]
-    phase = _link_phase(ks, other, n_other, positions)
-    if other == 0:
-        w = w.transpose(1, 0, 2, 3)
-    # w: (n_d, n_other, norb, ns); links along the second axis
-    nxt = np.roll(w, -1, axis=1)
-    links = _unitary(w.conj().transpose(0, 1, 3, 2) @ (phase[:, None] * nxt))
-    loop = np.broadcast_to(np.eye(len(sector), dtype='c16'), (w.shape[0], len(sector), len(sector))).copy()
-    for m in range(n_other):
-        loop = loop @ links[:, m]
-    # the phases are continuous in k_d: unwrap them before averaging
-    p = -np.unwrap(np.angle(np.linalg.det(loop))) / (2 * PI)
-    return _mod1(float(np.mean(p)))
+    error_handling.nk(nk, 2)
+    error_handling.direction(direction, 2)
+    error_handling.boolean(positions, 'positions')
+    if isinstance(nk, int):
+        nk = (nk, nk)
+    return _sector_polarization(ks, _occupied_mesh(ks, bands, nk), sector, direction, positions)
 
 
 def _mod1(x: float) -> float:
@@ -337,8 +400,16 @@ def quadrupole_moment(
     -------
     q_xy : Real number in :math:`[0, 1)`
     '''
-    p_y = wannier_sector_polarization(ks, bands, None, nk, 0, positions)
-    p_x = wannier_sector_polarization(ks, bands, None, nk, 1, positions)
+    bands = _check_model(ks, bands)
+    error_handling.nk(nk, 2)
+    error_handling.boolean(positions, 'positions')
+    if isinstance(nk, int):
+        nk = (nk, nk)
+    # one diagonalization of the mesh for both nested Wilson loops
+    vec = _occupied_mesh(ks, bands, nk)
+    sector = list(range(max(1, len(bands) // 2)))
+    p_y = _sector_polarization(ks, vec, sector, 0, positions)
+    p_x = _sector_polarization(ks, vec, sector, 1, positions)
     # each p is taken in (-1/2, 1/2] first, so that 1 - eps counts as 0
     p_y, p_x = (p - 1. if p > 0.5 + 1e-9 else p for p in (p_y, p_x))
     return _mod1(2 * p_y * p_x)
@@ -461,7 +532,14 @@ def corner_charges(
         error_handling.positive_real_zero(background, 'background')
     if temperature == 0:
         error_handling.integer_electrons(n_electrons)
-    en, vec = LA.eigh(ks.finite_ham(n_cells))
+    ham = ks.finite_ham(n_cells)
+    if not np.any(ham.imag):
+        # real symmetric (e.g. BBH, any model with real hoppings): the real
+        # divide-and-conquer solver is several times faster than the
+        # complex Hermitian one on the same matrix
+        en, vec = LA.eigh(np.ascontiguousarray(ham.real), driver='evd', overwrite_a=True, check_finite=False)
+    else:
+        en, vec = LA.eigh(ham, overwrite_a=True, check_finite=False)
     f, _, mu = _occupy(en, en[:0], n_electrons, temperature)
     density = (np.abs(vec) ** 2) @ f
     background = n_electrons / n_states if background is None else background

@@ -890,5 +890,12 @@ class TestWannierChecks(unittest.TestCase):
         self.assertRaises(ValueError, eh.window_states, 1, 0, 2)
         self.assertRaises(ValueError, eh.window_states, 4, 3, 2)
 
+
+class TestMeanFieldChecks(unittest.TestCase):
+    def test_scf_method(self):
+        eh.scf_method('fast')
+        eh.scf_method('linear')
+        self.assertRaises(ValueError, eh.scf_method, 'anderson')
+
 if __name__ == '__main__':
     unittest.main()

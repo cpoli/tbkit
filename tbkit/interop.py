@@ -96,16 +96,6 @@ def _site_positions(ks: KSpace) -> NDArray[np.float64]:
     return np.array([dic['r0'] for dic in ks.lat.unit_cell], dtype='f8').reshape(ks.n_sites, -1)
 
 
-def _forward(u: int, v: int, R: tuple[int, ...]) -> bool:
-    '''
-    Private function. Whether the hopping (u, v, R) is the representative
-    of the pair it forms with its conjugate (v, u, -R): the first nonzero
-    component of R positive, or R = 0 and u < v.
-    '''
-    nonzero = [c for c in R if c != 0]
-    return nonzero[0] > 0 if nonzero else u < v
-
-
 def _site_blocks(ks: KSpace, nb: int) -> tuple[NDArray[np.complex128], dict]:
     r'''
     Private function. The onsite blocks (shape (units, nb, nb)) and one
@@ -116,17 +106,63 @@ def _site_blocks(ks: KSpace, nb: int) -> tuple[NDArray[np.complex128], dict]:
     '''
     units = ks.norb // nb
     onsite = np.zeros((units, nb, nb), dtype='c16')
-    blocks: dict = {}
-    zero = (0,) * ks.dim
     full = np.diag(ks.onsite) + ks._onsite_offdiag
-    terms = [(int(i), int(j), zero, full[i, j]) for i, j in zip(*np.nonzero(full))]
-    for i, j, R, t in terms + ks._hop_cells():
-        u, v = i // nb, j // nb
-        if u == v and not any(R):
-            onsite[u, i % nb, j % nb] += t
-        else:
-            blocks.setdefault((u, v, R), np.zeros((nb, nb), dtype='c16'))[i % nb, j % nb] += t
-    return onsite, {key: b for key, b in blocks.items() if _forward(*key)}
+    i0, j0 = np.nonzero(full)
+    hop = ks._hop
+    rec = np.array(ks.rec_vec, dtype='f8')
+    R_cart = np.array([h[2] for h in hop], dtype='f8').reshape(len(hop), rec.shape[1])
+    i = np.concatenate([i0, np.array([h[0] for h in hop], dtype='i8')]).astype('i8')
+    j = np.concatenate([j0, np.array([h[1] for h in hop], dtype='i8')]).astype('i8')
+    R = np.concatenate([np.zeros((len(i0), ks.dim), dtype='i8'),
+                        np.rint(R_cart @ rec.T / (2 * np.pi)).astype('i8')])
+    t = np.concatenate([full[i0, j0], np.array([h[3] for h in hop], dtype='c16')])
+    u, v, a, b = i // nb, j // nb, i % nb, j % nb
+    on = (u == v) & ~R.any(axis=1)
+    np.add.at(onsite, (u[on], a[on], b[on]), t[on])
+    keys = np.column_stack([u, v, R])[~on]
+    if not len(keys):
+        return onsite, {}
+    distinct, first, which = np.unique(keys, axis=0, return_index=True, return_inverse=True)
+    order = np.argsort(first, kind='stable')  # in order of first appearance
+    rank = np.empty_like(order)
+    rank[order] = np.arange(len(order))
+    blocks = np.zeros((len(distinct), nb, nb), dtype='c16')
+    np.add.at(blocks, (rank[which.ravel()], a[~on], b[~on]), t[~on])
+    distinct = distinct[order]
+    Rd = distinct[:, 2:]
+    lead = Rd[np.arange(len(Rd)), np.argmax(Rd != 0, axis=1)]
+    forward = np.where(Rd.any(axis=1), lead > 0, distinct[:, 0] < distinct[:, 1])
+    return onsite, {(k[0], k[1], tuple(k[2:])): blk
+                    for k, blk in zip(distinct[forward].tolist(), blocks[forward])}
+
+
+def _hr_matrices(R: NDArray[np.int_], rows: NDArray[np.int_], cols: NDArray[np.int_],
+                 values: NDArray[np.complex128], n: int) -> tuple[NDArray[np.int_], NDArray[np.complex128]]:
+    r'''
+    Private function. The matrices :math:`H(\mathbf{R})` (shape (nR, n, n))
+    at the sorted distinct lattice vectors of the entries (*R*, shape
+    (entries, dim); *rows*, *cols*, *values*, shape (entries,)), summed in
+    the order given, for *io._hr_kspace*.
+    '''
+    R_arr, which = np.unique(R, axis=0, return_inverse=True)
+    ham = np.zeros((len(R_arr), n, n), dtype='c16')
+    np.add.at(ham, (which.ravel(), rows, cols), values)
+    return R_arr, ham
+
+
+def _with_conjugates(R: NDArray[np.int_], rows: NDArray[np.int_], cols: NDArray[np.int_],
+                     values: NDArray[np.complex128]) -> tuple[NDArray, ...]:
+    r'''
+    Private function. Entries of hopping blocks (shape (blocks, entries
+    per block), *R* (blocks, dim)), each block followed by its conjugate
+    :math:`\langle j,\mathbf{0}|H|i,-\mathbf{R}\rangle`, flattened for *_hr_matrices*.
+    '''
+    size = rows.shape[1]
+
+    def pair(a, b):
+        return np.stack([a, b], axis=1).reshape(-1, *a.shape[2:])
+    R = pair(np.repeat(R[:, None], size, axis=1), np.repeat(-R[:, None], size, axis=1))
+    return R, pair(rows, cols).ravel(), pair(cols, rows).ravel(), pair(values, values.conj()).ravel()
 
 
 def _full_basis(ks: KSpace) -> NDArray[np.float64]:
@@ -301,23 +337,26 @@ def from_pythtb(model: Any, tags: list[str] | None = None) -> KSpace:
     lat_vecs = np.pad(lat_vecs, ((0, 0), (0, pad)))
     positions = np.pad(positions.reshape(n_sites, -1), ((0, 0), (0, pad)))
     nb = 2 if spin else 1
-    blocks: dict = {}
+    eye = np.eye(nb)
 
-    def add(R, i, j, value):
-        block = np.asarray(value, dtype='c16')
-        block = block * np.eye(nb) if block.ndim == 0 else block.reshape(nb, nb)
-        mat = blocks.setdefault(R, np.zeros((nb * n_sites, nb * n_sites), dtype='c16'))
-        mat[nb * i:nb * (i + 1), nb * j:nb * (j + 1)] += block
-        return block
+    def spin_blocks(values):  # a number is that times the identity
+        values = [np.asarray(v, dtype='c16') for v in values]
+        return np.array([v * eye if v.ndim == 0 else v.reshape(nb, nb) for v in values]).reshape(-1, nb * nb)
 
-    for s, e in enumerate(onsite):
-        add((0,) * len(per), s, s, e)
-    for amp, i, j, R in hops:
-        R = tuple(int(round(float(np.ravel(R)[p]))) for p in per)
-        block = add(R, i, j, amp)
-        add(tuple(-c for c in R), j, i, block.conj().T)
-    R_arr = np.array(sorted(blocks), dtype='i8').reshape(len(blocks), len(per))
-    ham = np.array([blocks[tuple(r)] for r in R_arr.tolist()])
+    def entries(i, j):  # rows and columns of the blocks (i, j), shape (blocks, nb * nb)
+        a, b = np.divmod(np.arange(nb * nb), nb)
+        return nb * np.asarray(i, dtype='i8')[:, None] + a, nb * np.asarray(j, dtype='i8')[:, None] + b
+
+    sites = np.arange(len(onsite))
+    rows, cols = entries(sites, sites)
+    R_on = np.zeros((len(onsite) * nb * nb, len(per)), dtype='i8')
+    R_hop = np.rint(np.array([np.ravel(h[3])[per] for h in hops], dtype='f8').reshape(len(hops), len(per)))
+    hop_rows, hop_cols = entries([h[1] for h in hops], [h[2] for h in hops])
+    R_hop, hop_rows, hop_cols, hop_values = _with_conjugates(
+        R_hop.astype('i8'), hop_rows, hop_cols, spin_blocks([h[0] for h in hops]))
+    R_arr, ham = _hr_matrices(np.concatenate([R_on, R_hop]), np.concatenate([rows.ravel(), hop_rows]),
+                              np.concatenate([cols.ravel(), hop_cols]),
+                              np.concatenate([spin_blocks(onsite).ravel(), hop_values]), nb * n_sites)
     prim_vec = [tuple(float(c) for c in lat_vecs[p]) for p in per]
     return _hr_kspace(prim_vec, positions, tags, R_arr, ham, 0., 1e-10, spin)
 
@@ -495,13 +534,21 @@ def to_qsymm(ks: KSpace) -> Any:
     sympy = _import('sympy')
     tau = ks.orbital_positions()
     full = np.diag(ks.onsite) + ks._onsite_offdiag
-    terms = [(int(i), int(j), np.zeros(ks.space_dim), full[i, j]) for i, j in zip(*np.nonzero(full))]
-    groups: dict = {}
-    for i, j, R, t in terms + ks._hop:
-        d = (R + tau[j] - tau[i]) @ ks.k_basis
-        key = tuple(np.round(d, 10) + 0.)
-        groups.setdefault(key, (d, np.zeros((ks.norb, ks.norb), dtype='c16')))[1][i, j] += t
-    ham = {qsymm.model.BlochCoeff(d, sympy.Integer(1)): mat for d, mat in groups.values()}
+    i, j = np.nonzero(full)
+    i = np.concatenate([i, [h[0] for h in ks._hop]]).astype('i8')
+    j = np.concatenate([j, [h[1] for h in ks._hop]]).astype('i8')
+    R = np.concatenate([np.zeros((len(i) - len(ks._hop), ks.space_dim)),
+                        np.array([h[2] for h in ks._hop], dtype='f8').reshape(-1, ks.space_dim)])
+    t = np.concatenate([full[np.nonzero(full)], np.array([h[3] for h in ks._hop], dtype='c16')])
+    d = (R + tau[j] - tau[i]) @ ks.k_basis
+    # one matrix per bond vector, in the order of first appearance
+    _, first, which = np.unique(np.round(d, 10) + 0., axis=0, return_index=True, return_inverse=True)
+    order = np.argsort(first)
+    rank = np.empty_like(order)
+    rank[order] = np.arange(len(order))
+    mats = np.zeros((len(first), ks.norb, ks.norb), dtype='c16')
+    np.add.at(mats, (rank[which.ravel()], i, j), t)
+    ham = {qsymm.model.BlochCoeff(d[f], sympy.Integer(1)): mat for f, mat in zip(first[order], mats)}
     return qsymm.BlochModel(ham, momenta=['k_x', 'k_y', 'k_z'][:ks.dim])
 
 
@@ -560,23 +607,33 @@ def from_pybinding(obj: Any, spin: bool = False) -> KSpace | tuple[sp.csr_matrix
     vectors = np.pad(vectors, ((0, 0), (0, 3 - vectors.shape[1])))
     space_dim = 3 if ndim == 3 or np.any(vectors[:, 2] != 0) or np.any(pos[:, 2] != 0) else 2
     n = int(offsets[-1])
-    blocks: dict = {}
 
-    def add(R, p, q, e):
-        mat = blocks.setdefault(R, np.zeros((n, n), dtype='c16'))
-        mat[offsets[p]:offsets[p + 1], offsets[q]:offsets[q + 1]] += e
+    def entries(p, q, e):  # rows, columns and values of the blocks e (terms, rows, columns) of the sublattices (p, q)
+        a, b = np.indices(e.shape[1:]).reshape(2, -1)
+        return offsets[p][:, None] + a, offsets[q][:, None] + b, e.reshape(len(e), -1)
 
+    parts: list[tuple] = []
     for p, e in enumerate(energies):
-        add((0,) * ndim, p, p, e)
-    for family in obj.hoppings.values():
-        e = np.atleast_2d(np.asarray(family.energy, dtype='c16'))
-        for term in family.terms:
-            R = tuple(int(c) for c in np.asarray(term.relative_index)[:ndim])
-            p, q = index[term.from_id], index[term.to_id]
-            add(R, p, q, e)
-            add(tuple(-c for c in R), q, p, e.conj().T)
-    R_arr = np.array(sorted(blocks), dtype='i8').reshape(len(blocks), ndim)
-    ham = np.array([blocks[tuple(r)] for r in R_arr.tolist()])
+        rows, cols, values = entries(np.array([p]), np.array([p]), e[None])
+        parts.append((np.zeros((e.size, ndim), dtype='i8'), rows.ravel(), cols.ravel(), values.ravel(),
+                      np.full(e.size, -1)))
+    blocks = [np.atleast_2d(np.asarray(family.energy, dtype='c16')) for family in obj.hoppings.values()]
+    terms = [(f, index[term.from_id], index[term.to_id], *np.asarray(term.relative_index)[:ndim].tolist())
+             for f, family in enumerate(obj.hoppings.values()) for term in family.terms]
+    terms_arr = np.array(terms, dtype='i8').reshape(len(terms), 3 + ndim)
+    shape_of = [e.shape for e in blocks]
+    for shape in dict.fromkeys(shape_of):  # one vectorized pass per block shape, the order restored below
+        families = np.array([f for f, other in enumerate(shape_of) if other == shape], dtype='i8')
+        sel = np.flatnonzero(np.isin(terms_arr[:, 0], families))
+        group = terms_arr[sel]
+        e = np.array([blocks[f] for f in group[:, 0].tolist()]).reshape(len(sel), *shape)
+        size = int(np.prod(shape))
+        parts.append(_with_conjugates(group[:, 3:], *entries(group[:, 1], group[:, 2], e))
+                     + (np.repeat(sel, 2 * size),))
+    seq = np.concatenate([x[4] for x in parts])
+    order = np.argsort(seq, kind='stable')  # the onsite blocks, then the terms in their order
+    R_all, rows, cols, values = [np.concatenate([x[k] for x in parts])[order] for k in range(4)]
+    R_arr, ham = _hr_matrices(R_all, rows, cols, values, n)
     prim_vec = [tuple(float(c) for c in v[:space_dim]) for v in vectors]
     names = [str(name) for name, _ in subs]
     if spin:
@@ -721,12 +778,11 @@ def _fill(builder: Any, sites: list, ham: sp.csr_matrix) -> None:
     Private function. Set the onsite energies and the hoppings (one
     triangle; Kwant adds the conjugates) of the Hermitian *ham* on *sites*.
     '''
-    diag = ham.diagonal()
-    for i, site in enumerate(sites):
-        builder[site] = complex(diag[i])
+    for site, e in zip(sites, ham.diagonal().astype('c16').tolist()):  # Python numbers: faster to iterate
+        builder[site] = e
     upper = sp.triu(ham, 1).tocoo()
-    for i, j, t in zip(upper.row, upper.col, upper.data):
-        builder[sites[i], sites[j]] = complex(t)
+    for i, j, t in zip(upper.row.tolist(), upper.col.tolist(), upper.data.astype('c16').tolist()):
+        builder[sites[i], sites[j]] = t
 
 
 def _modes(kwant: Any, h0: NDArray[np.complex128], v: NDArray[np.complex128],

@@ -40,10 +40,12 @@ Example usage::
 """
 from __future__ import annotations
 
-from typing import Any, Iterator
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Callable
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from scipy.special import expit
 
 import tbkit.error_handling as error_handling
 import tbkit.occupation as occupation
@@ -52,6 +54,9 @@ from tbkit.kspace import KSpace
 
 _AXES = {'x': 0, 'y': 1}
 _DEGENERATE = 1e-9
+# kernel tails dropped by _kernel_sum: below exp(-50) ~ 2e-22 of the peak
+_GAUSS_REACH = 10.
+_THERMAL_REACH = 50.
 
 
 def _mesh(ks: KSpace, nk: int | tuple[int, int], positions: bool) -> NDArray[np.float64]:
@@ -90,17 +95,57 @@ def cell_area(ks: KSpace) -> float:
     return float(np.linalg.norm(np.cross(a1, a2)))
 
 
-def _bands(
-    ks: KSpace, kpts: NDArray[np.float64], positions: bool, second: bool = False,
-) -> Iterator[tuple]:
+def _eigh(ham: NDArray[np.complex128]) -> tuple[NDArray[np.float64], NDArray[np.complex128]]:
     r'''
-    Private function. Over chunks of the k-points *kpts*: the band energies
-    (nk, n), the velocity matrices :math:`v^a_{nm} = \langle n|\partial_aH|m\rangle`
-    in the eigenbasis (2, nk, n, n) and, with *second*, the matrices
+    Private function. *np.linalg.eigh* of a stack of Hermitian matrices
+    (nk, n, n), in closed form for :math:`n = 2`, where the stacked LAPACK
+    call is dominated by its per-matrix overhead. With
+    :math:`H = \bar{E} + h\sigma_z + \mathrm{Re}\,b\,\sigma_x - \mathrm{Im}\,b\,\sigma_y`
+    and :math:`r = \sqrt{h^2 + |b|^2}`, the energies are :math:`\bar{E}\mp r`;
+    the upper eigenvector is :math:`(h + r, b^*)` for :math:`h \geq 0`, else
+    :math:`(b, r - h)` (no cancellation either way), the lower one its
+    orthogonal complement. The eigenvector phases differ from LAPACK's.
+    '''
+    if ham.shape[-1] != 2:
+        return np.linalg.eigh(ham)
+    a, d, b = ham[:, 0, 0].real, ham[:, 1, 1].real, ham[:, 0, 1]
+    h = 0.5 * (a - d)
+    r = np.hypot(h, np.abs(b))
+    en = np.stack([0.5 * (a + d) - r, 0.5 * (a + d) + r], axis=1)
+    upper = h >= 0
+    u1 = np.where(upper, h + r, b)
+    u2 = np.where(upper, b.conj(), r - h)
+    norm = np.sqrt(np.abs(u1) ** 2 + np.abs(u2) ** 2)
+    flat = norm == 0  # H proportional to the identity
+    u1 = np.where(flat, 1., u1 / np.where(flat, 1., norm))
+    u2 = np.where(flat, 0., u2 / np.where(flat, 1., norm))
+    vec = np.empty(ham.shape, dtype='c16')
+    vec[:, 0, 0], vec[:, 1, 0] = -u2.conj(), u1.conj()
+    vec[:, 0, 1], vec[:, 1, 1] = u1, u2
+    return en, vec
+
+
+def _over_bands(
+    ks: KSpace, kpts: NDArray[np.float64], positions: bool, job: Callable[..., Any],
+    second: bool = False,
+) -> list:
+    r'''
+    Private function. Split the k-points *kpts* into chunks and call
+    *job(en, vel)* on each (*job(en, vel, w)* with *second*): the band
+    energies (nk, n), the velocity matrices
+    :math:`v^a_{nm} = \langle n|\partial_aH|m\rangle` in the eigenbasis
+    (2, nk, n, n) and the matrices
     :math:`w^{ab}_{nm} = \langle n|\partial_a\partial_bH|m\rangle` (2, 2, nk, n, n).
+    The chunks run over *ks.workers* threads (see *KSpace.set_workers*): the
+    Bloch sums, the diagonalization and the NumPy work of *job* release the
+    GIL. Returns the results of *job*, in the order of the k-points.
     '''
     directions = [ks.k_basis[:, 0], ks.k_basis[:, 1]]
-    chunk = max(1, 200000 // ks.norb ** 2)
+    n = ks.norb
+    # bounded memory per chunk; threads only for chunks of a few ms of work
+    smallest = max(1, 2 ** 14 // n ** 2)
+    chunk = max(1, min(200000 // n ** 2, max(smallest, -(-len(kpts) // ks.workers))))
+    scaled: list = []
     if second:
         # d^2 H / dk_a dk_b is the first derivative of the Bloch sum of the
         # hoppings t * i(d.u_a): the same _bloch_sum, with rescaled amplitudes.
@@ -111,18 +156,58 @@ def _bands(
             d = d + tau[[h[1] for h in hops]] - tau[[h[0] for h in hops]]
         scaled = [[(h[0], h[1], h[2], h[3] * 1j * (dd @ u)) for h, dd in zip(hops, d)]
                        for u in directions]
-    for c0 in range(0, len(kpts), chunk):
-        kc = kpts[c0:c0 + chunk]
+
+    def run(kc: NDArray[np.float64]) -> Any:
         ham, dham = ks._bloch_derivatives(kc, directions, positions)
-        en, vec = np.linalg.eigh(ham)
+        en, vec = _eigh(ham)
         vh = vec.conj().transpose(0, 2, 1)
-        vel = np.array([vh @ dh @ vec for dh in dham])
+        vel = vh[None] @ dham @ vec[None]
         if not second:
-            yield en, vel
-            continue
+            return job(en, vel)
         k_cart = kc @ ks.k_basis.T
         w = np.array([ks._bloch_sum(h, k_cart, directions, positions)[1] for h in scaled])
-        yield en, vel, vh[None, None] @ w @ vec[None, None]
+        return job(en, vel, vh[None, None] @ w @ vec[None, None])
+    parts = [kpts[c0:c0 + chunk] for c0 in range(0, len(kpts), chunk)]
+    if ks.workers > 1 and len(parts) > 1:
+        with ThreadPoolExecutor(min(ks.workers, len(parts))) as pool:
+            return list(pool.map(run, parts))
+    return [run(part) for part in parts]
+
+
+def _matvec(mat: NDArray[np.float64], vec: NDArray[np.float64]) -> NDArray[np.float64]:
+    r'''
+    Private function. *mat* (m, n) times *vec* (n,) or (n, p), with NumPy's
+    own loop: Accelerate serializes small BLAS products across the threads
+    of *_over_bands*, which this loop does not.
+    '''
+    return np.einsum('ij,j...->i...', mat, vec)
+
+
+def _kernel_sum(
+    x: NDArray[np.float64], centers: NDArray[np.float64], weights: NDArray[np.float64],
+    kernel: Callable[[NDArray[np.float64]], NDArray[np.float64]], reach: float,
+) -> NDArray[np.float64]:
+    r'''
+    Private function. :math:`\sum_i w_i\,K(x - c_i)` at every *x*, for a
+    kernel *K* negligible beyond *reach* (those terms are skipped). The
+    centers are sorted and taken in blocks, each a dense kernel matrix over
+    the *x* within reach times the block of *weights* (shape (m,) or (m, p)).
+    '''
+    order = np.argsort(centers, kind='stable')
+    c, w = centers[order], weights[order]
+    xo = np.argsort(x, kind='stable')
+    xs = x[xo]
+    out = np.zeros((len(x),) + w.shape[1:])
+    block = max(1, 2 ** 16 // len(x))
+    for c0 in range(0, len(c), block):
+        cb = c[c0:c0 + block]
+        lo = np.searchsorted(xs, cb[0] - reach, 'left')
+        hi = np.searchsorted(xs, cb[-1] + reach, 'right')
+        if hi > lo:
+            out[lo:hi] += _matvec(kernel(xs[lo:hi, None] - cb[None, :]), w[c0:c0 + block])
+    result = np.empty_like(out)
+    result[xo] = out
+    return result
 
 
 def _as_output(values: NDArray, like: ArrayLike) -> Any:
@@ -206,8 +291,8 @@ def optical_conductivity(
     error_handling.positive_real(eta, 'eta')
     a, b = error_handling.tensor_component(component, 2)
     w_arr = np.atleast_1d(np.asarray(omega, dtype='f8')).ravel()
-    total = np.zeros(len(w_arr), 'c16')
-    for en, vel in _bands(ks, kpts, positions):
+
+    def job(en, vel):
         f = occupation.fermi_dirac(en, e_fermi, temperature)
         minus_df = f * (1. - f) / temperature if temperature > 0 else np.zeros_like(f)
         de = en[:, None, :] - en[:, :, None]  # E_m - E_n
@@ -216,11 +301,8 @@ def optical_conductivity(
                                 (f[:, :, None] - f[:, None, :]) / np.where(degenerate, 1., de))
         weight = ratio * vel[a] * vel[b].transpose(0, 2, 1)
         keep = weight != 0
-        wk, dk = weight[keep], np.where(degenerate, 0., de)[keep]
-        step = max(1, 2000000 // len(w_arr))
-        for c0 in range(0, len(wk), step):
-            total += (wk[None, c0:c0 + step]
-                          / (w_arr[:, None] - dk[None, c0:c0 + step] + 1j * eta)).sum(axis=1)
+        return _lorentz_sum(w_arr, np.where(degenerate, 0., de)[keep], weight[keep], eta)
+    total = np.sum(_over_bands(ks, kpts, positions, job), axis=0)
     sigma = 1j * 2 * np.pi * total / (len(kpts) * cell_area(ks))
     return _as_output(sigma, omega)
 
@@ -267,15 +349,14 @@ def joint_dos(
     error_handling.positive_real_zero(temperature, 'temperature')
     error_handling.positive_real(eta, 'eta')
     w_arr = np.atleast_1d(np.asarray(omega, dtype='f8')).ravel()
-    total = np.zeros(len(w_arr))
-    for en, _ in _bands(ks, kpts, False):
+
+    def job(en, _):
         f = occupation.fermi_dirac(en, e_fermi, temperature)
         weight = f[:, :, None] * (1. - f[:, None, :])
         weight[:, np.arange(ks.norb), np.arange(ks.norb)] = 0.
         keep = weight > 0
-        wk = weight[keep]
-        dk = (en[:, None, :] - en[:, :, None])[keep]
-        total += _gaussian_sum(w_arr, dk, wk, eta)
+        return _gaussian_sum(w_arr, (en[:, None, :] - en[:, :, None])[keep], weight[keep], eta)
+    total = np.sum(_over_bands(ks, kpts, False, job), axis=0)
     return _as_output(total / len(kpts), omega)
 
 
@@ -284,14 +365,37 @@ def _gaussian_sum(
 ) -> NDArray[np.float64]:
     r'''
     Private function. :math:`\sum_i w_i\,g(x - c_i)` with the normalized
-    Gaussian :math:`g` of standard deviation *eta*, in chunks of the centers.
+    Gaussian :math:`g` of standard deviation *eta* (see *_kernel_sum*).
     '''
-    out = np.zeros(len(x))
-    step = max(1, 2000000 // len(x))
-    for c0 in range(0, len(centers), step):
-        u = (x[:, None] - centers[None, c0:c0 + step]) / eta
-        out += (weights[None, c0:c0 + step] * np.exp(-0.5 * u ** 2)).sum(axis=1)
+    out = _kernel_sum(x, centers, weights, lambda u: np.exp(-0.5 * (u / eta) ** 2),
+                      _GAUSS_REACH * eta)
     return out / (np.sqrt(2 * np.pi) * eta)
+
+
+def _lorentz_sum(
+    x: NDArray[np.float64], centers: NDArray[np.float64], weights: NDArray[np.complex128],
+    eta: float,
+) -> NDArray[np.complex128]:
+    r'''
+    Private function. :math:`\sum_i w_i/(x - c_i + i\eta)`, as
+    :math:`w_i(d_i - i\eta)/(d_i^2 + \eta^2)` with :math:`d_i = x - c_i`:
+    real kernel matrices over blocks of the centers, times the real and
+    imaginary parts of the weights (*_matvec*).
+    '''
+    wr, wi = np.ascontiguousarray(weights.real), np.ascontiguousarray(weights.imag)
+    re, im = np.zeros(len(x)), np.zeros(len(x))
+    block = max(1, 2 ** 16 // len(x))
+    for c0 in range(0, len(centers), block):
+        cut = slice(c0, c0 + block)
+        d = x[:, None] - centers[None, cut]
+        k = d * d
+        k += eta * eta
+        np.reciprocal(k, out=k)
+        d *= k
+        k *= eta
+        re += _matvec(d, wr[cut]) + _matvec(k, wi[cut])
+        im += _matvec(d, wi[cut]) - _matvec(k, wr[cut])
+    return re + 1j * im
 
 
 def berry_curvature_dipole(
@@ -351,17 +455,20 @@ def berry_curvature_dipole(
     error_handling.fermi_energies(e_fermi)
     error_handling.positive_real(temperature, 'temperature')
     mus = np.atleast_1d(np.asarray(e_fermi, dtype='f8')).ravel()
-    total = np.zeros((len(mus), 2))
-    for en, vel in _bands(ks, kpts, positions):
+
+    def thermal(u):
+        # -df/dE at E = mu - u, as f(1 - f) without the cancellation in 1 - f
+        return expit(u / temperature) * expit(-u / temperature) / temperature
+
+    def job(en, vel):
         de = en[:, :, None] - en[:, None, :]
         degenerate = np.abs(de) < _DEGENERATE
         inv2 = np.where(degenerate, 0., 1. / np.where(degenerate, 1., de) ** 2)
         omega_n = -2 * np.sum(np.imag(vel[0] * vel[1].transpose(0, 2, 1)) * inv2, axis=2)
         vdiag = np.real(np.diagonal(vel, axis1=2, axis2=3))  # (2, nk, n)
-        for e, mu in enumerate(mus):
-            f = occupation.fermi_dirac(en, float(mu), temperature)
-            window = f * (1. - f) / temperature
-            total[e] += np.einsum('kn,akn->a', window * omega_n, vdiag)
+        return _kernel_sum(mus, en.ravel(), (omega_n[None] * vdiag).reshape(2, -1).T, thermal,
+                           _THERMAL_REACH * temperature)
+    total = np.sum(_over_bands(ks, kpts, positions, job), axis=0)
     return _as_output(total / (len(kpts) * cell_area(ks)), e_fermi)
 
 
@@ -486,8 +593,8 @@ def shift_current(
     error_handling.positive_real(eta, 'eta')
     a, b, c = error_handling.tensor_component(component, 3)
     w_arr = np.atleast_1d(np.asarray(omega, dtype='f8')).ravel()
-    total = np.zeros(len(w_arr))
-    for en, vel, w in _bands(ks, kpts, positions, second=True):
+
+    def job(en, vel, w):
         r, r_der = generalized_derivative(en, vel, w)
         f = occupation.fermi_dirac(en, e_fermi, temperature)
         fnm = f[:, :, None] - f[:, None, :]
@@ -495,6 +602,7 @@ def shift_current(
                                   + r[c].transpose(0, 2, 1) * r_der[b, a]) * fnm
         keep = integrand != 0
         wmn = (en[:, None, :] - en[:, :, None])[keep]
-        total += _gaussian_sum(w_arr, wmn, integrand[keep], eta)
+        return _gaussian_sum(w_arr, wmn, integrand[keep], eta)
+    total = np.sum(_over_bands(ks, kpts, positions, job, second=True), axis=0)
     sigma = -np.pi / 2 * total / (len(kpts) * cell_area(ks))
     return _as_output(sigma, omega)

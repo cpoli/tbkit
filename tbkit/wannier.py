@@ -17,7 +17,8 @@ model, built in two steps (three for entangled bands):
   over the gauge :math:`U(\mathbf{k})`, from the overlaps
   :math:`M^{(\mathbf{k},\mathbf{b})}_{mn} = \langle u_{m\mathbf{k}}|u_{n\mathbf{k}+\mathbf{b}}\rangle`
   between neighbouring points of the k-mesh (Marzari and Vanderbilt, Phys.
-  Rev. B 56, 12847 (1997)).
+  Rev. B 56, 12847 (1997)), preconditioned by the inverse k-mesh Laplacian
+  so that the number of steps does not grow with the mesh.
 
 The Wannier functions are the Fourier transforms of the rotated Bloch
 states, on the :math:`N_1\times N_2\times\dots` cells of the k-mesh (the
@@ -41,6 +42,8 @@ import tbkit.error_handling as error_handling
 from tbkit.bridges import _finite_sites, finite_system
 from tbkit.io import _hr_kspace
 from tbkit.kspace import KSpace
+
+ANDERSON_DEPTH = 5  # previous steps combined by the Anderson mixing of the disentanglement
 
 
 class WannierFunctions():
@@ -268,6 +271,36 @@ def _spread(m, b, w, n_k):
     return centers, spreads, omega_i, omega_d, omega_od
 
 
+def _omega(m, b, w, n_k):
+    r'''
+    Private function. Centres (k coordinates) and total spread
+    :math:`\Omega` from the diagonal of the overlaps *m* alone: the cheap
+    part of *_spread*, for the line search.
+    '''
+    diag = np.diagonal(m, axis1=2, axis2=3)  # (nk, nb, n_wann)
+    phase = np.angle(diag)
+    centers = -(w[:, None] * b).T @ phase.sum(axis=0) / n_k  # (dim, n_wann)
+    r2 = w @ np.sum(1. - (diag.real ** 2 + diag.imag ** 2) + phase ** 2, axis=0) / n_k
+    return centers.T, float(np.sum(r2) - np.sum(centers ** 2))
+
+
+def _preconditioner(steps, w, nk):
+    r'''
+    Private function. Inverse of the k-mesh Laplacian
+    :math:`L(\mathbf{q}) = \sum_b w_b(1 - \cos\mathbf{b}\cdot\mathbf{q})`
+    in Fourier space (shape *nk*), scaled to 1 at short wavelengths: near
+    the minimum the Hessian of :math:`\tilde\Omega_D` in the gauge is this
+    Laplacian, whose condition number grows as :math:`N_k^2`, so the
+    preconditioned descent needs a number of steps independent of the mesh.
+    :math:`\mathbf{q} = 0` (a k-independent rotation) gets the weight of
+    the longest wavelength.
+    '''
+    freq = np.meshgrid(*[np.fft.fftfreq(n) for n in nk], indexing='ij')
+    arg = 2 * np.pi * sum(steps[:, a].reshape((-1,) + (1,) * len(nk)) * freq[a] for a in range(len(nk)))
+    lap = np.tensordot(w, 1. - np.cos(arg), axes=1)
+    return np.sum(w) / np.maximum(lap, lap[lap > 1e-12 * np.sum(w)].min())
+
+
 def _gradient(m, b, w, centers):
     r'''
     Private function. Gradient :math:`G(\mathbf{k})` of the spread for a
@@ -310,8 +343,12 @@ def _disentangle(m0, neighbour, w, inside, frozen, a, n_w, max_iter, tol, mixing
         P(\mathbf{k}+\mathbf{b})\, M^{(0)\dagger}_{\mathbf{k},\mathbf{b}}
 
     restricted to the free states of the window (*inside* and not *frozen*),
-    :math:`P = UU^\dagger` from the previous step, with linear mixing of
-    :math:`Z` (Eqs. 21-25 of SMV 2001). Each step lowers
+    :math:`P = UU^\dagger` from the previous step (Eqs. 21-25 of SMV 2001).
+    The input :math:`Z` is mixed with its output by Anderson mixing of the
+    last *ANDERSON_DEPTH* steps (Walker and Ni, SIAM J. Numer. Anal. 49,
+    1715 (2011)), which reduces to linear mixing with *mixing* for a single
+    step; a step whose extrapolation would raise :math:`\Omega_I` is
+    replaced by a linear one, so each recorded step lowers
     :math:`\Omega_I = \sum_b w_b(n_W - \langle\|U_\mathbf{k}^\dagger M^{(0)}U_{\mathbf{k}+\mathbf{b}}\|^2\rangle_k)`.
     The first subspace is the projection of the trial orbitals *a*
     (overlaps :math:`\langle u_m|g_n\rangle`, shape (nk, N, n_w)).
@@ -335,23 +372,54 @@ def _disentangle(m0, neighbour, w, inside, frozen, a, n_w, max_iter, tol, mixing
         z[:, diag, diag] += level
         return np.linalg.eigh(z)[1][:, :, -n_w:]
 
+    root_w = np.sqrt(w)[:, None, None]
+
     def z_matrix(u):
-        mu = m0 @ u[neighbour]  # (nk, nb, N, n_w)
-        return np.einsum('b,kbmi,kbni->kmn', w, mu, mu.conj())
+        # sum_b w_b (M u_{k+b})(M u_{k+b})^dag as one product X X^dag, X = [sqrt(w_b) M u_{k+b}]_b
+        mu = (m0 @ u[neighbour]) * root_w  # (nk, nb, N, n_w)
+        x = mu.transpose(0, 2, 1, 3).reshape(n_k, n, -1)
+        return x @ x.conj().transpose(0, 2, 1)
+
+    def omega_i(u, z):
+        return float(n_w * np.sum(w) - np.vdot(u, z @ u).real / n_k)
+
+    def anderson(memory):
+        # Anderson mixing of the last inputs Z_in and residuals F = Z(Z_in) - Z_in
+        # (Walker and Ni 2011): the plain linear mixing for a single entry; the real
+        # least-squares coefficients solve the small normal equations of the residual differences
+        z_in, f = memory[-1]
+        step = z_in + mixing * f
+        if len(memory) == 1:
+            return step
+        dz = [b_[0] - a_[0] for a_, b_ in zip(memory[:-1], memory[1:])]
+        df = [b_[1] - a_[1] for a_, b_ in zip(memory[:-1], memory[1:])]
+        gram = np.array([[np.vdot(a_, b_).real for b_ in df] for a_ in df])
+        gamma = np.linalg.lstsq(gram, [np.vdot(a_, f).real for a_ in df], rcond=None)[0]
+        for g_, d_z, d_f in zip(gamma, dz, df):
+            step -= g_ * (d_z + mixing * d_f)
+        return step
 
     u = select(a @ a.conj().transpose(0, 2, 1))
     z = z_matrix(u)
-    history = [float(n_w * np.sum(w) - np.einsum('kmi,kmn,kni->', u.conj(), z, u).real / n_k)]
+    history = [omega_i(u, z)]
     converged = max_iter == 0
-    z_in = z
+    z_in, memory = z, []
     for _ in range(max_iter):
-        u = select(z_in)
-        z = z_matrix(u)
-        history.append(float(n_w * np.sum(w) - np.einsum('kmi,kmn,kni->', u.conj(), z, u).real / n_k))
+        u_new = select(z_in)
+        z = z_matrix(u_new)
+        omega = omega_i(u_new, z)
+        if len(memory) > 1 and omega > history[-1]:
+            # the extrapolation overshot: back to a plain mixing step from the last subspace
+            memory = memory[-1:]
+            z_in = anderson(memory)
+            continue
+        u = u_new
+        history.append(omega)
         if abs(history[-2] - history[-1]) < tol:
             converged = True
             break
-        z_in = mixing * z + (1 - mixing) * z_in
+        memory = (memory + [(z_in, z - z_in)])[-ANDERSON_DEPTH - 1:]
+        z_in = anderson(memory)
     return u, np.array(history), converged
 
 
@@ -374,7 +442,9 @@ def wannierize(
 
     by conjugate gradients over the gauge :math:`U(\mathbf{k})` (Marzari
     and Vanderbilt, Phys. Rev. B 56, 12847 (1997); as in Wannier90, with a
-    parabolic line search). The finite-difference
+    parabolic line search), preconditioned by the inverse of the k-mesh
+    Laplacian (applied by FFT), so that the number of steps does not grow
+    with the mesh. The finite-difference
     formulas use the overlaps of the Bloch states at neighbouring mesh
     points, with the orbital positions included (as in the Wilson loops of
     *KSpace.wannier_centers*, so the centres agree with them). Only
@@ -396,7 +466,8 @@ def wannierize(
     of the states of *bands* inside the outer *window* that minimizes
     :math:`\Omega_I` (Souza, Marzari and Vanderbilt, Phys. Rev. B 65,
     035109 (2001)), found by iterating from the projection of the trial
-    orbitals, with linear *mixing*. The states inside the *frozen* window
+    orbitals, with Anderson mixing (linear *mixing* plus an extrapolation
+    from the previous steps). The states inside the *frozen* window
     are kept exactly, so the Wannier bands (*WannierFunctions.kspace*)
     reproduce them. The maximal localization then runs within that
     subspace. Pass every band (``list(range(ks.norb))``) and select the
@@ -428,7 +499,7 @@ def wannierize(
     step : Positive real number, default 0.5
         Trial step
         :math:`\alpha` of the line search, :math:`dW = \alpha D/4\sum_b w_b`
-        along the search direction :math:`D`; it is halved whenever the
+        along the (preconditioned) search direction :math:`D`; it is halved whenever the
         spread would grow.
     window : Tuple of two real numbers
         Default value None (every
@@ -447,7 +518,8 @@ def wannierize(
         threshold on the change of :math:`\Omega_I` between steps.
     mixing : Real in (0, 1], default 0.5
         Fraction of the new
-        :math:`Z(\mathbf{k})` mixed in at each disentanglement step.
+        :math:`Z(\mathbf{k})` mixed in at each disentanglement step, before
+        the Anderson extrapolation.
 
     Returns
     -------
@@ -534,21 +606,30 @@ def wannierize(
     def trial_gauge(u, d, x):
         u_x = u @ _unitary_step(d, x)
         m_x = overlaps(u_x)
-        c_x, s_x, *_ = _spread(m_x, b, w, n_k)
-        return float(np.sum(s_x)), u_x, m_x, c_x
+        c_x, o_x = _omega(m_x, b, w, n_k)
+        return o_x, u_x, m_x, c_x
+
+    axes = tuple(range(ks.dim))
+    precondition = _preconditioner(steps, w, nk)[..., None, None]
+
+    def preconditioned(g):
+        g_q = np.fft.fftn(g.reshape(nk + g.shape[1:]), axes=axes) * precondition
+        return np.fft.ifftn(g_q, axes=axes).reshape(g.shape)
 
     m = overlaps(u)
-    centers, spreads, *_ = _spread(m, b, w, n_k)
-    history = [float(np.sum(spreads))]
+    centers, omega = _omega(m, b, w, n_k)
+    history = [omega]
     eps = step / (4 * np.sum(w))
     converged = max_iter == 0
     d, g_norm = None, 0.
     for it in range(max_iter):
-        # conjugate gradients (Fletcher-Reeves, restarted every 5 steps; a
-        # direction without descent fails the line search, which restarts)
+        # preconditioned conjugate gradients (Fletcher-Reeves, restarted
+        # every 5 steps; a direction without descent fails the line search,
+        # which restarts)
         grad = _gradient(m, b, w, centers)
-        g_new = float(np.sum(np.abs(grad) ** 2))
-        d = grad + g_new / g_norm * d if d is not None and it % 5 and g_norm > 0. else grad
+        p_grad = preconditioned(grad)
+        g_new = float(np.vdot(grad, p_grad).real)
+        d = p_grad + g_new / g_norm * d if d is not None and it % 5 and g_norm > 0. else p_grad
         g_norm = g_new
         # parabola through steps 0, eps, 2 eps; keep the lowest spread found
         tries = [trial_gauge(u, d, eps), trial_gauge(u, d, 2 * eps)]

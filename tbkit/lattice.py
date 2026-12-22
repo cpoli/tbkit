@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Sequence
+from typing import Callable, Sequence
 
 import numpy as np
 from numpy.typing import NDArray
@@ -25,6 +25,164 @@ def _tag_pair(tag: str | Sequence[str]) -> tuple[str, str]:
     (``('Mo', 'S')``).
     '''
     return str(tag[0]), str(tag[1])
+
+
+def _sort_index(keys: Sequence[NDArray], tag_codes: Callable[[], NDArray]) -> NDArray:
+    '''
+    Private function. Indices sorting the sites by *keys* (primary first:
+    (y, x), or (z, y, x) in 3D space), sites at the same position by tag
+    (*tag_codes* returns the rank of each site's tag), as
+    ``np.sort(coor, order=sort_order())`` does.
+
+    One stable sort on the first two keys (as a complex number, compared
+    lexicographically), fast on input made of sorted runs. Only when sites
+    tie on these keys (two sites at the same position, or, in 3D space,
+    sites on one line along x not already in order) does it fall back to a
+    full lexicographic sort including the tags.
+    '''
+    lead = np.empty(len(keys[0]), complex)
+    lead.real, lead.imag = keys[0], keys[1]
+    order = np.argsort(lead, kind='stable')
+    lead = lead[order]
+    tied = np.flatnonzero(lead[:-1] == lead[1:])
+    if len(keys) == 3 and len(tied):
+        last = keys[2][order]
+        if np.all(last[tied] < last[tied + 1]):
+            return order
+    elif not len(tied):
+        return order
+    return np.lexsort((tag_codes(), *keys[::-1]))
+
+
+def _radix_argsort(key: NDArray[np.int64]) -> NDArray[np.intp]:
+    '''
+    Private function. Stable argsort of the non-negative integers *key*,
+    16 bits at a time from the lowest (NumPy's stable sort of 16-bit
+    integers is a radix sort, several times faster than a comparison sort).
+    '''
+    order = np.argsort(key.astype(np.uint16), kind='stable')
+    shift, top = 16, int(key.max())
+    while top >> shift:
+        order = order[np.argsort((key[order] >> shift).astype(np.uint16), kind='stable')]
+        shift += 16
+    return order
+
+
+class _Cells:
+    '''
+    Private class. The sites sorted by cubic cells of side *h*, row by row
+    along x, so that the sites of three cells adjacent along x are contiguous.
+    *order* is None when the cells would outnumber the sites by far.
+    '''
+
+    def __init__(self, cols: list[NDArray], h: float) -> None:
+        sites = cols[0].size
+        shape = [int(np.ptp(c) / h) + 3 for c in cols]
+        self.order: NDArray[np.intp] | None = None
+        if np.prod(shape, dtype=float) > 8 * sites + 1024:
+            return
+        strides = np.cumprod([1] + shape[:-1])
+        cell = np.zeros(sites, np.int64)
+        for c, stride in zip(cols, strides):
+            cell += (((c - c.min()) / h).astype(np.int64) + 1) * stride
+        self.order = _radix_argsort(cell)
+        self.cell = cell[self.order]
+        # end[c]: one past the last sorted position of cell c
+        self.end = np.cumsum(np.bincount(cell, minlength=int(np.prod(shape))))
+        self.cols = [c[self.order] for c in cols]
+        # the rows of cells along x after this one (one step along y, z),
+        # half of the neighbours: each pair once
+        steps = [int(np.dot(np.array(off) - 1, strides[1:])) for off in np.ndindex(*(3,) * (len(cols) - 1))]
+        self.rows = [s for s in steps if s > 0]
+
+    def pairs(self, p: NDArray[np.intp], radius: float, chunk: int = 4096
+              ) -> tuple[NDArray[np.intp], NDArray[np.intp], NDArray]:
+        '''
+        The pairs of sorted positions (i in *p*, j > i) at most *radius*
+        (no more than the side of the cells) apart, and their squared
+        distances. In chunks of *p*, which keeps the arrays in cache.
+        '''
+        found: list[tuple[NDArray, NDArray, NDArray]] = []
+        for start in range(0, p.size, chunk):
+            i0 = p[start:start + chunk]
+            cell = self.cell[i0]
+            # the same row: the rest of the cell and the next one; the rows
+            # after: the three cells along x
+            lo = np.concatenate([i0 + 1] + [self.end[cell + (r - 2)] for r in self.rows])
+            hi = np.concatenate([self.end[cell + (r + 1)] for r in [0] + self.rows])
+            m = np.maximum(hi - lo, 0)
+            start_j = np.cumsum(m)
+            total = int(start_j[-1])
+            if not total:
+                continue
+            start_j -= m + lo
+            j = np.arange(total) - np.repeat(start_j, m)
+            i = np.repeat(np.tile(i0, len(self.rows) + 1), m)
+            d2 = np.zeros(j.size)
+            for c in self.cols:
+                d = c[j] - c[i]
+                d2 += d * d
+            near = np.flatnonzero(d2 <= radius * radius)
+            found.append((i[near], j[near], d2[near]))
+        if not found:
+            return np.zeros(0, np.intp), np.zeros(0, np.intp), np.zeros(0)
+        i, j, d2 = (np.concatenate(a) for a in zip(*found))
+        return i, j, d2
+
+
+def _shortest_bonds(cols: list[NDArray]) -> tuple[NDArray[np.intp], NDArray[np.intp], NDArray[np.intp]] | None:
+    '''
+    Private function. The pairs of sites (i, j) at the shortest nonzero
+    distance (within the tolerance of ``np.isclose``), as positions in the
+    returned order of the sites, sorted by cells about that distance. None
+    when the cells do not fit (all sites at one point, or a very uneven
+    density): use a k-d tree then.
+    '''
+    sites = cols[0].size
+    ext = np.array([np.ptp(c) for c in cols])
+    ext = ext[ext > 0]
+    if not ext.size:
+        return None
+    h = float((np.prod(ext) / sites) ** (1 / ext.size))  # the mean spacing
+    probe = np.unique(np.linspace(0, sites - 1, 64).astype(np.intp))
+    while True:
+        cells = _Cells(cols, h)
+        if cells.order is None:
+            return None
+        d2 = cells.pairs(probe, h)[2]
+        if np.any(d2 > 0):
+            break
+        h *= 1.5
+    # a few sites bound the shortest distance from above, the pairs within
+    # that bound give it exactly
+    bound = np.sqrt(np.min(d2[d2 > 0])) * (1. + 1e-5) + 1e-8
+    if bound < 0.8 * h:
+        cells = _Cells(cols, bound)
+        if cells.order is None:
+            return None
+    i, j, d2 = cells.pairs(np.arange(sites), bound)
+    dis = np.sqrt(d2)
+    bond = np.isclose(dis, np.min(dis[dis > 0]))
+    assert cells.order is not None
+    return i[bond], j[bond], cells.order
+
+
+def _peel(i: NDArray[np.intp], j: NDArray[np.intp], sites: int) -> tuple[NDArray[np.bool_], bool]:
+    '''
+    Private function. Remove the sites of degree 1 from the graph of bonds
+    (i, j), all of them at once, round after round until none is left
+    (removing sites leaves the distances between the others unchanged).
+    Returns the mask of the sites kept and whether any bond is left between
+    them.
+    '''
+    keep = np.ones(sites, bool)
+    while True:
+        dang = np.bincount(i, minlength=sites) + np.bincount(j, minlength=sites) == 1
+        if not dang.any():
+            return keep, i.size > 0
+        keep &= ~dang
+        live = ~(dang[i] | dang[j])
+        i, j = i[live], j[live]
 
 
 #################################
@@ -117,21 +275,49 @@ class Lattice():
         sites_uc = len(self.unit_cell)
         sites_tag = n1*n2*n3
         self.sites = sites_uc * sites_tag
-        self.coor = np.empty(self.sites, dtype=self.dtype)
         self.n1, self.n2, self.n3 = n1, n2, n3
-        # translations R = i1 a1 + i2 a2 (+ i3 a3), i1 running fastest
-        axes = [f for f in ('x', 'y', 'z')[:self.space_dim]]
-        trans = np.zeros((sites_tag, self.space_dim))
-        counts = (n1, n2, n3)
-        index = np.indices(counts[:max(len(self.prim_vec), 1)][::-1]).reshape(
-                                  max(len(self.prim_vec), 1), -1)[::-1]
-        for n, a in zip(index, self.prim_vec):
-            trans += n[:, None] * np.array(a, dtype='f8')[None, :]
-        for i, dic in enumerate(self.unit_cell):
-            for c, f in enumerate(axes):
-                self.coor[f][i*sites_tag: (i+1)*sites_tag] = trans[:, c] + dic['r0'][c]
-            self.coor['tag'][i*sites_tag: (i+1)*sites_tag] = dic['tag']
-        self.coor = np.sort(self.coor, order=self.sort_order())
+        # sites r0 + i1 a1 + i2 a2 (+ i3 a3), enumerated so that they come out
+        # in short runs already sorted by sort_order(): every primitive vector
+        # runs in its increasing direction, the one with the largest leading
+        # component outermost, and the sublattice index after the vectors that
+        # change the leading coordinate (rows of constant y, or planes of
+        # constant z). Sorting then only merges these runs (see _sort_index).
+        counts = (n1, n2, n3)[:len(self.prim_vec)]
+        vecs = [np.array(a, dtype='f8') for a in self.prim_vec]
+        lead = [tuple(v[::-1]) for v in vecs]  # components in sort order
+        sign = [1 if next(c for c in key if c != 0) > 0 else -1 for key in lead]
+        outer_first = sorted(range(len(vecs)), reverse=True,
+                             key=lambda k: tuple(sign[k]*c for c in lead[k]))
+        nest: list[int | None] = list(outer_first)  # grid axes; None: sublattice
+        nest.insert(sum(key[0] != 0 for key in lead), None)
+        shape = [sites_uc if k is None else counts[k] for k in nest]
+
+        def along(k: int | None, values: NDArray) -> NDArray:
+            return values.reshape([-1 if p == k else 1 for p in nest])
+
+        steps = [along(k, np.arange(counts[k]) if sign[k] > 0 else
+                       np.arange(counts[k] - 1, -1, -1)) for k in range(len(vecs))]
+        r0 = np.array([dic['r0'] for dic in self.unit_cell], dtype='f8')
+        keys = []
+        for c in range(self.space_dim):
+            trans = np.zeros([1 if k is None else n for k, n in zip(nest, shape)])
+            for i, v in zip(steps, vecs):  # same sum, in the same order, as i1 a1 + i2 a2 + ...
+                trans += i * v[c]
+            keys.append((trans + along(None, r0[:, c])).ravel())
+        sub = np.broadcast_to(along(None, np.arange(sites_uc)), shape).ravel()
+        uc_tags = np.array([dic['tag'] for dic in self.unit_cell], dtype=f'U{TAG_LEN}')
+        order = _sort_index(keys[::-1],
+                            lambda: np.unique(uc_tags, return_inverse=True)[1][sub])
+        self.coor = np.zeros(self.sites, dtype=self.dtype)
+        for c, f in enumerate(('x', 'y', 'z')[:self.space_dim]):
+            self.coor[f] = keys[c][order]
+        # tags written as their UCS-4 code points, the rest of the field staying 0
+        chars = uc_tags.view(np.uint32).reshape(sites_uc, TAG_LEN)
+        words = self.coor.view(np.uint32).reshape(self.sites, -1)
+        start = 2*self.space_dim  # 'tag' follows the float64 coordinates
+        sub = sub[order]
+        for j in range(max(len(t) for t in uc_tags)):
+            words[:, start + j] = chars[sub, j]
 
     def sort_order(self) -> tuple[str, ...]:
         '''
@@ -176,7 +362,9 @@ class Lattice():
         self.coor = np.concatenate([self.coor, coor.astype(self.dtype)])
         self.sites += len(coor)
         self.tags = np.unique(np.concatenate([self.tags, coor['tag']]))
-        self.coor = np.sort(self.coor, order=self.sort_order())
+        self.coor = self.coor[_sort_index(
+            [self.coor[f] for f in self.sort_order()],
+            lambda: np.unique(self.coor['tag'], return_inverse=True)[1])]
 
     def remove_sites(self, index: list[int]) -> None:
         '''
@@ -214,19 +402,41 @@ class Lattice():
         '''
         error_handling.empty_coor(self.coor)
         while True:
-            coords = np.stack([self.coor[f] for f in ('x', 'y', 'z')[:self.space_dim]], axis=1)
-            tree = cKDTree(coords)
-            near = tree.query(coords, k=min(self.sites, 8))[0][:, 1:]
-            len_hop = np.min(near[near > 0])  # the shortest distance between sites
-            pairs = tree.query_pairs(len_hop * (1. + 1e-5) + 1e-8, output_type='ndarray')
-            dis = np.linalg.norm(coords[pairs[:, 1]] - coords[pairs[:, 0]], axis=1)
-            pairs = pairs[np.isclose(dis, len_hop)]
-            degree = np.bincount(pairs.ravel(), minlength=self.sites)
-            dang = list(np.flatnonzero(degree == 1))
-            self.coor = np.delete(self.coor, dang, axis=0)
-            self.sites -= len(dang)
-            if dang == []:
+            cols = [np.ascontiguousarray(self.coor[f]) for f in ('x', 'y', 'z')[:self.space_dim]]
+            found = _shortest_bonds(cols)
+            if found is None:
+                keep, bonded = _peel(*self._shortest_bonds_tree(np.stack(cols, axis=1)), self.sites)
+            else:
+                # the bonds join positions in the order of the cells
+                kept, bonded = _peel(found[0], found[1], self.sites)
+                keep = np.empty(self.sites, bool)
+                keep[found[2]] = kept
+            removed = not keep.all()
+            self.coor = self.coor[keep]
+            self.sites = len(self.coor)
+            # with no bond left the shortest distance changes: start again
+            if not removed or bonded:
                 break
+
+    @staticmethod
+    def _shortest_bonds_tree(coords: NDArray) -> tuple[NDArray[np.intp], NDArray[np.intp]]:
+        '''
+        Private function. The pairs of sites (i, j) at the shortest nonzero
+        distance, from a k-d tree: for sites too unevenly spread for
+        ``_shortest_bonds``.
+        '''
+        tree = cKDTree(coords, balanced_tree=False)
+        # a few sites bound the shortest distance from above, the pairs within
+        # that bound give it exactly
+        probe = coords[np.unique(np.linspace(0, len(coords) - 1, 64).astype(int))]
+        near = tree.query(probe, k=min(len(coords), 8))[0]
+        if not np.any(near > 0):
+            near = tree.query(coords, k=min(len(coords), 8))[0]
+        bound = np.min(near[near > 0])
+        pairs = tree.query_pairs(bound * (1. + 1e-5) + 1e-8, output_type='ndarray')
+        dis = np.linalg.norm(coords[pairs[:, 1]] - coords[pairs[:, 0]], axis=1)
+        bond = np.isclose(dis, np.min(dis[dis > 0]))
+        return pairs[bond, 0], pairs[bond, 1]
 
     def shift_x(self, shift: float) -> None:
         '''
@@ -414,12 +624,50 @@ class Lattice():
         Keep only the sites with different coordinates.
         '''
         error_handling.empty_coor(self.coor)
-        fields = list(('x', 'y', 'z')[:self.space_dim])
-        coor = self.coor[fields].copy()
+        fields = ('x', 'y', 'z')[:self.space_dim]
+        # round(4) is rint(1e4 x) / 1e4: as integers (exact floats below
+        # 2**52), the same order and equalities
+        ints = []
         for f in fields:
-            coor[f] = self.coor[f].round(4)
-        _, idx = np.unique(coor, return_index=True)
-        self.coor = self.coor[idx]
+            k = self.coor[f] * 1e4
+            ints.append(np.rint(k, out=k))
+        low = [float(k.min()) for k in ints]
+        high = [float(k.max()) for k in ints]
+        cells = np.prod([b - a + 1. for a, b in zip(low, high)])  # NaN, inf if not finite
+        if cells < 2. ** 53 and max(np.abs(low + high)) < 2. ** 52:
+            spans = [int(b - a) for a, b in zip(low, high)]
+            for k, a in zip(ints, low):
+                k -= a
+            key = ints[0]
+            for k, span in zip(ints[1:], spans[1:]):
+                key = key * (span + 1) + k  # one exact key, ordered by x, then y (then z)
+            # stable radix sorts on the top 16 bits of each axis, minor axis
+            # first, skipping a leading axis already in order (y after
+            # get_lattice): the full order unless two values share these bits
+            order = None
+            for k, span in zip(ints[::-1], spans[::-1]):
+                scale = 2. ** -max(span.bit_length() - 16, 0)
+                if order is None:
+                    if np.all(k[1:] >= k[:-1]):
+                        continue
+                    order = np.argsort((k * scale).astype(np.uint16), kind='stable')
+                else:
+                    order = order[np.argsort((k[order] * scale).astype(np.uint16), kind='stable')]
+            if order is None:
+                order = np.arange(key.size)
+            sorted_key = key[order]
+            if np.any(sorted_key[1:] < sorted_key[:-1]):
+                order = _radix_argsort(key.astype(np.int64))
+                sorted_key = key[order]
+            new = np.ones(order.size, bool)
+            np.not_equal(sorted_key[1:], sorted_key[:-1], out=new[1:])
+        else:
+            keys = [self.coor[f].round(4) for f in fields]
+            order = np.lexsort(keys[::-1])  # stable: the first occurrence leads its group
+            new = np.ones(order.size, bool)
+            if order.size > 1:
+                new[1:] = np.any([k[order][1:] != k[order][:-1] for k in keys], axis=0)
+        self.coor = self.coor[order[new]]
         self.sites = len(self.coor)
 
     def __add__(self, other: 'Lattice') -> 'Lattice':
@@ -490,13 +738,23 @@ class Lattice():
         of *other*.
         '''
         names = self.coor.dtype.names or ()
+        other_names = other.coor.dtype.names or ()
         fields = [f for f in ('x', 'y', 'z') if f in names]
         boo = np.zeros(self.sites, bool)
-        for c in other.coor:
-            match = np.ones(self.sites, bool)
-            for f in fields:
-                match &= np.isclose(c[f] if f in (other.coor.dtype.names or ()) else 0., self.coor[f])
-            boo += match
+        if self.sites == 0 or other.coor.size == 0:
+            return boo
+        mine = np.stack([self.coor[f] for f in fields], axis=1)
+        theirs = np.stack([other.coor[f] if f in other_names else np.zeros(other.coor.size)
+                           for f in fields], axis=1)
+        # np.isclose(c, a) holds when |c - a| <= 1e-8 + 1e-5 |a|: every such
+        # pair lies within this Chebyshev radius, then gets the exact test
+        reach = 1e-8 + 1e-5 * np.max(np.abs(mine))
+        reach = reach * (1. + 1e-12) + 1e-300
+        pairs = cKDTree(mine).sparse_distance_matrix(
+            cKDTree(theirs), reach, p=np.inf, output_type='ndarray')
+        i, j = pairs['i'], pairs['j']
+        match = np.all(np.isclose(theirs[j], mine[i]), axis=1)
+        boo[i[match]] = True
         return boo
 
     def plot(

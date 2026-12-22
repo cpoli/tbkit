@@ -57,20 +57,37 @@ def _bond_angles(d: NDArray[np.float64]) -> NDArray[np.float64]:
     return ang
 
 
-def _candidates(lat: Lattice, m: int) -> tuple[NDArray, NDArray, NDArray, NDArray]:
+def _candidates(a: NDArray, tau: NDArray, p: NDArray, r: float) -> tuple[NDArray, ...]:
+    r'''
+    Private function. Every bond (i, j, R) of length at most *r* of the
+    lattice of primitive vectors *a* (pseudo-inverse *p*) and orbital
+    positions *tau*: orbitals
+    i, j (nb,), cells R (nb, dim), bonds d (nb, space_dim) and lengths (nb,),
+    in no particular order.
+
+    Each orbital pair gets its own box of cells: since
+    :math:`n_k = (\mathbf{d} - \boldsymbol\tau_j + \boldsymbol\tau_i)\cdot\tilde{\mathbf{b}}_k`
+    (:math:`\tilde{\mathbf{b}}_k = \mathbf{b}_k/2\pi`, the columns of the
+    pseudo-inverse of *prim_vec*), a bond of length at most *r* has
+    :math:`n_k` within :math:`r|\tilde{\mathbf{b}}_k|` of
+    :math:`(\boldsymbol\tau_i - \boldsymbol\tau_j)\cdot\tilde{\mathbf{b}}_k`.
     '''
-    Private function. Every (i, j, R) with :math:`|n_k|\\le m`, and its bond
-    vector: orbitals i, j (nb,), cells R (nb, dim), bonds d (nb, space_dim).
-    '''
-    a, tau, _ = _geometry(lat)
     dim, ns = len(a), len(tau)
-    cells = np.array(np.meshgrid(*[np.arange(-m, m + 1)] * dim, indexing='ij')).reshape(dim, -1).T
-    i, j = [m.ravel() for m in np.meshgrid(np.arange(ns), np.arange(ns), indexing='ij')]
-    ii = np.repeat(i[None, :], len(cells), axis=0).ravel()
-    jj = np.repeat(j[None, :], len(cells), axis=0).ravel()
-    R = np.repeat(cells, len(i), axis=0)
-    d = R @ a + tau[jj] - tau[ii]
-    return ii, jj, R, d
+    w = r * np.linalg.norm(p, axis=0) + 1e-6
+    i, j = np.repeat(np.arange(ns), ns), np.tile(np.arange(ns), ns)
+    lo = np.floor((tau[i] - tau[j]) @ p - w).astype(int)
+    offsets = np.indices([int(np.floor(2 * wk)) + 2 for wk in w]).reshape(dim, -1).T
+    # |d|^2 = |c|^2 + 2 c.o + |o|^2 for d = c + o (pair corner c, cell offset o): a
+    # matrix product picks the candidates; their bonds are then computed exactly.
+    corner = lo @ a + tau[j] - tau[i]
+    off = offsets @ a
+    d2 = (corner ** 2).sum(1)[:, None] + 2 * corner @ off.T + (off ** 2).sum(1)[None, :]
+    pair, cell = np.nonzero(d2 <= r * r + 1e-6 * (1 + r * r))
+    i, j, R = i[pair], j[pair], lo[pair] + offsets[cell]
+    d = R @ a + tau[j] - tau[i]
+    dist = np.linalg.norm(d, axis=1)
+    keep = dist <= r
+    return i[keep], j[keep], R[keep], d[keep], dist[keep]
 
 
 def neighbour_shells(lat: Lattice, n_max: int) -> NDArray[np.float64]:
@@ -96,31 +113,57 @@ def neighbour_shells(lat: Lattice, n_max: int) -> NDArray[np.float64]:
     return _shells(lat, n_max)[0]
 
 
-def _shells(lat: Lattice, n_max: int, r_max: float | None = None) -> tuple[NDArray, int]:
+def _shells(lat: Lattice, n_max: int, r_max: float | None = None) -> tuple[NDArray, tuple]:
     r'''
-    Private function. The first *n_max* shell distances, and the cell range
-    *m* whose candidates hold every bond of those shells: a bond of length
-    :math:`|\mathbf{d}|` has :math:`|n_k| \le |\mathbf{b}_k|(|\mathbf{d}| + \max|\boldsymbol\tau_j-\boldsymbol\tau_i|)/2\pi`,
-    so a box of half-width *m* is complete up to the radius
-    :math:`2\pi m/\max_k|\mathbf{b}_k| - \max|\boldsymbol\tau_j-\boldsymbol\tau_i|`.
-    With *r_max*, every shell up to (at least) that radius instead.
+    Private function. The first *n_max* shell distances, and the candidate
+    bonds (see *_candidates*) up to at least the last of them plus 2 ATOL.
+    The candidates are searched up to a radius doubled until it holds
+    *n_max* shells, starting from the radius that holds about
+    :math:`(2, 8, 24)\,n_\mathrm{max}` bonds per orbital in 1D, 2D, 3D.
+
+    With *r_max*, the shells that *shell_index* needs to place every length
+    up to *r_max* instead: those up to the first shell beyond *r_max*, but
+    not beyond the radius
+    :math:`2\pi m/\max_k|\mathbf{b}_k| - \max|\boldsymbol\tau_j-\boldsymbol\tau_i| - 2\,\mathrm{ATOL}`
+    of the smallest *m* for which it exceeds *r_max* (the shells that a box
+    of cells :math:`|n_k|\le m` is complete for).
     '''
     a, tau, _ = _geometry(lat)
-    b_norm = np.linalg.norm(np.linalg.pinv(a), axis=0).max()  # max |b_k| / 2 pi
+    p = np.linalg.pinv(a)
+    b_norm = np.linalg.norm(p, axis=0).max()  # max |b_k| / 2 pi
+    if r_max is None:
+        dim = len(a)
+        volume = np.sqrt(abs(np.linalg.det(a @ a.T)))  # of the unit cell
+        ball = (2., PI, 4 * PI / 3)[dim - 1]  # volume of the unit ball
+        r = (n_max * (2, 8, 24)[dim - 1] * volume / (len(tau) * ball)) ** (1 / dim)
+        while True:
+            cand = _candidates(a, tau, p, r + 2 * ATOL)
+            uni = _rounded(cand[4], r)
+            if len(uni) >= n_max:
+                return uni[:n_max], cand
+            r *= 2
     dtau = np.linalg.norm(tau[:, None, :] - tau[None, :, :], axis=2).max()
     m = 1
-    while True:
-        _, _, _, d = _candidates(lat, m)
-        dist = np.linalg.norm(d, axis=1)
-        radius = m / b_norm - dtau - 2 * ATOL
-        uni = np.unique(dist[dist > ATOL].round(4))
-        uni = uni[uni <= radius]
-        if r_max is not None:
-            if radius > r_max:
-                return uni, m
-        elif len(uni) >= n_max:
-            return uni[:n_max], m
+    while m / b_norm - dtau - 2 * ATOL <= r_max:
         m += 1
+    r_box = m / b_norm - dtau - 2 * ATOL
+    step = 0.5 / b_norm
+    while True:
+        r = min(r_max + step, r_box)
+        cand = _candidates(a, tau, p, r + 2 * ATOL)
+        uni = _rounded(cand[4], r)
+        if r == r_box or np.any(uni > r_max):
+            return uni, cand
+        step *= 2
+
+
+def _rounded(dist: NDArray[np.float64], r: float) -> NDArray[np.float64]:
+    '''
+    Private function. Distinct bond lengths of *dist* above ATOL, rounded to
+    4 decimals, up to *r*.
+    '''
+    uni = np.unique(dist[dist > ATOL].round(4))
+    return uni[uni <= r]
 
 
 def shell_index(lat: Lattice, dist: NDArray[np.float64]) -> NDArray[np.int64]:
@@ -131,7 +174,7 @@ def shell_index(lat: Lattice, dist: NDArray[np.float64]) -> NDArray[np.int64]:
     dist = np.asarray(dist, dtype='f8')
     if not np.any(dist > ATOL):
         return np.zeros(len(dist), dtype=int)
-    shells, _ = _shells(lat, 0, r_max=float(dist.max()) + ATOL)
+    shells = _shells(lat, 0, r_max=float(dist.max()) + ATOL)[0]
     n = np.argmin(np.abs(dist[:, None] - shells[None, :]), axis=1) + 1
     return np.where(dist > ATOL, n, 0)
 
@@ -173,13 +216,14 @@ def _bonds(lat: Lattice, n_max: int) -> NDArray:
     '''
     Private function. *neighbour_bonds* without the argument checks.
     '''
-    shells, m = _shells(lat, n_max)
-    i, j, R, d = _candidates(lat, m)
-    dist = np.linalg.norm(d, axis=1)
-    diff = np.abs(dist[:, None] - shells[None, :])
-    n = np.argmin(diff, axis=1)
+    shells, (i, j, R, d, dist) = _shells(lat, n_max)
+    near = (dist > ATOL) & (dist <= shells[-1] + ATOL)
+    i, j, R, d, dist = i[near], j[near], R[near], d[near], dist[near]
+    n = np.searchsorted(shells, dist)
+    n = np.where((n == len(shells)) | ((n > 0) & (dist - shells[n - 1] <= shells[np.minimum(n, len(shells) - 1)] - dist)),
+                 n - 1, n)
     ang = _bond_angles(d)
-    keep = (diff[np.arange(len(dist)), n] <= ATOL) & (dist > ATOL) & _upper(ang)
+    keep = (np.abs(dist - shells[n]) <= ATOL) & _upper(ang)
     _, _, tags = _geometry(lat)
     dim = len(lat.prim_vec)
     bonds = np.zeros(int(keep.sum()), dtype=[('n', 'u2'), ('i', 'u4'), ('j', 'u4'), ('R', 'i8', (dim,)),
@@ -264,8 +308,8 @@ def neighbour_hoppings(
         t = dic['t']
         if reverse and hermitian:
             t_rev = values.reversed_conj(t) if callable(t) else                 np.conj(t) if np.ndim(t) == 0 else np.asarray(t).conj().T
-        for bond in shell[ind]:
-            i, j, R = int(bond['i']), int(bond['j']), tuple(int(c) for c in bond['R'])
+        sel = shell[ind]
+        for i, j, R in zip(sel['i'].tolist(), sel['j'].tolist(), map(tuple, sel['R'].tolist())):
             if not reverse:
                 chosen[(i, j, R)] = t
             elif hermitian:

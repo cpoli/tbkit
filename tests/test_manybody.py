@@ -3,14 +3,16 @@ Exact diagonalization of small interacting clusters (tbkit.manybody), and
 the twisted boundary conditions of KSpace.finite_ham.
 """
 import unittest
+from unittest import mock
 
 import numpy as np
 import scipy.sparse as sp
 
 import tbkit.lattices as lattices
+import tbkit.manybody as manybody
 from tbkit.kspace import KSpace, reciprocal_vectors
 from tbkit.manybody import (ExactResult, FockSector, _pair_coefficients, _popcount, exact_diagonalization,
-                            project_interaction)
+                            project_interaction, set_workers)
 
 
 def jordan_wigner(n_modes):
@@ -137,6 +139,64 @@ class TestClusters(unittest.TestCase):
         self.assertTrue(np.array_equal(_popcount(np.array([0, 7, 2 ** 40 + 1])), [0, 3, 2]))
 
 
+class TestSolvers(unittest.TestCase):
+    '''The Lanczos and eigsh paths on threaded blocks, made small to run here.'''
+
+    def setUp(self):
+        self.workers = manybody._workers
+        self.addCleanup(set_workers, self.workers)
+        h, u, v = random_model(6, 7)
+        self.model = dict(ham=h, U=u, V=v)
+        self.dense = {n: exact_diagonalization(h, 3, 2, U=u, V=v, n_states=n) for n in (1, 3)}
+
+    def solve(self, workers, n_states, **constants):
+        set_workers(workers)
+        small = dict(DENSE_MAX=10, _BLOCK_NNZ=40, _VECTOR=16)
+        with mock.patch.multiple(manybody, **{**small, **constants}):
+            return exact_diagonalization(self.model['ham'], 3, 2, U=self.model['U'], V=self.model['V'],
+                                         n_states=n_states)
+
+    def check(self, res, n_states):
+        ref = self.dense[n_states]
+        self.assertTrue(np.allclose(res.energies, ref.energies, atol=1e-10))
+        overlap = np.abs(np.vdot(res.states[:, 0], ref.states[:, 0]))
+        self.assertTrue(abs(overlap - 1.) < 1e-8)
+
+    def test_threads_do_not_change_results(self):
+        for n_states in (1, 3):
+            one, three = self.solve(1, n_states), self.solve(3, n_states)
+            self.check(one, n_states)
+            self.assertTrue(np.array_equal(one.energies, three.energies))
+            self.assertTrue(np.array_equal(one.states, three.states))
+        set_workers(2)   # shuts the pool of three threads down
+        self.assertIsNone(manybody._pool)
+
+    def test_ritz_vector_paths(self):
+        kept = self.solve(3, 1)
+        second_pass = self.solve(3, 1, _KEEP=0)
+        self.check(second_pass, 1)
+        self.assertTrue(abs(kept.energies[0] - second_pass.energies[0]) < 1e-12)
+
+    def test_lanczos_fallbacks(self):
+        self.check(self.solve(2, 1, _LANCZOS_STEPS=2), 1)     # not converged: eigsh
+        sector = FockSector(6, 3, 2)
+        op = manybody._Kron(*sector._spinful(*sector._interactions(self.model['ham'], self.model['U'],
+                                                                    self.model['V'])))
+        v0 = np.random.default_rng(0).standard_normal(sector.dim).astype(op.dtype)
+        self.assertIsNone(manybody._lanczos(op, v0, tol=1.))   # stopped early: residual too large
+
+    def test_spinless_and_diagonal(self):
+        h, _, v = random_model(8, 3)
+        w = project_interaction(np.eye(8), v)
+        ref = exact_diagonalization(h, 4, W=w, n_states=2)
+        set_workers(3)
+        with mock.patch.multiple(manybody, DENSE_MAX=10, _BLOCK_NNZ=40, _VECTOR=16, _CHUNK=8):
+            sparse = exact_diagonalization(h, 4, W=w, n_states=2)
+            diagonal = exact_diagonalization(np.diag(np.arange(6.)), 3, 2, U=1.)   # no hopping: empty CSR parts
+        self.assertTrue(np.allclose(sparse.energies, ref.energies, atol=1e-10))
+        self.assertTrue(abs(diagonal.energies[0] - 6.) < 1e-10)   # up on 0, 1, 2; down on 0 (+U) and 1 (+U)
+
+
 class TestTwoBody(unittest.TestCase):
     def test_projection_onto_every_state(self):
         h, _, v = random_model(5, 2)
@@ -211,6 +271,8 @@ class TestChecks(unittest.TestCase):
         self.assertRaises(TypeError, FockSector, 4, 1.)
         self.assertRaises(ValueError, FockSector, 4, 5)
         self.assertRaises(ValueError, FockSector, 4, 1, -1)
+        self.assertRaises(TypeError, set_workers, 2.)
+        self.assertRaises(ValueError, set_workers, 0)
 
     def test_hamiltonian(self):
         h = np.zeros((3, 3))

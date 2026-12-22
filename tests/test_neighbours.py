@@ -66,6 +66,12 @@ class TestShells(unittest.TestCase):
         np.testing.assert_allclose(neighbour_shells(lattices.honeycomb(), 4),
                                                [1., sqrt(3), 2., sqrt(7)], atol=1e-4)
 
+    def test_many_triangular_shells(self):
+        # shells sqrt(i^2 + ij + j^2); 20 shells outgrow the first search radius
+        loeschian = [1, 3, 4, 7, 9, 12, 13, 16, 19, 21, 25, 27, 28, 31, 36, 37, 39, 43, 48, 49]
+        np.testing.assert_allclose(neighbour_shells(lattices.triangular(), 20),
+                                               np.sqrt(loeschian), atol=1e-4)
+
     def test_coordination_numbers(self):
         # honeycomb: 3, 6, 3, 6 neighbours per site; square: 4, 4, 4, 8
         bonds = neighbour_bonds(lattices.honeycomb(), 4)

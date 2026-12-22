@@ -67,17 +67,30 @@ def _rotation(d_hat: NDArray[np.float64]) -> NDArray[np.float64]:
     '''
     Private function. A rotation matrix taking z onto d_hat.
     '''
-    z = np.array([0., 0., 1.])
-    c = float(np.dot(z, d_hat))
-    if c > 1. - 1e-14:
-        return np.eye(3)
-    if c < -1. + 1e-14:
-        return np.diag([1., -1., -1.])  # a half turn about x
-    axis = np.cross(z, d_hat)
-    s = np.linalg.norm(axis)
-    k = axis / s
-    kx = np.array([[0., -k[2], k[1]], [k[2], 0., -k[0]], [-k[1], k[0], 0.]])
-    return np.eye(3) + s * kx + (1. - c) * kx @ kx
+    return _rotations(np.asarray(d_hat, dtype='f8')[None])[0]
+
+
+def _rotations(d_hat: NDArray[np.float64]) -> NDArray[np.float64]:
+    '''
+    Private function. Rotation matrices taking z onto each unit vector of
+    *d_hat* (shape (m, 3)), shape (m, 3, 3): Rodrigues' formula about
+    z x d_hat, a half turn about x for -z.
+    '''
+    c = d_hat[:, 2]
+    axis = np.stack([-d_hat[:, 1], d_hat[:, 0], np.zeros(len(d_hat))], axis=1)  # z x d_hat
+    s = np.linalg.norm(axis, axis=1)
+    k = axis / np.where(s > 0., s, 1.)[:, None]
+    zero = np.zeros(len(d_hat))
+    kx = np.stack([np.stack([zero, -k[:, 2], k[:, 1]], axis=1),
+                        np.stack([k[:, 2], zero, -k[:, 0]], axis=1),
+                        np.stack([-k[:, 1], k[:, 0], zero], axis=1)], axis=1)
+    rot = np.eye(3) + s[:, None, None] * kx + (1. - c)[:, None, None] * (kx @ kx)
+    rot[c > 1. - 1e-14] = np.eye(3)
+    rot[c < -1. + 1e-14] = np.diag([1., -1., -1.])  # a half turn about x
+    return rot
+
+
+_M_STACK = np.array([_M[a] for a in _D])
 
 
 def _rep(l: int, rot: NDArray[np.float64]) -> NDArray[np.float64]:
@@ -85,11 +98,20 @@ def _rep(l: int, rot: NDArray[np.float64]) -> NDArray[np.float64]:
     Private function. Real representation D_l(R) of a rotation on the real
     orbitals of angular momentum l (columns: rotated orbitals).
     '''
+    return _reps(l, np.asarray(rot, dtype='f8')[None])[0]
+
+
+def _reps(l: int, rot: NDArray[np.float64]) -> NDArray[np.float64]:
+    '''
+    Private function. *_rep* of each rotation of *rot* (shape (m, 3, 3)).
+    '''
     if l == 0:
-        return np.ones((1, 1))
+        return np.ones((len(rot), 1, 1))
     if l == 1:
         return rot
-    return np.array([[np.sum(_M[a] * (rot @ _M[b] @ rot.T)) / 1.5 for b in _D] for a in _D])
+    # D[a, b] = <M_a, R M_b R^T> / 1.5
+    rmr = np.einsum('mij,bjk,mlk->mbil', rot, _M_STACK, rot, optimize=True)
+    return np.einsum('aij,mbij->mab', _M_STACK, rmr, optimize=True) / 1.5
 
 
 def _bond_frame(l1: int, l2: int, params: dict) -> NDArray[np.float64]:
@@ -149,18 +171,27 @@ def sk_block(orbs1: list[str], orbs2: list[str], d: ArrayLike, params: dict) -> 
     error_handling.sk_params(params)
     d = np.asarray(d, dtype='f8')
     error_handling.bond_vector(d)
-    d = np.concatenate([d, np.zeros(3 - len(d))])
-    rot = _rotation(d / np.linalg.norm(d))
+    return _sk_blocks(orbs1, orbs2, d[None], params)[0]
+
+
+def _sk_blocks(orbs1: list[str], orbs2: list[str], d: NDArray[np.float64],
+                    params: dict) -> NDArray[np.float64]:
+    '''
+    Private function. *sk_block* for many bonds at once: *d* of shape
+    (m, 2 or 3), checked by the caller; returns shape (m, len(orbs1), len(orbs2)).
+    '''
+    d = np.concatenate([d, np.zeros((len(d), 3 - d.shape[1]))], axis=1)
+    rot = _rotations(d / np.linalg.norm(d, axis=1)[:, None])
     names = {0: ['s'], 1: _P, 2: _D}
-    block = np.zeros((len(orbs1), len(orbs2)))
-    for l1 in {ORBITALS[o] for o in orbs1}:
-        for l2 in {ORBITALS[o] for o in orbs2}:
-            full = _rep(l1, rot) @ _bond_frame(l1, l2, params) @ _rep(l2, rot).T
+    block = np.zeros((len(d), len(orbs1), len(orbs2)))
+    for l1 in sorted({ORBITALS[o] for o in orbs1}):
+        for l2 in sorted({ORBITALS[o] for o in orbs2}):
+            full = _reps(l1, rot) @ _bond_frame(l1, l2, params) @ _reps(l2, rot).transpose(0, 2, 1)
             rows = [(i, names[l1].index(o)) for i, o in enumerate(orbs1) if ORBITALS[o] == l1]
             cols = [(j, names[l2].index(o)) for j, o in enumerate(orbs2) if ORBITALS[o] == l2]
-            for i, a in rows:
-                for j, b in cols:
-                    block[i, j] = full[a, b]
+            ri, ra = (list(x) for x in zip(*rows))
+            cj, cb = (list(x) for x in zip(*cols))
+            block[:, np.array(ri)[:, None], np.array(cj)[None, :]] = full[:, np.array(ra)[:, None], np.array(cb)[None, :]]
     return block
 
 

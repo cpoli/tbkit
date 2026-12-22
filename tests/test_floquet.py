@@ -11,7 +11,7 @@ import scipy.sparse as sparse
 import tbkit.lattices as lattices
 from tbkit.floquet import (FloquetKSpace, effective_hamiltonian, evolution_operator,
                                         harmonics, quasienergies, sambe_hamiltonian,
-                                        DrivenKSpace, StepDrive, step_drive)
+                                        DrivenKSpace, StepDrive, step_drive, _floquet)
 from tbkit.kspace import KSpace, reciprocal_vectors, ribbon, PAULI
 from tbkit.lattice import Lattice
 from tbkit.system import System
@@ -174,7 +174,10 @@ def rudner_flake(n, J, period=1.):
 
 def old_effective_hamiltonian(ham_t, period, n_steps):
     # verbatim tbkit 0.3.0 + FloquetKSpace (before the branch cut option)
-    u = evolution_operator(ham_t, period, n_steps)
+    dt = period / n_steps
+    u = np.eye(len(ham_t(0.)), dtype='c16')
+    for m in range(n_steps):
+        u = LA.expm(-1j * dt * np.asarray(ham_t((m + 0.5) * dt), dtype='c16')) @ u
     tri, z = LA.schur(u, output='complex')
     eps = -np.angle(np.diag(tri)) / period
     order = np.argsort(eps, kind='stable')
@@ -186,19 +189,19 @@ def old_effective_hamiltonian(ham_t, period, n_steps):
 class TestBranchCut(unittest.TestCase):
 
     def test_default_unchanged(self):
-        # the default reproduces the pre-epsilon behaviour bit for bit
+        # the default reproduces the pre-epsilon behaviour (to rounding: the
+        # Floquet states now come from one batched eigh, not a Schur form per matrix)
         ham_t = two_level(3., 0.8)
         period = 2 * np.pi / 3.
         old = old_effective_hamiltonian(ham_t, period, 50)
-        self.assertTrue(np.array_equal(effective_hamiltonian(ham_t, period, 50), old))
-        self.assertTrue(np.array_equal(quasienergies(ham_t, period, 50), np.linalg.eigvalsh(old)) or
-                              np.allclose(quasienergies(ham_t, period, 50), np.linalg.eigvalsh(old), atol=1e-14))
+        self.assertTrue(np.allclose(effective_hamiltonian(ham_t, period, 50), old, rtol=0, atol=1e-12))
+        self.assertTrue(np.allclose(quasienergies(ham_t, period, 50), np.linalg.eigvalsh(old), rtol=0, atol=1e-12))
         omega, a0 = 12., 0.6
         fl = FloquetKSpace(graphene(), circular(a0, omega), 2*np.pi/omega, 60)
         k = np.array([0.4, -0.9])
         ref = old_effective_hamiltonian(lambda t: graphene().get_ham_peierls(k, circular(a0, omega)(t)),
                                                     2*np.pi/omega, 60)
-        self.assertTrue(np.array_equal(fl.get_ham(k), ref))
+        self.assertTrue(np.allclose(fl.get_ham(k), ref, rtol=0, atol=1e-12))
         self.assertIsNone(fl.epsilon)
 
     def test_epsilon(self):
@@ -215,6 +218,9 @@ class TestBranchCut(unittest.TestCase):
         # the quasienergies lie in [epsilon - omega, epsilon), also for eigenvalues on the cut
         eps = quasienergies(lambda t: h, period, 4, epsilon=2.5)
         self.assertTrue(np.all((eps >= 2.5 - 3.) & (eps < 2.5)))
+        # U = -1 exactly on the default cut: the Cayley solve is singular, Schur takes over
+        eps, z = _floquet(np.exp(-1j * np.pi) * np.eye(2)[None], period, None)
+        self.assertTrue(np.allclose(np.abs(eps), 1.5) and np.allclose(np.abs(z[0]), np.eye(2)))
         fl = FloquetKSpace(graphene(), circular(0.6, 12.), 2*np.pi/12., 30, epsilon=0.)
         self.assertTrue(np.all(np.linalg.eigvalsh(fl.get_ham([0.3, 0.2])) < 0.))
 

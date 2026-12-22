@@ -243,7 +243,7 @@ class TestShiftCurrent(unittest.TestCase):
             self.check_shift_vector(ks, directions, k0, positions)
 
     def check_shift_vector(self, ks, directions, k0, positions):
-        en, vel, w = next(optics._bands(ks, k0, positions, second=True))
+        en, vel, w = optics._over_bands(ks, k0, positions, lambda *a: a, second=True)[0]
         r, r_der = optics.generalized_derivative(en, vel, w)
 
         def position_matrix(k):

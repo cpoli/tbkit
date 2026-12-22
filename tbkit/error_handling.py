@@ -2744,6 +2744,19 @@ def mixing(mixing):
         raise ValueError('\n\nParameter mixing must be in (0, 1].\n')
 
 
+def scf_method(method):
+    '''
+    Check the self-consistency method of the Hubbard mean-field solvers.
+
+    Raises
+    ------
+    ValueError
+        Parameter method must be "fast" or "linear".
+    '''
+    if method not in ('fast', 'linear'):
+        raise ValueError('\n\nParameter method must be "fast" or "linear".\n')
+
+
 def pairing(delta, n):
     '''
     Check a BdG pairing matrix: (n, n), antisymmetric.

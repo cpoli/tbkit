@@ -101,6 +101,39 @@ class TestDiscretize(unittest.TestCase):
                                    2 * (1 - np.cos(k)) + 0.2j + 1j * np.sin(k))
         self.assertTrue(discretize('I*k_x**2')._nonreciprocal)
 
+    def test_non_polynomial_parameters(self):
+        ks = discretize('cos(phi)*k_x**2 + V')
+        self.assertTrue(ks.is_hermitian())
+        k, phi, V = 0.3, 0.5, 0.1
+        self.assertTrue(abs(ks.get_ham((k,), phi=phi, V=V)[0, 0]
+                            - (np.cos(phi) * 2 * (1 - np.cos(k)) + V)) < 1e-10)
+        self.assertIn('cos(phi)', str(discretize_symbolic('cos(phi)*k_x**2')[(1,)][0, 0]))
+        self.assertTrue(discretize('exp(I*phi)*k_x**2')._nonreciprocal)
+        m = sympy.Matrix([[0, sympy.exp(sympy.I * sympy.sqrt(2) * sympy.Symbol('phi', real=True))
+                           * sympy.Symbol('k_x')**2], [0, 0]])
+        m[1, 0] = sympy.conjugate(m[0, 1])
+        self.assertFalse(discretize(m)._nonreciprocal)
+
+    def test_coefficient_cancelling_at_a(self):
+        ks = discretize('B*k_x**2 - 2*B', a=1.)   # onsite 2B/a**2 - 2B = 0
+        self.assertTrue(abs(ks.get_ham((0.3,), B=1.)[0, 0] + 2 * np.cos(0.3)) < 1e-10)
+
+    def test_cache(self):
+        from tbkit import continuum
+        saved = continuum._CACHE_SIZE
+        continuum._CACHE.clear()
+        continuum._CACHE_SIZE = 1
+        try:
+            a = discretize('k_x**2', a=1.)
+            b = discretize('k_x**2', a=0.5)    # reuses the cached symbolic result
+            self.assertTrue(abs(b.get_ham((0.,))[0, 0]) < 1e-10)
+            self.assertTrue(abs(4 * a.get_ham((0.3,))[0, 0] - b.get_ham((0.6,))[0, 0]) < 1e-10)
+            discretize('k_x**4')               # evicts the first entry
+            self.assertEqual(len(continuum._CACHE), 1)
+        finally:
+            continuum._CACHE_SIZE = saved
+            continuum._CACHE.clear()
+
     def test_finite_system_matches_mesh(self):
         ks = discretize(BHZ, a=0.5)
         ks.set_params(A=1., B=1., M=1.)

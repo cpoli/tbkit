@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from scipy.optimize import brentq
 from scipy.special import expit
 
 import tbkit.error_handling as error_handling
@@ -45,7 +44,9 @@ def fermi_dirac(energies: ArrayLike, mu: float, temperature: float = 0.) -> NDAr
     energies = np.asarray(energies).real
     if temperature == 0:
         return np.heaviside(mu - energies, 0.5)
-    return expit(-(energies - mu) / temperature)
+    x = mu - energies
+    x /= temperature
+    return expit(x, out=x)
 
 
 def fermi_level(
@@ -81,26 +82,128 @@ def fermi_level(
     '''
     energies = np.asarray(energies).real.ravel()
     error_handling.ndarray_empty(energies, 'energies')
-    weights = np.ones_like(energies) if weights is None else np.asarray(weights, dtype='f8').ravel()
-    error_handling.weights(weights, len(energies))
+    n = len(energies)
+    if weights is None:
+        w0, total = 1., float(n)
+    else:
+        weights = np.asarray(weights, dtype='f8').ravel()
+        error_handling.weights(weights, n)
+        w0, total = weights[0], weights.sum()
     error_handling.positive_real_zero(temperature, 'temperature')
-    error_handling.electrons(n_electrons, weights.sum())
-    order = np.argsort(energies, kind='stable')
-    en, w = energies[order], weights[order]
+    error_handling.electrons(n_electrons, total)
+    tol = 1e-9 * max(1., total)
+    if weights is None or weights.min() == weights.max():
+        # equal weights: the m-th level of the cumulative weight (m + 1) w0
+        # is the m-th smallest energy, an O(n) selection with no full sort
+        def index(x: float) -> int:
+            return min(max(int(np.ceil(x / w0)) - 1, 0), n)
+
+        def cum(m: int) -> float:
+            return (m + 1) * w0
+
+        def levels(*ms: int) -> list[float]:
+            ks = sorted({min(m, n - 1) for m in ms})
+            part = np.partition(energies, ks)
+            return [float(part[min(m, n - 1)]) for m in ms]
+        en, w = energies, None
+    else:
+        order = np.argsort(energies)
+        en, w = energies[order], weights[order]
+        cumw = np.cumsum(w)
+
+        def index(x: float) -> int:
+            return int(np.searchsorted(cumw, x))
+
+        def cum(m: int) -> float:
+            return float(cumw[m])
+
+        def levels(*ms: int) -> list[float]:
+            return [float(en[min(m, n - 1)]) for m in ms]
     if temperature == 0:
-        cum = np.cumsum(w)
-        tol = 1e-9 * max(1., cum[-1])
         if n_electrons <= tol:
-            return float(en[0] - 1.)
-        m = int(np.searchsorted(cum, n_electrons - tol))
-        if abs(cum[m] - n_electrons) > tol or m == len(en) - 1:
-            # a partly filled level, or every level filled
-            return float(en[m] if abs(cum[m] - n_electrons) > tol else en[m] + 1.)
-        above = en[m + 1:][en[m + 1:] > en[m] + 1e-12]
-        if len(above) == 0 or np.any(np.isclose(en[m + 1:], en[m], atol=1e-12)):
+            return float(energies.min() - 1.)
+        m = min(index(n_electrons - tol), n - 1)
+        if abs(cum(m) - n_electrons) > tol:
+            # a partly filled level
+            return levels(m)[0]
+        if m == n - 1:
+            # every level filled
+            return float(energies.max() + 1.)
+        e_m, e_next = levels(m, m + 1)
+        if e_next - e_m <= 1e-12 + 1e-5 * abs(e_m):
             # the next level is degenerate with the last occupied one
-            return float(en[m])
-        return float((en[m] + above[0]) / 2)
-    pad = 50. * temperature
-    return float(brentq(lambda mu: np.sum(w * fermi_dirac(en, mu, temperature)) - n_electrons,
-                                  en[0] - pad, en[-1] + pad, xtol=1e-14))
+            return e_m
+        return (e_m + e_next) / 2
+    # mu lies between the levels where the cumulative weight reaches
+    # n_electrons -+ tol, give or take 25 T (50 T past the ends of the
+    # spectrum); levels more than 36 T below (above) that bracket are filled
+    # (empty) to within 1e-16
+    pad, end, cut = 25. * temperature, 50. * temperature, 36. * temperature
+    m1, m2 = index(n_electrons - tol), index(n_electrons + tol)
+    e1, e2 = levels(m1, m2)
+    e_min, e_max = float(energies.min()), float(energies.max())
+    lo = e1 - (pad if m1 else end)
+    hi = e2 + pad if m2 < n else e_max + end
+    if w is None:
+        wx = None
+        if lo - cut <= e_min and hi + cut >= e_max:
+            x, target = energies / temperature, n_electrons / w0
+        else:
+            below = energies <= lo - cut
+            x = energies[~below & (energies < hi + cut)] / temperature
+            target = n_electrons / w0 - np.count_nonzero(below)
+    else:
+        i, j = np.searchsorted(en, [lo - cut, hi + cut])
+        x, wx = en[i:j] / temperature, w[i:j]
+        target = n_electrons - float(w[:i].sum())
+    return temperature * _solve_fermi(x, wx, target, lo / temperature, hi / temperature,
+                                      1e-14 / temperature, check=(m1 == 0, m2 == n))
+
+
+def _solve_fermi(
+    x: NDArray[np.float64], wx: NDArray[np.float64] | None, target: float,
+    lo: float, hi: float, xtol: float, check: tuple[bool, bool],
+) -> float:
+    r'''
+    Private function. The root :math:`u` of
+    :math:`g(u) = \sum_i w_i\, \sigma(u - x_i) - N` in :math:`[lo, hi]`
+    (:math:`\sigma` = *expit*, all :math:`w_i = 1` for *wx* None), by Newton
+    steps safeguarded with bisection. As :math:`|g''| \le g'`, the error
+    after a Newton step :math:`s` is below :math:`s^2/2`: stop when that
+    is below *xtol*. :math:`g(lo) < 0 < g(hi)` is checked only at the ends
+    flagged by *check* (elsewhere it holds by construction): no electrons
+    raise a ValueError, a full spectrum gives *hi*.
+    '''
+    buf = np.empty_like(x)
+
+    def g(u: float) -> tuple[float, float]:
+        f = expit(np.subtract(u, x, out=buf), out=buf)
+        if wx is None:
+            nf = float(f.sum())
+            return nf - target, nf - float(f @ f)
+        wf = wx * f
+        nf = float(wf.sum())
+        return nf - target, nf - float(wf @ f)
+
+    if check[0] and g(lo)[0] > 0:
+        raise ValueError('f(a) and f(b) must have different signs')
+    if check[1] and g(hi)[0] <= 0:
+        # every level filled (to rounding)
+        return hi
+    u = (lo + hi) / 2
+    while True:
+        val, der = g(u)
+        if val < 0:
+            lo = u
+        else:
+            hi = u
+        if abs(val) < der * (hi - lo):
+            # the Newton step stays inside the bracket
+            step = val / der
+            u -= step
+            if step * step <= 2 * xtol or abs(step) <= 4e-16 * abs(u):
+                return u
+        else:
+            u = (lo + hi) / 2
+            if hi - lo <= 2 * xtol + 4e-16 * abs(u):
+                return u

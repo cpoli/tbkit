@@ -2,6 +2,7 @@
 Mean-field Hubbard model, and Bogoliubov-de Gennes superconductivity.
 """
 import unittest
+from unittest import mock
 
 import numpy as np
 import scipy.linalg as LA
@@ -10,6 +11,7 @@ import tbkit.lattices as lattices
 from tbkit.bdg import bdg_ham, bdg_kspace, pairing_bonds, pairing_s_wave, particle_hole
 from tbkit.graphene import GrapheneLattice
 from tbkit.kspace import KSpace, PAULI
+import tbkit.meanfield as meanfield
 from tbkit.meanfield import hubbard_mean_field
 from tbkit.orbital import OrbitalSystem
 from tbkit.system import System
@@ -77,6 +79,63 @@ class TestHubbard(unittest.TestCase):
         self.assertRaises(ValueError, hubbard_mean_field, 1j * sys.ham, 1., 3)
         self.assertRaises(RuntimeError, hubbard_mean_field, sys.ham, 3., sys.lat.sites,
                                 0., None, None, 0.5, 1e-14, 2)
+
+
+
+class TestSolver(unittest.TestCase):
+    '''The optimal-damping / Newton solver of hubbard_mean_field (method='fast').'''
+
+    def test_linear_method_agrees(self):
+        sys = triangle(3)
+        up, dn = staggered(sys.lat)
+        fast = hubbard_mean_field(sys.ham, 2., sys.lat.sites, n_up=up, n_dn=dn)
+        lin = hubbard_mean_field(sys.ham, 2., sys.lat.sites, n_up=up, n_dn=dn, method='linear',
+                                              tol=1e-12, max_iter=10 ** 5)
+        self.assertAlmostEqual(fast.energy, lin.energy, places=9)
+        np.testing.assert_allclose(fast.n_up, lin.n_up, atol=1e-8)
+        self.assertLess(fast.iterations, lin.iterations)
+        self.assertRaises(ValueError, hubbard_mean_field, sys.ham, 2., 3, method='anderson')
+
+    def test_unstable_solution_is_left(self):
+        # dimer at U = 4: a start next to the paramagnet (a saddle point,
+        # which Newton reaches) ends in the antiferromagnet (E = -1/2) ...
+        dimer = np.array([[0., -1.], [-1., 0.]])
+        res = hubbard_mean_field(dimer, 4., 2, n_up=[0.501, 0.499], n_dn=[0.499, 0.501])
+        self.assertAlmostEqual(abs(res.magnetization[0]), np.sqrt(0.75) / 2, places=6)
+        self.assertAlmostEqual(res.energy, -0.5, places=7)
+        # ... but a start with its symmetry keeps it
+        para = hubbard_mean_field(dimer, 4., 2, n_up=[0.5, 0.5], n_dn=[0.5, 0.5])
+        self.assertAlmostEqual(para.energy, 0., places=8)
+
+    def test_response_paths(self):
+        # the pair-density and the factorized response agree, and are the
+        # derivative of the densities at a fixed chemical potential
+        rng = np.random.default_rng(0)
+        for spin, temperature in ((1, 0.), (1, 0.3), (2, 0.), (2, 0.3)):
+            n = 4 * spin
+            h = rng.normal(size=(n, n)) + 1j * rng.normal(size=(n, n))
+            h = h + h.conj().T
+
+            def density(h):
+                en, vec = LA.eigh(h)
+                f = (1 / (1 + np.exp((en - 0.1) / temperature)) if temperature
+                     else (np.arange(n) < n // 2).astype(float))
+                v = vec.reshape(n // spin, spin, n)
+                return en, vec, f, np.einsum('iam,ibm->iab', v * f, v.conj())
+            en, vec, f, _ = density(h)
+            pot = rng.normal(size=(2, n // spin, spin, spin)) + 1j * rng.normal(size=(2, n // spin, spin, spin))
+            pot = pot + pot.conj().swapaxes(-1, -2)
+            pairs = meanfield._response(en, vec, f, temperature, spin)(pot)
+            with mock.patch.object(meanfield, '_PAIRS', 0):
+                factorized = meanfield._response(en, vec, f, temperature, spin)(pot)
+            np.testing.assert_allclose(pairs, factorized, atol=1e-12)
+            step = np.zeros((n, n), 'c16')
+            for i in range(n // spin):
+                step[i * spin:(i + 1) * spin, i * spin:(i + 1) * spin] = pot[0, i]
+            eps = 1e-6
+            numeric = (density(h + eps * step)[3] - density(h - eps * step)[3]) / (2 * eps)
+            np.testing.assert_allclose((pairs[0] + pairs[0].conj().swapaxes(-1, -2)) / 2, numeric,
+                                       atol=1e-6)
 
 
 class TestBdG(unittest.TestCase):

@@ -10,7 +10,8 @@ from scipy.optimize import brentq
 import tbkit.lattices as lattices
 from tbkit.kspace import KSpace, PAULI
 from tbkit.moire import (supercell, unfold, spectral_function, pz_hopping, commensurate_angle,
-                                          twisted_bilayer, magic_angle_parameter, SupercellKSpace, MoireKSpace)
+                                          twisted_bilayer, magic_angle_parameter, SupercellKSpace, MoireKSpace,
+                                          sparse_bands)
 
 
 def graphene(t=-1.):
@@ -257,6 +258,56 @@ class TestTwistedBilayer(unittest.TestCase):
         self.assertRaises(ValueError, twisted_bilayer, 1, interlayer_scale=0.)
         self.assertRaises(ValueError, twisted_bilayer, 1, cutoff=-1.)
         self.assertRaises(ValueError, commensurate_angle, 1, 'kagome')
+
+
+
+class TestSparseBands(unittest.TestCase):
+
+    def nearest(self, model, ks, n_bands, energy):
+        en = model.get_bands(ks)
+        idx = np.sort(np.argsort(np.abs(en - energy), axis=1, kind='stable')[:, :n_bands], axis=1)
+        return np.take_along_axis(en, idx, axis=1)
+
+    def test_agrees_with_dense_bands(self):
+        tbl = twisted_bilayer(3)
+        ks = np.array([[0., 0.], [0.3, 0.1], list(moire_k(tbl))])
+        for n_bands, energy in ((4, 0.), (6, -1.2)):
+            en = sparse_bands(tbl, ks, n_bands, energy)
+            self.assertEqual(en.shape, (3, n_bands))
+            self.assertTrue(np.allclose(en, self.nearest(tbl, ks, n_bands, energy), atol=1e-10))
+
+    def test_degenerate_levels_and_eigenvectors(self):
+        # spin-degenerate supercell bands, an energy right on a level
+        spin = KSpace(lattices.honeycomb(), spin=True)
+        spin.set_hopping([{'i': 0, 'j': 1, 'R': R, 't': -PAULI['0']} for R in [(0, 0), (-1, 0), (0, -1)]])
+        sc = supercell(spin, [[3, 0], [0, 3]])
+        ks = np.array([[0.2, -0.4], [0., 0.]])
+        energy = float(sc.get_bands(ks)[1, 7])
+        en, vec = sparse_bands(sc, ks, 5, energy, eigenvec=True)
+        self.assertTrue(np.allclose(en, self.nearest(sc, ks, 5, energy), atol=1e-10))
+        self.assertEqual(vec.shape, (2, sc.norb, 5))
+        for k, e, v in zip(ks, en, vec):
+            self.assertTrue(np.allclose(sc.get_ham(k) @ v, v * e[None, :], atol=1e-10))
+
+    def test_workers(self):
+        tbl = twisted_bilayer(2)
+        ks = np.random.default_rng(1).normal(size=(4, 2))
+        tbl.set_workers(1)
+        serial = sparse_bands(tbl, ks, 4)
+        tbl.set_workers(2)
+        self.assertTrue(np.allclose(sparse_bands(tbl, ks, 4), serial, atol=1e-12))
+
+    def test_errors(self):
+        tbl = twisted_bilayer(1)
+        self.assertRaises(TypeError, sparse_bands, 1, [[0., 0.]], 2)
+        self.assertRaises(ValueError, sparse_bands, tbl, [[0., 0., 0.]], 2)
+        self.assertRaises(ValueError, sparse_bands, tbl, [[0., 0.]], 0)
+        self.assertRaises(ValueError, sparse_bands, tbl, [[0., 0.]], tbl.norb - 1)
+        self.assertRaises(TypeError, sparse_bands, tbl, [[0., 0.]], 2, energy='0')
+        self.assertRaises(TypeError, sparse_bands, tbl, [[0., 0.]], 2, eigenvec=1)
+        gain = supercell(graphene(), [[2, 0], [0, 2]])
+        gain.onsite[0] += 0.1j
+        self.assertRaises(ValueError, sparse_bands, gain, [[0., 0.]], 2)
 
 
 if __name__ == '__main__':

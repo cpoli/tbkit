@@ -119,7 +119,7 @@ models. If tbkit cannot read them, moving means rewriting them. Before
 this item, `io.py` read `_hr.dat` and tbkit's own archives, and nothing
 else.
 
-Done (unreleased), except the units: see "Wannier90 output, `_tb.dat`
+Done (0.9.0), except the units: see "Wannier90 output, `_tb.dat`
 and `tbkit.interop`" under Done. Left out of this pass, each small once
 needed:
 
@@ -215,7 +215,7 @@ from the scaling fit of item 12.
 
 ## 6. Crystal symmetry: operations, irreps, indicators, symmetrization
 
-Done (unreleased): see "Crystal symmetry" under Done. Left out of this
+Done (0.8.0): see "Crystal symmetry" under Done. Left out of this
 pass, each small once needed: the double groups (irreps of spinful
 models), nonsymmorphic little groups and the 3D point groups other than
 the cubic ones (D4h at X of a cubic crystal, the hexagonal groups); the
@@ -326,7 +326,7 @@ spinful devices (`set_rashba`, `set_spin_orbit`, `set_zeeman`), and
 
 ## 9. Exact diagonalization of small interacting clusters
 
-Done (unreleased): see "Exact diagonalization" under Done.
+Done (0.8.0): see "Exact diagonalization" under Done.
 
 ## 10. Aperiodic lattices: quasicrystals and amorphous networks
 
@@ -445,7 +445,7 @@ obtained, and asserts only that.
 
 ## 13. A library of named models
 
-Done (unreleased): see "Named models" under Done. Left out: more
+Done (0.9.0): see "Named models" under Done. Left out: more
 models (the Kagome and Lieb flat bands, the BBH quadrupole insulator,
 the 2D SSH model, Slater-Koster graphene beyond first neighbours), a
 `System` for the spinful models (`bridges.finite_system` takes spinless
@@ -488,13 +488,13 @@ Nothing minimizes over the parameters.
 
 ## 15. Migration guides from Kwant and PythTB
 
-Done (unreleased): see "Migration guides" under Done. Left out: a guide
+Done (0.9.0): see "Migration guides" under Done. Left out: a guide
 for pybinding or TBmodels users, and a port of a Kwant model with
 conservation laws or several orbitals per site.
 
 ## Done
 
-- **Migration guides** (unreleased, item 15): `coming_from_kwant.rst`
+- **Migration guides** (0.9.0, item 15): `coming_from_kwant.rst`
   and `coming_from_pythtb.rst`, linked from the index. Each starts with
   the one-line `tbkit.interop` conversion, then a side-by-side table of
   the same tasks and the differences of convention: hopping values are
@@ -512,7 +512,7 @@ conservation laws or several orbitals per site.
   (conductances equal to Kwant 1.5's to 1e-12), and the Haldane model of
   `pythtb.models` (bands, C = -1 and Berry phases equal to PythTB 2.0's
   to 1e-12).
-- **Spectrum slicing** (unreleased, item 1):
+- **Spectrum slicing** (0.9.0, item 1):
   `System.get_eig_window(e_min, e_max, eigenvec, n_slice)` (also
   `OrbitalSystem`, without an overlap). The number of eigenvalues below
   an energy from Sylvester's law of inertia (negative pivots of SuperLU
@@ -529,7 +529,7 @@ conservation laws or several orbitals per site.
   within 2.2% of the KPM density of states. Example:
   `large_scale/plot_spectrum_slicing.py`.
 
-- **Second-order optical conductivity by KPM** (unreleased, item 1):
+- **Second-order optical conductivity by KPM** (0.9.0, item 1):
   `kpm.nonlinear_optical_conductivity(ham, derivatives, omega1, omega2,
   component)`, as KITE's `conductivity_optical_nonlinear`, in the
   velocity gauge, with `KSpace.finite_derivatives` for the vertices
@@ -550,7 +550,7 @@ conservation laws or several orbitals per site.
   *unverified*; the formula was derived independently. Example:
   `large_scale/plot_kpm_nonlinear_optical_conductivity.py`.
 
-- **Wannier90 output, `_tb.dat` and `tbkit.interop`** (unreleased, item
+- **Wannier90 output, `_tb.dat` and `tbkit.interop`** (0.9.0, item
   2 without its units bullet). `io.write_wannier90` (`_hr.dat`,
   `_tb.dat`, `.win`, `_centres.xyz`) and `io.read_wannier90_tb`, whose
   position matrix elements the Berry-curvature and optical responses
@@ -568,7 +568,7 @@ conservation laws or several orbitals per site.
   PythTB 2.0 does include the orbital positions in its Bloch phases
   (convention 1), as 1.x did.
 
-- **Named models** (unreleased, item 13): `tbkit.models`, one
+- **Named models** (0.9.0, item 13): `tbkit.models`, one
   function per model, with the parameters of the original paper as
   keyword arguments, returning a `KSpace`: `ssh`, `rice_mele`,
   `rice_mele_pump` (the Thouless pump as a 2D model), `kitaev_chain`,
@@ -586,7 +586,7 @@ conservation laws or several orbitals per site.
   disordered flakes, other hopping patterns) keep their own. The README
   instance is `system`, not `sys`.
 
-- **MUMPS and Schur complements in transport** (unreleased, item 1):
+- **MUMPS and Schur complements in transport** (0.9.0, item 1):
   `Transport.solver` (`'auto'`, `'mumps'`, `'superlu'`). Every sparse
   solve of `Transport` goes through `transport._solve`. With the optional
   python-mumps and leads of 50 orbitals or more, the lead quantities
@@ -603,7 +603,7 @@ conservation laws or several orbitals per site.
   hand), and python-mumps in CI (the tests use a NumPy stand-in there,
   and the library itself where it is installed).
 
-- **Crystal symmetry** (unreleased, item 6): `tbkit.symmetry`.
+- **Crystal symmetry** (0.8.0, item 6): `tbkit.symmetry`.
   `Operation` (rotation or reflection, translation, orbital matrix,
   antiunitary flag; `Operation.about` a centre, products and powers)
   and its representation `U_g(k)` on the Bloch basis (the permutation of
@@ -643,7 +643,7 @@ conservation laws or several orbitals per site.
   and are not yet checked against the publishers' records.
 
 - **Sparse broadened transport, sparse Crank-Nicolson, complex KPM
-  optical conductivity** (unreleased, item 1). `Transport`: with an
+  optical conductivity** (0.8.0, item 1). `Transport`: with an
   explicit `eta`, the Caroli transmissions, transmission eigenvalues,
   conductance matrix and bond currents take the columns of `G^r` on the
   lead sites from one `splu` of `E + i eta - H - sum Sigma`
@@ -661,7 +661,7 @@ conservation laws or several orbitals per site.
   clean and disordered).
 
 - **Chebyshev time evolution, spectral function, optical conductivity**
-  (unreleased, item 1): `kpm.time_evolution` (Bessel coefficients,
+  (0.8.0, item 1): `kpm.time_evolution` (Bessel coefficients,
   truncated at `tol`; Tal-Ezer and Kosloff, J. Chem. Phys. 81, 3967
   (1984), checked against the publisher's record), also
   `Propagation.get_propagation(..., method='chebyshev')`;
@@ -679,7 +679,7 @@ conservation laws or several orbitals per site.
   `large_scale/plot_kpm_spectral_function.py`,
   `large_scale/plot_kpm_optical_conductivity.py`.
 
-- **Exact diagonalization** (unreleased, item 9): `tbkit.manybody`.
+- **Exact diagonalization** (0.8.0, item 9): `tbkit.manybody`.
   `FockSector` holds the basis of a sector (N_up, N_down), or of spinless
   fermions, as bit patterns; `exact_diagonalization(ham, n_up, n_dn, U,
   V)` builds the sparse Hamiltonian with one vectorized pass per bond
@@ -706,7 +706,7 @@ conservation laws or several orbitals per site.
   flow under flux insertion). The references of both entries were
   checked against the publishers' records.
 
-- **Transfer-matrix localization length** (unreleased):
+- **Transfer-matrix localization length** (0.8.0):
   `localization.lyapunov_exponents(h0, v, energies, disorder, n_slices)`
   returns the Lyapunov exponents and the localization length of a long
   strip with box disorder (MacKinnon and Kramer 1981), with errors from
@@ -716,14 +716,14 @@ conservation laws or several orbitals per site.
   (Thouless's formula, and the crossing of the 3D Anderson transition);
   history entry 1981 in `fields_breakthroughs.rst`.
 
-- **Longer sublattice tags** (unreleased): tags of up to 8 characters
+- **Longer sublattice tags** (0.8.0): tags of up to 8 characters
   (`'Mo'`, `'Se1'`) in `Lattice.coor` (`'U8'`) and `System.hop`
   (`'U16'`). Bond selectors take a pair of tags, `('Mo', 'S')`, matched
   on the tags of the two sites, so concatenations cannot collide;
   `'ab'` strings, `'U1'` arrays for `add_sites` and old archives keep
   working.
 
-- **Blocking type check and live releases** (unreleased): `mypy tbkit`
+- **Blocking type check and live releases** (0.8.0): `mypy tbkit`
   passes (the NumPy >= 2.3 stub errors were fixed module by module), so
   the `typecheck` job no longer has `continue-on-error`. The release
   workflow is active: PyPI trusted publishing, the `pypi` environment and
@@ -769,7 +769,7 @@ conservation laws or several orbitals per site.
   `ThreadPoolExecutor`; `surface_spectral_function` spreads its k-points
   (and chunks of energies) over the `KSpace` workers.
 
-- **Driven and open systems history breakthroughs** (unreleased): five
+- **Driven and open systems history breakthroughs** (0.6.0): five
   entries in `driven_breakthroughs.rst` (now 11), each with its own
   asserted example: Landau-Zener tunnelling and Zener breakdown
   (1932/1934), dynamic localization and coherent destruction of
@@ -780,7 +780,7 @@ conservation laws or several orbitals per site.
   effect entry; `non_hermitian/plot_skin_effect.py` dropped its GBZ
   section for `non_hermitian/plot_generalized_brillouin_zone.py`.
 
-- **Fields history breakthroughs** (unreleased): six entries in
+- **Fields history breakthroughs** (0.6.0): six entries in
   `fields_breakthroughs.rst` (now 13), each with its own asserted
   example: Rashba spin-orbit coupling (1959/1984), Zak's magnetic
   translation group (1964), Lifshitz tails (1964), the inverse
@@ -788,7 +788,7 @@ conservation laws or several orbitals per site.
   localization (1980) and vacancy zero modes in graphene (2006). The IPR
   definition moved from the Anderson entry into its own.
 
-- **Flat bands and interactions history breakthroughs** (unreleased):
+- **Flat bands and interactions history breakthroughs** (0.6.0):
   four entries in `interactions_breakthroughs.rst` (now 11), each with
   its own asserted example: the Bogoliubov-de Gennes equations (1966,
   Andreev bound states), Nagaoka and Mielke-Tasaki flat-band
@@ -800,7 +800,7 @@ conservation laws or several orbitals per site.
   ferrimagnet of the Lieb lattice, leaving the graphene triangles to
   `correlations/plot_triangular_graphene_nanoislands.py`.
 
-- **Models history breakthroughs** (unreleased): six entries in
+- **Models history breakthroughs** (0.6.0): six entries in
   `models_breakthroughs.rst` (now 16), each with its own asserted
   example: Brillouin zones and the Setyawan-Curtarolo paths (1930/2010),
   Löwdin orthogonalization (1950), Monkhorst-Pack grids (1976), fermion
@@ -811,7 +811,7 @@ conservation laws or several orbitals per site.
   `mesh_grid`/`mesh_bands(..., monkhorst_pack=True)` and a public
   `kspace.cubic_path`.
 
-- **Completing lead interfaces** (unreleased):
+- **Completing lead interfaces** (0.6.0):
   `Transport.attach_lead(..., extend=True)` adds to the device the lead
   sites it lacks, as Kwant's `attach_lead` does: a flood fill from the
   lead's first cell over the lead's hoppings, cell by cell towards the
@@ -823,7 +823,7 @@ conservation laws or several orbitals per site.
   (a ragged strip gives back the full one; a graphene disc between zigzag
   leads).
 
-- **Project infrastructure for review** (unreleased): the docs build,
+- **Project infrastructure for review** (0.5.0): the docs build,
   which re-runs every asserted gallery example, and the paper's code
   listings run in CI (job `docs`); ruff lints `tbkit` (job `lint`) and
   mypy runs as an advisory job; a release workflow builds on a `v*` tag,
@@ -831,7 +831,7 @@ conservation laws or several orbitals per site.
   the CHANGELOG section and rebuilds gh-pages; `GrapheneLattice` and
   `GrapheneSystem` have docstrings.
 
-- **Automatic lead attachment** (unreleased):
+- **Automatic lead attachment** (0.5.0):
   `Transport.attach_lead(sys, ks, direction)` takes a lead as a 1D
   `KSpace` (for example a ribbon) placed in the device's coordinates. It
   matches the device sites to lead orbitals by position and tag, takes
@@ -842,7 +842,7 @@ conservation laws or several orbitals per site.
   `examples/transport/plot_automatic_lead_attachment.py` (narrow leads at
   different heights on a wide cavity).
 
-- **Wannier disentanglement and interpolation** (unreleased):
+- **Wannier disentanglement and interpolation** (0.5.0):
   `wannier.wannierize` takes more bands than trial orbitals, an outer
   energy `window` and a `frozen` inner window, and first selects at each
   k the `n_wann`-dimensional subspace that minimizes Ω_I (Souza, Marzari
@@ -854,7 +854,7 @@ conservation laws or several orbitals per site.
   `models/plot_disentangling_entangled_bands.py` (the π bands of flat
   and buckled sp3 graphene).
 
-- **Wannierization** (unreleased): `wannier.wannierize(ks, bands,
+- **Wannierization** (0.5.0): `wannier.wannierize(ks, bands,
   trial, nk)` projects an isolated band group onto trial orbitals (Löwdin
   orthogonalization on the k-mesh), then minimizes the Marzari-Vanderbilt
   spread by conjugate gradients. The overlaps include the orbital
@@ -866,7 +866,7 @@ conservation laws or several orbitals per site.
   Examples: `models/plot_building_maximally_localized_wannier_functions.py`,
   `topology/plot_wannier_obstruction_of_chern_bands.py`.
 
-- **Berry-phase response beyond the Hall conductivity** (unreleased):
+- **Berry-phase response beyond the Hall conductivity** (0.5.0):
   `KSpace.orbital_magnetization` (the modern theory, Thonhauser et al.
   and Xiao et al. 2005, at any Fermi level and temperature; its slope in a
   gap is the Chern number, checked against the Streda formula on a
@@ -881,7 +881,7 @@ conservation laws or several orbitals per site.
   `hall_effects/plot_anomalous_nernst_effect.py`,
   `plot_thermal_hall_effect.py`, `topology/plot_axion_angle.py`.
 
-- **Continuum discretization** (unreleased): `continuum.discretize`
+- **Continuum discretization** (0.5.0): `continuum.discretize`
   turns a k·p Hamiltonian (a sympy expression, matrix or string in
   `k_x, k_y, k_z`) into a `KSpace` on a chain, square or cubic grid, with
   finite differences as in `kwant.continuum`. Its free symbols become
@@ -891,7 +891,7 @@ conservation laws or several orbitals per site.
   V(x), a gate) are not supported: they need a real-space builder, not a
   `KSpace`. Example: `examples/models/plot_kp_theory_on_a_lattice.py`.
 
-- **Analysis and plotting** (unreleased): fat bands
+- **Analysis and plotting** (0.5.0): fat bands
   (`KSpace.band_weights`, `plot_bands(weights=...)`, by orbital,
   sublattice or any operator such as `spin_operator`), spin textures
   (`spin_texture`, `plot_spin_texture`), Fermi surfaces in 2D and 3D
@@ -905,7 +905,7 @@ conservation laws or several orbitals per site.
   `tight_binding/plot_fermi_surfaces.py`,
   `plot_projected_bands_and_spin_textures.py`, `plot_tetrahedron_method.py`.
 
-- **Conservation laws and finite temperature in transport** (unreleased):
+- **Conservation laws and finite temperature in transport** (0.5.0):
   `add_lead(..., conservation_law=Q)` finds the lead modes in each
   eigenspace of Q, and `SMatrix` addresses blocks as `(lead, block)`, for
   Andreev reflection (tau_z) and spin-resolved transport (sigma_z).
@@ -917,7 +917,7 @@ conservation laws or several orbitals per site.
   `examples/superconductivity/plot_andreev_reflection.py`,
   `examples/transport/plot_thermoelectric_transport.py`.
 
-- **Scattering-matrix transport** (unreleased): exact lead modes from the
+- **Scattering-matrix transport** (0.5.0): exact lead modes from the
   generalized eigenproblem of the transfer matrix (`lead_modes`, QZ, no
   `eta`, singular couplings allowed), the S-matrix from one sparse LU
   factorization of the device plus the modes' boundary conditions
@@ -927,7 +927,7 @@ conservation laws or several orbitals per site.
   passing `eta` keeps the Caroli formula. Example:
   `examples/transport/plot_scattering_matrix.py`.
 
-- **Missing topological invariants** (unreleased): spin Chern numbers
+- **Missing topological invariants** (0.5.0): spin Chern numbers
   (`KSpace.spin_chern_number`, on `sector_chern_numbers`), mirror Chern
   numbers (`KSpace.mirror_chern_number`), the four 3D Z2 indices in one
   call (`KSpace.z2_indices_3d`), Kitaev's Majorana number
@@ -939,20 +939,20 @@ conservation laws or several orbitals per site.
   `plot_entanglement_spectrum.py`, plus the updated Kitaev chain, 3D
   topological insulator and Weyl semimetal examples.
 
-- **Batched and threaded k-space diagonalization** (unreleased): one
+- **Batched and threaded k-space diagonalization** (0.5.0): one
   Bloch sum and stacked NumPy eigensolvers per memory-bounded chunk of
   k-points, in `get_bands`, `mesh_bands`, `berry_curvature` and the Wilson
   loops, across threads with `KSpace.set_workers(n)`. About 10x faster
   on one thread. Benchmark: `tests/benchmark_kspace.py`. Example:
   `examples/large_scale/plot_batched_k_space.py`.
 
-- **Parametrized Hamiltonians** (unreleased): value functions
+- **Parametrized Hamiltonians** (0.5.0): value functions
   `t(site_i, site_j, **params)` and `onsite(site, **params)` in
   `System.set_hopping`/`set_onsite` and `KSpace.set_hopping`, evaluated
   per call by `get_ham(**params)` (`KSpace.set_params` for the other
   methods). Example: `examples/tight_binding/plot_parametrized_hamiltonians.py`.
 
-- **Packaging and CI** (unreleased): a `py.typed` marker, Python 3.14 in
+- **Packaging and CI** (0.5.0): a `py.typed` marker, Python 3.14 in
   the CI matrix, and a CI job on the minimum supported NumPy, SciPy and
   matplotlib, which found two NumPy 2-only calls.
 

@@ -21,6 +21,7 @@ from __future__ import annotations
 import numpy as np
 from numpy.typing import NDArray
 import scipy.sparse as sparse
+from scipy.sparse.linalg import LinearOperator, eigsh
 
 import tbkit.error_handling as error_handling
 from tbkit.lattice import Lattice
@@ -334,14 +335,22 @@ def s_wave_gap(
         \Delta_i = V_i\,\langle c_{i\downarrow}c_{i\uparrow}\rangle
         = V_i\sum_{E_n>0}u_n(i)\,v_n^*(i)\tanh\frac{E_n}{2T}\, ,
 
-    iterated (with linear mixing) until self-consistent. On a clean lattice
+    solved by Newton's method until self-consistent. On a clean lattice
     it is the BCS gap equation :math:`1 = \frac{V}{N}\sum_{\mathbf{k}}
     \tanh(E_{\mathbf{k}}/2T)/2E_{\mathbf{k}}`, with
     :math:`\Delta(T_c) = 0` at :math:`T_c \approx \Delta(0)/1.764` at weak
     coupling. The chemical potential is fixed (the Hartree shift
-    :math:`-V_in_i/2` is left out, i.e. absorbed in :math:`\mu`). Near
-    :math:`T_c` the iteration slows down (the linearized map has an
-    eigenvalue close to 1): raise *max_iter* there.
+    :math:`-V_in_i/2` is left out, i.e. absorbed in :math:`\mu`).
+
+    Each Newton step takes the Jacobian of the gap map from the same
+    eigenvectors (Daleckii-Krein) and solves for the step by GMRES, so it
+    costs about one diagonalization, and a few steps converge even near
+    :math:`T_c`, where plain iteration needs hundreds. The amplitude follows
+    Newton's method in :math:`|\Delta|^2`, exact in the Ginzburg-Landau
+    limit. Since :math:`\Delta = 0` is always a solution, Newton is taken
+    only above the gap (where the map shrinks it) or where the steps
+    contract, and a step that halves the gap only if the normal state is
+    stable; elsewhere the growth of the map is extrapolated.
 
     Parameters
     ----------
@@ -354,11 +363,13 @@ def s_wave_gap(
     delta0 : Number, or array of N numbers, default 0.1
         Initial gap.
     mixing : Real in (0, 1]
-        Default value 1 (plain iteration).
+        Default value 1. Damps the steps taken while the gap grows towards
+        its solution (from a small *delta0*).
     tol : Positive real, default 1e-8
         Convergence threshold
         on the largest change of :math:`\Delta_i`.
     max_iter : Positive integer, default 10000
+        Largest number of diagonalizations (*GapResult.iterations*).
 
     Returns
     -------
@@ -386,20 +397,124 @@ def s_wave_gap(
     big = np.zeros((2 * n, 2 * n), dtype)
     big[:n, :n], big[n:, n:] = xi, -xi.conj()
     diag = np.arange(n)
+    # Newton's method on G(Delta) - Delta, G = V F, in real coordinates
+    # (G is not complex-analytic): G' comes from the same eigenvectors, so a
+    # Newton step costs about one plain iteration and converges quadratically
+    pack = (lambda d: d) if real else (lambda d: np.concatenate([d.real, d.imag]))
+    unpack = (lambda x: x) if real else (lambda x: x[:n] + 1j * x[n:])
+    x, res_old, stable = pack(delta), 0., None
     for it in range(1, max_iter + 1):
+        delta = unpack(x)
         big[diag, diag + n] = delta
         big[diag + n, diag] = delta.conj()
         en, vec = np.linalg.eigh(big)
         pos = en > 0
         weight = np.tanh(en[pos] / (2 * temperature)) if temperature > 0 else np.ones(pos.sum())
         new = V * np.einsum('in,in,n->i', vec[:n, pos], vec[n:, pos].conj(), weight)
-        change = np.max(np.abs(new - delta))
-        delta = (1 - mixing) * delta + mixing * new
-        if change < tol:
+        if np.max(np.abs(new - delta)) < tol:
             break
+        res, grow = pack(new) - x, np.linalg.norm(new) / np.linalg.norm(x)
+        # Newton where it cannot fall back to the normal state Delta = 0:
+        # above the root (G shrinks Delta) or where the steps contract
+        if grow <= 1 or np.linalg.norm(res) < res_old:
+            dF = _gap_derivative(en, vec, temperature)
+            step = _gmres(lambda p: pack(V * dF(unpack(p))) - p, -res, min(0.1, np.linalg.norm(res)))
+            # G = Delta phi(|Delta|^2) with phi nearly linear in |Delta|^2 (Ginzburg-Landau):
+            # take the amplitude from Newton's method in |Delta|^2, exact in that limit
+            c = x @ step / (x @ x)
+            norm2 = (1 + 3 * c) / (1 + c) * (x @ x)
+            trial = x + step
+            if 1 + c > 0 and norm2 > 0:
+                trial *= np.sqrt(norm2) / np.linalg.norm(trial)
+            # a step towards Delta = 0 is only right if the normal state is stable
+            if np.linalg.norm(trial) < np.linalg.norm(x) / 2 and stable is None:
+                stable = _normal_state_stable(xi, V, temperature, pack, unpack)
+            x = trial if np.linalg.norm(trial) >= np.linalg.norm(x) / 2 or stable else pack(new)
+        else:
+            # running away from Delta = 0: extrapolate the growth (overshooting
+            # the root is harmless, Newton converges from above)
+            x = x + mixing * (grow * pack(new) - x)
+        res_old = np.linalg.norm(res)
     else:
         error_handling.converged(False, 's_wave_gap')
     return GapResult(new.astype('c16'), en, vec.astype('c16'), it)
+
+
+def _normal_state_stable(xi, V, temperature, pack, unpack) -> bool:
+    """
+    Whether the normal state Delta = 0 is a stable fixed point of the gap map:
+    the pair susceptibility V F'(0) (from the eigenvectors of xi, with which the
+    BdG matrix is block diagonal at Delta = 0) has all eigenvalues below 1.
+    """
+    n = len(xi)
+    e, w = np.linalg.eigh(xi)
+    # F'(0) d = chi d: electron level a paired with hole level b, Daleckii-Krein
+    f = np.tanh(e / (2 * temperature)) if temperature > 0 else np.sign(e)
+    slope = (1 - f ** 2) / (2 * temperature) if temperature > 0 else np.zeros_like(e)
+    total = e[:, None] + e[None, :]
+    close = np.abs(total) < 1e-8
+    k = np.where(close, (slope[:, None] + slope[None, :]) / 2, (f[:, None] + f[None, :]) / np.where(close, 1., total))
+
+    def dF(d):
+        return 0.5 * np.sum((w @ (k * ((w.conj().T * d) @ w.conj()))) * w, axis=1)
+
+    # V F'(0) is similar to the symmetric sqrt(V) F'(0) sqrt(V)
+    root = np.tile(np.sqrt(V), len(pack(V)) // n)
+    op = LinearOperator((len(root), len(root)), lambda p: root * pack(dF(unpack(root * p.ravel()))), dtype='f8')
+    return bool(eigsh(op, k=1, which='LA', v0=np.ones(len(root)), tol=1e-6, return_eigenvectors=False)[0] < 1)
+
+
+def _gap_derivative(en, vec, temperature):
+    r'''
+    Derivative of the pair amplitude
+    :math:`F_i = \frac12[\tanh(H/2T)]_{i,N+i}` (:math:`\mathrm{sign}\,H` at
+    :math:`T = 0`; the sum over :math:`E_n > 0` of *s_wave_gap* by
+    particle-hole symmetry) along a change :math:`\delta\Delta` of the gap,
+    from the eigenpairs of :math:`H` (Daleckii-Krein):
+    :math:`\delta f(H) = U[f^{[1]}(E_m, E_n)\circ U^\dagger\delta HU]U^\dagger`.
+
+    Returns
+    -------
+    dF : Function of :math:`\delta\Delta` (shape (N,)), giving :math:`\delta F`
+    '''
+    n = len(en) // 2
+    f = np.tanh(en / (2 * temperature)) if temperature > 0 else np.sign(en)
+    slope = (1 - f ** 2) / (2 * temperature) if temperature > 0 else np.zeros_like(en)
+    gap = en[:, None] - en[None, :]
+    close = np.abs(gap) < 1e-8
+    k = np.where(close, (slope[:, None] + slope[None, :]) / 2,
+                  (f[:, None] - f[None, :]) / np.where(close, 1., gap))
+    ua, ub = vec[:n], vec[n:]
+
+    def dF(d):
+        w = (ua.conj().T * d) @ ub
+        return 0.5 * np.sum((ua @ (k * (w + w.conj().T))) * ub.conj(), axis=1)
+    return dF
+
+
+def _gmres(apply, b, rtol: float, max_dim: int = 40):
+    r'''
+    Solve :math:`Ax = b` (real) by GMRES without restart, to the relative
+    residual *rtol* or *max_dim* Krylov vectors: the inexact Newton steps of
+    *s_wave_gap*.
+    '''
+    beta = np.linalg.norm(b)
+    q = np.zeros((min(max_dim, len(b)) + 1, len(b)))
+    hess = np.zeros((len(q), len(q) - 1))
+    q[0] = b / beta
+    for j in range(len(q) - 1):
+        w = apply(q[j])
+        for i in range(j + 1):  # modified Gram-Schmidt
+            hess[i, j] = q[i] @ w
+            w = w - hess[i, j] * q[i]
+        hess[j + 1, j] = np.linalg.norm(w)
+        rhs = np.zeros(j + 2)
+        rhs[0] = beta
+        y = np.linalg.lstsq(hess[:j + 2, :j + 1], rhs, rcond=None)[0]
+        if np.linalg.norm(hess[:j + 2, :j + 1] @ y - rhs) <= rtol * beta or hess[j + 1, j] < 1e-14 * beta:
+            break
+        q[j + 1] = w / hess[j + 1, j]
+    return q[:j + 1].T @ y
 
 
 def superfluid_weight(

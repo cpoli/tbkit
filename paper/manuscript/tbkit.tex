@@ -73,14 +73,18 @@ from it, and each step usually needs a different package with its own
 conventions. tbkit is an open-source Python package in which one model
 definition serves all of them. It computes band structures, Chern,
 $\mathbb{Z}_2$, Bott and higher-order invariants, Kubo response, and
-scattering matrices from exact lead modes, and it covers Floquet and
-non-Hermitian systems, Wannier functions and mean-field interactions.
-Every result stated in its documentation is asserted in continuous
-integration, and tbkit agrees with Kwant and PythTB to within $10^{-12}$
-on transmissions, lead modes, Berry phases and Wannier centres. We
-benchmark it against both. tbkit installs from PyPI and
-conda-forge. Its source is at \url{https://github.com/cpoli/tbkit}, and its
-documentation, with the gallery, at \url{https://cpoli.github.io/tbkit}.
+scattering matrices from exact lead modes. It also covers crystal
+symmetry, Floquet and non-Hermitian systems, Wannier functions, and
+interactions in mean field and by exact diagonalization of small
+clusters. Every result stated in its documentation is asserted in
+continuous integration, and tbkit agrees with Kwant and PythTB to within
+$10^{-12}$ on transmissions, lead modes, Berry phases and Wannier
+centres. On one thread, its speed is comparable to that of PythTB on
+Bloch meshes, and with the MUMPS solver it computes the scattering matrix
+of devices of up to $4\times10^5$ sites 1.1 to 2 times faster than
+Kwant. tbkit installs from PyPI and conda-forge. Its source is at
+\url{https://github.com/cpoli/tbkit}, and its documentation, with the
+gallery, at \url{https://cpoli.github.io/tbkit}.
 }
 
 \vspace{10pt}
@@ -106,17 +110,17 @@ documentation is asserted by code that runs in continuous integration
 (CI), and its results agree with Kwant~\cite{groth2014} and
 PythTB~\cite{pythtb} to near machine precision.
 
-This document is the userguide of tbkit release
-\tbkitversion~\cite{tbkit062}, and the reference to cite when tbkit is
-used in research. It gives the background and the added value of the
-package (this section), describes its design and algorithms
-(Secs.~\ref{sec:design} to~\ref{sec:beyond}), explains how to install,
-test and use it (Sec.~\ref{sec:usage}), and works through a complete
-example (Sec.~\ref{sec:example}). It then validates the results against
-independent packages and closed-form results (Sec.~\ref{sec:validation})
-and measures performance (Sec.~\ref{sec:performance}). The online
-documentation complements it with the full API reference and a gallery of
-107 examples, and grows with each release.
+This document is the user guide of tbkit release
+\tbkitversion~\cite{tbkit080}, and the reference to cite when tbkit is
+used in research. This section gives the background and the added value
+of the package. Sections~\ref{sec:design} to~\ref{sec:beyond} describe
+its design and algorithms, Sec.~\ref{sec:usage} explains how to install,
+test and use it, and Sec.~\ref{sec:example} works through a complete
+example. Section~\ref{sec:validation} validates the results against
+independent packages and closed-form results, and
+Sec.~\ref{sec:performance} measures performance. The online
+documentation complements this guide with the full API reference and a
+gallery of 122 examples, and grows with each release.
 
 \subsection{Background and motivation}
 
@@ -129,50 +133,60 @@ Kwant~\cite{groth2014} computes quantum transport through large devices.
 PythTB~\cite{pythtb} and Z2Pack~\cite{gresch2017} focus on Berry phases and
 topological invariants, and TBmodels~\cite{gresch2018} and
 WannierTools~\cite{wu2018} work with Wannier90~\cite{pizzi2020}
-Hamiltonians of real materials. pybinding~\cite{pybinding} targets large
-real-space systems with the kernel polynomial method.
+Hamiltonians of real materials. pybinding~\cite{pybinding} and
+KITE~\cite{joao2020} target large real-space systems with the kernel
+polynomial method, and Qsymm~\cite{varjas2018} finds the symmetries of a
+Hamiltonian.
 
 A typical project, however, crosses these boundaries. A researcher studying
 a Chern insulator wants its bands, its Chern number, its Hall conductivity
 at arbitrary filling, the edge states of a ribbon, and the conductance of
 a device cut from the same model, possibly with disorder or a periodic
-drive. With separate packages, the model has to be rewritten for each, in
-different conventions for the Bloch gauge, the hopping direction or the
-sign of the Hall conductivity. Each rewrite can introduce errors.
+drive. With separate packages, the model has to be rewritten for each
+one, with different conventions for the Bloch gauge, the hopping
+direction or the sign of the Hall conductivity, and each rewrite can
+introduce errors.
 
-Earlier versions of tbkit served the author's research at Lancaster
+tbkit removes the rewriting: a model is defined once, and a broad set
+of tools acts on that definition (Sec.~\ref{sec:design}). Earlier
+versions of the code served the author's research at Lancaster
 University, on strain-induced pseudo-Landau levels in
 graphene~\cite{poli2014,bellec2020}, topological interface and defect
 states in microwave resonator lattices~\cite{poli2015,poli2017}, and the
 sign of couplings in photonic tight-binding lattices~\cite{keil2016}.
-Release \tbkitversion{} grew from that code into a general package.
-
-tbkit addresses this with a single model definition and a broad
-set of tools that act on it (Sec.~\ref{sec:design}). Release
-\tbkitversion{} supports
+It has since grown into a general package. Release \tbkitversion{}
+supports
 \begin{enumerate}
 \item finite lattices of any shape and Bloch Hamiltonians built from the
   same hoppings, with conversions between them, ribbons and slabs;
 \item several orbitals and spin per site, Slater--Koster parameters,
   overlaps, discretized $k\cdot p$ models and Wannier90 imports;
-\item disorder, defects, strain and magnetic fields through Peierls phases;
+\item disorder, defects, strain and magnetic fields through Peierls
+  phases, and the localization length of disordered strips;
 \item topological invariants in reciprocal space (Chern, spin and mirror
   Chern, $\mathbb{Z}_2$, Fu--Kane parities, Weyl-point chiralities,
   higher-order and Majorana invariants) and in real space (local Chern
   marker, Bott index);
+\item crystal symmetry: the space-group operations that leave a model
+  invariant, the irreducible representations of its bands, symmetry
+  indicators, and symmetrization;
 \item Kubo response at any Fermi level and temperature: anomalous and
   spin Hall, anomalous Nernst and thermal Hall conductivities, orbital
   magnetization, the axion angle, and linear and nonlinear optics;
 \item scattering matrices from exact lead modes, with conservation laws,
   scattering states, finite temperature and thermoelectric coefficients,
-  and Green's-function transport for multi-terminal devices;
+  and multi-terminal conductances, local currents and shot noise from
+  the same sparse factorization;
 \item Floquet drives and non-Hermitian bands, with the anomalous Floquet
-  winding, biorthogonal Chern numbers, the skin effect and exceptional
-  points;
-\item maximally localized Wannier functions, Hubbard and
-  Bogoliubov--de Gennes mean field, and moir\'e supercells;
+  winding, biorthogonal Chern numbers, the skin effect, exceptional
+  points and the 38 non-Hermitian symmetry classes;
+\item maximally localized Wannier functions and moir\'e supercells;
+\item interactions: Hubbard and Bogoliubov--de Gennes mean field, the
+  superfluid weight, and exact diagonalization of small clusters;
 \item lattices of $10^5$ sites and more, through sparse diagonalization,
-  the kernel polynomial method and recursive Green's functions.
+  recursive Green's functions and the kernel polynomial method, which
+  also gives spectral functions, optical conductivities and time
+  evolution without diagonalizing.
 \end{enumerate}
 Its added value over existing packages lies in four points. First, one
 model definition serves every tool, so the bands, invariants, response
@@ -188,9 +202,9 @@ verification is part of the design: every number that the documentation
 states is asserted by code on every commit.
 Table~\ref{tab:packages} compares this scope with the two packages tbkit
 is validated against. We do not claim it is the fastest package for any
-one task: Kwant scales further for large transport calculations, and
-PythTB~2 runs within a factor of about three of tbkit on Bloch meshes
-(Sec.~\ref{sec:performance}). What tbkit provides is breadth in one
+one task: on the benchmarks of Sec.~\ref{sec:performance}, tbkit runs
+within a factor of about two of Kwant for scattering matrices and of
+about three of PythTB~2 on Bloch meshes. What tbkit provides is breadth in one
 package, with mechanics that a user can inspect, and verification
 throughout (Sec.~\ref{sec:validation}).
 
@@ -215,6 +229,8 @@ Kernel polynomial method & \yes & \yes & \no \\
 Scattering matrix from exact lead modes & \yes & \yes & \no \\
 Discretization of $k\cdot p$ models & \yes & \yes & \no \\
 Floquet and non-Hermitian band topology & \yes & \no & \no \\
+Irreducible representations, symmetry indicators & \yes & \no & \no \\
+Exact diagonalization of interacting clusters & \yes & \no & \no \\
 Wannier90 import & \yes & \no & \yes \\
 \bottomrule
 \end{tabular}
@@ -252,7 +268,7 @@ changes the physics of any documented result fails before it is merged.
 \node[box, above right=of lat] (sys) {\code{System}\\ finite lattice, sparse $H$};
 \node[box, below right=of lat] (ks) {\code{KSpace}\\ Bloch $H(\mathbf{k})$};
 \node[box, right=of sys] (rs) {spectra, LDOS, KPM, Bott index,\\ local Chern marker, dynamics, \code{Transport}};
-\node[box, right=of ks] (kk) {bands, Berry curvature, invariants,\\ Kubo response, Wannier functions};
+\node[box, right=of ks] (kk) {bands, Berry curvature, invariants, irreps,\\ Kubo response, Wannier functions};
 \draw[arr] (lat) -- node[above left] {\code{get\_lattice}} (sys);
 \draw[arr] (lat) -- (ks);
 \draw[arr, <->] (sys) -- node[right, align=left] {\code{bridges}, \code{ribbon}} (ks);
@@ -267,7 +283,7 @@ also serves as a transport lead.}
 \end{figure}
 
 \paragraph{Two pipelines.} A \code{Lattice} holds a unit cell (orbital
-positions and one-character sublattice tags) and primitive vectors
+positions and sublattice tags) and primitive vectors
 (Fig.~\ref{fig:design}). In real space, \code{get\_lattice} repeats the cell, geometry methods
 cut flakes, discs or ribbons, and a \code{System} sets hoppings by neighbour
 order, angle or sublattice pair. Modifiers then act on the stored
@@ -291,9 +307,9 @@ with these blocks, and the orbital positions enter as phases of the rows
 and columns. For sparse models, such as large moir\'e supercells, it
 sums the hoppings one by one instead. Every diagonalization over a mesh
 goes through one stacked eigensolver (\code{KSpace.\_eigs}), in
-memory-bounded chunks and optionally across threads. Optimizing or
-correcting these two routines therefore affects every method built on
-them.
+memory-bounded chunks and optionally across threads. An optimization
+or a correction of either routine therefore reaches every method built
+on it.
 
 \paragraph{Conventions.} A hopping $t_{ij}(\mathbf{R})$ from orbital $j$
 in the cell at lattice vector $\mathbf{R}$ to orbital $i$ in the home cell
@@ -325,18 +341,19 @@ of the sites and of named parameters, \code{t(site\_i, site\_j, **params)}.
 diagram reuses one model, as with Kwant's value functions.
 
 \paragraph{Validation.} Each public method first validates its arguments
-through the 253 checks of one module, \code{error\_handling}. A failed
-check raises an explicit error naming the problem, for example
-the missing lead orbitals of an incomplete interface cell, or a band group of
+through the 298 checks of one module, \code{error\_handling}. A failed
+check raises an error that names the problem, for example the lead
+orbitals missing from an incomplete interface cell, or a band group of
 a non-Hermitian model without a line gap.
 
-\paragraph{Verification policy.} The test suite runs on Python 3.10--3.14,
+\paragraph{Verification policy.} The test suite runs on Python 3.10--3.15,
 plus a job on the oldest NumPy, SciPy and matplotlib the package declares.
-It covers every line, and any warning fails it. A fixed bug gets a test
-that pins it. The 107 gallery examples are executed by every documentation
-build, which CI runs on each push, and each asserts its key numbers before
-plotting. A change that breaks the physics of an example therefore fails
-CI. Section~\ref{sec:validation} adds independent checks against Kwant and
+It covers every line, and any warning fails it. The linter and the type
+checker must pass as well. A fixed bug gets a test that pins it. CI
+builds the documentation on each push, which executes the 122 gallery
+examples, and each example asserts its key numbers before plotting. A
+change that breaks the physics of an example therefore fails CI.
+Section~\ref{sec:validation} adds independent checks against Kwant and
 PythTB.
 
 %----------------------------------------------------------------------------
@@ -356,7 +373,9 @@ lattice, clean and with 2\% vacancies.}
 
 \paragraph{Lattices and geometry.} Ready-made lattices (chain, square,
 triangular, honeycomb, kagome, Lieb) and arbitrary unit cells in 1D, 2D
-and 3D are supported. Geometry operations remove sites, cut by lines or
+and 3D are supported. Sublattice tags are strings of up to eight
+characters (\code{'a'}, \code{'Mo'}), and a pair of tags selects the
+bonds between two sublattices. Geometry operations remove sites, cut by lines or
 ellipses, rotate, and close the boundaries into a torus or cylinder. On a
 torus, every bond vector uses the minimum-image convention. Neighbour
 search switches from dense distances to a $k$-d tree above 5000 sites.
@@ -380,7 +399,13 @@ interpolates the bands through a Wannier-basis \code{KSpace}.
 \paragraph{Large systems.} Sparse shift-invert diagonalization, the kernel
 polynomial method~\cite{weisse2006} [Fig.~\ref{fig:models}(c)], and a
 recursive Green's function for long quasi-one-dimensional devices
-extend real-space calculations to $10^5$ sites and more.
+extend real-space calculations to $10^5$ sites and more. The Chebyshev
+recursion of the kernel polynomial method gives, without any
+diagonalization, the density of states, the spectral function
+$A(\mathbf{k}, E)$, Kubo and optical conductivities, and the evolution
+$e^{-iHt}$ of a state~\cite{talezer1984}. For a disordered strip, the
+transfer-matrix method gives the Lyapunov exponents and the
+localization length~\cite{mackinnon1981}.
 
 %----------------------------------------------------------------------------
 \section{Band topology}
@@ -397,8 +422,8 @@ insulator.}
 \label{fig:topology}
 \end{figure}
 
-Chern numbers use the gauge-invariant plaquette method of Fukui, Hatsugai and
-Suzuki~\cite{fukui2005}. With $M_{mn}(\mathbf{k}, \mathbf{k}') =
+\paragraph{Chern numbers.} Chern numbers use the gauge-invariant
+plaquette method of Fukui, Hatsugai and Suzuki~\cite{fukui2005}. With $M_{mn}(\mathbf{k}, \mathbf{k}') =
 \langle u_m(\mathbf{k})|u_n(\mathbf{k}')\rangle$ the overlaps of the
 occupied Bloch states between neighbouring mesh points, the Berry flux
 through a plaquette with corners $\mathbf{k}_1, \dots, \mathbf{k}_4$ and the
@@ -412,20 +437,48 @@ C = \frac{1}{2\pi}\sum_{\square}\Omega_\square\,,
 with $\mathbf{k}_5 = \mathbf{k}_1$. Each flux lies in $(-\pi, \pi]$ and
 is independent of the phases of the states, so on a coarse mesh $C$ is an
 integer whenever the gap stays open [Fig.~\ref{fig:topology}(a)]. Spin and mirror
-Chern numbers project onto the eigenspaces of $s_z$ or of a mirror operator
-first. Wilson loops give Berry and Zak phases~\cite{xiao2010}, hybrid Wannier centres and
-their flow~\cite{soluyanov2011}, from which the $\mathbb{Z}_2$ invariant~\cite{kane2005z2}
-is read in 2D [Fig.~\ref{fig:topology}(b)] and the four 3D indices
-follow. Inversion-symmetric models also give Fu--Kane
-parities~\cite{fu2007}. In real space, tbkit computes the local Chern
-marker~\cite{bianco2011}, the Bott index~\cite{loring2010} and the
-entanglement spectrum, so disordered or finite samples need no
-translation symmetry. Nested Wilson loops and corner charges diagnose
+Chern numbers first project onto the eigenspaces of $s_z$ or of a mirror
+operator. \code{find\_weyl\_points} locates Weyl nodes, and reads their
+chiralities from the flux through small spheres.
+
+\paragraph{Wilson loops.} Wilson loops give Berry and Zak
+phases~\cite{xiao2010}, and hybrid Wannier centres and their
+flow~\cite{soluyanov2011}. The flow gives the $\mathbb{Z}_2$
+invariant~\cite{kane2005z2} in 2D [Fig.~\ref{fig:topology}(b)], and the
+four indices in 3D. Inversion-symmetric models also give Fu--Kane
+parities~\cite{fu2007}. Nested Wilson loops and corner charges diagnose
 higher-order phases~\cite{benalcazar2017} [Fig.~\ref{fig:topology}(c)].
-\code{find\_weyl\_points} locates Weyl nodes and their chiralities from
-the flux through small spheres. For superconductors, \code{bdg} gives
-Kitaev's Majorana number from the Pfaffian~\cite{kitaev2001}, and the
-symmetry tools classify a Hamiltonian in the tenfold way~\cite{altland1997,chiu2016}.
+
+\paragraph{Real space.} The local Chern marker~\cite{bianco2011}, the
+Bott index~\cite{loring2010} and the entanglement spectrum need no
+translation symmetry, so they apply to disordered or finite samples.
+
+\paragraph{Symmetry classes.} The symmetry tools classify a Hamiltonian
+in the tenfold way~\cite{altland1997,chiu2016}, and for superconductors
+\code{bdg} gives Kitaev's Majorana number from the
+Pfaffian~\cite{kitaev2001}.
+
+\paragraph{Crystal symmetry.} The module \code{symmetry} represents a
+space-group operation $g$, a rotation or reflection $R$ followed by a
+translation, by its matrix $U_g(\mathbf{k})$ on the Bloch basis. This
+matrix permutes the orbitals, with a phase for the lattice vector that
+brings each image back into the cell, and rotates the orbitals and the
+spin where a model has them. An invariant model obeys $H(R\mathbf{k}) =
+U_g(\mathbf{k})\,H(\mathbf{k})\,U_g^\dagger(\mathbf{k})$.
+\code{find\_symmetries} returns the operations of the Bravais lattice
+that leave a model invariant, as Qsymm does~\cite{varjas2018}: for
+graphene, the 12 operations of $C_{6v}$. \code{irreps} gives the little
+group of a $\mathbf{k}$-point and the irreducible representation of
+each level~\cite{bouckaert1936}. It covers the ten point groups of 2D
+and the cubic groups, for spinless models with symmorphic symmetry. The
+rotation and inversion eigenvalues of the occupied bands give symmetry
+indicators~\cite{po2017,bradlyn2017}: the Chern number modulo $n$ from
+the $C_n$ eigenvalues~\cite{fang2012}, the $\mathbb{Z}_4$ and weak
+$\mathbb{Z}_2$ indices of a 3D insulator with inversion and
+time-reversal symmetry, and the corner charge of a $C_4$-symmetric
+insulator~\cite{benalcazar2019}. \code{symmetrize} averages the hoppings
+over a group, which restores the exact degeneracies of a noisy Wannier90
+model.
 
 %----------------------------------------------------------------------------
 \section{Response and transport}
@@ -466,7 +519,8 @@ higher moments of the occupations as weights~\cite{xiao2010}, and the
 axion angle integrates the second Chern form along a model parameter. Linear optical conductivity, the
 Berry-curvature dipole~\cite{sodemann2015} and the shift current~\cite{sipe2000} cover optics
 [Fig.~\ref{fig:response}(c)]. In real space, the kernel polynomial method
-evaluates the Kubo--Bastin formula~\cite{garcia2015} on large disordered tori.
+evaluates the Kubo--Bastin formula~\cite{garcia2015} on large disordered
+tori, and the optical conductivity with its Hall and reactive parts.
 
 \paragraph{Scattering matrix.} \code{Transport} holds a sparse device and
 its leads. A lead is given as matrices or attached automatically from a
@@ -500,22 +554,37 @@ $b_l$ then solve one sparse system,
 \end{aligned}
 \label{eq:scattering}
 \end{equation}
-factorized once by sparse LU~\cite{li2005} for every incoming mode, as in
-Kwant~\cite{groth2014}. The outgoing entries of $b_l$ form the columns of
+factorized once for every incoming mode, as in Kwant~\cite{groth2014}:
+by MUMPS~\cite{amestoy2001} when the optional python-mumps package is
+installed and a lead has 50 orbitals or more, and by
+SuperLU~\cite{li2005} otherwise. The outgoing entries of $b_l$ form the columns of
 the scattering matrix $S$, and the transmission is
 $T = \sum |S_{nm}|^2$ over modes $m$ of the injecting lead and $n$ of the
 receiving one. Because no broadening $\eta$ enters, results stay exact up
 to the band edges of the leads. A conservation law, such as $\sigma_z$ or the
 electron--hole $\tau_z$, splits the modes into blocks for spin-resolved
-transport or Andreev reflection. Scattering states, their local density of
-states, finite temperature and thermoelectric coefficients build on the
-same factorization [Fig.~\ref{fig:response}(b)].
+transport or Andreev reflection.
 
-\paragraph{Green's functions.} Caroli formulas with Sancho--Rubio
-leads~\cite{sancho1985} give multi-terminal conductance matrices, bond
-currents and shot noise. \code{surface\_spectral\_function} gives the
-spectral function of a semi-infinite crystal, for example the Dirac cone on
-the surface of a 3D topological insulator.
+The other transport quantities build on the same factorization
+[Fig.~\ref{fig:response}(b)]: scattering states and their local density
+of states, finite temperature and thermoelectric coefficients, and, for
+multi-terminal devices, the conductance matrix, four-terminal
+resistances, transmission eigenvalues, shot noise and local currents.
+The transmissions come from blocks of $S$ and the currents from the
+scattering states, so the dense matrix of the device is never built.
+A sweep over energies can be spread over threads
+(\code{Transport.set\_workers}).
+
+\paragraph{Green's functions.} With an explicit broadening $\eta$, or
+with non-Hermitian leads, the same quantities come from the Caroli
+formula with Sancho--Rubio lead self-energies
+$\Sigma$~\cite{sancho1985}. This path is sparse as well: it needs only
+the columns of the retarded Green's function on the lead sites, which
+one LU factorization of $E + i\eta - H - \Sigma$ provides. A recursive
+Green's function treats long quasi-one-dimensional devices slice by
+slice. \code{surface\_spectral\_function} gives the spectral function
+of a semi-infinite crystal, for example the Dirac cone on the surface of
+a 3D topological insulator.
 
 %----------------------------------------------------------------------------
 \section{Driven, open and interacting systems}
@@ -546,13 +615,29 @@ zone~\cite{yao2018,yokomizo2019} describe the skin effect [Fig.~\ref{fig:driven}
 without sorting them. From this it computes vorticities and the band swap
 on encircling an exceptional point, and finds exceptional points and their
 charges from the discriminant of the characteristic polynomial.
+\code{non\_hermitian\_class} names the symmetry class of a model among
+the 38 classes of non-Hermitian Hamiltonians~\cite{kawabata2019}.
 
-\paragraph{Interactions and dynamics.} Hubbard mean field (collinear and
+\paragraph{Interactions.} Hubbard mean field (collinear and
 non-collinear) and the self-consistent Bogoliubov--de Gennes gap equation
-work on finite systems. Twisted-bilayer supercells with band unfolding
-reach the flat bands at the magic angle~\cite{bistritzer2011}.
-Crank--Nicolson propagation follows wavepackets and adiabatic pumping
-[Fig.~\ref{fig:driven}(a)].
+work on finite systems. \code{superfluid\_weight} gives the superfluid
+weight of an $s$-wave superconductor, including the quantum-metric
+contribution of a flat band~\cite{peotta2015}. For exact references,
+\code{exact\_diagonalization} gives the lowest states of a Hubbard
+cluster, with on-site, nearest-neighbour or general two-body
+interactions, in a sector of fixed particle numbers. It reaches about 12
+sites at half filling. With an interaction projected onto a flat band,
+it works in a sector of total crystal momentum, as fractional Chern
+insulators require. Twisted-bilayer supercells, with band unfolding,
+reproduce the flat bands of the magic angle~\cite{bistritzer2011}. The
+gallery does so at a larger twist angle with a rescaled interlayer
+hopping, which keeps the supercell small.
+
+\paragraph{Dynamics.} Wavepackets are propagated by a sparse
+Crank--Nicolson step, which also handles non-Hermitian Hamiltonians and
+adiabatic pumping, or by the Chebyshev expansion of
+$e^{-iHt}$~\cite{talezer1984}, which is exact to machine precision at
+any time step [Fig.~\ref{fig:driven}(a)].
 
 %----------------------------------------------------------------------------
 \section{Using tbkit}
@@ -575,7 +660,7 @@ cd tbkit
 pip install -e ".[test]"
 pytest tests/
 \end{verbatim}
-The last command runs the 752 tests in parallel in about half a minute on
+The last command runs the 847 tests in parallel in under half a minute on
 a laptop, and \code{pytest tests/ --cov=tbkit} also reports their line
 coverage, as CI does. \code{pip install -e ".[docs]"} followed by
 \code{make html} in \code{docs/} builds the documentation, which re-runs
@@ -630,12 +715,15 @@ Entry point & Purpose \\
 \code{continuum.discretize}, \code{io.read\_wannier90} & models from $k\cdot p$ Hamiltonians and Wannier90 \\
 \code{wannier.wannierize} & maximally localized Wannier functions \\
 \code{topology}, \code{higher\_order} & Bott index, Weyl points, corner charges \\
+\code{symmetry} & space-group operations, irreps, symmetry indicators, symmetrization \\
 \code{optics} & optical conductivity, Berry-curvature dipole, shift current \\
 \code{transport.Transport} & scattering matrix, conductance, scattering states \\
-\code{kpm} & kernel polynomial method: DOS, LDOS, Kubo conductivities \\
+\code{kpm} & kernel polynomial method: DOS, LDOS, spectral function, Kubo and optical conductivities, time evolution \\
+\code{localization} & Lyapunov exponents and localization length of disordered strips \\
 \code{floquet} & Floquet Hamiltonians, step drives, anomalous winding \\
 \code{exceptional} & exceptional points, vorticities, encircling \\
 \code{bdg}, \code{meanfield}, \code{moire} & superconductors, Hubbard mean field, moir\'e supercells \\
+\code{manybody} & exact diagonalization of interacting clusters \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -662,7 +750,7 @@ algorithms: plaquette fluxes and the Kubo formula. Step 4 cuts a ribbon
 from the same hopping list and finds states in the bulk gap. Step 5 turns
 the Bloch model into a finite device (\code{finite\_system}), attaches the
 ribbon as leads on both sides, and finds the transmission $T = 1$ carried by
-the single chiral edge channel. The whole script runs in under a second on
+the single chiral edge channel. The whole script runs in about a second on
 a laptop.
 
 %----------------------------------------------------------------------------
@@ -714,9 +802,10 @@ Reference & Quantity & Largest deviation \\
 \end{tabular}
 \end{table}
 
-All 13 comparisons agree to within $10^{-12}$, except the two
-finite-difference quantities, which agree to $10^{-10}$
-(Fig.~\ref{fig:validation}, Table~\ref{tab:crosschecks}).
+Eleven of the 13 comparisons agree to better than $4\times10^{-12}$
+(Fig.~\ref{fig:validation}, Table~\ref{tab:crosschecks}). The other two,
+the quantum metric and the Berry curvature, are finite-difference
+derivatives in both packages and agree to $2\times10^{-10}$.
 
 \paragraph{Against closed-form results.} Table~\ref{tab:analytic} lists
 results that gallery examples reproduce and assert. Among them are TKNN
@@ -749,15 +838,21 @@ Result & Reference & Example & Tolerance \\
 \caption{Wall-clock time on one thread. (a)--(c)~$k$-space tasks for a
 random \benchnorb-orbital model on an $N\times N$ mesh, tbkit against PythTB.
 (d)~Scattering matrix of a disordered $W\times W$ square device at one energy,
-tbkit against Kwant (MUMPS). The two packages give the same transmission
+tbkit against Kwant. Both factorize with MUMPS, except tbkit at the two
+smallest sizes (SuperLU). The two packages give the same transmission
 to $10^{-8}$ at every size.}
 \label{fig:benchmarks}
 \end{figure}
 
-We run each case in a fresh process with one BLAS thread, on an Apple M4
-laptop (\benchplatform).
-Peak memory is the growth of the resident set during the timed call
-(Tables~\ref{tab:bench-kspace} and~\ref{tab:bench-transport}).
+We time each case once, in a fresh process with one BLAS thread, on an
+Apple M4 laptop (\benchplatform). The $k$-space model has random
+hoppings between all the orbitals of neighbouring cells, and the
+transport device is a square lattice with onsite disorder and clean
+leads of the same width. Peak memory is the growth of the resident set
+during the timed call (Tables~\ref{tab:bench-kspace}
+and~\ref{tab:bench-transport}). The meshes range from $25\times25$ to
+$200\times200$ $k$-points with 2, 8 and 32 orbitals, and the full set of
+timings is in \code{paper/results/benchmarks.json}.
 
 \begin{table}[t]
 \centering\small
@@ -789,58 +884,87 @@ Sites & time (s) & memory (MB) & time (s) & memory (MB) \\
 \end{tabular}
 \end{table}
 
-On Bloch meshes, tbkit and PythTB~2 scale alike [Fig.~\ref{fig:benchmarks}(a)--(c)].
-Both are vectorized over $k$ and build $H(\mathbf{k})$ by grouping the
-hoppings by lattice vector (Sec.~\ref{sec:design}), and their run times
-stay within a factor of about three. tbkit is 1.2 to 2.9 times faster for
-the Chern number, and 1.1 to 1.4 times faster for band energies except
-on the smallest two-orbital meshes. For Wilson loops, PythTB is up to 1.8
-times faster on small meshes, and tbkit is 1.1 to 1.2 times faster on the
-$200\times200$ mesh with 8 and 32 orbitals. tbkit's chunked eigensolver bounds
-its memory, which is 5 to 75 times lower for 32 orbitals on the largest
-mesh. It can also use threads
-(\code{KSpace.set\_workers}), which this single-thread comparison leaves
-out. For transport, tbkit is as fast as Kwant up to a few thousand
-sites. Beyond that, Kwant's MUMPS factorization~\cite{amestoy2001}, with its nested-dissection
-ordering, pulls ahead of tbkit's SuperLU~\cite{li2005}, and the gap widens slowly with size
-[Fig.~\ref{fig:benchmarks}(d)]. At about $10^5$ sites, Kwant is 2.3 times
-faster, and at about $4\times10^5$ sites 2.7 times faster, using about a
-quarter of the memory. For the largest devices, Kwant is the right tool.
-tbkit's transport is aimed at the models that a user already builds for
-its band and topology tools, and at devices of up to about $10^5$ sites,
-where it takes under 6 seconds on one thread.
+\paragraph{Bloch meshes.} tbkit and PythTB~2 scale alike
+[Fig.~\ref{fig:benchmarks}(a)--(c)]. Both are vectorized over $k$ and
+build $H(\mathbf{k})$ by grouping the hoppings by lattice vector
+(Sec.~\ref{sec:design}), and their run times stay within a factor of
+about three. tbkit is 1.3 to 3.0 times faster for the Chern number. For band
+energies it is 1.1 to 1.4 times faster, except on the two smallest
+two-orbital meshes, which either package solves in less than a
+millisecond. For Wilson loops, PythTB is up to 1.8 times faster on small
+meshes, and tbkit is 1.1 to 1.2 times faster on the $200\times200$ mesh
+with 8 and 32 orbitals. tbkit's chunked eigensolver bounds its memory: for 32
+orbitals on the largest mesh it needs 5 times less than PythTB for the
+Chern number, and 20 to 80 times less for the other two tasks. tbkit
+can also spread a mesh over threads (\code{KSpace.set\_workers}), which
+this single-thread comparison leaves out.
+
+\paragraph{Transport.} tbkit is faster than Kwant at every size
+[Fig.~\ref{fig:benchmarks}(d), Table~\ref{tab:bench-transport}]: 2.0
+times at 400 sites, 1.1 to 1.4 times between $10^3$ and $10^5$ sites,
+and 1.5 times at $4\times10^5$ sites, where one energy takes 12 seconds
+on one thread. From $2.5\times10^4$ sites on it needs 0.6 to 0.8 of
+Kwant's memory. From leads of 50 sites, both packages factorize with
+MUMPS~\cite{amestoy2001} and its nested-dissection ordering, tbkit
+through the optional python-mumps package
+(\code{conda install -c conda-forge python-mumps}). They differ in what
+they solve for. Kwant solves for the wave function of every incoming
+mode and keeps its lead entries. The right-hand sides of
+Eq.~\eqref{eq:scattering} vanish away from the leads, and the scattering
+matrix needs the solution on the leads only, so tbkit takes from MUMPS
+the Schur complement of the device on the lead sites and solves that
+small dense system, with no triangular solve over the device. If the
+device cut from its leads has an eigenvalue at the energy, the Schur
+complement is ill-conditioned; tbkit detects it by its size and
+factorizes the whole matrix instead. Narrow or small devices, where
+SuperLU~\cite{li2005} is as fast or faster, keep it, as does an
+installation without python-mumps. With SuperLU, Kwant is 2.3 times
+faster at about $10^5$ sites and 2.8 times faster at $4\times10^5$
+(\code{tbkit-superlu} in \code{paper/results/benchmarks.json}). The
+benchmark is one geometry at one energy: the scattering states and local
+densities, which need the whole solution, do not gain from the Schur
+complement.
 
 %----------------------------------------------------------------------------
 \section{Teaching}
 \label{sec:teaching}
 
-tbkit was written to be read as well as used. The gallery spans 21 topics,
+tbkit was written to be read as well as used. The gallery spans 20 topics,
 from lattices to Floquet and non-Hermitian physics, and each example is a short
-script that explains its physics and checks it. A history page of the
-documentation tells the story of tight-binding physics as a chronology of
-87 breakthroughs, from Bloch and Slater--Koster to moir\'e flat bands. Each
-breakthrough links to the examples that reproduce it, 95 examples in all,
+script that explains its physics and checks it. The history pages of the
+documentation tell the story of tight-binding physics as a chronology of
+96 breakthroughs, from Bloch and Slater--Koster to moir\'e flat bands. Each
+breakthrough links to the examples that reproduce it, 105 examples in all,
 and no example is shared between two breakthroughs. The
 two pipelines expose their intermediate objects (site arrays, bond tables,
-sparse Hamiltonians), so a student can see how a model is assembled.
+sparse Hamiltonians), so a student can see how a model is assembled. Exact
+diagonalization serves the same purpose for interactions: a student can
+compare a mean-field result with the exact one on a small cluster.
 
 %----------------------------------------------------------------------------
 \section{Summary and future directions}
 \label{sec:conclusion}
 
-tbkit lets one tight-binding model be carried from its bands and
-topological invariants through its linear response to the transport of a
-device cut from it, with one set of conventions. Its results agree with
-Kwant and PythTB to near machine precision, its gallery reproduces
-closed-form results from the literature and asserts them on every commit,
-and its performance is on par with or better than PythTB on Bloch meshes and on par with Kwant
-for devices of up to a few thousand sites. For the largest transport
-calculations, Kwant remains the better choice.
+tbkit carries one tight-binding model from its bands and topological
+invariants through its linear response to the transport of a device cut
+from it, with one set of conventions. Its results agree with Kwant and
+PythTB to near machine precision, and its gallery reproduces closed-form
+results from the literature and asserts them on every commit. On Bloch
+meshes it is faster than PythTB for Chern numbers and band energies, and
+slower for Wilson loops except on the largest problems. With the MUMPS
+solver, it computes the scattering matrix of a two-dimensional device of
+up to $4\times10^5$ sites 1.1 to 2 times faster than Kwant.
 
-The roadmap of the project lists the next steps. These include extending
-lead interfaces automatically, moving the remaining Green's-function
-transport onto the sparse factorization, energy-parallel transport, import
-and export of Kwant and PythTB models, and Hartree--Fock on Bloch meshes.
+The roadmap of the project lists what tbkit does not do yet. Mean-field
+theory is limited to on-site interactions on finite systems, so the next
+steps there are Hartree--Fock on Bloch meshes and longer-range
+interactions. Every response function is at zero wave vector, which
+leaves out the Lindhard function and the random-phase approximation. In
+transport, the local observables are charge densities and currents:
+spin densities and spin currents are not available yet. The irreducible
+representations cover spinless models with symmorphic symmetry. The
+roadmap also plans import and export of Kwant and PythTB models, and
+lattices without a unit cell, such as quasicrystals.
 
 \section*{Acknowledgements}
 The author thanks Matthieu Bellec, Ulrich Kuhl and Fabrice Mortessagne

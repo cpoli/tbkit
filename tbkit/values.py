@@ -20,6 +20,9 @@ def sites(pos: NDArray[np.float64], tags: NDArray, index: NDArray) -> NDArray:
     '''
     Private function. The sites passed to a value function: a structured
     array with fields 'x', 'y' (and 'z' in 3D space), 'tag' and 'index'.
+    The tag field is only as wide as the longest tag (at most
+    *error_handling.TAG_LEN* characters): narrower records are faster to
+    gather per bond.
 
     Parameters
     ----------
@@ -31,7 +34,9 @@ def sites(pos: NDArray[np.float64], tags: NDArray, index: NDArray) -> NDArray:
         Site indices.
     '''
     names = ('x', 'y', 'z')[:pos.shape[1]]
-    rec = np.zeros(len(pos), dtype=[(name, 'f8') for name in names] + [('tag', 'U{}'.format(error_handling.TAG_LEN)), ('index', 'i8')])
+    tags = np.asarray(tags, dtype='U{}'.format(error_handling.TAG_LEN))
+    width = int(np.char.str_len(tags).max(initial=1))
+    rec = np.empty(len(pos), dtype=[(name, 'f8') for name in names] + [('tag', 'U{}'.format(width)), ('index', 'i8')])
     for k, name in enumerate(names):
         rec[name] = pos[:, k]
     rec['tag'] = tags

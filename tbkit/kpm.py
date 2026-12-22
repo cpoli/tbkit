@@ -25,10 +25,15 @@ The Hamiltonian must be Hermitian (*System.ham*, a sparse matrix).
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+import itertools
+import os
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 import scipy.sparse as sparse
 from scipy.integrate import trapezoid
+from scipy.sparse._sparsetools import csr_matvec, csr_matvecs
 from scipy.special import jv
 
 import tbkit.error_handling as error_handling
@@ -36,6 +41,188 @@ import tbkit.occupation as occupation
 
 
 PI = np.pi
+_BLOCK_WORK = 2 ** 18  # stored entries times columns per row block of an _Operator
+_BLOCK_NNZ = 2 ** 16  # at most this many stored entries per row block (threads for few columns)
+_STACK_BYTES = 2 ** 28  # memory for the stacks of Chebyshev vectors kept by the two-index moments
+_workers = min(4, os.cpu_count() or 1)
+_pool: ThreadPoolExecutor | None = None
+
+
+def set_workers(workers: int) -> None:
+    r'''
+    Set the number of threads of the sparse matrix products of every KPM
+    function (default: the number of CPUs, at most 4). The rows of the
+    matrix are split into fixed blocks, each multiplied by one thread
+    (SciPy releases the GIL), so the results do not depend on *workers*,
+    not even by rounding.
+
+    Parameters
+    ----------
+    workers : Positive integer
+        Number of threads (1: no threads).
+    '''
+    global _workers, _pool
+    error_handling.positive_int(workers, 'workers')
+    _workers = workers
+    if _pool is not None:
+        _pool.shutdown()
+        _pool = None
+
+
+def _map(func, n_jobs: int) -> list:
+    '''
+    Private function. [func(i) for i in range(n_jobs)], in the threads of
+    set_workers.
+    '''
+    global _pool
+    if n_jobs == 1 or _workers == 1:
+        return [func(i) for i in range(n_jobs)]
+    if _pool is None:
+        _pool = ThreadPoolExecutor(_workers)
+    return list(_pool.map(func, range(n_jobs)))
+
+
+class _Operator:
+    '''
+    Private class. A sparse matrix A multiplied by blocks of vectors X
+    (shape (N, R)) in place, by row blocks shared among threads. A real matrix (e.g. a real
+    Hamiltonian, or i times a velocity) is stored real, and acts on the
+    real and imaginary parts of complex vectors as on 2R real columns: half
+    the operations and memory traffic of a complex product. With
+    *imaginary*, so is i times a real matrix (a velocity i[H, x] of a real
+    H), for the products A @ X.
+    '''
+
+    def __init__(self, mat, scale: float = 1., imaginary: bool = False):
+        mat = sparse.csr_matrix(mat, dtype='c16')
+        mat.sum_duplicates()
+        data = mat.data * scale
+        self.phase: complex = 1.
+        if not np.any(data.imag):
+            data = data.real
+        elif imaginary and not np.any(data.real):  # i times a real matrix: A X = i (A/i) X
+            data, self.phase = data.imag, 1j
+        self.real = data.dtype == np.float64
+        self.shape = mat.shape
+        self._mat = (mat.indptr, mat.indices, data)
+        self._partitions: dict = {}
+
+    def blocks(self, n_col: int, complex_: bool = False) -> list:
+        '''
+        The row blocks (lo, hi, indptr, indices, data, -data) of about
+        _BLOCK_WORK stored entries times n_col (real) columns each (at most
+        _BLOCK_NNZ stored entries), made once
+        per size; with *complex_*, data complex (for csr_matvec on a
+        complex vector).
+        '''
+        indptr, indices, data = self._mat
+        n_blocks = int(max(1, len(data) * n_col // _BLOCK_WORK, len(data) // _BLOCK_NNZ))
+        if (n_blocks, complex_) not in self._partitions:
+            if complex_:
+                data = data.astype('c16')
+            cuts = np.searchsorted(indptr, np.linspace(0, len(data), n_blocks + 1), side='left')
+            cuts[0], cuts[-1] = 0, self.shape[0]
+            self._partitions[n_blocks, complex_] = [
+                (lo, hi, indptr[lo:hi + 1] - indptr[lo], indices[indptr[lo]:indptr[hi]],
+                 np.ascontiguousarray(data[indptr[lo]:indptr[hi]]), -data[indptr[lo]:indptr[hi]])
+                for lo, hi in zip(cuts[:-1], cuts[1:]) if hi > lo]
+        return self._partitions[n_blocks, complex_]
+
+    def vectors(self, vec) -> NDArray:
+        '''
+        A contiguous copy of vec, 2D, complex unless vec and A are real.
+        '''
+        vec = np.asarray(vec)
+        dtype = 'f8' if self.real and self.phase == 1. and not np.iscomplexobj(vec) else 'c16'
+        return np.array(vec.reshape(len(vec), -1), dtype=dtype, order='C')
+
+    def _real(self, x: NDArray) -> NDArray:
+        # the array that csr_matvecs reads or writes: x itself, or its real view
+        return x.view('f8') if self.real and x.dtype == np.complex128 else x
+
+    def map(self, func, n_col: int, complex_: bool = False) -> list:
+        '''
+        [func(*block) for each row block of blocks(n_col)], the threads
+        taking the next block as they finish one (so fast and slow cores
+        share the work): the same blocks, results in the same order, for any
+        number of threads.
+        '''
+        blocks = self.blocks(n_col, complex_)
+        results = [None] * len(blocks)
+        counter = itertools.count()  # next() on it is atomic
+
+        def job(_):
+            k = next(counter)
+            while k < len(blocks):
+                results[k] = func(*blocks[k])
+                k = next(counter)
+        _map(job, min(_workers, len(blocks)))
+        return results
+
+    def add(self, x: NDArray, y: NDArray, negate: bool = False, post=None, sign: int = 1) -> list:
+        '''
+        y <- sign A x + (-y if negate else y), x and y 2D contiguous arrays
+        of the same dtype (that of vectors), phase 1; then post(lo, hi) on
+        each row block of y while it is in cache. Returns the results of post.
+        '''
+        # a single vector goes through csr_matvec, faster than csr_matvecs
+        # on one column (or on the two real columns of a complex one)
+        single = x.shape[1] == 1
+        xr, yr = (x, y) if single else (self._real(x), self._real(y))
+        n_col = self._real(x).shape[1]
+        x_flat = xr.ravel()
+
+        def job(lo, hi, indptr, indices, data, neg_data):
+            rows = yr[lo:hi]
+            if negate:
+                np.negative(rows, out=rows)
+            if single:
+                csr_matvec(hi - lo, self.shape[1], indptr, indices, data if sign > 0 else neg_data,
+                           x_flat, rows.reshape(-1))
+            else:
+                csr_matvecs(hi - lo, self.shape[1], n_col, indptr, indices, data if sign > 0 else neg_data,
+                            x_flat, rows.reshape(-1))
+            return None if post is None else post(lo, hi)
+        return self.map(job, n_col, single and self.real and x.dtype == np.complex128)
+
+    def __matmul__(self, x: NDArray) -> NDArray:
+        '''
+        A x for a 2D contiguous array x (complex, or real for a real A).
+        '''
+        x = np.ascontiguousarray(x, dtype='f8' if self.real and x.dtype == np.float64 else 'c16')
+        y = np.zeros((self.shape[0], x.shape[1]), x.dtype)
+        self.add(x, y)
+        return y if self.phase == 1. else self.phase * y
+
+    @staticmethod
+    def dots(u: NDArray, w: NDArray, summed: bool = False):
+        '''
+        post function for add: the partial sums of Re <u|w> over a row block,
+        each column of a complex array as two real ones; summed over the
+        columns too (one BLAS dot) with *summed*.
+        '''
+        ur, wr = (u.view('f8'), w.view('f8')) if u.dtype == np.complex128 else (u, w)
+        if summed:
+            return lambda lo, hi: np.array([np.dot(ur[lo:hi].ravel(), wr[lo:hi].ravel())])
+        return lambda lo, hi: np.einsum('ij,ij->j', ur[lo:hi], wr[lo:hi])
+
+    @staticmethod
+    def total(partials: list, complex_: bool) -> NDArray[np.float64]:
+        '''
+        The sum of the partial sums of dots over the row blocks, in their
+        order, per column (a single column when summed).
+        '''
+        total = np.sum(partials, axis=0)
+        return total.reshape(-1, 2).sum(axis=1) if complex_ and len(total) > 1 else total
+
+    def dot(self, u: NDArray, w: NDArray, summed: bool = False) -> NDArray[np.float64]:
+        '''
+        Re <u|w> for each column of the 2D arrays u, w (same dtype), or
+        their sum with *summed*.
+        '''
+        dots = self.dots(u, w, summed)
+        partials = self.map(lambda lo, hi, *_: dots(lo, hi), self._real(u).shape[1])
+        return self.total(partials, u.dtype == np.complex128)
 
 
 def spectral_bounds(ham) -> tuple[float, float]:
@@ -113,14 +300,14 @@ def _setup(
     '''
     error_handling.positive_int(n_moments, 'n_moments')
     error_handling.kpm_kernel(kernel)
-    ham_s, a, b = _rescale(ham, bounds)
+    op, a, b = _rescale(ham, bounds)
     if e_grid is None:
         e_grid = b + a * np.cos(PI * (np.arange(n_grid) + 0.5) / n_grid)[::-1]
     e_grid = np.atleast_1d(np.asarray(e_grid, dtype='f8'))
     error_handling.ndarray_empty(e_grid, 'e_grid')
     eps = (e_grid - b) / a
     error_handling.kpm_grid(eps)
-    return ham_s, e_grid, _coefficients(eps, n_moments, kernel, a), a, b
+    return op, e_grid, _coefficients(eps, n_moments, kernel, a), a, b
 
 
 def _coefficients(eps, n_moments, kernel, a) -> NDArray[np.float64]:
@@ -134,10 +321,11 @@ def _coefficients(eps, n_moments, kernel, a) -> NDArray[np.float64]:
     return (weight * g)[:, None] * tm / (a * PI * np.sqrt(1. - eps ** 2))[None, :]
 
 
-def _rescale(ham, bounds) -> tuple[sparse.csr_matrix, float, float]:
+def _rescale(ham, bounds) -> tuple[_Operator, float, float]:
     '''
     Private function. Validate a Hermitian Hamiltonian and map its spectrum
-    into (-0.99, 0.99): H~ = (H - b)/a.
+    into (-0.99, 0.99): H~ = (H - b)/a; return 2H~ as an _Operator (the
+    matrix of the Chebyshev recursion).
     '''
     ham = sparse.csr_matrix(ham, dtype='c16')
     error_handling.square_matrix(ham, 'ham')
@@ -148,7 +336,7 @@ def _rescale(ham, bounds) -> tuple[sparse.csr_matrix, float, float]:
     e_min, e_max = bounds
     a = (e_max - e_min) / (2. - 0.02)  # keep the scaled spectrum inside (-0.99, 0.99)
     b = (e_max + e_min) / 2.
-    return (ham - b * sparse.identity(ham.shape[0], format='csr')) / a, a, b
+    return _Operator(ham - b * sparse.identity(ham.shape[0], format='csr'), 2. / a), a, b
 
 
 def _vectors(n: int, n_random: int | None, seed) -> NDArray[np.complex128]:
@@ -163,57 +351,114 @@ def _vectors(n: int, n_random: int | None, seed) -> NDArray[np.complex128]:
     return np.exp(2j * PI * rng.random((n, n_random)))
 
 
-def _chebyshev(ham_s, vec: NDArray[np.complex128], n_moments: int):
+def _chebyshev(op: _Operator, vec, n_moments: int):
     '''
-    Private function. Yield T_m(H~) vec for m < n_moments, keeping only two
-    vectors in memory.
+    Private function. Yield T_m(H~) vec for m < n_moments (2D arrays, see
+    _Operator.vectors), op = 2H~, keeping two vectors in memory: each array
+    yielded is overwritten two steps later (copy what is kept).
     '''
-    prev, cur = None, vec
-    for m in range(n_moments):
+    prev = op.vectors(vec)
+    yield prev
+    if n_moments == 1:
+        return
+    cur = np.zeros_like(prev)
+    op.add(prev, cur)
+    cur *= 0.5  # T_1 = H~ T_0, exactly half of 2H~ T_0
+    yield cur
+    for _ in range(2, n_moments):
+        op.add(cur, prev, negate=True)  # T_m+1 = 2H~ T_m - T_m-1, in place of T_m-1
+        prev, cur = cur, prev
         yield cur
-        prev, cur = cur, (ham_s @ cur if m == 0 else 2 * (ham_s @ cur) - prev)
 
 
-def _diagonal_moments(ham_s, vecs: NDArray[np.complex128], n_moments: int) -> NDArray[np.float64]:
+def _sign(m: int) -> int:
+    '''
+    Private function. c_m = 1, 1, -1, -1, 1, 1, ... : u_m = c_m T_m(H~) v
+    obey u_m+1 = c_m+1 c_m 2H~ u_m + u_m-1, a recursion that adds to u_m-1
+    rather than subtracting it (no pass to negate it).
+    '''
+    return 1 if m % 4 < 2 else -1
+
+
+def _chebyshev_sum(op: _Operator, vec: NDArray[np.complex128], coef: NDArray[np.complex128]) -> NDArray:
+    '''
+    Private function. sum_m coef_m T_m(H~) vec, each term added to the sum on
+    a row block of T_m vec as soon as it is computed.
+    '''
+    prev = op.vectors(vec)
+    total = coef[0] * prev
+    if len(coef) == 1:
+        return total
+    cur = np.zeros_like(prev)
+    op.add(prev, cur)
+    cur *= 0.5  # T_1 = H~ T_0
+    total += coef[1] * cur
+    for m in range(1, len(coef) - 1):
+        def accumulate(lo, hi, c=coef[m + 1] * _sign(m + 1), new=prev):
+            total[lo:hi] += c * new[lo:hi]
+        op.add(cur, prev, sign=_sign(m + 1) * _sign(m), post=accumulate)  # u_m+1 in place of u_m-1
+        prev, cur = cur, prev
+    return total
+
+
+def _diagonal_moments(op: _Operator, vecs, n_moments: int, summed: bool = False) -> NDArray[np.float64]:
     '''
     Private function. mu_m = <v|T_m(H~)|v> for every column v of vecs, shape
-    (n_moments, n_columns), from half as many products: mu_2m = 2<t_m|t_m> - mu_0,
-    mu_2m+1 = 2<t_m+1|t_m> - mu_1 (Weisse et al., Eq. (48)).
+    (n_moments, n_columns), or summed over the columns (shape (n_moments, 1)),
+    from half as many products: mu_2m = 2<t_m|t_m> - mu_0, mu_2m+1 =
+    2<t_m+1|t_m> - mu_1 (Weisse et al., Eq. (48)), both scalar products taken
+    on each row block of t_m+1 as soon as it is computed.
     '''
-    def dot(u, w):
-        return (u.real * w.real + u.imag * w.imag).sum(axis=0)  # Re <u|w>
-
-    mu = np.empty((n_moments + 1, vecs.shape[1]))
-    prev = None
-    for m, t in enumerate(_chebyshev(ham_s, vecs, n_moments // 2 + 1)):
-        if m == 0:
-            mu[0] = dot(vecs, vecs)
-        else:
-            if m == 1:
-                mu[1] = dot(vecs, t)
-            mu[2 * m - 1] = 2 * dot(t, prev) - mu[1]
-            if 2 * m <= n_moments:
-                mu[2 * m] = 2 * dot(t, t) - mu[0]
-        prev = t
+    prev = op.vectors(vecs)
+    complex_ = prev.dtype == np.complex128
+    mu = np.empty((n_moments + 2, 1 if summed else prev.shape[1]))
+    mu[0] = op.dot(prev, prev, summed)
+    cur = np.zeros_like(prev)
+    op.add(prev, cur)
+    cur *= 0.5  # T_1 = H~ T_0, exactly half of 2H~ T_0
+    mu[1] = op.dot(prev, cur, summed)
+    mu[2] = 2 * op.dot(cur, cur, summed) - mu[0]
+    for m in range(1, n_moments // 2):
+        # u_m+1 = s 2H~ u_m + u_m-1 (see _sign) in place of u_m-1, with
+        # <t_m+1|t_m+1> = <u_m+1|u_m+1> and <t_m+1|t_m> = s <u_m+1|u_m>
+        s = _sign(m + 1) * _sign(m)
+        square, cross = op.dots(prev, prev, summed), op.dots(prev, cur, summed)
+        partials = op.add(cur, prev, sign=s, post=lambda lo, hi: (square(lo, hi), cross(lo, hi)))
+        mu[2 * m + 1] = 2 * s * op.total([p[1] for p in partials], complex_) - mu[1]
+        mu[2 * m + 2] = 2 * op.total([p[0] for p in partials], complex_) - mu[0]
+        prev, cur = cur, prev
     return mu[:n_moments]
 
 
-def _two_index_moments(ham_s, va, vb, vec: NDArray[np.complex128], n_moments: int) -> NDArray[np.complex128]:
+def _two_index_moments(op: _Operator, pairs, vec: NDArray[np.complex128], n_moments: int,
+                       real: bool = False) -> list:
     '''
     Private function. mu_mn = sum_r <r| v_a T_m(H~) v_b T_n(H~) |r> over the
-    columns r of vec (not divided by their number).
+    columns r of vec (not divided by their number), for each pair
+    (v_a, v_b) of _Operators: as many columns at a time as fit in
+    _STACK_BYTES (the stacks v_b T_n |r>), sharing the recursion T_n |r>.
+    With *real*, only Re mu_mn (half the operations of the products).
     '''
-    mu = np.zeros((n_moments, n_moments), 'c16')
+    n, n_vec = vec.shape
+    mus = [np.zeros((n_moments, n_moments), 'f8' if real else 'c16') for _ in pairs]
+    chunk = int(np.clip(_STACK_BYTES // (16 * n_moments * n * len(pairs)), 1, n_vec))
     block = 32
-    for r in vec.T:
-        right = np.array([vb @ t for t in _chebyshev(ham_s, r, n_moments)]).T  # v_b T_n |r>
-        left = np.empty((block, len(r)), 'c16')  # T_m v_a |r>, a block of m at a time
-        for m, t in enumerate(_chebyshev(ham_s, va @ r, n_moments)):
-            left[m % block] = t
-            if m % block == block - 1 or m == n_moments - 1:
-                start = m - m % block
-                mu[start:m + 1] += left[:m % block + 1].conj() @ right
-    return mu
+    for c0 in range(0, n_vec, chunk):
+        r = vec[:, c0:c0 + chunk]
+        rights = [np.empty((n_moments, n, r.shape[1]), 'c16') for _ in pairs]
+        for m, t in enumerate(_chebyshev(op, r, n_moments)):
+            for right, (_, vb) in zip(rights, pairs):
+                right[m] = vb @ t  # v_b T_n |r>
+        left = np.empty((block, n * r.shape[1]), 'c16')  # T_m v_a |r>, a block of m at a time
+        for mu, right, (va, _) in zip(mus, rights, pairs):
+            right_t = (right.reshape(n_moments, -1).view('f8') if real else right.reshape(n_moments, -1)).T
+            for m, t in enumerate(_chebyshev(op, va @ r, n_moments)):
+                left[m % block] = t.ravel()
+                if m % block == block - 1 or m == n_moments - 1:
+                    start = m - m % block
+                    rows = left[:m % block + 1]
+                    mu[start:m + 1] += rows.view('f8') @ right_t if real else rows.conj() @ right_t
+    return mus
 
 
 def dos(
@@ -252,9 +497,9 @@ def dos(
     e_grid : Real ndarray
     rho : Real ndarray, same shape
     '''
-    ham_s, e_grid, coef, _, _ = _setup(ham, n_moments, kernel, bounds, e_grid)
-    vec = _vectors(ham_s.shape[0], n_random, seed)
-    mu = np.array([np.vdot(vec, t).real for t in _chebyshev(ham_s, vec, n_moments)])
+    op, e_grid, coef, _, _ = _setup(ham, n_moments, kernel, bounds, e_grid)
+    vec = _vectors(op.shape[0], n_random, seed)
+    mu = _diagonal_moments(op, vec, n_moments, summed=True)[:, 0]
     if n_random is not None:
         mu = mu / n_random  # E<r|A|r> = Tr A for random phases
     return e_grid, mu @ coef
@@ -322,11 +567,11 @@ def ldos(
     e_grid : Real ndarray
     rho : Real ndarray, same shape
     '''
-    ham_s, e_grid, coef, _, _ = _setup(ham, n_moments, kernel, bounds, e_grid)
-    error_handling.site_index(site, ham_s.shape[0])
-    vec = np.zeros(ham_s.shape[0], 'c16')
+    op, e_grid, coef, _, _ = _setup(ham, n_moments, kernel, bounds, e_grid)
+    error_handling.site_index(site, op.shape[0])
+    vec = np.zeros(op.shape[0])
     vec[site] = 1.
-    mu = np.array([t[site].real for t in _chebyshev(ham_s, vec, n_moments)])
+    mu = _diagonal_moments(op, vec, n_moments, summed=True)[:, 0]
     return e_grid, mu @ coef
 
 
@@ -374,8 +619,8 @@ def conductivity(
     e_grid : Real ndarray
     sigma : Real ndarray, same shape
     '''
-    ham_s, e_grid, coef, a, b = _setup(ham, n_moments, kernel, bounds, e_grid)
-    n = ham_s.shape[0]
+    op, e_grid, coef, a, b = _setup(ham, n_moments, kernel, bounds, e_grid)
+    n = op.shape[0]
     x = np.asarray(x, dtype='f8')
     error_handling.ndarray(x, 'x', n)
     if area is None:
@@ -383,11 +628,11 @@ def conductivity(
     error_handling.positive_real(area, 'area')
     # v = i [H, x]: v_ij = i H_ij (x_j - x_i); the scale a comes back below
     ham_c = sparse.csr_matrix(ham, dtype='c16')
-    vel = 1j * (ham_c @ sparse.diags(x) - sparse.diags(x) @ ham_c)
-    mu = _two_index_moments(ham_s, vel, vel, _vectors(n, n_random, seed), n_moments)
+    vel = _Operator(1j * (ham_c @ sparse.diags(x) - sparse.diags(x) @ ham_c), imaginary=True)
+    mu, = _two_index_moments(op, [(vel, vel)], _vectors(n, n_random, seed), n_moments, real=True)
     if n_random is not None:
         mu = mu / n_random
-    sigma = PI / area * np.einsum('me,mn,ne->e', coef, mu, coef).real
+    sigma = PI / area * np.sum(coef * (mu @ coef), axis=0)
     return e_grid, sigma
 
 
@@ -499,8 +744,8 @@ def hall_conductivity(
     e_grid : Real ndarray
     sigma : Real ndarray, same shape, in units of :math:`e^2/h`
     '''
-    ham_s, e_grid, _, a, b = _setup(ham, n_moments, kernel, bounds, e_grid)
-    n = ham_s.shape[0]
+    op, e_grid, _, a, b = _setup(ham, n_moments, kernel, bounds, e_grid)
+    n = op.shape[0]
     error_handling.velocity(vx, n, 'vx')
     error_handling.velocity(vy, n, 'vy')
     vx = sparse.csr_matrix(vx, dtype='c16')
@@ -513,16 +758,11 @@ def hall_conductivity(
     error_handling.positive_real_zero(temperature, 'temperature')
     g = jackson_kernel(n_moments) if kernel == 'jackson' else lorentz_kernel(n_moments)
     w = g / np.where(np.arange(n_moments) == 0, 2., 1.)
-    mu = np.zeros((n_moments, n_moments), 'c16')
-    for r in _vectors(n, n_random, seed).T:
-        # <r| v_x T_m = (T_m v_x |r>)^dagger and v_y T_n |r>, for mu^xy;
-        # the same with x and y swapped, for mu^yx
-        t_r = list(_chebyshev(ham_s, r, n_moments))
-        left_x = np.array(list(_chebyshev(ham_s, vx @ r, n_moments)))
-        left_y = np.array(list(_chebyshev(ham_s, vy @ r, n_moments)))
-        right_y = np.array([vy @ t for t in t_r])
-        right_x = np.array([vx @ t for t in t_r])
-        mu += (left_x.conj() @ right_y.T - left_y.conj() @ right_x.T) / 2
+    # <r| v_x T_m = (T_m v_x |r>)^dagger and v_y T_n |r>, for mu^xy; the
+    # same with x and y swapped, for mu^yx
+    op_x, op_y = _Operator(vx, imaginary=True), _Operator(vy, imaginary=True)
+    mu_xy, mu_yx = _two_index_moments(op, [(op_x, op_y), (op_y, op_x)], _vectors(n, n_random, seed), n_moments)
+    mu = (mu_xy - mu_yx) / 2
     if n_random is not None:
         mu = mu / n_random
     mu = w[:, None] * mu * w[None, :]
@@ -595,14 +835,14 @@ def time_evolution(
     psi : Complex ndarray, shape (N, len(times))
         The states :math:`\psi(t)`, one column per time.
     '''
-    ham_s, a, b = _rescale(ham, bounds)
-    n = ham_s.shape[0]
+    op, a, b = _rescale(ham, bounds)
+    n = op.shape[0]
     error_handling.ndarray(psi_init, 'psi_init', n)
     times = np.atleast_1d(np.asarray(times, dtype='f8'))
     error_handling.kpm_times(times)
     error_handling.positive_real(tol, 'tol')
     psi = np.empty((n, len(times)), 'c16')
-    cur = np.asarray(psi_init, dtype='c16').ravel()
+    cur = np.asarray(psi_init, dtype='c16').reshape(n, 1)
     for i, dt in enumerate(np.diff(np.concatenate([[0.], times]))):
         if dt != 0:
             x = a * dt
@@ -610,11 +850,8 @@ def time_evolution(
             coef = jv(np.arange(n_terms), x) * (-1j) ** np.arange(n_terms)
             coef[1:] *= 2.
             n_terms = int(np.nonzero(np.abs(coef) > tol)[0][-1]) + 1
-            nxt = np.zeros(n, 'c16')
-            for c, t in zip(coef[:n_terms], _chebyshev(ham_s, cur, n_terms)):
-                nxt += c * t
-            cur = np.exp(-1j * b * dt) * nxt
-        psi[:, i] = cur
+            cur = np.exp(-1j * b * dt) * _chebyshev_sum(op, cur, coef[:n_terms])
+        psi[:, i] = cur[:, 0]
     return psi
 
 
@@ -671,8 +908,8 @@ def spectral_function(
     e_grid : Real ndarray
     A : Real ndarray, shape (nk, len(e_grid))
     '''
-    ham_s, e_grid, coef, _, _ = _setup(ham, n_moments, kernel, bounds, e_grid)
-    n = ham_s.shape[0]
+    op, e_grid, coef, _, _ = _setup(ham, n_moments, kernel, bounds, e_grid)
+    n = op.shape[0]
     positions = np.asarray(positions, dtype='f8')
     if positions.ndim == 1:
         positions = positions[:, None]
@@ -691,7 +928,7 @@ def spectral_function(
     # one plane wave per (k, orbital): column k*n_orb + o
     mask = (label[:, None] == np.arange(n_orb)[None, :]) / np.sqrt(np.bincount(label))[None, :]
     waves = (np.exp(1j * positions @ k.T)[:, :, None] * mask[:, None, :]).reshape(n, -1)
-    mu = _diagonal_moments(ham_s, waves, n_moments).reshape(n_moments, len(k), n_orb).sum(axis=2)
+    mu = _diagonal_moments(op, waves, n_moments).reshape(n_moments, len(k), n_orb).sum(axis=2)
     return e_grid, mu.T @ coef
 
 
@@ -796,8 +1033,8 @@ def optical_conductivity(
         Real ndarray (complex for ``part='complex'``), shape
         (len(omega),), in units of :math:`e^2/h`.
     '''
-    ham_s, _, _, a, b = _setup(ham, n_moments, kernel, bounds, [0.])
-    n = ham_s.shape[0]
+    op, _, _, a, b = _setup(ham, n_moments, kernel, bounds, [0.])
+    n = op.shape[0]
     error_handling.velocity(vel, n, 'vel')
     vel = sparse.csr_matrix(vel, dtype='c16')
     error_handling.hermitian(vel)
@@ -818,7 +1055,9 @@ def optical_conductivity(
     error_handling.optical_part(part)
     # mu_mn = Tr[v_b T_m v_a T_n]: k(E1, E2) = Tr[v_b delta(E1 - H) v_a delta(E2 - H)]
     # = j_ab(E2, E1), so that j_ab(E + nu, E) = k(E, E + nu)
-    mu = _two_index_moments(ham_s, vel if diagonal else vel_b, vel, _vectors(n, n_random, seed), n_moments)
+    op_a = _Operator(vel, imaginary=True)
+    op_b = op_a if diagonal else _Operator(vel_b, imaginary=True)
+    mu, = _two_index_moments(op, [(op_b, op_a)], _vectors(n, n_random, seed), n_moments)
     if n_random is not None:
         mu = mu / n_random
     # on a fine energy grid; j_aa is real (sum_nm |v_nm|^2 delta delta)
@@ -906,7 +1145,7 @@ def _resolvent_coefficients(z: NDArray[np.complex128], n_moments: int) -> NDArra
     return coef
 
 
-def _three_index_moments(ham_s, va, vb, vc, vec: NDArray[np.complex128], n_moments: int) -> NDArray[np.complex128]:
+def _three_index_moments(op: _Operator, va, vb, vc, vec: NDArray[np.complex128], n_moments: int) -> NDArray[np.complex128]:
     '''
     Private function. Gamma_mnp = sum_r <r| T_m(H~) v_a T_n(H~) v_b T_p(H~) v_c |r>
     over the columns r of vec (not divided by their number), for Hermitian
@@ -914,9 +1153,10 @@ def _three_index_moments(ham_s, va, vb, vc, vec: NDArray[np.complex128], n_momen
     '''
     gamma = np.zeros((n_moments, n_moments, n_moments), 'c16')
     for r in vec.T:
-        left = np.array([va @ t for t in _chebyshev(ham_s, r, n_moments)]).conj()  # (v_a T_m |r>)^*
-        right = np.array(list(_chebyshev(ham_s, vc @ r, n_moments))).T  # T_p v_c |r>, columns p
-        for nn, t in enumerate(_chebyshev(ham_s, vb @ right, n_moments)):  # T_n v_b T_p v_c |r>
+        r = r[:, None]
+        left = np.array([(va @ t)[:, 0] for t in _chebyshev(op, r, n_moments)]).conj()  # (v_a T_m |r>)^*
+        right = np.array([t[:, 0].copy() for t in _chebyshev(op, vc @ r, n_moments)]).T  # T_p v_c |r>, columns p
+        for nn, t in enumerate(_chebyshev(op, vb @ right, n_moments)):  # T_n v_b T_p v_c |r>
             gamma[:, nn, :] += left @ t
     return gamma
 
@@ -1038,8 +1278,8 @@ def nonlinear_optical_conductivity(
         (raveled), in units of :math:`e^3/\hbar^2` times length per energy
         (:math:`\hbar = e = 1`), the units of *tbkit.optics.shift_current*.
     '''
-    ham_s, _, _, a, b = _setup(ham, n_moments, kernel, bounds, [0.])
-    n = ham_s.shape[0]
+    op, _, _, a, b = _setup(ham, n_moments, kernel, bounds, [0.])
+    n = op.shape[0]
     error_handling.cartesian_axes(component, 3, length=3)
     ca, cb, cc = component[0], component[1], component[2]
     key = lambda *letters: ''.join(sorted(letters))  # noqa: E731
@@ -1048,6 +1288,7 @@ def nonlinear_optical_conductivity(
     h = {k: sparse.csr_matrix(derivatives[k], dtype='c16') for k in keys}
     for k in keys:
         error_handling.hermitian(h[k])
+    h = {k: _Operator(h[k], imaginary=True) for k in keys}
     error_handling.nonzero_frequencies(omega1, 'omega1')
     error_handling.nonzero_frequencies(omega2, 'omega2')
     w1, w2 = np.broadcast_arrays(np.asarray(omega1, dtype='f8'), np.asarray(omega2, dtype='f8'))
@@ -1063,10 +1304,11 @@ def nonlinear_optical_conductivity(
     # the moments: Tr[h^abc T_m]; Tr[P T_m Q T_n] for the pairs (P, Q) of
     # the T terms; Tr[T_m h^a T_n h^b T_p h^c] (that of h^a, h^c, h^b is
     # its conjugate with m and n exchanged)
-    mu1 = np.array([np.vdot(h[keys[6]] @ vec, t) for t in _chebyshev(ham_s, vec, n_moments)])
-    pairs = {(p, q): _two_index_moments(ham_s, h[p], h[q], vec, n_moments)
-                for p, q in ((keys[2], keys[3]), (keys[1], keys[4]), (keys[5], keys[0]))}
-    gamma = _three_index_moments(ham_s, h[keys[0]], h[keys[1]], h[keys[2]], vec, n_moments)
+    h_vec = h[keys[6]] @ vec
+    mu1 = np.array([np.vdot(h_vec, t) for t in _chebyshev(op, vec, n_moments)])
+    pq = ((keys[2], keys[3]), (keys[1], keys[4]), (keys[5], keys[0]))
+    pairs = dict(zip(pq, _two_index_moments(op, [(h[p], h[q]) for p, q in pq], vec, n_moments)))
+    gamma = _three_index_moments(op, h[keys[0]], h[keys[1]], h[keys[2]], vec, n_moments)
     if n_random is not None:
         mu1 = mu1 / n_random
         pairs = {pq: mu / n_random for pq, mu in pairs.items()}

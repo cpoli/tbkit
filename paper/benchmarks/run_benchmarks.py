@@ -11,11 +11,16 @@ Tasks:
   band, and the Wilson-loop (Berry phase) flow, for the random multi-orbital
   model of ``tests/benchmark_kspace.py``, against PythTB 2.0.
 - transport: the scattering matrix of a square W x W device at one energy,
-  against Kwant (MUMPS).
+  against Kwant (MUMPS). tbkit runs with its default solver (MUMPS too, from
+  python-mumps, for leads of 50 sites or more) and, as ``tbkit-superlu``,
+  with the SuperLU of an installation without python-mumps.
 
 Usage (from the repository root)::
 
-    python paper/benchmarks/run_benchmarks.py [--quick]
+    python paper/benchmarks/run_benchmarks.py [--quick] [--transport]
+
+``--transport`` runs the transport task only and keeps the k-space timings
+of the existing results file.
 """
 import json
 import multiprocessing as mp
@@ -80,11 +85,13 @@ def transport_case(package, width):
     energy, t = -2.6, -1.
     rng = np.random.default_rng(3)
     disorder = rng.uniform(-0.5, 0.5, (width, width))
-    if package == 'tbkit':
+    if package in ('tbkit', 'tbkit-superlu'):
         import tbkit.lattices as lattices
         from tbkit.kspace import ribbon
         from tbkit.system import System
         from tbkit.transport import Transport
+        if package == 'tbkit-superlu':
+            Transport.solver = 'superlu'
         lat = lattices.square()
         lat.get_lattice(width, width)
         sys_ = System(lat)
@@ -134,14 +141,19 @@ def isolated(func, *args):
         return pool.apply(func, args)
 
 
-def main(quick=False):
+def main(quick=False, transport_only=False):
     import importlib.metadata as metadata
-    results = {'versions': {p: metadata.version(p) for p in ('tbkit', 'kwant', 'pythtb', 'numpy', 'scipy')},
+    packages = ('tbkit', 'kwant', 'python-mumps', 'pythtb', 'numpy', 'scipy')
+    results = {'versions': {p: metadata.version(p) for p in packages},
                'platform': platform.platform(), 'processor': platform.processor(),
                'python': platform.python_version(), 'threads': 1, 'kspace': [], 'transport': []}
+    name = 'benchmarks_quick.json' if quick else 'benchmarks.json'
+    out = ROOT / 'paper' / 'results' / name
     norbs = (2, 8) if quick else (2, 8, 32)
     nks = (20, 40) if quick else (25, 50, 100, 200)
-    for task in ('bands', 'chern', 'wilson'):
+    if transport_only:
+        results['kspace'] = json.loads(out.read_text())['kspace']
+    for task in () if transport_only else ('bands', 'chern', 'wilson'):
         for norb in norbs:
             for nk in nks:
                 for package in ('tbkit', 'pythtb'):
@@ -151,20 +163,18 @@ def main(quick=False):
                           f"{r['peak_mb']:8.1f} MB", flush=True)
     widths = (20, 40, 80) if quick else (20, 40, 80, 160, 320, 640)
     for width in widths:
-        for package in ('tbkit', 'kwant'):
+        for package in ('tbkit', 'tbkit-superlu', 'kwant'):
             r = isolated(transport_case, package, width)
             results['transport'].append({'width': width, 'sites': width**2, 'package': package, **r})
-            print(f"smatrix W={width:4d} {package:7s} {r['seconds']:9.3f} s {r['peak_mb']:8.1f} MB "
+            print(f"smatrix W={width:4d} {package:13s} {r['seconds']:9.3f} s {r['peak_mb']:8.1f} MB "
                   f"T={r['value']:.6f}", flush=True)
-    for width in widths:  # the two packages solve the same device
-        a, b = (next(r for r in results['transport'] if r['width'] == width and r['package'] == p)
-                for p in ('tbkit', 'kwant'))
-        assert abs(a['value'] - b['value']) < 1e-8, (width, a['value'], b['value'])
-    name = 'benchmarks_quick.json' if quick else 'benchmarks.json'
-    out = ROOT / 'paper' / 'results' / name
+    for width in widths:  # the packages solve the same device
+        a, b, c = (next(r for r in results['transport'] if r['width'] == width and r['package'] == p)
+                   for p in ('tbkit', 'tbkit-superlu', 'kwant'))
+        assert max(abs(a['value'] - c['value']), abs(b['value'] - c['value'])) < 1e-8, (width, a, b, c)
     out.write_text(json.dumps(results, indent=2) + '\n')
     print(f'Wrote {out.relative_to(ROOT)}')
 
 
 if __name__ == '__main__':
-    main(quick='--quick' in sys.argv)
+    main(quick='--quick' in sys.argv, transport_only='--transport' in sys.argv)

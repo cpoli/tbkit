@@ -176,69 +176,70 @@ class WeylPoints():
         return int(np.sum(self.chirality))
 
 
-def _gap(ks: KSpace, kpts: NDArray[np.float64], n: int) -> NDArray[np.float64]:
-    '''
-    Private function. Gap E_{n+1} - E_n at the k-points *kpts* (shape (m, 3)).
-    '''
-    en = ks._eigs(kpts)
-    return en[:, n + 1] - en[:, n]
+_SIGMA = np.array([[[0., 1.], [1., 0.]], [[0., -1j], [1j, 0.]], [[1., 0.], [0., -1.]]])
 
 
 def _newton(ks: KSpace, k0: NDArray[np.float64], n: int, h: float, tol: float, max_iter: int):
     r'''
-    Private function. Newton's method on the touching of bands n and n+1:
-    at the current point, the two bands span a 2D subspace :math:`W`, and
+    Private function. Newton's method on the touching of bands n and n+1,
+    for all the starting points *k0* (shape (m, 3)) at once: at the current
+    point, the two bands span a 2D subspace :math:`W`, and
     :math:`W^\dagger H(\mathbf{k})W - \mathrm{tr}/2 = \mathbf{d}\cdot\boldsymbol\sigma`
     near it; the step solves :math:`\mathbf{d} + J\delta\mathbf{k} = 0`
-    (central-difference Jacobian). It returns the point and its gap.
+    (central-difference Jacobian, least-norm solution). Each point stops
+    after its first step shorter than *tol*. It returns the points and their
+    gaps.
     '''
-    sigma = np.array([[[0., 1.], [1., 0.]], [[0., -1j], [1j, 0.]], [[1., 0.], [0., -1.]]])
-    k = np.array(k0, dtype='f8')
+    k = np.array(k0, dtype='f8').reshape(-1, 3)
+    # the point and its six neighbours for the Jacobian
+    offsets = np.concatenate([np.zeros((1, 3)), h * np.eye(3), -h * np.eye(3)])
+    active = np.arange(len(k))
     for _ in range(max_iter):
-        _, vec = ks._eigs(k[None], eigenvec=True)
-        w = vec[0][:, n:n + 2]
-
-        def d(kk):
-            pts = np.atleast_2d(kk)
-            heff = w.conj().T @ ks._hams(pts) @ w
-            return np.einsum('aij,kji->ka', sigma, heff).real / 2
-        shifts = h * np.eye(3)
-        dd = d(np.concatenate([k + shifts, k - shifts]))
-        jac = ((dd[:3] - dd[3:]) / (2 * h)).T
-        step = np.linalg.lstsq(jac, -d(k)[0], rcond=None)[0]
-        k = k + step
-        if np.linalg.norm(step) < tol:
+        if not len(active):
             break
-    return k, float(_gap(ks, k[None], n)[0])
+        ka = k[active]
+        _, vec = ks._eigs(ka, eigenvec=True)
+        w = vec[:, :, n:n + 2]
+        hams = ks._hams((ka[:, None, :] + offsets).reshape(-1, 3)).reshape(len(ka), 7, ks.norb, ks.norb)
+        heff = w.conj().transpose(0, 2, 1)[:, None] @ hams @ w[:, None]
+        d = np.einsum('aij,mpji->mpa', _SIGMA, heff).real / 2
+        jac = ((d[:, 1:4] - d[:, 4:7]) / (2 * h)).transpose(0, 2, 1)
+        # the least-norm solution of np.linalg.lstsq(jac, -d, rcond=None), batched
+        step = -(np.linalg.pinv(jac, rcond=3 * np.finfo(float).eps) @ d[:, 0, :, None])[..., 0]
+        k[active] = ka + step
+        active = active[np.linalg.norm(step, axis=1) >= tol]
+    en = ks._eigs(k)
+    return k, en[:, n + 1] - en[:, n]
 
 
-def _sphere_chirality(ks: KSpace, center: NDArray[np.float64], radius: float,
-                                bands: list[int], n_theta: int = 16) -> int:
+def _sphere_chirality(ks: KSpace, centers: NDArray[np.float64], radius: float,
+                                bands: list[int], n_theta: int = 16) -> NDArray[np.int_]:
     r'''
     Private function. Berry flux of *bands* out of the sphere of *radius*
-    around *center*, over :math:`2\pi`: the Fukui-Hatsugai-Suzuki
-    plaquettes of a (theta, phi) mesh, poles included, oriented outward
-    (the sign convention of *KSpace.berry_curvature*).
+    around each of the *centers* (shape (m, 3)), over :math:`2\pi`: the
+    Fukui-Hatsugai-Suzuki plaquettes of a (theta, phi) mesh, poles included,
+    oriented outward (the sign convention of *KSpace.berry_curvature*).
     '''
     n_phi = 2 * n_theta
     theta = np.linspace(0., PI, n_theta + 1)
     phi = 2 * PI * np.arange(n_phi) / n_phi
     tt, pp = np.meshgrid(theta, phi, indexing='ij')
     dirs = np.stack([np.sin(tt) * np.cos(pp), np.sin(tt) * np.sin(pp), np.cos(tt)], axis=-1)
-    pts = center + radius * dirs.reshape(-1, 3)
-    v1 = ks._subspaces(pts, bands).reshape(n_theta + 1, n_phi, ks.norb, len(bands))
+    pts = centers[:, None, :] + radius * dirs.reshape(-1, 3)
+    v1 = ks._subspaces(pts.reshape(-1, 3), bands).reshape(
+        len(centers), n_theta + 1, n_phi, ks.norb, len(bands))
     # each pole is one point: use the same basis for all its phi
-    v1[0] = v1[0, 0]
-    v1[-1] = v1[-1, 0]
+    v1[:, 0] = v1[:, 0, :1]
+    v1[:, -1] = v1[:, -1, :1]
 
     def overlap(a, b):
         return np.linalg.det(a.conj().swapaxes(-1, -2) @ b)
-    a, b = v1[:-1], v1[1:]
-    a_next, b_next = np.roll(a, -1, axis=1), np.roll(b, -1, axis=1)
+    a, b = v1[:, :-1], v1[:, 1:]
+    a_next, b_next = np.roll(a, -1, axis=2), np.roll(b, -1, axis=2)
     # corners (theta, phi) -> (theta + d, phi) -> (theta + d, phi + d) -> (theta, phi + d):
     # counterclockwise about e_theta x e_phi = e_r, the outward normal
     link = overlap(a, b) * overlap(b, b_next) * overlap(b_next, a_next) * overlap(a_next, a)
-    return int(np.rint(-np.angle(link).sum() / (2 * PI)))
+    return np.rint(-np.angle(link).sum(axis=(1, 2)) / (2 * PI)).astype(int)
 
 
 def find_weyl_points(
@@ -325,9 +326,8 @@ def find_weyl_points(
     inv = np.linalg.inv(ks.rec_vec_k)
     points: list = []
     gaps: list = []
-    for idx in np.argwhere(is_min):
-        k, g = _newton(ks, kmesh[np.ravel_multi_index(idx, gap.shape)], n,
-                                1e-5 * step, tol, max_iter)
+    starts = kmesh[np.flatnonzero(is_min)]
+    for k, g in zip(*_newton(ks, starts, n, 1e-5 * step, tol, max_iter)):
         if not np.isfinite(g) or g > 1e4 * tol * scale:
             continue
         # fold into the zone centred on Gamma, and merge points equal up to
@@ -336,8 +336,10 @@ def find_weyl_points(
         if any(np.linalg.norm((frac - p + 0.5) % 1. - 0.5) < 1e-6 for p in points):
             continue
         points.append(frac)
-        gaps.append(g)
+        gaps.append(float(g))
     k_w = np.array(points).reshape(-1, 3) @ ks.rec_vec_k
-    chirality = np.array([_sphere_chirality(ks, k, radius, bands) for k in k_w], int)
-    energy = np.array([ks._eigs(k[None])[0, n] for k in k_w])
-    return WeylPoints(k_w, chirality, energy.reshape(-1), np.array(gaps))
+    if not len(k_w):
+        return WeylPoints(k_w, np.zeros(0, int), np.zeros(0), np.zeros(0))
+    chirality = _sphere_chirality(ks, k_w, radius, bands)
+    energy = ks._eigs(k_w)[:, n]
+    return WeylPoints(k_w, chirality, energy, np.array(gaps))

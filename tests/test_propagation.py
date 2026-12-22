@@ -128,6 +128,78 @@ class TestPropagation(unittest.TestCase):
             ref.append(step(h) @ ref[-1])
         self.assertTrue(np.allclose(prop.prop, np.array(ref).T, atol=1e-12))
 
+    def test_fast_paths_match_stepping(self):
+        # the dense block path (sites <= steps), the sparse LU path, banded and
+        # sparse-LU pumping steps all equal plain dense Crank-Nicolson stepping,
+        # with and without renormalization, for a non-Hermitian Hamiltonian
+        sys = build_chain()
+        n = sys.lat.sites
+        ham = (sys.ham + 0.1j * sparse.diags(np.arange(n) % 2.)).tocsr()
+        ham2 = 2. * sys.ham
+        dz, steps = 0.1, 40
+        eye = 1j * np.eye(n)
+
+        def step(h):
+            h = h.toarray()
+            return np.linalg.solve(eye - 0.5 * dz * h, eye + 0.5 * dz * h)
+
+        def reference(hams, norm):
+            ref = [psi]
+            for h in hams:
+                v = step(h) @ ref[-1]
+                ref.append(v / np.linalg.norm(v) if norm else v)
+            return np.array(ref).T
+
+        psi = np.zeros(n, 'c16')
+        psi[0] = 1.
+        delta = steps // 3
+        pump = [ham] * (delta - 1) + [(1 - c) * ham + c * ham2 for c in np.linspace(0, 1, delta)] \
+            + [ham2] * (steps - 2 * delta)
+        prop = Propagation(sys.lat)
+        for dense_max, band_max in ((256, 64), (0, -1)):
+            with mock.patch('tbkit.propagation._DENSE_MAX', dense_max), \
+                    mock.patch('tbkit.propagation._BAND_MAX', band_max):
+                for norm in (False, True):
+                    prop.get_propagation(ham, psi, steps=steps, dz=dz, norm=norm)
+                    self.assertTrue(np.allclose(prop.prop, reference([ham] * (steps - 1), norm), atol=1e-12))
+                    prop.get_pumping([ham, ham2], psi, steps=steps, dz=dz, norm=norm)
+                    self.assertTrue(np.allclose(prop.prop, reference(pump, norm), atol=1e-12))
+
+    def test_chebyshev_windows_match_stepping(self):
+        # Hermitian Hamiltonians above _DENSE_MAX_HERMITIAN go through
+        # Chebyshev windows: several windows plus a partial one (dz = 1),
+        # a multiple of the identity (one coefficient), and a step so large
+        # that it falls back to sparse LU (after refining the nodes)
+        sys = build_chain()
+        n = sys.lat.sites
+        ham = (sys.ham + sparse.diags(np.linspace(-0.5, 0.5, n))).tocsr()
+        psi = np.zeros(n, 'c16')
+        psi[0] = 2.
+        eye = 1j * np.eye(n)
+        prop = Propagation(sys.lat)
+        with mock.patch('tbkit.propagation._DENSE_MAX_HERMITIAN', 0):
+            for h, dz in ((ham, 1.), (ham, 0.1), (0.5 * sparse.identity(n, format='csr'), 1.), (ham, 5.)):
+                u = np.linalg.solve(eye - 0.5 * dz * h.toarray(), eye + 0.5 * dz * h.toarray())
+                for norm in (False, True):
+                    ref = [psi / np.linalg.norm(psi) if norm else psi]
+                    for _ in range(39):
+                        v = u @ ref[-1]
+                        ref.append(v / np.linalg.norm(v) if norm else v)
+                    ref[0] = psi
+                    prop.get_propagation(h, psi, steps=40, dz=dz, norm=norm)
+                    self.assertTrue(np.allclose(prop.prop, np.array(ref).T, atol=1e-12))
+
+    def test_single_step(self):
+        prop = build_propagated(steps=1)
+        self.assertTrue(np.allclose(prop.prop[:, 0], np.eye(prop.lat.sites)[0]))
+
+    def test_prop_smooth_1d(self):
+        prop = build_propagated()
+        smooth = prop.prop_smooth_1d(prop.prop.real, a=10, no=4)
+        func = np.exp(-10 * np.linspace(-0.5, 0.5, 4) ** 2)
+        for i in range(prop.lat.sites):
+            self.assertTrue(np.allclose(smooth[4*i: 4*(i+1)], np.outer(func, prop.prop.real[i])))
+
     def test_plt_propagation_1d(self):
         prop = build_propagated()
         for prop_type in ('real', 'imag', 'norm'):

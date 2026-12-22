@@ -1,9 +1,346 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 -- 2026-12-22
+
+### Changed
+
+- **`tbkit.meanfield` is about 8x faster** (`hubbard_mean_field` and
+  `hubbard_mean_field_noncollinear`, summed over the six correlations
+  gallery examples: 32 s to 4 s single-threaded; 8-16x on the
+  nanoisland, edge magnetism and Lieb examples, 2-5x on the flat-band,
+  120-degree and exact-diagonalization ones, whose degenerate shells, soft
+  spin modes and many tiny calls remain slow). The new default `method='fast'` replaces linear
+  mixing by optimal damping (Cances and Le Bris: each step lowers the
+  energy) with Newton steps near the solution, built on the static
+  Lindhard response. Every solution is checked for Thouless stability, and
+  a saddle point (such as an unstable paramagnet) is left along its
+  unstable mode, unless that mode breaks a symmetry of the start. The
+  diagonalizations reuse their buffers and take real Hamiltonians as real.
+  Solutions are more accurate at the same `tol`, because convergence also
+  requires the Newton correction (the error along soft modes) below `tol`:
+  energies of the honeycomb and triangular test cases are within 1e-10 of
+  the fully converged ones, against 1e-7 with linear mixing. Same-start
+  results are the same states, apart from cases where linear mixing ended
+  on an unstable solution. `method='linear'` restores the previous
+  iteration.
+- **`tbkit.symmetry` is about 23x faster** (summed over its entry points
+  on graphene, Kane-Mele, Haldane, QWZ, 2D SSH and sp-cubic models).
+  `symmetrize` is 55-75x faster: it accumulates all group images of the
+  hopping matrices with one vectorized `bincount` instead of a loop over
+  hoppings. `rotation_indicator` and `corner_charge` are 13-16x faster
+  (orbits found on the integer k-grid, eigenvalues cached per k-point).
+  `find_symmetries` is 3-11x faster: all candidate operations share one
+  Bloch Hamiltonian on the test mesh and one Bloch sum per batch of
+  images (`symmetry._errors`, also behind `KSpace.symmetry_error`), the
+  lattice rotations are found in one vectorized pass, and `_closure`
+  hashes the group elements. Results are unchanged: operations, irreps,
+  indicators and symmetry errors are identical, and symmetrized hoppings
+  agree to 4e-15 (another summation order).
+- **`tbkit.wannier.wannierize` is 20-90x faster on isolated band groups
+  and 30-40x faster with disentanglement** (SSH, Haldane and buckled
+  graphene, k-meshes of 40 to 64x64; 8x on a 16x16 Kane-Mele mesh, where
+  the band diagonalization and setup dominate). The maximal localization
+  preconditions its conjugate gradients with the inverse k-mesh Laplacian
+  (by FFT), so it converges in a few steps (3 instead of 31-287) rather
+  than a number growing with the mesh. The disentanglement replaces the
+  plain linear mixing of `Z` by Anderson mixing of the last 5 steps,
+  rejecting any step that would raise `Omega_I` (69-127 steps instead of
+  871 to over 2000), so `dis_history` still decreases at every step. The
+  line search evaluates only the total spread. Spreads equal or are lower
+  than before: on isolated groups they agree to 1e-8. On an entangled
+  chain that used to stop at `max_iter` and `dis_iter` without
+  converging, both now converge, with a spread lower by 7e-4.
+  `history` and `dis_history` are shorter, and `mixing` now sets the
+  linear part of each Anderson step.
+- **`Propagation` is 5-80x faster.** Small systems (up to 256 sites,
+  160 if Hermitian, run for at least as many steps as sites) apply the
+  dense Crank-Nicolson propagator to blocks of about sqrt(steps) states
+  per matrix product (10-35x). Larger Hermitian systems no longer solve
+  a sparse LU per step: a window of up to 128 steps, `f(H)^k psi` with
+  `f(E) = (1 - iE dz/2)/(1 + iE dz/2)`, is one Chebyshev expansion
+  (coefficients for all k from one DCT, vectors from the recursion of
+  `kpm._Operator`) plus one matrix product. Speed-ups: 15-25x in 2D,
+  25-80x in 3D, 5-7x for chains, where the time to write the output
+  bounds the gain. Very large steps (more than 4 sparse products per
+  step) and non-Hermitian Hamiltonians keep sparse LU, whose step is now
+  one solve (`1 - iH dz/2 = 2 - (1 + iH dz/2)`). Pumping stages solve
+  banded Hamiltonians (chains) with `scipy.linalg.solve_banded` (8-11x).
+  `prop_smooth_1d` (behind `plt_propagation_1d`) is vectorized (4-8x).
+  Results agree with the previous stepping to 1e-13 (dense and LU paths:
+  rounding error). `Propagation.prop` is now a transposed
+  (Fortran-ordered) view.
+- **`System.set_hopping` is 20-90x faster on lattices of 1000-5000
+  sites** (open boundaries 50-90x from 2500 sites, periodic 20-30x).
+  `System.dense_max` drops from 5000 to 200 sites, so mid-size lattices
+  find their bonds with the k-d tree instead of computing, sorting and
+  scanning all N^2 pair distances; both paths give the same bonds.
+  Between 200 and 5000 sites, `vec_hop` now stays empty and `nmax` counts
+  only the neighbour orders asked for, as it already did for larger
+  lattices.
+- **Periodic `System`s build 20-40x faster from about 650 sites, 10-20x
+  at 300-450** (`System(lat, periodic=True)` + `set_hopping` +
+  `get_ham`; e.g. 900-site square torus 65 ms -> 1.7 ms, 800-site
+  honeycomb 56 ms -> 1.5 ms, 400 sites 12-19 ms -> 0.9 ms). The k-d tree
+  takes over on a torus from `System.dense_max_periodic` (new, 64)
+  sites. It images only the sites near the boundary, not every site
+  under every period shift. It sizes its radius on the open sample first
+  and searches the torus once. It caches the torus geometry and reuses
+  the bond vectors in `get_bonds`. Bonds are unchanged (dense vs tree
+  pinned in `tests/test_large_lattices.py::TestSparsePeriodic`). Between
+  65 and 200 sites, periodic `System`s now leave `vec_hop` empty, as
+  larger ones do.
+
+- **`tbkit.occupation.fermi_level` is 3-27x faster** (20-27x at T = 0 on
+  k-meshes of 10^4 to 10^5 points, 5-19x at finite temperature, 3-5x on
+  finite spectra of 200-2000 levels). With equal weights (`System`,
+  `KSpace.get_fermi_level`) the levels around the filling come from a
+  selection, not a full sort. At finite temperature, a Newton iteration
+  safeguarded by bisection replaces `brentq` and sums only the levels
+  within 36 T of a bracket set by the T = 0 filling. Fermi levels agree
+  with the previous version to 1e-15. A full spectrum at finite
+  temperature now always gives the top level + 50 T: before, it raised a
+  ValueError or returned that value, depending on rounding.
+  `fermi_dirac` makes one array pass fewer, with identical results.
+- **The Bloch sum with derivatives (`KSpace._bloch_sum`) is 1.3-1.5x
+  faster** (velocities, Berry curvature, optics; Hamiltonians alone
+  1.0-1.2x, where `eigh` dominates). The phases
+  exp(ik·R) are computed as cos + i sin of
+  an elementwise dot product (`kspace._phases`) instead of a complex
+  `exp` of a matrix product, the derivative weights scale the hopping
+  blocks rather than the (nk, cells) phases, and the orbital-position
+  gauge is one factor. Results agree to rounding (1e-15 relative).
+- **`tbkit.optics` is 2.3-8x faster** (warm runs, 8 workers, models of
+  2 to 6 bands): `joint_dos` and `berry_curvature_dipole` gain the
+  most, `optical_conductivity` and `shift_current` 2.5-4.5x.
+  - The k-mesh is split into chunks that run on the threads of
+    `KSpace.set_workers`.
+  - Two-band models are diagonalized in closed form, not by a stacked
+    `eigh`.
+  - The Gaussian and thermal (`-f'`) windows are summed only over the
+    transitions within 10 widths (resp. 50 temperatures) of each
+    frequency, dropping terms below 2e-22 of the peak.
+  - The Lorentzian of `optical_conductivity` is a sum over real
+    kernel blocks, in NumPy loops rather than small BLAS products,
+    which Accelerate serializes across threads.
+
+  Results agree with the previous version to 1e-13.
+- **`tbkit.manybody.exact_diagonalization` is 1.2-3.3x faster**, and
+  the 12-site Hubbard ring at half filling (853776 states) drops from
+  2.2 s to 0.67 s. Above `DENSE_MAX`:
+  - The ground state now comes from plain Lanczos with a checked
+    residual, instead of `eigsh`.
+  - A spinful sector is never assembled: it is applied as
+    `h_up ⊗ 1 + 1 ⊗ h_dn + D` on the (up, down) wave-function matrix.
+  - The sparse products and vector passes run in fixed blocks shared
+    among threads. The new `tbkit.manybody.set_workers` sets the thread
+    count (default: the number of CPUs, at most 8). Results are the
+    same for any thread count.
+  - Matrices are built from their entries without sorting.
+
+  Energies and observables agree with the previous version to 1e-13.
+- **`OrbitalSystem` models are built 17-30x faster** on honeycomb
+  flakes of 800 to 3200 sites. The benchmark builds two models from
+  scratch, then calls `get_ham`: an sp3 model with Slater-Koster
+  hoppings and an overlap, and a spinful model with Slater-Koster,
+  Kane-Mele, Rashba, Zeeman, atomic SOC, orbital onsite and a Peierls
+  phase. Before, every bond got its own `sk_block`, `np.kron` and index
+  grid, and every `set_*` call redid the dense distance pass. Now each
+  tag pair gets one batched call to the new
+  `slater_koster._sk_blocks`, which builds all the rotations and
+  d-orbital representations at once. Above `OrbitalSystem.bond_tree_min`
+  (200) sites, bonds come from the k-d tree. Kane-Mele ν_ij is computed
+  by a vectorized path join. `get_ham` assembles the matrix from one
+  COO triplet per block shape. The Hamiltonians and overlaps are
+  unchanged, bit for bit. Two behaviour changes: `set_peierls_phase`
+  now calls `phase` once per block list with arrays, as `System` does;
+  and the per-site blocks of `set_zeeman` and `set_atomic_soc` share one
+  array per tag.
+- **Moiré bands are 61x faster at the magic angle** with the new
+  `tbkit.moire.sparse_bands`, which gives the `n_bands` bands nearest an
+  energy. The benchmark is the 8 bands nearest E = 0 of `twisted_bilayer(31)`
+  (11908 orbitals, θ = 1.05°) at one k-point: 4.9 s, against 299 s for
+  dense `get_bands`. The speedup is 9x at m = 20 (5044 orbitals) and the
+  energies agree to 1e-14. H(k) is built sparse by the new
+  `KSpace._bloch_sparse`, which shares `KSpace._hop_arrays` with
+  `_bloch_sum`. It is factorized once with the MMD_ATA ordering, which
+  fills the factor up to 3x less than the default COLAMD at these sizes,
+  and solved by shift-invert `eigsh`. The k-points run on the threads of
+  `set_workers`. `KSpace._bloch_ham` now adds the onsite terms in place
+  instead of allocating two dense norb x norb matrices per call, which
+  makes it 1.2x faster at m = 31.
+- **`tbkit.neighbours` is 20x faster overall** (`neighbour_bonds`,
+  `neighbour_hoppings`, `shell_index` on eight lattices at orders 1, 3 and
+  10, old vs new code back to back). The speedup is 14-46x on cells of 24
+  to 120 orbitals and about 2x on small standard lattices, where fixed
+  NumPy overhead dominates. The shells were searched in a box of cells
+  grown one layer at a time, and every candidate bond was rebuilt at each
+  step. Each orbital pair now gets its own box, sized from the bond
+  density and doubled only when needed, with a BLAS distance prefilter.
+  Outputs are unchanged, bit for bit, including the bond order.
+- **`Lattice.get_lattice` is 18-33x faster on lattices of 10^4 sites or
+  more** (`tbkit.lattices` square, triangular, honeycomb, kagome, Lieb at
+  100 x 100 and 300 x 300 cells, best of 15, old vs new code back to back;
+  2-14x at 30 x 30, where the fixed Python overhead dominates). The sites
+  were sorted with `np.sort` on the structured array, which compares
+  records field by field. They are now enumerated in runs already sorted
+  by (y, x), or (z, y, x), and merged by one stable sort on a complex key
+  (`lattice._sort_index`), with tags written as their code points.
+  `add_sites` uses the same sort. `coor` is unchanged, bit for bit,
+  including the order of coincident sites (by tag).
+- **Lattice subtraction (`-`, `-=`) is 150x faster, `remove_dangling`
+  13-29x, `clean_coor` 10-16x** (old vs new code back to back, best of N).
+  `-` (honeycomb, 300 x 300 cells minus 150 x 150) went from 9.3 s to
+  60 ms: `Lattice.overlaps` looped in Python over the sites of the other
+  lattice, and now pairs sites with a Chebyshev-radius k-d tree search
+  that covers the whole `np.isclose` tolerance, then applies the same
+  `np.isclose` test.
+  - `remove_dangling` (discs of 23 000 to 68 000 sites, 2D and 3D):
+    honeycomb 226 ms to 8.7 ms, simple cubic 379 ms to 13 ms. Sites
+    with vacancies, which take several peeling rounds, gain 22-88x. It
+    finds the shortest bonds on a grid of cells sorted by radix sort
+    (a k-d tree when the sites are too unevenly spread for a grid), and
+    peels dangling chains on one bond graph instead of building a new
+    tree for every removed site.
+  - `clean_coor` (honeycomb, 180 000 sites): 45 ms to 3.6 ms. It sorts
+    exact integer keys of the coordinates rounded to 1e-4 with 16-bit
+    radix passes instead of `np.unique` on a structured array; the
+    order and the site kept from each group of duplicates are those of
+    `np.unique`.
+  - The results are unchanged (checked against the old algorithms in
+    `tests/test_large_lattices.py`).
+- **`kpm` is up to 12x faster.** Measured on a 4+6-core Apple M4, old vs
+  new code back to back:
+  - `dos` on 10^6 sites (512 moments, 10 vectors): 27 s to 2.4 s (11x).
+  - `spectral_function` (10^6 sites, 20 k-points): 28 s to 2.5 s (12x).
+  - `ldos`: 5x. `time_evolution`: 2x. Complex Hamiltonians: 3-4x.
+  - `conductivity`: 1.5-2x. `hall_conductivity`, `optical_conductivity`
+    and `nonlinear_optical_conductivity`: 1-1.3x, because the dense
+    O(M^2 N) moment products dominate them, as before.
+
+  What changed:
+  - Sparse products run on fixed row blocks in threads (SciPy releases the
+    GIL). A real Hamiltonian acts on complex vectors as on real columns.
+  - The dot products of the moments are fused into each row block.
+  - The Chebyshev recursion runs in place, with no negation pass.
+  - `conductivity` computes only Re mu_mn.
+  - New `kpm.set_workers` sets the thread count (default: CPUs, at most 4).
+    Results do not depend on it. Outputs agree with the previous version to
+    rounding (relative 1e-9 or better).
+
+- **`GrapheneSystem.get_butterfly` is 2.4-20x faster on centred flakes.**
+  Measured on a 4+6-core Apple M4 (N = 50, old vs new code back to back):
+  - `hexagon_zigzag(20)` (2400 sites): 3.3 s to 0.26 s (13x).
+  - `circle(41)` (3180 sites): 9.3 s to 0.46 s (20x).
+  - `hexagon_armchair(8)`: 10x. `hexagon_zigzag(10)`: 7.6x.
+  - `circle(40)`, `triangle_zigzag(40)`: 6x. `triangle_armchair(20)`:
+    3.7x. `square(20)`: 2.4x.
+
+  What changed:
+  - The point operations about the origin that keep the strained
+    Hamiltonian (`C_3v` for a triaxially strained flake with that
+    symmetry) block-diagonalize it in a symmetry-adapted basis.
+  - Blocks that are rows of one representation share a spectrum, so they
+    are diagonalized once.
+  - When an operation swaps the sublattices and reverses the strain (`C_6v`
+    flakes), the spectrum at -beta is reused.
+
+  The gain follows the flake's symmetry about the origin: a flake with
+  none there keeps the previous speed. Results agree with the full
+  diagonalization to 1e-13.
+- **`higher_order` is 3-11x faster.** Measured on this machine:
+  - `quadrupole_moment` is 6x faster at nk = 20, 9x at nk = 40 and 11x at
+    nk = 80.
+  - `wannier_bands` and `wannier_sector_polarization` are 5.5-6x faster.
+  - `corner_charges` is 6-7x faster up to 16 x 16 cells and 3.3x at
+    24 x 24 cells.
+
+  What changed:
+  - The occupied states of the mesh go through `KSpace._subspaces`.
+  - One `eig` per Wilson line gives the Wannier states at every base
+    point, by conjugating the loop with the partial products. It replaces
+    one loop per base point.
+  - Link unitaries use a Newton-Schulz polar iteration, with SVD only for
+    nearly singular links.
+  - The nested loop needs only the determinants of the links.
+  - `quadrupole_moment` diagonalizes the mesh once for both directions.
+  - `corner_charges` uses the real divide-and-conquer solver on real flake
+    Hamiltonians.
+
+  Results equal the old ones to 2e-13. The remaining time is mostly the
+  diagonalization of the k-mesh or of the flake.
+- **`KSpace` uses threads by default; `wannier_flow` is 1.2x faster serial,
+  5x with threads.** `KSpace.workers` now defaults to the number of CPUs,
+  at most 8 (as `kpm`), not 1: on a 10-core Mac, `mesh_bands`,
+  `get_bands`, `berry_curvature` and the other k-mesh tools run about 4x
+  faster with no change to user code. A chunk is split across threads
+  only when it holds about a millisecond of work (`2**18 / norb**3`
+  k-points), so calls at a few k-points start no threads.
+  `set_workers(1)` restores the old behaviour. `wannier_flow` (and so
+  `z2_invariant`) diagonalizes the k-points of all its Wilson loops
+  together through the new `KSpace._loops` (in batches of about 64 MB of
+  eigenvectors, `kspace._LOOP_BATCH`). It used to make one small
+  `_subspaces` call per line, which threads made slower: 16 orbitals,
+  200 x 101 k-points, 0.54 s serial and 0.78 s with 8 threads, now 0.44 s
+  and 0.15 s. The Wilson matrices are the same products in the same order.
+- **`floquet` is 1.5-23x faster.** `FloquetKSpace.get_ham` at one k-point
+  is 23x faster, its band grids, Chern numbers and `k_path` 3.3-3.6x,
+  `step_drive` Chern numbers 8x, `evolution_operator` and
+  `effective_hamiltonian` 3x, `winding_number` 2-2.2x and
+  `edge_state_count` 2.4x. The Bloch Hamiltonians of every vector potential
+  A(t_m) come from one `_bloch_sum` at the shifted momenta k + A, with the
+  orbital phases put back. 2x2 exponentials use their closed form. The
+  time-ordered product is a tree of stacked matrix products. All k-points
+  are diagonalized together through the Cayley transform of U, which is
+  Hermitian (`eigh`). A matrix whose eigenvectors fail a 1e-12 residual
+  check falls back to the Schur form used before. `winding_number`
+  evaluates all Gauss-Legendre nodes of all steps in batches. The
+  speedups are smallest for ribbons, where LAPACK `expm` and `eigh` on
+  40x40 blocks dominate, and for `DrivenKSpace`, where the user's
+  Hamiltonian callable dominates. Results agree with the old ones to
+  2e-14. `test_default_unchanged` now compares to 1e-12, not bit for bit.
+- **`graphene` strain is 27-160x faster, `get_butterfly` 7-15x.**
+  `set_hop_linear_strain` and `get_beta_lims` find the nearest-neighbour
+  bonds with the k-d tree search (`System._sparse_distances`) at every
+  size, not from the table of all pairwise distances (1728-site disc:
+  158 ms to 6 ms; 4698 sites: 1.2 s to 8 ms). `get_butterfly` finds the
+  bonds once and builds the Hamiltonian twice, since it is linear in the
+  strain. Without onsite terms the spectrum is plus/minus the singular
+  values of the half-size 'a'-'b' block, plus the zero modes of unbalanced
+  sublattices, rather than a full diagonalization. Real matrices are
+  diagonalized as real (2400 sites, 5 strains: 14 s to 0.9 s). Bonds are unchanged, and
+  spectra agree with the old ones to 1e-13.
+- **`bdg.s_wave_gap` is 16x faster** on the gallery's BCS workload (L=12
+  torus from T=0 to 1.2 Tc plus the proximity chain: 1.77 s to 0.11 s,
+  748 diagonalizations to 40), and up to 57x near Tc (0.95 Tc: 284 to 5).
+  The linearly mixed fixed-point iteration is replaced by Newton's method
+  with an analytic Jacobian (Daleckii-Krein, from the same eigenvectors)
+  and GMRES, guarded against falling into the normal state Delta = 0. Gaps
+  agree with the old solver to its tolerance; `iterations` now counts
+  Newton steps, and `mixing` only damps the steps of a growing gap.
+- **`dos.density_of_states` (Gaussian) is 20-60x faster** on uniform
+  grids (`Plot.dos`, `KSpace.plot_dos`): each level goes to its nearest
+  grid point and the Gaussian is summed as a short convolution, cut where
+  it falls below 1e-17 of its peak. Results agree with the dense sum to
+  1e-13 of the peak; the Lorentzian and non-uniform grids keep it.
+- **`dos.tetrahedron_dos` is 4-14x faster** (6x on a 64^3 mesh, 14x on
+  200^2), same results to 1e-14: the edge index of every mesh point is
+  found once and sorted with the vertex energies, each simplex evaluates
+  one polynomial piece per crossing, and fixed slabs of the mesh are
+  shared among threads. New `dos.set_workers(n)` (default
+  `min(4, cpu_count)`, as `kpm.set_workers`); the result does not depend
+  on it.
 
 ### Fixed
 
+- **`Lattice.remove_dangling` no longer fails on stacked sites.** When
+  every site had 7 or more others at the same position (once dangling
+  sites were gone), the 8 nearest neighbours of each site were all at
+  distance 0. The shortest bond then came from an empty array, and
+  `remove_dangling` raised `ValueError: zero-size array to reduction
+  operation minimum`. It now takes the shortest nonzero distance among
+  all pairs within the bound. If peeling leaves no bond of that length,
+  it starts again with the next one, as the old loop did whenever it
+  ended without error (`test_probed_sites_all_stacked`).
 - **The adaptive refinement of the Berry-curvature responses no longer
   depends on rounding noise.** `refine > 1` picked the hot cells with
   `np.argsort` of the curvature size. When symmetric cells tied at the

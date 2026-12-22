@@ -63,16 +63,39 @@ def cell_orbitals(lat: Lattice) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
     a, tau, tags = neighbours._geometry(lat)
     pos = _coords(lat)
     pinv = np.linalg.pinv(a)
-    match = np.zeros((lat.sites, len(tau)), bool)
-    cells = np.zeros((lat.sites, len(tau), len(a)), int)
+    frac = pos @ pinv
+    site_tags = lat.coor['tag']
+    count = np.zeros(lat.sites, int)
+    orb = np.zeros(lat.sites, int)
     for o in range(len(tau)):
-        rel = pos - tau[o]
-        n = np.rint(rel @ pinv).astype(int)
-        match[:, o] = (np.linalg.norm(n @ a - rel, axis=1) < ATOL) & (lat.coor['tag'] == tags[o])
-        cells[:, o] = n
-    error_handling.lattice_sites(match.sum(axis=1))
-    orb = np.argmax(match, axis=1)
-    return cells[np.arange(lat.sites), orb], orb
+        err = np.rint(frac - tau[o] @ pinv) @ a
+        err -= pos
+        err += tau[o]
+        match = (np.einsum('ij,ij->i', err, err) < ATOL ** 2) & (site_tags == tags[o])
+        orb[match & (count == 0)] = o  # the first matching orbital
+        count += match
+    error_handling.lattice_sites(count)
+    cells = np.rint(frac - (tau @ pinv)[orb]).astype(int)
+    return cells, orb
+
+
+def _bond_codes(
+    oi: NDArray[np.integer], oj: NDArray[np.integer], R: NDArray[np.integer], norb: int, reach: NDArray[np.integer],
+) -> NDArray[np.integer]:
+    '''
+    Private function. One integer per bond (*oi*, *oj*, *R*), ordered lexicographically
+    like the keys: mixed radix *norb*, *norb*, then 2 *reach* + 1 per lattice vector.
+    In int32 when every code fits (faster), else int64.
+    '''
+    radix = [2 * int(r) + 1 for r in reach]
+    dtype = np.int32 if norb * norb * int(np.prod(radix, dtype=object)) < 2 ** 31 else np.int64
+    code = np.multiply(oi, norb, dtype=dtype)  # a new array, then updated in place
+    code += oj
+    for k in range(R.shape[1]):
+        code *= dtype(radix[k])
+        code += R[:, k]
+        code += dtype(reach[k])
+    return code
 
 
 def kspace_from_system(sys: System, periodic: bool | None = None, tol: float = 1e-9) -> KSpace:
@@ -133,32 +156,52 @@ def kspace_from_system(sys: System, periodic: bool | None = None, tol: float = 1
     error_handling.positive_real(tol, 'tol')
     sys.get_ham()
     cells, orb = cell_orbitals(sys.lat)
-    ham = sys.ham.tocoo()
-    rows, cols, vals = ham.row, ham.col, ham.data.astype('c16')
-    R = cells[cols] - cells[rows]
+    cells, orb = cells.astype(np.int32), orb.astype(np.int32)
+    # sys.ham is canonical CSR: its row indices come by repeating, not gathering, per-site data.
+    counts = np.diff(sys.ham.indptr)
+    cols, vals = sys.ham.indices, sys.ham.data.astype('c16', copy=False)
+    R = np.empty((len(cols), cells.shape[1]), np.int32, order='F')  # column-major
+    for k, c in enumerate(cells.T):
+        np.subtract(c[cols], np.repeat(c, counts), out=R[:, k])
     if periodic:
-        sizes = np.array((sys.lat.n1, sys.lat.n2, sys.lat.n3)[:R.shape[1]])
-        R = (R + sizes // 2) % sizes - sizes // 2  # shortest image, in [-N/2, N/2)
-        error_handling.torus_range(R, sizes)
-    keys = np.column_stack([orb[rows], orb[cols], R])
-    uniq, first, inv = np.unique(keys, axis=0, return_index=True, return_inverse=True)
-    inv = inv.ravel()
+        sizes = np.array((sys.lat.n1, sys.lat.n2, sys.lat.n3)[:R.shape[1]], dtype=np.int32)
+        # Shortest image, in [-N/2, N/2): cell differences lie in (-N, N), so at most one
+        # wrap, found by comparison (faster than a modulo).
+        half = sizes // 2
+        R = R - sizes * (R >= sizes - half) + sizes * (R < -half)
+        error_handling.torus_range(R.min(axis=0, initial=0, keepdims=True), sizes)  # -N/2 is the least
+    norb = int(orb.max(initial=0)) + 1
+    reach = np.maximum(R.max(axis=0, initial=0), -R.min(axis=0, initial=0))
+    code = _bond_codes(np.repeat(orb, counts), orb[cols], R, norb, reach)
+    # Group the equal keys with one stable sort; on the small range of the codes it is a
+    # radix sort, far faster than np.unique(keys, axis=0), with the same first occurrences.
+    order = np.argsort(code.astype(np.min_scalar_type(int(code.max(initial=0)))), kind='stable')
+    code_sorted = code[order]
+    starts = np.flatnonzero(np.concatenate([[True], code_sorted[1:] != code_sorted[:-1]]))
+    first, ucodes = order[starts], code_sorted[starts]
+    rows = np.searchsorted(sys.ham.indptr, first, side='right') - 1
+    uniq = np.column_stack([orb[rows], orb[cols[first]], R[first]]).astype(int)
     values = vals[first]
-    error_handling.translation_invariant(float(np.abs(vals - values[inv]).max()), tol)
-    off = ham - sp.diags(ham.diagonal())
-    hermitian = bool(abs(off - off.conj().T).max() <= tol)
+    diff = vals[order] - np.repeat(values, np.diff(np.append(starts, len(code))))
+    error_handling.translation_invariant(float(np.sqrt((diff.real ** 2 + diff.imag ** 2).max())), tol)
+    # Hermitian: every off-diagonal hopping t_ij(R) is the conjugate of t_ji(-R) (absent: 0).
+    rev = _bond_codes(uniq[:, 1], uniq[:, 0], -uniq[:, 2:], norb, reach)
+    pos = np.minimum(np.searchsorted(ucodes, rev), len(ucodes) - 1)
+    t_rev = np.where(ucodes[pos] == rev, values[pos], 0.)
+    onsite = (uniq[:, 0] == uniq[:, 1]) & ~uniq[:, 2:].any(axis=1)
+    hermitian = bool(np.abs(values - t_rev.conj())[~onsite].max(initial=0.) <= tol)
     lat = Lattice(unit_cell=list(sys.lat.unit_cell), prim_vec=list(sys.lat.prim_vec))
     ks = KSpace(lat)
     list_hop = []
     for key, t in zip(uniq, values):
-        i, j, R = int(key[0]), int(key[1]), tuple(int(n) for n in key[2:])
-        if i == j and not any(R):
+        i, j, cell = int(key[0]), int(key[1]), tuple(int(n) for n in key[2:])
+        if i == j and not any(cell):
             ks.onsite[i] = t
             continue
-        nonzero = [n for n in R if n != 0]
+        nonzero = [n for n in cell if n != 0]
         if hermitian and not ((nonzero and nonzero[0] > 0) or (not nonzero and i < j)):
             continue  # the conjugate of a kept representative
-        list_hop.append({'i': i, 'j': j, 'R': R, 't': complex(t)})
+        list_hop.append({'i': i, 'j': j, 'R': cell, 't': complex(t)})
     ks.set_hopping(list_hop, hermitian=hermitian)
     return ks
 

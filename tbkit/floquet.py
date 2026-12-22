@@ -82,11 +82,52 @@ def evolution_operator(ham_t: Callable, period: float, n_steps: int = 100) -> ND
     error_handling.positive_real(period, 'period')
     error_handling.positive_int(n_steps, 'n_steps')
     dt = period / n_steps
-    u = LA.expm(-1j * dt * np.asarray(ham_t(0.5 * dt), dtype='c16'))
-    for m in range(1, n_steps):
-        h = np.asarray(ham_t((m + 0.5) * dt), dtype='c16')
-        u = LA.expm(-1j * dt * h) @ u
+    ts = (np.arange(n_steps) + 0.5) * dt
+    u = np.asarray(ham_t(ts[0]), dtype='c16')
+    # the steps in chunks of bounded memory: one stacked exponential each
+    chunk = max(1, 400000 // u.size)
+    for c0 in range(0, n_steps, chunk):
+        hams = [u] if c0 == 0 else []
+        hams += [np.asarray(ham_t(t), dtype='c16') for t in ts[c0 + len(hams):c0 + chunk]]
+        prod = _ordered_product(_expm_stack(-1j * dt * np.array(hams)))
+        u = prod if c0 == 0 else prod @ u
     return u
+
+
+def _expm_stack(m: NDArray[np.complex128]) -> NDArray[np.complex128]:
+    r'''
+    Private function. The exponentials of a stack of square matrices
+    (..., n, n). A 2 x 2 matrix :math:`M = m_0 + D` (:math:`m_0` half its
+    trace, :math:`D^2 = s^2` by Cayley-Hamilton) has
+    :math:`e^M = e^{m_0}(\cosh s + D \sinh s / s)` in closed form; larger
+    ones go to *scipy.linalg.expm*.
+    '''
+    if m.shape[-1] != 2:
+        return LA.expm(m)
+    half = (m[..., 0, 0] + m[..., 1, 1]) / 2
+    a = m[..., 0, 0] - half
+    s2 = a * a + m[..., 0, 1] * m[..., 1, 0]
+    small = np.abs(s2) < 1e-4
+    s = np.sqrt(np.where(small, 1., s2))
+    sinhc = np.where(small, 1 + s2 / 6 * (1 + s2 / 20 * (1 + s2 / 42)), np.sinh(s) / s)
+    cosh = np.where(small, 1 + s2 / 2 * (1 + s2 / 12 * (1 + s2 / 30)), np.cosh(s))
+    out = sinhc[..., None, None] * m
+    out[..., 0, 0] = cosh + sinhc * a
+    out[..., 1, 1] = cosh - sinhc * a
+    return np.exp(half)[..., None, None] * out
+
+
+def _ordered_product(mats: NDArray[np.complex128]) -> NDArray[np.complex128]:
+    '''
+    Private function. The time-ordered product M_S ... M_2 M_1 of a stack
+    *mats* (..., S, n, n) along its axis -3 (later steps on the left), as a
+    tree of stacked products: log2(S) matrix products instead of S.
+    '''
+    while mats.shape[-3] > 1:
+        even = mats.shape[-3] // 2 * 2
+        pairs = mats[..., 1:even:2, :, :] @ mats[..., 0:even:2, :, :]
+        mats = np.concatenate([pairs, mats[..., even:, :, :]], axis=-3)
+    return mats[..., 0, :, :]
 
 
 def _fold(eps: NDArray[np.float64], period: float, epsilon: float) -> NDArray[np.float64]:
@@ -104,24 +145,51 @@ def _floquet(
 ) -> tuple[NDArray[np.float64], NDArray[np.complex128]]:
     '''
     Private function. Quasienergies (sorted, in [-pi/T, pi/T), or in
-    [epsilon - 2 pi/T, epsilon)) and Floquet states of a unitary
-    U = exp(-i H_F T), from its complex Schur form.
+    [epsilon - 2 pi/T, epsilon)) and Floquet states of unitaries
+    U = exp(-i H_F T), shape (..., n, n): eps (..., n), states (..., n, n).
+
+    All at once from the Cayley transform K = i(1 - U')(1 + U')^-1 of
+    U' = -exp(i epsilon T) U, Hermitian with the eigenvectors of U and
+    eigenvalues tan(phi/2) increasing with their phases phi (the branch cut
+    at -1, so no new degeneracy), diagonalized by *eigh*; the eigenvalues
+    of U are the diagonal of U in that basis. A matrix whose eigenpairs
+    are not accurate to 1e-12 (U not unitary, or an eigenvalue at the cut
+    making 1 + U' near-singular) takes its complex Schur form.
     '''
-    tri, z = LA.schur(u, output='complex')
-    eps = -np.angle(np.diag(tri)) / period
+    n = u.shape[-1]
+    flat = np.asarray(u, dtype='c16').reshape(-1, n, n)
+    cut = np.pi / period if epsilon is None else epsilon
+    rot = -np.exp(1j * cut * period) * flat
+    eye = np.eye(n)
+    with np.errstate(all='ignore'):
+        try:
+            k = 1j * np.linalg.solve(eye + rot, eye - rot)
+            _, z = np.linalg.eigh((k + np.conj(np.swapaxes(k, -1, -2))) / 2)
+        except np.linalg.LinAlgError:
+            z = np.broadcast_to(eye, flat.shape).astype('c16')
+        uz = flat @ z
+        lam = (np.conj(z) * uz).sum(axis=-2)
+        bad = ~(np.abs(uz - z * lam[:, None, :]).max(axis=(-2, -1)) < 1e-12)
+    for b in np.nonzero(bad)[0]:
+        tri, z[b] = LA.schur(flat[b], output='complex')
+        lam[b] = np.diag(tri)
+    eps = -np.angle(lam) / period
     if epsilon is not None:
         eps = _fold(eps, period, epsilon)
-    order = np.argsort(eps, kind='stable')
-    return eps[order], z[:, order]
+    order = np.argsort(eps, axis=-1, kind='stable')
+    eps = np.take_along_axis(eps, order, -1)
+    z = np.take_along_axis(z, order[:, None, :], -1)
+    return eps.reshape(u.shape[:-1]), z.reshape(u.shape)
 
 
 def _heff(u: NDArray[np.complex128], period: float, epsilon: float | None = None) -> NDArray[np.complex128]:
     '''
-    Private function. The Floquet Hamiltonian (i/T) ln U, branch cut at epsilon.
+    Private function. The Floquet Hamiltonians (i/T) ln U of unitaries
+    (..., n, n), branch cut at epsilon.
     '''
     eps, z = _floquet(u, period, epsilon)
-    h_f = z @ np.diag(eps) @ z.conj().T
-    return (h_f + h_f.conj().T) / 2
+    h_f = (z * eps[..., None, :]) @ np.conj(np.swapaxes(z, -1, -2))
+    return (h_f + np.conj(np.swapaxes(h_f, -1, -2))) / 2
 
 
 def quasienergies(
@@ -178,7 +246,7 @@ def effective_hamiltonian(
     n_steps : Positive integer, default 100
     epsilon : Real number
         Default value None (:math:`\epsilon_{cut} = \omega/2`,
-        computed exactly as before this option existed). Branch cut,
+        the zone of the versions before this option). Branch cut,
         best placed in a quasienergy gap.
 
     Returns
@@ -474,19 +542,33 @@ def step_drive(models: list, durations: ArrayLike, epsilon: float | None = None)
 # ----------------------------------------------------------------------
 
 
-def _bloch_grid(model, ks: NDArray[np.float64], a: ArrayLike | None = None) -> NDArray[np.complex128]:
+def _bloch_grid(model, ks: NDArray[np.float64], a: NDArray[np.float64] | None = None) -> NDArray[np.complex128]:
     r'''
     Private function. The Bloch Hamiltonians of a static **KSpace** at many
-    k-points at once, shape (nk, norb, norb): *get_ham* (or, with a vector
-    potential *a*, *get_ham_peierls*) vectorized over k. A model whose class
-    redefines these methods is evaluated point by point.
+    k-points at once, shape (nk, norb, norb): *get_ham* vectorized over k.
+    With a stack of vector potentials *a* (shape (na, space_dim)), those of
+    *get_ham_peierls* at every k and every A, shape (nk, na, norb, norb), from
+    one Bloch sum at the shifted momenta k + A: in the periodic gauge,
+    :math:`H_{ij}(\mathbf{k}, \mathbf{A}) = e^{-i\mathbf{A}\cdot\boldsymbol\tau_i}
+    S_{ij}(\mathbf{k} + \mathbf{A})\,e^{i\mathbf{A}\cdot\boldsymbol\tau_j}` plus the
+    onsite terms, with S the Bloch sum of the hoppings. A model whose
+    class redefines these methods is evaluated point by point.
     '''
     from tbkit.kspace import KSpace
     if type(model).get_ham is not KSpace.get_ham or type(model).get_ham_peierls is not KSpace.get_ham_peierls:
         if a is None:
             return np.array([model.get_ham(k) for k in ks])
-        return np.array([model.get_ham_peierls(k, a) for k in ks])
-    return model._bloch_ham(ks @ model.k_basis.T, None if a is None else np.asarray(a, dtype='f8'))
+        return np.array([[model.get_ham_peierls(k, ai) for ai in a] for k in ks])
+    k_cart = ks @ model.k_basis.T
+    if a is None:
+        return model._bloch_ham(k_cart)
+    a = np.asarray(a, dtype='f8')
+    n = model.norb
+    shifted = (k_cart[:, None, :] + a[None, :, :]).reshape(-1, model.space_dim)
+    bloch = model._bloch_sum(model._hops(model.params), shifted)[0].reshape(len(ks), len(a), n, n)
+    phase = np.exp(1j * (a @ model.orbital_positions().T))
+    return (np.conj(phase)[None, :, :, None] * bloch * phase[None, :, None, :]
+            + (np.diag(model.onsite) + model._onsite_offdiag)[None, None])
 
 
 def _spectral_derivative(u: NDArray[np.complex128], axis: int) -> NDArray[np.complex128]:
@@ -504,16 +586,27 @@ def _spectral_derivative(u: NDArray[np.complex128], axis: int) -> NDArray[np.com
     return np.fft.ifft(np.fft.fft(u, axis=axis) * (2j * np.pi * m).reshape(shape), axis=axis)
 
 
-def _winding_density(u: NDArray[np.complex128], a_t: NDArray[np.complexfloating]) -> float:
+def _winding_density(u: NDArray[np.complex128], a_t: NDArray[np.complexfloating]) -> NDArray[np.float64]:
     r'''
-    Private function. Brillouin-zone average of
+    Private function. Brillouin-zone averages of
     Tr(A_t [A_1, A_2]), A_i = U^-1 d U / d f_i along the fractional
-    coordinates f_1, f_2 (u has shape (n1, n2, N, N)).
+    coordinates f_1, f_2, for a stack u of shape (..., n1, n2, N, N) (a_t
+    broadcast against it): one average per leading index.
     '''
     u_inv = np.conj(np.swapaxes(u, -1, -2))
-    a1 = u_inv @ _spectral_derivative(u, 0)
-    a2 = u_inv @ _spectral_derivative(u, 1)
-    return float(np.mean(np.trace(a_t @ (a1 @ a2 - a2 @ a1), axis1=-2, axis2=-1)).real)
+    a1 = u_inv @ _spectral_derivative(u, -4)
+    a2 = u_inv @ _spectral_derivative(u, -3)
+    comm = a1 @ a2 - a2 @ a1
+    # Tr(X Y) = sum_ij X_ij Y_ji
+    return (a_t * np.swapaxes(comm, -1, -2)).sum(axis=(-2, -1)).mean(axis=(-2, -1)).real
+
+
+def _nodes_chunk(size: int) -> int:
+    '''
+    Private function. Time nodes evaluated together when one holds *size*
+    complex numbers (about 8 MB per array).
+    '''
+    return max(1, 500000 // size)
 
 
 class DrivenKSpace:
@@ -683,22 +776,27 @@ class DrivenKSpace:
         error_handling.k_vector(k, 'k', self.dim)
         return self._hams(np.asarray(k, dtype='f8')[None])[0]
 
-    def _hams(self, ks: NDArray[np.float64]) -> NDArray[np.complex128]:
+    def _evolutions(self, ks: NDArray[np.float64]) -> NDArray[np.complex128]:
         '''
-        Private method. *get_ham* at the k-points *ks* (shape (nk, dim)): the
-        evolutions of all the k-points advance together, one stacked
-        exponential per time step (the steps of *_grid_steps*), in chunks of
-        bounded memory.
+        Private method. The Floquet operators U(k, T) at the k-points *ks*
+        (shape (nk, dim)): the step exponentials of all the k-points
+        (*_grid_steps*) stacked, then multiplied in time order as a tree, in
+        chunks of bounded memory.
         '''
         chunk = max(1, 400000 // (self.norb ** 2 * self.n_steps))
-        out = []
+        out = np.empty((len(ks), self.norb, self.norb), 'c16')
         for c0 in range(0, len(ks), chunk):
             hams, durations = self._grid_steps(ks[c0:c0 + chunk])
-            u = np.broadcast_to(np.eye(self.norb, dtype='c16'), (len(hams), self.norb, self.norb))
-            for s, dt in enumerate(durations):
-                u = LA.expm(-1j * dt * hams[:, s]) @ u
-            out += [_heff(uk, self.period, self.epsilon) for uk in u]
-        return np.array(out, dtype='c16').reshape(len(ks), self.norb, self.norb)
+            dts = np.asarray(durations, dtype='f8')[None, :, None, None]
+            out[c0:c0 + chunk] = _ordered_product(_expm_stack(-1j * dts * hams))
+        return out
+
+    def _hams(self, ks: NDArray[np.float64]) -> NDArray[np.complex128]:
+        '''
+        Private method. *get_ham* at the k-points *ks* (shape (nk, dim)),
+        all at once (see *_evolutions* and *_floquet*).
+        '''
+        return _heff(self._evolutions(ks), self.period, self.epsilon)
 
     def is_hermitian(self) -> bool:
         '''
@@ -802,34 +900,39 @@ class DrivenKSpace:
         fracs = np.stack(np.meshgrid(np.arange(n1) / n1, np.arange(n2) / n2, indexing='ij'), -1)
         ks = fracs @ self.rec_vec_k
         hams, durations = self._grid_steps(ks.reshape(-1, 2))
-        hams = hams.reshape(n1, n2, len(durations), self.norb, self.norb)
-        x, w = np.polynomial.legendre.leggauss(max(2, -(-n_t // len(durations))))
-        # the driven evolution U(k, t), 0 <= t <= T
-        u = np.broadcast_to(np.eye(self.norb, dtype='c16'), (n1, n2, self.norb, self.norb))
-        integral = 0.
-        for s, dt in enumerate(durations):
-            h = hams[:, :, s]
-            e, q = np.linalg.eigh(h)
-            qh = np.conj(np.swapaxes(q, -1, -2))
-            for xj, wj in zip(x, w):
-                ut = (q * np.exp(-1j * e * dt * (1 + xj) / 2)[..., None, :]) @ qh @ u
-                a_t = -1j * np.conj(np.swapaxes(ut, -1, -2)) @ h @ ut
-                integral += wj * dt / 2 * _winding_density(ut, a_t)
-            u = (q * np.exp(-1j * e * dt)[..., None, :]) @ qh @ u
+        n, n_s = self.norb, len(durations)
+        hams = np.moveaxis(hams.reshape(n1, n2, n_s, n, n), 2, 0)
+        dts = np.asarray(durations, dtype='f8')
+        # the driven evolution U(k, t), 0 <= t <= T: u0[s] at the start of step s
+        props = _expm_stack(-1j * dts[:, None, None, None, None] * hams)
+        u0 = np.empty((n_s, n1, n2, n, n), 'c16')
+        u = np.broadcast_to(np.eye(n, dtype='c16'), (n1, n2, n, n))
+        for s in range(n_s):
+            u0[s] = u
+            u = props[s] @ u
+        # U^-1 dU/dt = -i U^-1 H U, the same at every time of a step
+        a_t = -1j * np.conj(np.swapaxes(u0, -1, -2)) @ hams @ u0
+        x, w = np.polynomial.legendre.leggauss(max(2, -(-n_t // n_s)))
+        step = np.repeat(np.arange(n_s), len(x))
+        tau = (dts[:, None] * (1 + x[None, :]) / 2).ravel()
+        weight = (dts[:, None] * w[None, :] / 2).ravel()
+        chunk = _nodes_chunk(u.size)
+        integral = np.zeros(())
+        for c0 in range(0, len(tau), chunk):
+            sl = step[c0:c0 + chunk]
+            ut = _expm_stack(-1j * tau[c0:c0 + chunk, None, None, None, None] * hams[sl]) @ u0[sl]
+            integral += weight[c0:c0 + chunk] @ _winding_density(ut, a_t[sl])
         # the return map V(k, t) = exp(-i H_F t), 0 <= t <= T, run backwards
-        eps = np.zeros((n1, n2, self.norb))
-        z = np.zeros((n1, n2, self.norb, self.norb), 'c16')
-        for i1 in range(n1):
-            for i2 in range(n2):
-                eps[i1, i2], z[i1, i2] = _floquet(u[i1, i2], self.period, epsilon)
+        eps, z = _floquet(u, self.period, epsilon)
         zh = np.conj(np.swapaxes(z, -1, -2))
-        h_f = (z * eps[..., None, :]) @ zh
+        a_v = -1j * (z * eps[..., None, :]) @ zh
         x, w = np.polynomial.legendre.leggauss(max(24, 2 * n_t))
-        for xj, wj in zip(x, w):
-            tau = self.period * (1 + xj) / 2
-            v = (z * np.exp(-1j * eps * tau)[..., None, :]) @ zh
-            integral -= wj * self.period / 2 * _winding_density(v, -1j * h_f)
-        return self._plane_orientation((0, 1)) * integral / (8 * np.pi**2)
+        tau = self.period * (1 + x) / 2
+        for c0 in range(0, len(tau), chunk):
+            phase = np.exp(-1j * eps * tau[c0:c0 + chunk, None, None, None])
+            v = (z * phase[..., None, :]) @ zh
+            integral -= self.period / 2 * w[c0:c0 + chunk] @ _winding_density(v, a_v)
+        return float(self._plane_orientation((0, 1)) * integral / (8 * np.pi**2))
 
     def edge_state_count(
         self, epsilon: float, nk: int = 200, window: float | None = None,
@@ -886,15 +989,14 @@ class DrivenKSpace:
         middle = (across.min() + across.max()) / 2
         lower = np.where(across < middle, 1., np.where(across > middle, 0., 0.5))
         ks = ((np.arange(nk) + 0.5) / nk)[:, None] * self.rec_vec_k[0][None, :]
-        states = []
-        for k in ks:
-            eps, z = _floquet(self.get_evolution(k), self.period, epsilon + omega / 2)
-            states.append((eps - epsilon, z))
+        eps, z = _floquet(self._evolutions(ks), self.period, epsilon + omega / 2)
+        eps = eps - epsilon
+        overlaps = np.abs(np.conj(np.swapaxes(z, -1, -2)) @ np.roll(z, -1, axis=0))
         n_lower = n_upper = 0.
         for i in range(nk):
-            x1, z1 = states[i]
-            x2, z2 = states[(i + 1) % nk]
-            overlap = np.abs(z1.conj().T @ z2)
+            x1, z1 = eps[i], z[i]
+            x2, z2 = eps[(i + 1) % nk], z[(i + 1) % nk]
+            overlap = overlaps[i]
             for a in np.where(np.abs(x1) < window)[0]:
                 b = np.argmax(overlap[a])
                 if abs(x2[b]) < window and np.sign(x1[a]) != np.sign(x2[b]):
@@ -963,9 +1065,8 @@ class FloquetKSpace(DrivenKSpace):
         Private method. The midpoint Hamiltonians at many k-points at once (see *DrivenKSpace*).
         '''
         dt = self.period / self.n_steps
-        hams = [_bloch_grid(self.static, ks, np.asarray(self.vector_potential((m + 0.5) * dt), dtype='f8'))
-                   for m in range(self.n_steps)]
-        return np.stack(hams, axis=1), [dt] * self.n_steps
+        a = [np.asarray(self.vector_potential((m + 0.5) * dt), dtype='f8') for m in range(self.n_steps)]
+        return _bloch_grid(self.static, ks, np.array(a)), [dt] * self.n_steps
 
     def is_hermitian(self) -> bool:
         '''

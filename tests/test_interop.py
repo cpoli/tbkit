@@ -348,6 +348,16 @@ class TestPythTB(unittest.TestCase):
                     same_bands(self, ks, back)
                     np.testing.assert_allclose(back.orbital_positions(), ks.orbital_positions(), atol=1e-12)
 
+    def test_no_hoppings(self):
+        # a model without hoppings: flat bands at the onsite energies
+        ks = KSpace(Lattice(unit_cell=[{'tag': 'a', 'r0': (0, 0)}, {'tag': 'b', 'r0': (0.5, 0)}],
+                            prim_vec=[(1, 0), (0, 1)]))
+        ks.onsite[:] = [0.3, -0.2]
+        with patched(pythtb=fake_pythtb(2)):
+            back = interop.from_pythtb(interop.to_pythtb(ks))
+        self.assertEqual(back._hop, [])
+        np.testing.assert_allclose(back.onsite, [0.3, -0.2], atol=1e-14)
+
     def test_import(self):
         # a PythTB 1.x chain in 1D space, placed along x in the plane
         chain = types.SimpleNamespace(_lat=[[1.]], _orb=[[0.], [0.4]], _per=[0], _nspin=1,

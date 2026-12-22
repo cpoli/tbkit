@@ -36,6 +36,19 @@ def _upper(ang: NDArray) -> NDArray:
     return (ang >= -ATOL) & (ang < 180. - ATOL)
 
 
+def _vector_angles(d: NDArray[np.float64]) -> NDArray[np.float64]:
+    '''
+    Private function. Angles (degrees) of the bond vectors *d* (shape
+    (bonds, space_dim)), with the vertical-bond rule of *System.get_distances*.
+    '''
+    ang = 180 / PI * np.arctan2(d[:, 1], d[:, 0])
+    if d.shape[1] == 3:
+        vertical = np.hypot(d[:, 0], d[:, 1]) < 1e-6 * np.maximum(np.linalg.norm(d, axis=1), 1.)
+        ang[vertical & (d[:, 2] > 0)] = 0.
+        ang[vertical & (d[:, 2] <= 0)] = -180.
+    return ang
+
+
 def _inertia(ham: sparse.csc_matrix, sigma: float) -> int:
     '''
     Private function. The number of eigenvalues of the Hermitian *ham* below
@@ -123,15 +136,19 @@ class System():
 
     Notes
     -----
-    Up to *dense_max* sites (default 5000), the distances between all pairs
+    Up to *dense_max* sites (default 200), the distances between all pairs
     of sites are computed (and kept in *vec_hop*). Larger lattices only look
     for the neighbours they need, with a k-d tree, up to the largest
     neighbour order a call asks for: memory and time then grow linearly
-    with the number of sites (*vec_hop* stays empty).
+    with the number of sites (*vec_hop* stays empty). Both give the same
+    bonds; the k-d tree is already faster from a few hundred sites (20-90x
+    at 1000-5000 sites). On a torus the k-d tree takes over from
+    *dense_max_periodic* sites (default 64), where it is already faster.
     '''
 
     #: Largest lattice (number of sites) whose pairwise distances are all computed.
-    dense_max = 5000
+    dense_max = 200
+    dense_max_periodic = 64
 
     def __init__(self, lat: Lattice, periodic: bool | tuple[bool, ...] = False) -> None:
         error_handling.lat(lat)
@@ -151,6 +168,7 @@ class System():
         # indices, function) of the onsite terms added to `onsite`.
         self._hop_values: list = []
         self._onsite_values: list = []
+        self._value_rows_cache: tuple | None = None  # see _value_rows
         self.ham = sparse.csr_matrix(([], ([], [])), shape=(self.lat.sites, self.lat.sites))  # Hamiltonian
         self.en = np.array([], 'c16')  # Eigenenergies
         self.rn = np.array([], 'c16')  # Right eigenvectors: H |rn> = en |rn>
@@ -178,11 +196,12 @@ class System():
         Parameters
         ----------
         n_orders : Positive integer, default 1
-            Beyond *dense_max*
+            Beyond *dense_max* (*dense_max_periodic* on a torus)
             sites, the number of neighbour orders (distinct distances) needed.
         '''
         error_handling.sites(self.lat.sites)
-        if self.lat.sites > self.dense_max:
+        if self.lat.sites > (min(self.dense_max, self.dense_max_periodic) if any(self.periodic)
+                              else self.dense_max):
             self._sparse_distances(n_orders)
             return
         self._pairs: NDArray | None = None
@@ -241,13 +260,12 @@ class System():
         '''
         if not any(self.periodic):
             return d
-        torus = self._torus()
+        torus, frac_of, shortest = self._periodic_geometry()
         shape = d.shape
         d = d.reshape(-1, shape[-1])  # 2D, for fast matrix products
-        frac = d @ np.linalg.pinv(self._box())[:, list(self.periodic)]
-        d = d - np.rint(frac) @ torus
+        d = d - np.rint(d @ frac_of) @ torus
         sq = np.einsum('ij,ij->i', d, d)
-        far = np.flatnonzero(sq > (self._shortest_period() / 2) ** 2)
+        far = np.flatnonzero(sq > (shortest / 2) ** 2)
         start = d[far]
         best, best_sq = start.copy(), sq[far]
         for m in product((-1, 0, 1), repeat=len(torus)):
@@ -282,25 +300,71 @@ class System():
         '''
         if not any(self.periodic):
             return np.inf
-        torus = self._torus()
-        return min(np.linalg.norm(np.array(m, dtype='f8') @ torus)
-                       for m in product(range(-2, 3), repeat=len(torus)) if any(m))
+        return self._periodic_geometry()[2]
+
+    def _periodic_geometry(self) -> tuple[NDArray[np.float64], NDArray[np.float64], float]:
+        '''
+        Private method. The periodic vectors (*_torus*), the matrix giving the
+        fractional coordinates along them (d @ matrix) and the length of the
+        shortest nonzero periodic translation, kept while the sample's box
+        and boundaries stay the same.
+        '''
+        box = self._box()
+        key = (box.tobytes(), tuple(self.periodic))
+        cache = getattr(self, '_geometry_cache', None)
+        if cache is None or cache[0] != key:
+            torus = self._torus()
+            frac_of = np.linalg.pinv(box)[:, list(self.periodic)]
+            m = np.array([m for m in product(range(-2, 3), repeat=len(torus)) if any(m)], dtype='f8')
+            shortest = float(np.sqrt(np.min(np.einsum('ij,ij->i', m @ torus, m @ torus))))
+            cache = self._geometry_cache = (key, (torus, frac_of, shortest))
+        return cache[1]
 
     def _near_pairs(self, tree: cKDTree, coords: NDArray[np.float64], radius: float) -> NDArray:
         '''
         Private method. Pairs i < j of sites closer than *radius* (shortest
         image on a torus, from the images of the sites under the periodic
-        translations of -1, 0, +1 periods), sorted.
+        translations of -1, 0, +1 periods), in no particular order.
         '''
         if not any(self.periodic):
             return tree.query_pairs(radius, output_type='ndarray')
-        torus = self._torus()
-        shifts = np.array(list(product((-1, 0, 1), repeat=len(torus))), dtype='f8') @ torus
-        images = (coords[None, :, :] + shifts[:, None, :]).reshape(-1, coords.shape[1])
-        found = tree.sparse_distance_matrix(cKDTree(images), radius, output_type='ndarray')
-        i, j = found['i'], found['j'] % len(coords)
+        torus, frac_of, shortest = self._periodic_geometry()
+        n = len(coords)
+        # an image shifted by +1 (-1) period along a periodic vector lies
+        # within *radius* of a site only if the original lies within
+        # radius * |g| (g: that row of the reciprocal basis) of the far end
+        # (the near end) of the sample: only those sites are imaged
+        frac = coords @ frac_of
+        reach = radius * np.linalg.norm(frac_of, axis=0)
+        near_hi = frac <= frac.max(axis=0) - 1. + reach
+        near_lo = frac >= frac.min(axis=0) + 1. - reach
+        images, owner = [coords], [np.arange(n)]
+        for m in product((-1, 0, 1), repeat=len(torus)):
+            if any(m):
+                keep = np.ones(n, bool)
+                for k, mk in enumerate(m):
+                    if mk:
+                        keep &= near_hi[:, k] if mk > 0 else near_lo[:, k]
+                idx = np.flatnonzero(keep)
+                images.append(coords[idx] + np.array(m, dtype='f8') @ torus)
+                owner.append(idx)
+        found = cKDTree(np.concatenate(images)).query_pairs(radius, output_type='ndarray')
+        # a < b: the sites come first, so a is a site, b a site or an image
+        found = found[found[:, 0] < n]
+        a, b = found[:, 0].astype('i8'), np.concatenate(owner)[found[:, 1]].astype('i8')
+        if 2 * radius < shortest:
+            # at most one image of a site within radius of another, and the
+            # pair i < j found twice (j an image of a shift, i one of the
+            # opposite shift): keep the first
+            keep = a < b
+            return np.column_stack([a[keep], b[keep]])
+        i, j = np.minimum(a, b), np.maximum(a, b)
         keep = i < j
-        return np.unique(np.column_stack([i[keep], j[keep]]), axis=0).reshape(-1, 2)
+        # one integer key per pair, deduplicated by a sort: much faster than
+        # np.unique on rows
+        key = np.sort(i[keep] * n + j[keep])
+        key = key[np.diff(key, prepend=-1) != 0]
+        return np.column_stack([key // n, key % n])
 
     def _sparse_distances(self, n_orders: int) -> None:
         '''
@@ -311,33 +375,35 @@ class System():
         '''
         coords = self._coords()
         tree = cKDTree(coords)
-        near = tree.query(coords, k=2)[0][:, 1]
+        # a first radius from a sample of sites (any start radius gives the
+        # same result: the search grows it until enough distances are found)
+        near = tree.query(coords[::max(1, len(coords) // 64)], k=2)[0][:, 1]
         radius = max(np.min(near[near > 1e-9]) if np.any(near > 1e-9) else 1., 1e-6)
         span = np.max(np.ptp(coords, axis=0)) * np.sqrt(coords.shape[1]) + radius
+        if any(self.periodic):
+            # grow the radius on the open sample first (no images: much
+            # cheaper), up to its (n_orders+1)-th distance, then search the
+            # torus from there
+            while radius <= span:
+                found = tree.query_pairs(radius * (1. + 1e-6) + ATOL, output_type='ndarray')
+                d = coords[found[:, 1]] - coords[found[:, 0]]
+                uni = np.unique(np.sqrt(np.einsum('ij,ij->i', d, d)).round(4))
+                if len(uni) >= n_orders + 1:
+                    radius = uni[n_orders]
+                    break
+                radius *= 1.5
         while True:
             pairs = self._near_pairs(tree, coords, radius * (1. + 1e-6) + ATOL)
-            dis = np.linalg.norm(self._bond_vectors(pairs[:, 0], pairs[:, 1]), axis=1)
+            vec = self._bond_vectors(pairs[:, 0], pairs[:, 1])
+            dis = np.sqrt(np.einsum('ij,ij->i', vec, vec))
             uni = np.unique(dis.round(4))
             if len(uni) >= n_orders + 1 or radius > span:
                 break
             radius *= 1.5
         self.vec_hop = np.array([], dtype=[('dis', 'f8'), ('ang', 'f8')])
-        self._pairs, self._pair_dis = pairs, dis
+        self._pairs, self._pair_dis, self._pair_vec = pairs, dis, vec
         # the (n+1)-th distance may be incomplete: keep the first n_orders
         self.dist_uni = np.concatenate([[0.], uni[:n_orders] if radius <= span else uni])
-
-    def _angles(self, i: NDArray, j: NDArray) -> NDArray[np.float64]:
-        '''
-        Private method. Angles (degrees) of the bonds from sites i to sites j,
-        with the vertical-bond rule of *get_distances*.
-        '''
-        d = self._bond_vectors(i, j)
-        ang = 180 / PI * np.arctan2(d[:, 1], d[:, 0])
-        if d.shape[1] == 3:
-            vertical = np.hypot(d[:, 0], d[:, 1]) < 1e-6 * np.maximum(np.linalg.norm(d, axis=1), 1.)
-            ang[vertical & (d[:, 2] > 0)] = 0.
-            ang[vertical & (d[:, 2] <= 0)] = -180.
-        return ang
 
     def print_distances(self, n: int = 1) -> None:
         r'''
@@ -425,14 +491,14 @@ class System():
         '''
         error_handling.torus_size(self.dist_uni[n], self._shortest_period(), n)
         if self._pairs is not None:
-            pairs = self._pairs[np.isclose(self.dist_uni[n], self._pair_dis, atol=ATOL)]
-            pairs = pairs[np.lexsort((pairs[:, 1], pairs[:, 0]))]
-            i, j = pairs[:, 0], pairs[:, 1]
-            up = _upper(self._angles(i, j))
-            i, j = np.where(up, i, j), np.where(up, j, i)
+            sel = np.isclose(self.dist_uni[n], self._pair_dis, atol=ATOL)
+            i, j, d = self._pairs[sel, 0], self._pairs[sel, 1], self._pair_vec[sel]
+            # a bond reaches less than half-way around the torus (checked
+            # above): its reverse is the opposite vector
+            up = _upper(_vector_angles(d))
+            i, j, d = np.where(up, i, j), np.where(up, j, i), np.where(up[:, None], d, -d)
             order = np.lexsort((j, i))
-            i, j = i[order], j[order]
-            return i, j, np.maximum(self._angles(i, j), 0.)
+            return i[order], j[order], np.maximum(_vector_angles(d[order]), 0.)
         ind = np.argwhere(np.isclose(self.dist_uni[n], self.vec_hop['dis'], atol=ATOL))
         ind = ind[_upper(self.vec_hop['ang'][ind[:, 0], ind[:, 1]])]
         ang = np.maximum(self.vec_hop['ang'][ind[:, 0], ind[:, 1]], 0.)
@@ -734,13 +800,53 @@ class System():
         '''
         Private method. One integer per directed bond (i, j) of the rows *rows* of *hop*.
         '''
-        return (self.hop['i'][rows].astype('i8') << 32) | self.hop['j'][rows].astype('i8')
+        keys = self.hop['i'][rows].astype('i8')
+        keys <<= 32
+        keys |= self.hop['j'][rows]
+        return keys
 
     def _sites(self) -> NDArray:
         '''
         Private method. All the sites, as passed to value functions (see *tbkit.values.sites*).
         '''
         return values.sites(self._coords(), self.lat.coor['tag'], np.arange(self.lat.sites))
+
+    def _value_rows(self) -> list:
+        '''
+        Private method. For each value function of *_hop_values*, the rows of
+        *hop* holding its bonds (``np.isin(keys, k)``, as a slice when they
+        are contiguous). Cached while the bond keys of *hop* and the key arrays
+        of *_hop_values* stay the same, so that sweeps of *get_ham* skip the search.
+        '''
+        keys = self._bond_keys(slice(None))
+        cache = getattr(self, '_value_rows_cache', None)
+        if (cache is not None and len(cache[1]) == len(self._hop_values)
+                and all(a is b for a, (b, _) in zip(cache[1], self._hop_values))
+                and np.array_equal(cache[0], keys)):
+            return cache[2]
+        order: NDArray | None = None
+        found: list = []
+        for k, _ in self._hop_values:
+            # As np.isin(keys, k) but much faster: a binary search of k in the
+            # sorted keys of hop (a stable argsort, nearly linear on the sorted
+            # runs that set_hopping concatenates) when these are unique.
+            if np.array_equal(keys, k):
+                found.append(slice(None))
+                continue
+            if order is None:
+                order = np.argsort(keys, kind='stable')
+                sorted_keys = keys[order]
+                unique = bool(np.all(sorted_keys[1:] > sorted_keys[:-1]))
+            if unique:
+                pos = np.searchsorted(sorted_keys, k).clip(max=keys.size - 1)
+                rows = np.sort(order[pos[sorted_keys[pos] == k]], kind='stable')
+                rows = rows[np.r_[True, rows[1:] != rows[:-1]]]  # np.unique, faster
+            else:
+                rows = np.flatnonzero(np.isin(keys, k))
+            contiguous = rows.size and rows[-1] - rows[0] + 1 == rows.size
+            found.append(slice(int(rows[0]), int(rows[-1]) + 1) if contiguous else rows)
+        self._value_rows_cache = (keys, [k for k, _ in self._hop_values], found)
+        return found
 
     def _hop_t(self, params: dict) -> NDArray[np.complex128]:
         '''
@@ -749,11 +855,10 @@ class System():
         t = self.hop['t'].copy()
         if not self._hop_values:
             return t
-        keys, sites = self._bond_keys(slice(None)), self._sites()
-        for k, func in self._hop_values:
-            rows = np.flatnonzero(np.isin(keys, k))
-            t[rows] *= values.evaluate(func, (sites[self.hop['i'][rows]], sites[self.hop['j'][rows]]),
-                                                  params, len(rows))
+        i, j = self.hop['i'], self.hop['j']
+        sites = self._sites()
+        for rows, (_, func) in zip(self._value_rows(), self._hop_values):
+            t[rows] *= values.evaluate(func, (sites[i[rows]], sites[j[rows]]), params, len(i[rows]))
         return t
 
     def _onsite_e(self, params: dict) -> NDArray[np.complex128]:
@@ -1123,16 +1228,22 @@ class System():
         error_handling.empty_hop(self.hop)
         error_handling.hop_sites(self.hop, self.lat.sites)
         t = self._hop_t(params)
-        if np.all(self.hop['ang'] >= 0) or np.all(self.hop['ang'] < 0):
-            self.ham = sparse.csr_matrix((t, (self.hop['i'], self.hop['j'])), 
-                                                            shape=(self.lat.sites, self.lat.sites)) \
-                           + sparse.csr_matrix((t.conj(), (self.hop['j'], self.hop['i'])), 
-                                                            shape=(self.lat.sites, self.lat.sites))
-        else:
-            self.ham = sparse.csr_matrix((t, (self.hop['i'], self.hop['j'])), 
-                                                            shape=(self.lat.sites, self.lat.sites))
+        i, j = self.hop['i'], self.hop['j']
+        # One COO -> CSR conversion (duplicates summed) for the triangle, its conjugate
+        # transpose and the onsite energies. Summing them as CSR matrices dropped the
+        # entries that cancel: keep doing so whenever two terms were added.
+        pruned = bool(np.all(self.hop['ang'] >= 0) or np.all(self.hop['ang'] < 0))
+        if pruned:
+            i, j, t = np.concatenate([i, j]), np.concatenate([j, i]), np.concatenate([t, t.conj()])
         if self.onsite.size == self.lat.sites:
-            self.ham += sparse.diags(self._onsite_e(params), 0)
+            pruned = True
+            onsite = np.asarray(self._onsite_e(params), dtype=t.dtype)
+            if onsite.any():  # zero onsite energies would only be pruned again
+                diag = np.arange(self.lat.sites)
+                i, j, t = np.concatenate([i, diag]), np.concatenate([j, diag]), np.concatenate([t, onsite])
+        self.ham = sparse.coo_matrix((t, (i, j)), shape=(self.lat.sites, self.lat.sites)).tocsr()
+        if pruned:
+            self.ham.eliminate_zeros()
 
     def get_eig(self, eigenvec: bool = False, left: bool = False) -> None:
         '''

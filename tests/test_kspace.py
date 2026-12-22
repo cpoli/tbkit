@@ -1,6 +1,7 @@
 from tbkit.lattice import lattice
 from tbkit.kspace import KSpace, reciprocal_vectors, PAULI, ribbon
 from tbkit.system import system
+import os
 import unittest
 from unittest import mock
 import numpy as np
@@ -477,19 +478,36 @@ class TestBatchedDiagonalization(unittest.TestCase):
         self.assertTrue(np.allclose(shifted.get_bands(self.ks), hal.get_bands(self.ks) + 0.5))
 
     def test_workers(self):
+        # the default: one thread per CPU, at most 8
+        self.assertEqual(KSpace.workers, min(8, os.cpu_count() or 1))
         hal = haldane(M=0.3)
-        serial = hal.get_bands(self.ks, eigenvec=True), hal.berry_curvature(0, 12), hal.wannier_centers(0, 30)
-        self.assertEqual(hal.workers, 1)
+        # enough k-points (2 orbitals) to be split into several chunks
+        _, ks = hal.mesh_grid(200)
+        hal.set_workers(1)
+        serial = (hal.get_bands(ks, eigenvec=True), hal.berry_curvature(0, 200),
+                  hal.wannier_flow(0, 30, 2000)[1])
         hal.set_workers(3)
-        en, vn = hal.get_bands(self.ks, eigenvec=True)
+        en, vn = hal.get_bands(ks, eigenvec=True)
         self.assertTrue(np.allclose(en, serial[0][0]))
         # the same eigenvectors, up to a phase
         self.assertTrue(np.allclose(np.abs(np.einsum("kin,kin->kn", vn.conj(), serial[0][1])), 1.))
-        self.assertTrue(np.allclose(hal.berry_curvature(0, 12), serial[1]))
-        self.assertTrue(np.allclose(hal.wannier_centers(0, 30), serial[2]))
-        self.assertEqual(KSpace.workers, 1)
+        self.assertTrue(np.allclose(hal.berry_curvature(0, 200), serial[1]))
+        self.assertTrue(np.allclose(hal.wannier_flow(0, 30, 2000)[1], serial[2]))
+        self.assertEqual(hal.workers, 3)
         self.assertRaises(TypeError, hal.set_workers, 2.)
         self.assertRaises(ValueError, hal.set_workers, 0)
+
+
+    def test_wilson_loops_in_batches(self):
+        # wannier_flow diagonalizes its loops together, in batches: the
+        # same centres as one Wilson loop per line
+        hal = haldane(M=0.3)
+        fracs, centers = hal.wannier_flow(0, 20, 7)
+        with mock.patch('tbkit.kspace._LOOP_BATCH', 2 * 20 * hal.norb ** 2):
+            self.assertTrue(np.array_equal(hal.wannier_flow(0, 20, 7)[1], centers))
+        for f, c in zip(fracs, centers):
+            wilson = hal._loop([0], 20, 0, {1: f}, True)
+            self.assertTrue(np.allclose(c, (-np.angle(np.linalg.eigvals(wilson)) / (2 * np.pi)) % 1.))
 
 
 class TestGroupedBlochSum(unittest.TestCase):
@@ -528,6 +546,16 @@ class TestGroupedBlochSum(unittest.TestCase):
                     for g, s in zip(grouped, single):
                         self.assertEqual(g.shape, s.shape)
                         self.assertTrue(np.allclose(g, s, atol=1e-13))
+
+    def test_sparse_agrees(self):
+        # _bloch_sparse (moire.sparse_bands) sums the same hoppings and
+        # onsite terms, spin-off-diagonal ones included
+        k_cart = np.random.default_rng(4).normal(size=(3, 2))
+        models = self.models()
+        models[1].set_onsite({'a': 0.4 * PAULI['x'], 'b': (0.2, -0.1)})
+        for ks in models:
+            for dense, sparse in zip(ks._bloch_ham(k_cart), ks._bloch_sparse(k_cart)):
+                self.assertTrue(np.allclose(sparse.toarray(), dense, atol=1e-13))
 
     def test_choice(self):
         from tbkit.kspace import magnetic_supercell
