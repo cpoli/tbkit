@@ -68,9 +68,12 @@ __all__ += ["discretize", "discretize_symbolic"]
 # Wannier functions: projection and maximal localization
 from tbkit.wannier import WannierFunctions, wannierize
 __all__ += ["WannierFunctions", "wannierize"]
-# Localization lengths of disordered strips by the transfer matrix
-from tbkit.localization import Lyapunov, lyapunov_exponents
-__all__ += ["Lyapunov", "lyapunov_exponents"]
+# Localization lengths of disordered strips by the transfer matrix, finite-size scaling
+from tbkit.localization import Lyapunov, ScalingFit, level_spacing_ratio, lyapunov_exponents, scaling_fit
+__all__ += ["Lyapunov", "ScalingFit", "level_spacing_ratio", "lyapunov_exponents", "scaling_fit"]
+# Fits of model parameters to reference bands
+from tbkit.fitting import BandFit, fit_bands
+__all__ += ["BandFit", "fit_bands"]
 # Exact diagonalization of small interacting clusters
 from tbkit.manybody import FockSector, ExactResult, exact_diagonalization, project_interaction
 __all__ += ["FockSector", "ExactResult", "exact_diagonalization", "project_interaction"]
