@@ -85,3 +85,6 @@ __all__ += ["Operation", "Irreps", "find_symmetries", "irreps", "rotation_indica
 # Conversions to physical units: used as tbkit.units
 import tbkit.units
 __all__ += ["units"]
+# Electrostatics of gated devices: Poisson solver, Hartree-Poisson self-consistency
+from tbkit.electrostatics import Poisson, HartreePoissonResult, equilibrium_density, hartree_poisson
+__all__ += ["Poisson", "HartreePoissonResult", "equilibrium_density", "hartree_poisson"]
