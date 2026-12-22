@@ -40,16 +40,20 @@ insulators and superconductivity in exactly those flat bands.
 the atomistic model (the Slater-Koster :math:`p_z` hoppings of Moon and
 Koshino, :func:`~tbkit.moire.pz_hopping`, within and between the layers).
 
-**Why not 1.05° directly?** The commensurate cell at :math:`\theta = 1.05°`
-(:math:`m = 31`) holds 11908 orbitals: one dense Bloch matrix takes 2.3 GB,
-too much for a gallery script. The physics depends on :math:`\alpha` only,
-so we (i) check :math:`v^*/v` against Bistritzer-MacDonald at larger angles,
-where :math:`\alpha` is small, and (ii) reach the magic value of
+The commensurate cell at :math:`\theta = 1.05°` (:math:`m = 31`) holds
+11908 orbitals: one dense Bloch matrix takes 2.3 GB and its full
+diagonalization about five minutes. Only the bands near charge neutrality
+matter, so :func:`tbkit.moire.sparse_bands` factorizes the sparse
+:math:`H(\mathbf k) - E` once and finds the few eigenvalues nearest
+:math:`E` by shift-invert Lanczos, in a few seconds per k-point. We
+(i) check :math:`v^*/v` against Bistritzer-MacDonald at larger angles,
+where :math:`\alpha` is small, (ii) reach the magic value of
 :math:`\alpha` at :math:`\theta = 6°` (364 orbitals) by scaling the
 interlayer hoppings (*interlayer_scale*), the continuum-scaling argument of
-the Bistritzer-MacDonald model.
+the Bistritzer-MacDonald model, and (iii) compute the flat bands at
+:math:`\theta = 1.05°` itself.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-59
+.. GENERATED FROM PYTHON SOURCE LINES 37-64
 
 .. code-block:: Python
 
@@ -57,7 +61,8 @@ the Bistritzer-MacDonald model.
     import matplotlib.pyplot as plt
     from scipy.optimize import brentq
 
-    from tbkit.moire import commensurate_angle, magic_angle_parameter, twisted_bilayer
+    from tbkit.moire import commensurate_angle, magic_angle_parameter, sparse_bands, twisted_bilayer
+    from tbkit.system import _inertia
 
 
     def moire_k(tbl):
@@ -86,7 +91,7 @@ the Bistritzer-MacDonald model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-68
+.. GENERATED FROM PYTHON SOURCE LINES 65-73
 
 The moiré lattice
 -------------------
@@ -97,7 +102,7 @@ cells of 364 sites each (positions in nm). Where the layers' sites
 coincide the stacking is locally AA; between those regions it is AB or
 BA. The pattern repeats with the moiré period, about 2.3 nm here.
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-76
+.. GENERATED FROM PYTHON SOURCE LINES 73-81
 
 .. code-block:: Python
 
@@ -121,7 +126,7 @@ BA. The pattern repeats with the moiré period, about 2.3 nm here.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 77-82
+.. GENERATED FROM PYTHON SOURCE LINES 82-87
 
 Commensurate angles and the magic angle
 -----------------------------------------
@@ -129,7 +134,7 @@ Commensurate angles and the magic angle
 tunnelling of the Moon-Koshino hoppings is :math:`w \approx 110` meV, and
 :math:`v^* = 0` at :math:`\theta \approx 1.1°`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 82-90
+.. GENERATED FROM PYTHON SOURCE LINES 87-95
 
 .. code-block:: Python
 
@@ -155,14 +160,14 @@ tunnelling of the Moon-Koshino hoppings is :math:`w \approx 110` meV, and
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 91-95
+.. GENERATED FROM PYTHON SOURCE LINES 96-100
 
 The Dirac velocity follows Bistritzer and MacDonald
 ------------------------------------------------------
 The velocity at the moiré K point, relative to that of decoupled layers,
 against :math:`(1-3\alpha^2)/(1+6\alpha^2)` for the same model.
 
-.. GENERATED FROM PYTHON SOURCE LINES 95-106
+.. GENERATED FROM PYTHON SOURCE LINES 100-111
 
 .. code-block:: Python
 
@@ -192,7 +197,7 @@ against :math:`(1-3\alpha^2)/(1+6\alpha^2)` for the same model.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-113
+.. GENERATED FROM PYTHON SOURCE LINES 112-118
 
 Flat bands at the magic value of alpha
 -----------------------------------------
@@ -201,7 +206,7 @@ by 4.6 bring :math:`\alpha` to 0.50, near the magic value of the lattice
 model: the bandwidth of the four central bands drops by more than an
 order of magnitude.
 
-.. GENERATED FROM PYTHON SOURCE LINES 113-142
+.. GENERATED FROM PYTHON SOURCE LINES 118-149
 
 .. code-block:: Python
 
@@ -237,6 +242,8 @@ order of magnitude.
 
 
 
+
+
 .. image-sg:: /api/gallery/moire/images/sphx_glr_plot_magic_angle_twisted_bilayer_002.png
    :alt: Twisted bilayer, $\theta = 6.01°$, interlayer hopping $\times 1$ and $\times 4.6$, $\alpha = 0.11$: bandwidth 1415 meV, $\alpha = 0.50$: bandwidth 73 meV
    :srcset: /api/gallery/moire/images/sphx_glr_plot_magic_angle_twisted_bilayer_002.png
@@ -252,10 +259,91 @@ order of magnitude.
 
 
 
+.. GENERATED FROM PYTHON SOURCE LINES 150-169
+
+The flat bands at 1.05°
+--------------------------
+Back to the unscaled model, now at :math:`\theta = 1.05°` (:math:`m =
+31`). :func:`~tbkit.moire.sparse_bands` returns the twelve bands nearest
+the charge-neutrality energy :math:`E_0` along :math:`K\Gamma MK`. First
+:math:`E_0` itself: the four bands nearest the :math:`\theta = 6.01°`
+value at the moiré :math:`K` point form a fourfold Dirac point (one cone
+per valley). Near :math:`\Gamma` the central and remote bands come within
+a few meV of each other, so "the four levels nearest :math:`E_0`" is not
+the four central bands there. Their band index is: Sylvester's law of
+inertia counts the eigenvalues below the bottom of each k-point's window
+from one sparse factorization (what :meth:`tbkit.System.get_eig_window`
+uses), and the central bands are :math:`N/2-2` to :math:`N/2+1`.
+
+They (red) span 35 meV, while the uncoupled layers' Dirac cones (dashed,
+with the decoupled velocity :math:`v` measured above) reach
+:math:`\pm 160` meV on the same path, and they lie about 40 meV from the
+remote bands (grey) along :math:`MK`. At :math:`\Gamma` the two touch in this
+rigid model; lattice relaxation, left out here, opens a gap there.
+
+.. GENERATED FROM PYTHON SOURCE LINES 169-206
+
+.. code-block:: Python
+
+
+    tbl = twisted_bilayer(31)
+    assert tbl.norb == 11908
+    k = moire_k(tbl)
+    tbl_6deg = twisted_bilayer(5)
+    e_6deg = central(tbl_6deg, moire_k(tbl_6deg)[None])[0].mean()
+    dirac = sparse_bands(tbl, k, 4, energy=e_6deg)[0]
+    assert np.ptp(dirac) < 1e-4
+    e0 = dirac.mean()
+    nodes = [k, 0 * k, tbl.rec_vec_k[0] / 2, k]
+    ks = np.concatenate([np.linspace(nodes[i], nodes[i + 1], 5, endpoint=False) for i in range(3)]
+                        + [nodes[-1:]])
+    en = sparse_bands(tbl, ks, 12, energy=e0) - e0
+    below = [_inertia(h.tocsc(), e0 + e[0] - 1e-6) for h, e in zip(tbl._bloch_sparse(ks @ tbl.k_basis.T), en)]
+    first = tbl.norb // 2 - 2 - np.array(below)        # position of band N/2-2 in each window
+    assert first.min() >= 1 and first.max() + 4 < 12
+    mid = np.take_along_axis(en, first[:, None] + np.arange(4), axis=1)
+    width = mid.max() - mid.min()
+    lower = np.take_along_axis(en, first[:, None] - 1, axis=1)[:, 0]    # band N/2-3
+    upper = np.take_along_axis(en, first[:, None] + 4, axis=1)[:, 0]    # band N/2+2
+    gap_mk = min((mid[:, 0] - lower)[10:].min(), (upper - mid[:, 3])[10:].min())
+    cones = v0 * np.linalg.norm(ks - k, axis=1)
+    assert 0.03 < width < 0.04 and gap_mk > 0.035 and cones.max() > 4 * width
+    print('theta = 1.05 deg: central bandwidth {:.0f} meV, {:.0f} meV from the remote bands '
+          'along MK'.format(1e3 * width, 1e3 * gap_mk))
+
+    fig2, ax = plt.subplots(figsize=(5, 4.5))
+    x = np.arange(len(ks))
+    ax.plot(x, 1e3 * en, c='0.6', lw=1)
+    ax.plot(x, 1e3 * mid, c='C3', lw=2)
+    ax.plot(x, 1e3 * cones, 'k--', x, -1e3 * cones, 'k--', lw=1)
+    ax.set_xticks([0, 5, 10, 15])
+    ax.set_xticklabels([r'$K$', r'$\Gamma$', r'$M$', r'$K$'])
+    ax.set_ylim(-80, 80)
+    ax.set_ylabel('$E - E_0$ (meV)')
+    ax.set_title(r'Twisted bilayer, $\theta = 1.05°$ (11908 orbitals)')
+    fig2.tight_layout()
+
+
+
+.. image-sg:: /api/gallery/moire/images/sphx_glr_plot_magic_angle_twisted_bilayer_003.png
+   :alt: Twisted bilayer, $\theta = 1.05°$ (11908 orbitals)
+   :srcset: /api/gallery/moire/images/sphx_glr_plot_magic_angle_twisted_bilayer_003.png
+   :class: sphx-glr-single-img
+
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    theta = 1.05 deg: central bandwidth 35 meV, 39 meV from the remote bands along MK
+
+
+
+
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.203 seconds)
+   **Total running time of the script:** (0 minutes 51.418 seconds)
 
 
 .. _sphx_glr_download_api_gallery_moire_plot_magic_angle_twisted_bilayer.py:

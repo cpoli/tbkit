@@ -50,7 +50,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=a82ae3da"></script>
+    <script src="_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -66,7 +66,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.9" />
+  <meta name="docsearch:version" content="0.10" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -822,16 +822,24 @@ boundaries; <em>get_bott_index</em> is the Chern number of a torus.</p></li>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
-<p>Up to <em>dense_max</em> sites (default 5000), the distances between all pairs
+<p>Up to <em>dense_max</em> sites (default 200), the distances between all pairs
 of sites are computed (and kept in <em>vec_hop</em>). Larger lattices only look
 for the neighbours they need, with a k-d tree, up to the largest
 neighbour order a call asks for: memory and time then grow linearly
-with the number of sites (<em>vec_hop</em> stays empty).</p>
+with the number of sites (<em>vec_hop</em> stays empty). Both give the same
+bonds; the k-d tree is already faster from a few hundred sites (20-90x
+at 1000-5000 sites). On a torus the k-d tree takes over from
+<em>dense_max_periodic</em> sites (default 64), where it is already faster.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.system.System.dense_max">
-<span class="sig-name descname"><span class="pre">dense_max</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5000</span></span><a class="headerlink" href="#tbkit.system.System.dense_max" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">dense_max</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">200</span></span><a class="headerlink" href="#tbkit.system.System.dense_max" title="Link to this definition">#</a></dt>
 <dd><p>Largest lattice (number of sites) whose pairwise distances are all computed.</p>
 </dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.dense_max_periodic">
+<span class="sig-name descname"><span class="pre">dense_max_periodic</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">64</span></span><a class="headerlink" href="#tbkit.system.System.dense_max_periodic" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.system.System.clear_hopping">
@@ -848,7 +856,7 @@ bond’s projection on the (x, y) plane; in 3D space, a vertical bond
 gets angle 0 pointing up (+z) and -180 pointing down.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>n_orders</strong> (<em>Positive integer, default 1</em>) – Beyond <em>dense_max</em>
+<dd class="field-odd"><p><strong>n_orders</strong> (<em>Positive integer, default 1</em>) – Beyond <em>dense_max</em> (<em>dense_max_periodic</em> on a torus)
 sites, the number of neighbour orders (distinct distances) needed.</p>
 </dd>
 </dl>
@@ -1724,7 +1732,7 @@ numbers, to build spin-orbit coupling or Zeeman terms – see
 </div>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.kspace.KSpace.workers">
-<span class="sig-name descname"><span class="pre">workers</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#tbkit.kspace.KSpace.workers" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">workers</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#tbkit.kspace.KSpace.workers" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -2003,7 +2011,9 @@ energies) over the threads in the same way. The results depend on
 <em>workers</em> only up to rounding (and the phases of the eigenvectors).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>workers</strong> (<em>Positive integer</em>) – Number of threads (default 1, no threads).</p>
+<dd class="field-odd"><p><strong>workers</strong> (<em>Positive integer</em>) – Number of threads (default: the number of CPUs, at most 8;
+1 for no threads). Chunks smaller than about a millisecond of
+work are not split.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -4489,6 +4499,21 @@ is used.</p></li>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="tbkit.dos.set_workers">
+<span class="sig-prename descclassname"><span class="pre">tbkit.dos.</span></span><span class="sig-name descname"><span class="pre">set_workers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">workers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="_modules/tbkit/dos.html#set_workers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.dos.set_workers" title="Link to this definition">#</a></dt>
+<dd><p>Set the number of threads of <em>tetrahedron_dos</em> (default: the number of
+CPUs, at most 4). The mesh is split into fixed slabs, each processed by
+one thread (NumPy releases the GIL), and their counts are added in a
+fixed order, so the results do not depend on <em>workers</em>, not even by
+rounding.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>workers</strong> (<em>Positive integer</em>) – Number of threads (1: no threads).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="tbkit.dos.tetrahedron_dos">
 <span class="sig-prename descclassname"><span class="pre">tbkit.dos.</span></span><span class="sig-name descname"><span class="pre">tetrahedron_dos</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">energies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/tbkit/dos.html#tetrahedron_dos"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.dos.tetrahedron_dos" title="Link to this definition">#</a></dt>
 <dd><p>Get the density of states by the linear tetrahedron method (Jepsen and
@@ -4877,8 +4902,16 @@ ones lying in <em>lims</em> at the smallest strain.</p>
              \left(1 - \tfrac{i}{2}H\,dz\right)\psi(z)\, ,\]</div>
 <p>unitary for a Hermitian <span class="math notranslate nohighlight">\(H\)</span>. The matrix
 <span class="math notranslate nohighlight">\(1 + \tfrac{i}{2}H\,dz\)</span> is factorized once per Hamiltonian
-(sparse LU, <em>scipy.sparse.linalg.splu</em>) and never inverted, so each
-step costs one sparse product and two sparse triangular solves.
+(sparse LU, <em>scipy.sparse.linalg.splu</em>) and never inverted; as
+<span class="math notranslate nohighlight">\(1 - \tfrac{i}{2}H\,dz = 2 - (1 + \tfrac{i}{2}H\,dz)\)</span>, each step
+costs only two sparse triangular solves. Small systems (up to 256 sites,
+160 for a Hermitian <span class="math notranslate nohighlight">\(H\)</span>, run for at least as many steps as sites)
+instead apply the dense one-step propagator to blocks of steps at once
+(matrix products), the same evolution to rounding error. Larger
+Hermitian systems need no factorization: a window of up to 128 steps,
+<span class="math notranslate nohighlight">\(f(H)^k\psi\)</span> with <span class="math notranslate nohighlight">\(f\)</span> the Crank-Nicolson step, is one
+Chebyshev expansion (a few dozen sparse products) and one matrix
+product, the same states as stepping to about <span class="math notranslate nohighlight">\(10^{-13}\)</span>.
 <em>get_propagation</em> also takes <code class="docutils literal notranslate"><span class="pre">method='chebyshev'</span></code>: the exact evolution
 <span class="math notranslate nohighlight">\(e^{-iH\,dz}\)</span> from its Chebyshev expansion
 (<em>tbkit.kpm.time_evolution</em>), for Hermitian Hamiltonians, with no
@@ -5279,7 +5312,15 @@ range that keeps every hopping positive.</p></li>
 <span class="sig-name descname"><span class="pre">get_butterfly</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="_modules/tbkit/graphene.html#GrapheneSystem.get_butterfly"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.graphene.GrapheneSystem.get_butterfly" title="Link to this definition">#</a></dt>
 <dd><p>Get the spectrum as a function of the strain <em>beta</em> (see
 <em>set_hop_linear_strain</em>), stored in <em>sys.butterfly</em>, shape
-(N, sites), with the strain values in <em>sys.betas</em>.</p>
+(N, sites), with the strain values in <em>sys.betas</em>. The hoppings and
+Hamiltonian are left at the last strain.</p>
+<p>The Hamiltonian is linear in the strain,
+<span class="math notranslate nohighlight">\(H(\beta) = H(0) + \beta\,[H(1) - H(0)]\)</span>, so it is built only
+twice. Without onsite terms it is chiral,
+<span class="math notranslate nohighlight">\(H = \begin{pmatrix}0 &amp; B\\ B^\dagger &amp; 0\end{pmatrix}\)</span> on the
+sublattices ‘a’ and ‘b’, and its spectrum is <span class="math notranslate nohighlight">\(\pm\)</span> the singular
+values of the half-size block <span class="math notranslate nohighlight">\(B\)</span>, plus
+<span class="math notranslate nohighlight">\(|N_a - N_b|\)</span> zero modes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -6335,6 +6376,21 @@ the cost is <span class="math notranslate nohighlight">\(O(MRN)\)</span> for <sp
 within reach.</p>
 <p>The Hamiltonian must be Hermitian (<em>System.ham</em>, a sparse matrix).</p>
 <dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.set_workers">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">set_workers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">workers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="_modules/tbkit/kpm.html#set_workers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.set_workers" title="Link to this definition">#</a></dt>
+<dd><p>Set the number of threads of the sparse matrix products of every KPM
+function (default: the number of CPUs, at most 4). The rows of the
+matrix are split into fixed blocks, each multiplied by one thread
+(SciPy releases the GIL), so the results do not depend on <em>workers</em>,
+not even by rounding.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>workers</strong> (<em>Positive integer</em>) – Number of threads (1: no threads).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="tbkit.kpm.spectral_bounds">
 <span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">spectral_bounds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/tbkit/kpm.html#spectral_bounds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.spectral_bounds" title="Link to this definition">#</a></dt>
 <dd><p>Get bounds on the spectrum of a Hermitian matrix from Gershgorin’s
@@ -7016,6 +7072,13 @@ last: they multiply every hopping (and block) set so far.</p>
 <span class="n">sys</span><span class="o">.</span><span class="n">get_ham</span><span class="p">()</span>
 </pre></div>
 </div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.orbital.OrbitalSystem.bond_tree_min">
+<span class="sig-name descname"><span class="pre">bond_tree_min</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">200</span></span><a class="headerlink" href="#tbkit.orbital.OrbitalSystem.bond_tree_min" title="Link to this definition">#</a></dt>
+<dd><p>Above this many sites, <em>_bonds</em> finds bonds with a k-d tree
+(<em>System._sparse_distances</em>) instead of all pair distances.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.orbital.OrbitalSystem.row">
 <span class="sig-name descname"><span class="pre">row</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">site</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">orbital</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">spin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="_modules/tbkit/orbital.html#OrbitalSystem.row"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.orbital.OrbitalSystem.row" title="Link to this definition">#</a></dt>
@@ -7272,7 +7335,8 @@ approximation:</p>
     + U\sum_i\langle n_{i\bar\sigma}\rangle n_{i\sigma}\Big]
     - U\sum_i\langle n_{i\uparrow}\rangle\langle n_{i\downarrow}\rangle\, .\]</div>
 <p>Each spin moves in the density of the other; the densities are iterated
-(with linear mixing) until self-consistent. With <span class="math notranslate nohighlight">\(U &gt; 0\)</span> on a
+(by optimal damping and Newton steps, or linear mixing) until
+self-consistent. With <span class="math notranslate nohighlight">\(U &gt; 0\)</span> on a
 bipartite lattice at half filling it reproduces Lieb’s theorem (the total
 moment <span class="math notranslate nohighlight">\(S = ||A| - |B||/2\)</span>) and the edge magnetism of zigzag graphene.</p>
 <dl class="py class">
@@ -7379,7 +7443,7 @@ moment <span class="math notranslate nohighlight">\(S = ||A| - |B||/2\)</span>) 
 
 <dl class="py function">
 <dt class="sig sig-object py" id="tbkit.meanfield.hubbard_mean_field">
-<span class="sig-prename descclassname"><span class="pre">tbkit.meanfield.</span></span><span class="sig-name descname"><span class="pre">hubbard_mean_field</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_electrons</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_up</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_dn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mixing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.meanfield.MeanFieldResult" title="tbkit.meanfield.MeanFieldResult"><span class="pre">MeanFieldResult</span></a></span></span><a class="reference internal" href="_modules/tbkit/meanfield.html#hubbard_mean_field"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.meanfield.hubbard_mean_field" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">tbkit.meanfield.</span></span><span class="sig-name descname"><span class="pre">hubbard_mean_field</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_electrons</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_up</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_dn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mixing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'fast'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.meanfield.MeanFieldResult" title="tbkit.meanfield.MeanFieldResult"><span class="pre">MeanFieldResult</span></a></span></span><a class="reference internal" href="_modules/tbkit/meanfield.html#hubbard_mean_field"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.meanfield.hubbard_mean_field" title="Link to this definition">#</a></dt>
 <dd><p>Solve the Hubbard model in mean field, self-consistently.</p>
 <p>The iteration converges to <em>a</em> self-consistent solution, not
 necessarily the one of lowest energy: compare the <em>energy</em> of the
@@ -7399,13 +7463,19 @@ spins; N for half filling). An integer at T = 0.</p></li>
 By default, a small random magnetization on top of the uniform
 density (to break the spin symmetry).</p></li>
 <li><p><strong>mixing</strong> (<em>Real in (0, 1], default 0.5</em>) – Fraction of the new
-density mixed in at each iteration. (Plain linear mixing converges
-only to stable solutions, but slowly near a magnetic transition:
-raise <em>max_iter</em> there.)</p></li>
+density mixed in at each iteration of <code class="docutils literal notranslate"><span class="pre">method='linear'</span></code> (and in
+the rare steps where the optimal damping of <code class="docutils literal notranslate"><span class="pre">'fast'</span></code> finds no
+decrease). Linear mixing converges only to stable solutions, but
+slowly near a magnetic transition: raise <em>max_iter</em> there.</p></li>
 <li><p><strong>tol</strong> (<em>Positive real, default 1e-8</em>) – Convergence threshold on
 the largest density change.</p></li>
 <li><p><strong>max_iter</strong> (<em>Positive integer, default 20000</em>)</p></li>
 <li><p><strong>seed</strong> – Default value None. Seed of the random initial magnetization.</p></li>
+<li><p><strong>method</strong> (<em>{‘fast’, ‘linear’}, default ‘fast’</em>) – <code class="docutils literal notranslate"><span class="pre">'fast'</span></code>: optimal damping (each step lowers the energy) and Newton
+steps near the solution, checked for Thouless stability (an
+unstable solution is left along its unstable mode).
+<code class="docutils literal notranslate"><span class="pre">'linear'</span></code>: plain linear mixing (the only method up to tbkit
+0.9.0; many more iterations).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -7521,7 +7591,7 @@ rows site-major (spin up, down).</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="tbkit.meanfield.hubbard_mean_field_noncollinear">
-<span class="sig-prename descclassname"><span class="pre">tbkit.meanfield.</span></span><span class="sig-name descname"><span class="pre">hubbard_mean_field_noncollinear</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_electrons</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">magnetization</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spinful</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mixing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.meanfield.NonCollinearResult" title="tbkit.meanfield.NonCollinearResult"><span class="pre">NonCollinearResult</span></a></span></span><a class="reference internal" href="_modules/tbkit/meanfield.html#hubbard_mean_field_noncollinear"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.meanfield.hubbard_mean_field_noncollinear" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">tbkit.meanfield.</span></span><span class="sig-name descname"><span class="pre">hubbard_mean_field_noncollinear</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_electrons</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">magnetization</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spinful</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mixing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'fast'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.meanfield.NonCollinearResult" title="tbkit.meanfield.NonCollinearResult"><span class="pre">NonCollinearResult</span></a></span></span><a class="reference internal" href="_modules/tbkit/meanfield.html#hubbard_mean_field_noncollinear"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.meanfield.hubbard_mean_field_noncollinear" title="Link to this definition">#</a></dt>
 <dd><p>Solve the Hubbard model in the non-collinear (spin-rotation invariant)
 Hartree-Fock approximation: the onsite spin density matrix
 <span class="math notranslate nohighlight">\(\rho_i\)</span> is kept whole, so the moments may point in any
@@ -7532,7 +7602,7 @@ moments canted by spin-orbit coupling). The Hartree and Fock terms of
 \[\begin{split}V_i = U\,(n_i\mathbb{1} - \rho_i) = U\begin{pmatrix}\rho_{\downarrow\downarrow} &amp; -\rho_{\uparrow\downarrow}\\
 -\rho_{\downarrow\uparrow} &amp; \rho_{\uparrow\uparrow}\end{pmatrix}
 = U\Big(\frac{n_i}{2}\mathbb{1} - \mathbf{m}_i\cdot\boldsymbol\sigma\Big)\, ,\end{split}\]</div>
-<p>iterated with linear mixing until <span class="math notranslate nohighlight">\(\rho\)</span> is self-consistent. With
+<p>iterated until <span class="math notranslate nohighlight">\(\rho\)</span> is self-consistent. With
 <span class="math notranslate nohighlight">\(\rho_{\uparrow\downarrow} = 0\)</span> it is <em>hubbard_mean_field</em>
 (collinear moments along <span class="math notranslate nohighlight">\(z\)</span> stay collinear, and give the same
 solution). As there, several starts should be compared by <em>energy</em>.</p>
@@ -7554,6 +7624,11 @@ uniform density.</p></li>
 the largest change of <span class="math notranslate nohighlight">\(\rho\)</span>.</p></li>
 <li><p><strong>max_iter</strong> (<em>Positive integer, default 20000</em>)</p></li>
 <li><p><strong>seed</strong> – Default value None. Seed of the random initial moments.</p></li>
+<li><p><strong>method</strong> (<em>{‘fast’, ‘linear’}, default ‘fast’</em>) – <code class="docutils literal notranslate"><span class="pre">'fast'</span></code>: optimal damping (each step lowers the energy) and Newton
+steps near the solution, checked for Thouless stability (an
+unstable solution is left along its unstable mode).
+<code class="docutils literal notranslate"><span class="pre">'linear'</span></code>: plain linear mixing (the only method up to tbkit
+0.9.0; many more iterations).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -7581,13 +7656,30 @@ bit <em>i</em> the occupation of site <em>i</em>, in increasing order; the fermi
 operators are ordered by site, all spins up before all spins down, so
 <span class="math notranslate nohighlight">\(c^\dagger_i c_j\)</span> carries the sign <span class="math notranslate nohighlight">\((-1)^m\)</span>, <em>m</em> the number of
 occupied sites strictly between <em>i</em> and <em>j</em>. Every hopping is applied to
-all basis states at once (one vectorized pass per bond), and the lowest
-states come from <code class="docutils literal notranslate"><span class="pre">scipy.sparse.linalg.eigsh</span></code>: about 12 sites at half
-filling (853776 states) take seconds.</p>
+all basis states at once (one vectorized pass per bond). The ground state
+of a large sector comes from Lanczos, and several states from
+<code class="docutils literal notranslate"><span class="pre">scipy.sparse.linalg.eigsh</span></code>, both on sparse products shared among threads
+(<a class="reference internal" href="#tbkit.manybody.set_workers" title="tbkit.manybody.set_workers"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_workers()</span></code></a>): about 12 sites at half filling (853776 states) take
+under a second.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="tbkit.manybody.DENSE_MAX">
 <span class="sig-prename descclassname"><span class="pre">tbkit.manybody.</span></span><span class="sig-name descname"><span class="pre">DENSE_MAX</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1500</span></span><a class="headerlink" href="#tbkit.manybody.DENSE_MAX" title="Link to this definition">#</a></dt>
-<dd><p>Largest sector diagonalized densely (all eigenvalues), above it eigsh.</p>
+<dd><p>Largest sector diagonalized densely (all eigenvalues), above it Lanczos or eigsh.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.manybody.set_workers">
+<span class="sig-prename descclassname"><span class="pre">tbkit.manybody.</span></span><span class="sig-name descname"><span class="pre">set_workers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">workers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="_modules/tbkit/manybody.html#set_workers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.manybody.set_workers" title="Link to this definition">#</a></dt>
+<dd><p>Set the number of threads of the sparse products of
+<em>exact_diagonalization</em> (default: the number of CPUs, at most 8). The
+rows of the Hamiltonian are split into fixed blocks, each multiplied by
+one thread (SciPy releases the GIL), so the results do not depend on
+<em>workers</em>, not even by rounding.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>workers</strong> (<em>Positive integer</em>) – Number of threads (1: no threads).</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -7864,8 +7956,10 @@ cluster, exactly, in the sector of <span class="math notranslate nohighlight">\(
 <p>The spin-up and spin-down hoppings are those of <em>ham</em>, so this is the
 exact counterpart of <a class="reference internal" href="#tbkit.meanfield.hubbard_mean_field" title="tbkit.meanfield.hubbard_mean_field"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.meanfield.hubbard_mean_field()</span></code></a> on the
 same matrix and <em>U</em>. Sectors of up to <a class="reference internal" href="#tbkit.manybody.DENSE_MAX" title="tbkit.manybody.DENSE_MAX"><code class="xref py py-data docutils literal notranslate"><span class="pre">DENSE_MAX</span></code></a> states are
-diagonalized densely; larger ones by <code class="docutils literal notranslate"><span class="pre">eigsh</span></code> (Lanczos), from a fixed
-starting vector so that results are reproducible.</p>
+diagonalized densely; larger ones by Lanczos (the ground state) or
+<code class="docutils literal notranslate"><span class="pre">eigsh</span></code> (several states), from a fixed starting vector so that results
+are reproducible, with sparse products in the threads of
+<a class="reference internal" href="#tbkit.manybody.set_workers" title="tbkit.manybody.set_workers"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_workers()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -8678,14 +8772,21 @@ equation</p>
 <div class="math notranslate nohighlight">
 \[\Delta_i = V_i\,\langle c_{i\downarrow}c_{i\uparrow}\rangle
 = V_i\sum_{E_n&gt;0}u_n(i)\,v_n^*(i)\tanh\frac{E_n}{2T}\, ,\]</div>
-<p>iterated (with linear mixing) until self-consistent. On a clean lattice
+<p>solved by Newton’s method until self-consistent. On a clean lattice
 it is the BCS gap equation <span class="math notranslate nohighlight">\(1 = \frac{V}{N}\sum_{\mathbf{k}}
 \tanh(E_{\mathbf{k}}/2T)/2E_{\mathbf{k}}\)</span>, with
 <span class="math notranslate nohighlight">\(\Delta(T_c) = 0\)</span> at <span class="math notranslate nohighlight">\(T_c \approx \Delta(0)/1.764\)</span> at weak
 coupling. The chemical potential is fixed (the Hartree shift
-<span class="math notranslate nohighlight">\(-V_in_i/2\)</span> is left out, i.e. absorbed in <span class="math notranslate nohighlight">\(\mu\)</span>). Near
-<span class="math notranslate nohighlight">\(T_c\)</span> the iteration slows down (the linearized map has an
-eigenvalue close to 1): raise <em>max_iter</em> there.</p>
+<span class="math notranslate nohighlight">\(-V_in_i/2\)</span> is left out, i.e. absorbed in <span class="math notranslate nohighlight">\(\mu\)</span>).</p>
+<p>Each Newton step takes the Jacobian of the gap map from the same
+eigenvectors (Daleckii-Krein) and solves for the step by GMRES, so it
+costs about one diagonalization, and a few steps converge even near
+<span class="math notranslate nohighlight">\(T_c\)</span>, where plain iteration needs hundreds. The amplitude follows
+Newton’s method in <span class="math notranslate nohighlight">\(|\Delta|^2\)</span>, exact in the Ginzburg-Landau
+limit. Since <span class="math notranslate nohighlight">\(\Delta = 0\)</span> is always a solution, Newton is taken
+only above the gap (where the map shrinks it) or where the steps
+contract, and a step that halves the gap only if the normal state is
+stable; elsewhere the growth of the map is extrapolated.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -8694,10 +8795,11 @@ eigenvalue close to 1): raise <em>max_iter</em> there.</p>
 <li><p><strong>mu</strong> (<em>Real number, default 0</em>) – Chemical potential.</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
 <li><p><strong>delta0</strong> (<em>Number, or array of N numbers, default 0.1</em>) – Initial gap.</p></li>
-<li><p><strong>mixing</strong> (<em>Real in (0, 1]</em>) – Default value 1 (plain iteration).</p></li>
+<li><p><strong>mixing</strong> (<em>Real in (0, 1]</em>) – Default value 1. Damps the steps taken while the gap grows towards
+its solution (from a small <em>delta0</em>).</p></li>
 <li><p><strong>tol</strong> (<em>Positive real, default 1e-8</em>) – Convergence threshold
 on the largest change of <span class="math notranslate nohighlight">\(\Delta_i\)</span>.</p></li>
-<li><p><strong>max_iter</strong> (<em>Positive integer, default 10000</em>)</p></li>
+<li><p><strong>max_iter</strong> (<em>Positive integer, default 10000</em>) – Largest number of diagonalizations (<em>GapResult.iterations</em>).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -8874,7 +8976,7 @@ so the same Chern numbers and winding numbers).</p>
 <li><p><strong>period</strong> (<em>Positive real</em>)</p></li>
 <li><p><strong>n_steps</strong> (<em>Positive integer, default 100</em>)</p></li>
 <li><p><strong>epsilon</strong> (<em>Real number</em>) – Default value None (<span class="math notranslate nohighlight">\(\epsilon_{cut} = \omega/2\)</span>,
-computed exactly as before this option existed). Branch cut,
+the zone of the versions before this option). Branch cut,
 best placed in a quasienergy gap.</p></li>
 </ul>
 </dd>
@@ -9777,6 +9879,12 @@ Given, it must include the spin part.</p></li>
 <span class="n">ks</span><span class="o">.</span><span class="n">symmetry_error</span><span class="p">(</span><span class="n">c3</span><span class="p">)</span>
 </pre></div>
 </div>
+<dl class="py property">
+<dt class="sig sig-object py" id="tbkit.symmetry.Operation.name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#tbkit.symmetry.Operation.name" title="Link to this definition">#</a></dt>
+<dd><p>The name given, or one made from the rotation (computed when first read).</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.symmetry.Operation.about">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">about</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rotation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">center</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">orbitals</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">antiunitary</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><span class="pre">Operation</span></a></span></span><a class="reference internal" href="_modules/tbkit/symmetry.html#Operation.about"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.Operation.about" title="Link to this definition">#</a></dt>
@@ -10259,7 +10367,8 @@ Souza and Vanderbilt, Rev. Mod. Phys. 84, 1419 (2012), Sec. III.A).</p></li>
 over the gauge <span class="math notranslate nohighlight">\(U(\mathbf{k})\)</span>, from the overlaps
 <span class="math notranslate nohighlight">\(M^{(\mathbf{k},\mathbf{b})}_{mn} = \langle u_{m\mathbf{k}}|u_{n\mathbf{k}+\mathbf{b}}\rangle\)</span>
 between neighbouring points of the k-mesh (Marzari and Vanderbilt, Phys.
-Rev. B 56, 12847 (1997)).</p></li>
+Rev. B 56, 12847 (1997)), preconditioned by the inverse k-mesh Laplacian
+so that the number of steps does not grow with the mesh.</p></li>
 </ul>
 <p>The Wannier functions are the Fourier transforms of the rotated Bloch
 states, on the <span class="math notranslate nohighlight">\(N_1\times N_2\times\dots\)</span> cells of the k-mesh (the
@@ -10513,7 +10622,9 @@ then minimize the spread</p>
 = \Omega_I + \tilde\Omega_D + \tilde\Omega_{OD}\]</div>
 <p>by conjugate gradients over the gauge <span class="math notranslate nohighlight">\(U(\mathbf{k})\)</span> (Marzari
 and Vanderbilt, Phys. Rev. B 56, 12847 (1997); as in Wannier90, with a
-parabolic line search). The finite-difference
+parabolic line search), preconditioned by the inverse of the k-mesh
+Laplacian (applied by FFT), so that the number of steps does not grow
+with the mesh. The finite-difference
 formulas use the overlaps of the Bloch states at neighbouring mesh
 points, with the orbital positions included (as in the Wilson loops of
 <em>KSpace.wannier_centers</em>, so the centres agree with them). Only
@@ -10533,7 +10644,8 @@ Wannier functions span, at each k, the <span class="math notranslate nohighlight
 of the states of <em>bands</em> inside the outer <em>window</em> that minimizes
 <span class="math notranslate nohighlight">\(\Omega_I\)</span> (Souza, Marzari and Vanderbilt, Phys. Rev. B 65,
 035109 (2001)), found by iterating from the projection of the trial
-orbitals, with linear <em>mixing</em>. The states inside the <em>frozen</em> window
+orbitals, with Anderson mixing (linear <em>mixing</em> plus an extrapolation
+from the previous steps). The states inside the <em>frozen</em> window
 are kept exactly, so the Wannier bands (<em>WannierFunctions.kspace</em>)
 reproduce them. The maximal localization then runs within that
 subspace. Pass every band (<code class="docutils literal notranslate"><span class="pre">list(range(ks.norb))</span></code>) and select the
@@ -10559,7 +10671,7 @@ number of descent steps (0 keeps the projected gauge).</p></li>
 threshold on the change of <span class="math notranslate nohighlight">\(\Omega\)</span> between steps.</p></li>
 <li><p><strong>step</strong> (<em>Positive real number, default 0.5</em>) – Trial step
 <span class="math notranslate nohighlight">\(\alpha\)</span> of the line search, <span class="math notranslate nohighlight">\(dW = \alpha D/4\sum_b w_b\)</span>
-along the search direction <span class="math notranslate nohighlight">\(D\)</span>; it is halved whenever the
+along the (preconditioned) search direction <span class="math notranslate nohighlight">\(D\)</span>; it is halved whenever the
 spread would grow.</p></li>
 <li><p><strong>window</strong> (<em>Tuple of two real numbers</em>) – Default value None (every
 state of <em>bands</em>). Outer energy window <span class="math notranslate nohighlight">\((E_{min}, E_{max})\)</span>:
@@ -10573,7 +10685,8 @@ number of disentanglement steps (0 keeps the projected subspace).</p></li>
 <li><p><strong>dis_tol</strong> (<em>Positive real number, default 1e-10</em>) – Convergence
 threshold on the change of <span class="math notranslate nohighlight">\(\Omega_I\)</span> between steps.</p></li>
 <li><p><strong>mixing</strong> (<em>Real in (0, 1], default 0.5</em>) – Fraction of the new
-<span class="math notranslate nohighlight">\(Z(\mathbf{k})\)</span> mixed in at each disentanglement step.</p></li>
+<span class="math notranslate nohighlight">\(Z(\mathbf{k})\)</span> mixed in at each disentanglement step, before
+the Anderson extrapolation.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -11967,6 +12080,9 @@ Koshino, Phys. Rev. B 85, 195458 (2012), by default).
 <a class="reference internal" href="#tbkit.moire.magic_angle_parameter" title="tbkit.moire.magic_angle_parameter"><code class="xref py py-func docutils literal notranslate"><span class="pre">magic_angle_parameter()</span></code></a> gives the Bistritzer-MacDonald
 <span class="math notranslate nohighlight">\(\alpha = w/\hbar v k_\theta\)</span> and Fermi velocity
 <span class="math notranslate nohighlight">\(v^*/v = (1-3\alpha^2)/(1+6\alpha^2)\)</span> of the same model.</p></li>
+<li><p><a class="reference internal" href="#tbkit.moire.sparse_bands" title="tbkit.moire.sparse_bands"><code class="xref py py-func docutils literal notranslate"><span class="pre">sparse_bands()</span></code></a> gives the few bands nearest an energy (the flat
+bands at charge neutrality) of a moiré cell too large to diagonalize
+densely: a sparse <span class="math notranslate nohighlight">\(H(\mathbf{k})\)</span> and shift-invert Lanczos.</p></li>
 </ul>
 <p>Every Bloch matrix comes from <a class="reference internal" href="#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-meth docutils literal notranslate"><span class="pre">KSpace._bloch_ham</span></code></a>
 (the supercells are ordinary <strong>KSpace</strong> models: <em>k_path</em>, <em>mesh_bands</em>,
@@ -12299,6 +12415,44 @@ and the renormalized velocity at the Dirac points of the moiré bands
 </p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.moire.sparse_bands">
+<span class="sig-prename descclassname"><span class="pre">tbkit.moire.</span></span><span class="sig-name descname"><span class="pre">sparse_bands</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_bands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eigenvec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/tbkit/moire.html#sparse_bands"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.moire.sparse_bands" title="Link to this definition">#</a></dt>
+<dd><p>Get the <em>n_bands</em> bands nearest <em>energy</em> of a large periodic model,
+e.g. the flat bands of a twisted bilayer near the magic angle
+(<em>twisted_bilayer</em>, <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">31</span></code>: 11908 orbitals). <span class="math notranslate nohighlight">\(H(\mathbf{k})\)</span>
+is built sparse (<em>KSpace._bloch_sparse</em>), factorized once about
+<em>energy</em>, and solved by shift-invert Lanczos (<em>scipy.sparse.linalg.eigsh</em>):
+the cost grows with the number of hoppings rather than as
+<span class="math notranslate nohighlight">\(N^3\)</span>, tens of times faster than <em>get_bands</em> beyond a few
+thousand orbitals. The k-points are spread over the threads of
+<em>set_workers</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> (<strong>*KSpace</strong> instance (Hermitian, without overlap)*) – Any periodic model, a <a class="reference internal" href="#tbkit.moire.MoireKSpace" title="tbkit.moire.MoireKSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">MoireKSpace</span></code></a> in particular.</p></li>
+<li><p><strong>ks</strong> (<em>Real array, shape (nk, dim)</em>) – k-points, in the coordinates of <em>get_ham</em>.</p></li>
+<li><p><strong>n_bands</strong> (<em>Positive integer</em>) – Number of bands, at most <code class="docutils literal notranslate"><span class="pre">model.norb</span> <span class="pre">-</span> <span class="pre">2</span></code>.</p></li>
+<li><p><strong>energy</strong> (<em>Real number, default 0</em>) – Energy the bands are nearest to.</p></li>
+<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>) – If True, also return the eigenvectors.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>en</strong> (<em>Real ndarray, shape (nk, n_bands)</em>) – Energies, sorted ascending at each k.</p></li>
+<li><p><strong>vn</strong> (<em>Complex ndarray, shape (nk, norb, n_bands), only if *eigenvec</em> is True*) – vn[k, :, n] is the eigenvector of en[k, n].</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tbl</span> <span class="o">=</span> <span class="n">twisted_bilayer</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
+<span class="n">flat</span> <span class="o">=</span> <span class="n">sparse_bands</span><span class="p">(</span><span class="n">tbl</span><span class="p">,</span> <span class="n">ks</span><span class="p">,</span> <span class="n">n_bands</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</pre></div>
+</div>
 </dd></dl>
 
 </section>
@@ -14243,6 +14397,17 @@ per tag pair of the bonds (keys <code class="docutils literal notranslate"><span
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Parameter mixing must be in (0, 1].</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.error_handling.scf_method">
+<span class="sig-prename descclassname"><span class="pre">tbkit.error_handling.</span></span><span class="sig-name descname"><span class="pre">scf_method</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/tbkit/error_handling.html#scf_method"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.error_handling.scf_method" title="Link to this definition">#</a></dt>
+<dd><p>Check the self-consistency method of the Hubbard mean-field solvers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Parameter method must be “fast” or “linear”.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -16626,6 +16791,7 @@ counting each orbital once.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-tbkit.system">tbkit.system module</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System"><code class="docutils literal notranslate"><span class="pre">System</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.dense_max"><code class="docutils literal notranslate"><span class="pre">System.dense_max</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.dense_max_periodic"><code class="docutils literal notranslate"><span class="pre">System.dense_max_periodic</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.clear_hopping"><code class="docutils literal notranslate"><span class="pre">System.clear_hopping()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_distances"><code class="docutils literal notranslate"><span class="pre">System.get_distances()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.print_distances"><code class="docutils literal notranslate"><span class="pre">System.print_distances()</span></code></a></li>
@@ -16770,6 +16936,7 @@ counting each orbital once.</p>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-tbkit.dos">tbkit.dos module</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.dos.density_of_states"><code class="docutils literal notranslate"><span class="pre">density_of_states()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.dos.set_workers"><code class="docutils literal notranslate"><span class="pre">set_workers()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.dos.tetrahedron_dos"><code class="docutils literal notranslate"><span class="pre">tetrahedron_dos()</span></code></a></li>
 </ul>
 </li>
@@ -16900,6 +17067,7 @@ counting each orbital once.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-tbkit.kpm">tbkit.kpm module</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.set_workers"><code class="docutils literal notranslate"><span class="pre">set_workers()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.spectral_bounds"><code class="docutils literal notranslate"><span class="pre">spectral_bounds()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.jackson_kernel"><code class="docutils literal notranslate"><span class="pre">jackson_kernel()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.lorentz_kernel"><code class="docutils literal notranslate"><span class="pre">lorentz_kernel()</span></code></a></li>
@@ -16924,6 +17092,7 @@ counting each orbital once.</p>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-tbkit.orbital">tbkit.orbital module</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.orbital.OrbitalSystem"><code class="docutils literal notranslate"><span class="pre">OrbitalSystem</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.orbital.OrbitalSystem.bond_tree_min"><code class="docutils literal notranslate"><span class="pre">OrbitalSystem.bond_tree_min</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.orbital.OrbitalSystem.row"><code class="docutils literal notranslate"><span class="pre">OrbitalSystem.row()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.orbital.OrbitalSystem.set_onsite"><code class="docutils literal notranslate"><span class="pre">OrbitalSystem.set_onsite()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.orbital.OrbitalSystem.set_zeeman"><code class="docutils literal notranslate"><span class="pre">OrbitalSystem.set_zeeman()</span></code></a></li>
@@ -16975,6 +17144,7 @@ counting each orbital once.</p>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-tbkit.manybody">tbkit.manybody module</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.manybody.DENSE_MAX"><code class="docutils literal notranslate"><span class="pre">DENSE_MAX</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.manybody.set_workers"><code class="docutils literal notranslate"><span class="pre">set_workers()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.manybody.project_interaction"><code class="docutils literal notranslate"><span class="pre">project_interaction()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.manybody.FockSector"><code class="docutils literal notranslate"><span class="pre">FockSector</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.manybody.FockSector.up"><code class="docutils literal notranslate"><span class="pre">FockSector.up</span></code></a></li>
@@ -17119,6 +17289,7 @@ counting each orbital once.</p>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-tbkit.symmetry">tbkit.symmetry module</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Operation"><code class="docutils literal notranslate"><span class="pre">Operation</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Operation.name"><code class="docutils literal notranslate"><span class="pre">Operation.name</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Operation.about"><code class="docutils literal notranslate"><span class="pre">Operation.about()</span></code></a></li>
 </ul>
 </li>
@@ -17263,6 +17434,7 @@ counting each orbital once.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.moire.commensurate_angle"><code class="docutils literal notranslate"><span class="pre">commensurate_angle()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.moire.twisted_bilayer"><code class="docutils literal notranslate"><span class="pre">twisted_bilayer()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.moire.magic_angle_parameter"><code class="docutils literal notranslate"><span class="pre">magic_angle_parameter()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.moire.sparse_bands"><code class="docutils literal notranslate"><span class="pre">sparse_bands()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-tbkit.error_handling">tbkit.error_handling module</a><ul class="pst-show_toc_level nav section-nav flex-column">
@@ -17422,6 +17594,7 @@ counting each orbital once.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.error_handling.hermitian_dense"><code class="docutils literal notranslate"><span class="pre">hermitian_dense()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.error_handling.integer_electrons"><code class="docutils literal notranslate"><span class="pre">integer_electrons()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.error_handling.mixing"><code class="docutils literal notranslate"><span class="pre">mixing()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.error_handling.scf_method"><code class="docutils literal notranslate"><span class="pre">scf_method()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.error_handling.pairing"><code class="docutils literal notranslate"><span class="pre">pairing()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.error_handling.hermitian_kspace"><code class="docutils literal notranslate"><span class="pre">hermitian_kspace()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.error_handling.pairing_kspace"><code class="docutils literal notranslate"><span class="pre">pairing_kspace()</span></code></a></li>
