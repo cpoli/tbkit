@@ -38,6 +38,7 @@ def _geometry(lat: Lattice) -> tuple[NDArray, NDArray, NDArray]:
     Private function. Primitive vectors (dim, space_dim), orbital positions
     (n_sites, space_dim) and tags of *lat*.
     '''
+    error_handling.has_periods(lat.prim_vec)
     a = np.array(lat.prim_vec, dtype='f8')
     tau = np.array([dic['r0'] for dic in lat.unit_cell], dtype='f8')
     tags = np.array([dic['tag'] for dic in lat.unit_cell])

@@ -1,5 +1,197 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Hartree-Fock in reciprocal space** (`meanfield.hartree_fock`): the
+  mean field of an infinite crystal, on a k-mesh of a `KSpace` model,
+  spinless or spinful (any orientation of the moments), at zero or finite
+  temperature. The interactions are an on-site U and a density-density V
+  on any bonds, both with their Hartree and Fock terms. The iteration is
+  that of `hubbard_mean_field`. An order with a larger period than the
+  model needs its enlarged cell (`moire.supercell`): the stability check
+  only sees the orders of the cell it is given. The result's `kspace` is a
+  `KSpace` of the same type as the model, so the band and topology tools
+  apply to it. `meanfield.screened_coulomb` lists the bonds of a Yukawa or
+  gate-screened Coulomb interaction, and `KSpace.with_spin` turns a
+  spinless model into two spin copies. New examples
+  `correlations/plot_spin_and_charge_density_waves.py` and
+  `correlations/plot_generalized_wigner_crystal.py`.
+- **Response at a finite wave vector** (new module `tbkit.screening`).
+  `lindhard` gives the density response `chi_0(q, omega)` of a `KSpace`,
+  static or dynamical, total or resolved by orbital, with the sign of
+  `dn = chi_0 dV` (negative when static). `rpa` adds an interaction,
+  `stoner_interaction` gives the critical Hubbard U at each q,
+  `dielectric_function`, `loss_function` and `plasmon_energies` the
+  screening and plasmons. `impurity_ldos` solves a point impurity or a
+  vacancy exactly with the T-matrix, and `quasiparticle_interference`
+  Fourier-transforms the result. New gallery section `screening`, with
+  three examples.
+- **`fit_bands`: fit the parameters of a model to reference bands**
+  (new module `tbkit.fitting`), by nonlinear least squares with
+  Hellmann-Feynman derivatives, degenerate levels and overlaps included.
+  The model is a `KSpace` with value functions, or a function that builds
+  one (onsite energies, overlaps, Slater-Koster integrals). It returns the
+  parameters with their standard errors and covariance, the residual of
+  each band and the fitted `KSpace`. New example
+  `models/plot_fitting_bands.py`.
+- **Finite-size scaling of a localization transition**:
+  `localization.scaling_fit` fits data at several sizes and disorder
+  strengths to one-parameter scaling, with or without corrections
+  (Slevin and Ohtsuki 1999). It returns the critical disorder, the
+  exponents ν and y with bootstrap intervals, and the goodness of fit.
+  `localization.level_spacing_ratio` gives the mean ratio of consecutive
+  level spacings. New example `disorder/plot_anderson_scaling_fit.py`.
+
+- **Electrostatics of gated devices** (new module `tbkit.electrostatics`).
+  `Poisson` solves the potential of charges between metallic gates on a
+  grid, in 2D or 3D, and `hartree_poisson` makes it consistent with the
+  electrons of a finite sample, isolated or attached to the leads of a
+  `Transport`, at zero or finite bias. New examples
+  `screening/plot_quantum_capacitance.py` and
+  `transport/plot_gated_point_contact.py`.
+- **Pairing on bonds** (`bdg.bond_gap`): the gap equation of an attraction
+  on any bonds of a `KSpace`, singlet or triplet of zero spin along z, at fixed
+  chemical potential or filling. The free energy tells which symmetry
+  wins, and the result is a `KSpace` of the quasiparticles. New example
+  `superconductivity/plot_d_wave_pairing.py`.
+- **Electrons coupled to the lattice** (`meanfield.electron_lattice`): the
+  atoms relax against springs while the hoppings follow the lengths of the
+  bonds, with the interactions of `hartree_fock` if any. New example
+  `correlations/plot_peierls_instability.py`.
+- **Physical units** (new module `tbkit.units`): conversions between
+  tbkit's dimensionless fields, conductances and currents and tesla,
+  siemens, amperes and kelvin, for energies in eV and lengths in Å. The
+  dimensionless conventions stay the default. New example
+  `magnetic_field/plot_graphene_in_tesla.py`.
+- **Densities and currents of any local operator** in a `Transport`
+  device: `density`, `current` and `source`, per lead and per energy, for a
+  spin component as well as the charge. `source` is the rate at which the
+  Hamiltonian creates the quantity, the torque for a spin. New examples
+  `transport/plot_spin_accumulation.py` and
+  `transport/plot_spin_transfer_torque.py`.
+- `OrbitalSystem.get_eig_window` accepts a non-orthogonal basis: the
+  slices of `H v = E S v` are counted by the inertia of `H - sigma S`.
+- `Transport.get_green(rows=, cols=)` computes only the requested blocks of
+  the Green's function, from one sparse factorization, and
+  `Transport.self_energy(sparse=True)` returns a sparse matrix.
+- **Semiclassical transport** (new module `tbkit.boltzmann`): the Boltzmann
+  equation at a constant relaxation time on the bands of a `KSpace`.
+  `transport_distribution` and `thermoelectric` (conductivity, Seebeck
+  coefficient, electronic thermal conductivity, zT), `hall_coefficient` at
+  weak field, `magnetoconductivity` along the orbits of the Fermi surface
+  at any field, and `edelstein_susceptibility` for the spin (or any
+  operator) that a current induces. New examples
+  `transport/plot_transport_distribution.py`,
+  `transport/plot_magnetoresistance_orbits.py`,
+  `transport/plot_edelstein_effect.py` and
+  `hall_effects/plot_weak_field_hall_coefficient.py`.
+- `KSpace.spin_hall_conductivity` takes any Hermitian operator as well as a
+  spin axis, for example an orbital moment. New example
+  `hall_effects/plot_orbital_hall_effect.py`.
+- **Quasicrystals and amorphous networks.** `Lattice.from_points` makes a
+  lattice of any set of points, as a flake or in a periodic box;
+  `System.set_hopping_distance` sets the bonds by length, with a number or
+  a function of the bond vector, and `System.get_bonds_within` lists them.
+  `lattices.fibonacci`, `lattices.penrose`, `lattices.ammann_beenker` and
+  `lattices.random_points` generate such point sets. New examples
+  `disorder/plot_fibonacci_chain.py`,
+  `disorder/plot_penrose_confined_states.py` and
+  `topology/plot_amorphous_chern_insulator.py`.
+- **Disorder projected onto one band** (new module `tbkit.projected`):
+  `hybrid_wannier` gives the maximally localized hybrid Wannier functions of
+  an isolated band of a 2D `KSpace` on a cylinder. `HybridWannier.matrix`
+  projects a potential on them (`PVP`), and
+  `HybridWannier.localization_length` streams white-noise disorder through
+  the transfer matrix. New example `flat_bands/plot_projected_disorder.py`.
+- **Time-dependent transport** (new module `tbkit.transient`):
+  `transient.transient` gives the currents, charges and densities of a
+  `Transport` device under time-dependent lead voltages and any
+  time-dependent term in the device, for non-interacting electrons.
+  `transient.pulse_excitations` counts the electrons and holes that a
+  voltage pulse creates. New examples `transport/plot_transient_current.py`
+  and `transport/plot_levitons.py`.
+- **Eigenvalues of a non-Hermitian Hamiltonian in a region of the complex
+  plane**: `System.get_eig_region` finds all of them in a rectangle, from
+  sparse factorizations, and checks their number against the winding of the
+  determinant around the rectangle. New example
+  `large_scale/plot_complex_spectrum_slicing.py`.
+- **Bound states of an open device**: `Transport.bound_states` gives the
+  states of the device and its semi-infinite leads that no lead feeds
+  (impurity levels, Andreev levels, bound states in the continuum). New
+  example `transport/plot_andreev_bound_states.py`.
+- **Spin response**: `screening.spin_susceptibility`, the coupled charge and
+  spin response of a spinful `KSpace`, with a Hubbard interaction and around
+  a magnetic order. `stoner_interaction` takes spinful models, and
+  `impurity_ldos(surface=)` puts the impurity at the surface of a
+  semi-infinite crystal. New example `screening/plot_spin_waves.py`.
+- **Relaxation times that depend on the state**: `tau` in `tbkit.boltzmann`
+  can be a function, and `impurity_scattering` computes one for dilute
+  impurities in the Born approximation, with vertex corrections.
+- **More of crystal symmetry** (`tbkit.symmetry`): `irreps` covers the 32
+  point groups, double groups (spinful models) and nonsymmorphic groups
+  inside the zone; `corner_charge` the C2, C3, C4 and C6 insulators;
+  `irreducible_mesh` gives the irreducible k-points and their weights.
+- `bdg.bond_gap` solves finite `System` samples and spinful models, and the
+  pairing of one spin species (`spinless=True`).
+- `optics.berry_curvature_dipole` and `shift_current` take the position
+  matrix elements of a Wannier90 `_tb.dat` model, which they refused.
+- `fit_bands`: `bounds` on the parameters, `follow=True` to follow bands
+  through crossings, and non-Hermitian models.
+- `localization.scaling_fit(order_disorder=)`: scaling variable nonlinear
+  in the disorder.
+- **New models**: `models.kagome`, `lieb`, `ssh_2d`, `bbh` and `graphene`
+  (third neighbours, with overlaps), and the third-neighbour parameters
+  `TMD_PARAMETERS_TNN` for `tmd_three_band`.
+- **New lattices**: `lattices.penrose_approximant` and
+  `ammann_beenker_approximant` (periodic cells of the tilings),
+  `sierpinski_gasket` and `sierpinski_carpet`.
+- `interop.from_tbmodels` and `interop.from_qsymm` import the models of
+  TBmodels and the Bloch models that qsymm generates.
+- `interop.from_kwant_builder` imports a Kwant `Builder` before its
+  finalization: a `KSpace` when it has a translational symmetry, otherwise a
+  `Transport` with its leads and their conservation laws.
+- **Spinful models as finite systems**: `bridges.finite_system` and
+  `WannierFunctions.system` return an `OrbitalSystem` with spin for a
+  spinful model, which they refused before, non-reciprocal hoppings
+  included. `OrbitalSystem.set_hopping_block(..., hermitian=False)` sets
+  blocks in one direction only (non-reciprocal hoppings by hand).
+- Migration guides from TBmodels and from pybinding, and a superconducting
+  junction in the guide from Kwant.
+
+### Changed
+
+- `System.get_eig()` (eigenenergies only) solves long and narrow Hermitian
+  samples from the bands of the matrix after a reverse Cuthill-McKee
+  ordering, without building the dense matrix: 4 to 24 times faster for
+  ribbons of 3000 to 4000 sites and up to 40 wide with real hoppings, 2 to
+  40 times with complex ones.
+- `kpm.nonlinear_optical_conductivity` takes 3.5 times less time for 12
+  frequencies (1.2 times for one), and its random vectors now probe the
+  lattice by colours, which makes the noise 2 to 3 times smaller in 2D from
+  about 30 vectors. The values for a given seed change within the noise;
+  `probing=False` gives the previous random vectors.
+- `localization.lyapunov_exponents` works in real arithmetic when the
+  slices are real.
+- **CI runs the gallery examples again.** The `docs` job runs every
+  gallery example, the paper listings and the migration-guide ports on
+  each push, so a change that breaks an asserted result fails CI.
+  Publishing the docs stays local (`make -C docs publish`).
+
+### Fixed
+
+- The stability check of `hubbard_mean_field` and
+  `hubbard_mean_field_noncollinear` could raise `ArpackNoConvergence` on
+  systems with more than 128 densities. ARPACK's tolerance is relative to
+  the eigenvalue, so it could not be met when the lowest one is zero, as
+  for a rotation of the moments. The operator is now shifted by its own
+  scale. No result was wrong.
+- `Lattice` compared the square of the norm of a primitive vector with its
+  limit of 0.1, so it refused vectors shorter than 0.316, among them those of
+  graphene in nanometres (0.246). The norm itself is now compared, as
+  documented. No result was wrong.
+
 ## 0.10.0 -- 2026-12-22
 
 ### Changed

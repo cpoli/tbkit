@@ -3,7 +3,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 import os
 from itertools import combinations, product
-from typing import Literal, Sequence, overload
+from typing import Callable, Literal, Sequence, overload
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -391,6 +391,41 @@ class KSpace():
             i, j, R = zip(*bonds)
             self._hop_values.append((np.array(i), np.array(j), np.array(R), func, hermitian))
 
+    def with_spin(self) -> KSpace:
+        r'''
+        The spinful copy of a spinless model: two spin orbitals per site
+        (rows ordered site by site, spin up then down) with the same onsite
+        energies, hoppings and overlaps for both spins, to which
+        spin-dependent terms (*set_hopping*, *set_onsite*) or interactions
+        (*meanfield.hartree_fock*) can be added.
+
+        The copy is a plain **KSpace**: to keep the maps of
+        *moire.supercell*, build the supercell of the spinful model.
+
+        Returns
+        -------
+        ks : **KSpace** instance, with ``spin=True``
+
+        Examples
+        --------
+        Example usage::
+
+            kane_mele = haldane.with_spin()  # two copies of the Haldane model
+        '''
+        error_handling.spinless_model(self.spin)
+        if type(self).get_ham is not KSpace.get_ham:
+            error_handling.not_floquet()
+        new = KSpace(self.lat, spin=True)
+        new.onsite = np.repeat(self.onsite, 2)
+        for name in ('_hop_const', '_overlap_hop', '_position_hop'):
+            setattr(new, name, [(2 * i + a, 2 * j + a, R, t)
+                                for i, j, R, t in getattr(self, name) for a in range(2)])
+        new._hop_values = list(self._hop_values)
+        new.params = dict(self.params)
+        new._nonreciprocal = self._nonreciprocal
+        new.workers = self.workers
+        return new
+
     def set_overlap(self, list_hop: list[dict]) -> None:
         r'''
         Set the overlaps :math:`s_{ij}(\mathbf{R}) = \langle i,\mathbf{0}|j,\mathbf{R}\rangle`
@@ -678,18 +713,29 @@ class KSpace():
         (nk, norb, norb). The k-points go in chunks of bounded memory,
         spread over *workers* threads (see *set_workers*).
         '''
-        # threads only for chunks of about a millisecond of work or more
-        smallest = max(1, 2 ** 18 // self.norb ** 3)
-        chunk = max(1, min(400000 // self.norb ** 2, max(smallest, -(-len(ks) // self.workers))))
-        parts = [ks[c0:c0 + chunk] for c0 in range(0, len(ks), chunk)] or [ks]
-        if self.workers > 1 and len(parts) > 1:
-            with ThreadPoolExecutor(self.workers) as pool:
-                out = list(pool.map(lambda part: self._eig_chunk(part, eigenvec), parts))
-        else:
-            out = [self._eig_chunk(part, eigenvec) for part in parts]
+        out = self._chunks(lambda part: self._eig_chunk(part, eigenvec), ks)
         if eigenvec:
             return np.concatenate([o[0] for o in out]), np.concatenate([o[1] for o in out])
         return np.concatenate(out)
+
+    def _chunks(self, func: Callable, stack: NDArray, chunk: int | None = None) -> list:
+        '''
+        Private method. *func* of consecutive chunks of *stack*, one entry
+        per k-point (the k-points of *_eigs*, or matrices to diagonalize,
+        see *meanfield.hartree_fock*): a list with one result per chunk,
+        each of bounded memory, spread over *workers* threads. *chunk*
+        gives the size of the chunks, for work that does not scale as one
+        diagonalization per entry.
+        '''
+        if chunk is None:
+            # threads only for chunks of about a millisecond of work or more
+            smallest = max(1, 2 ** 18 // self.norb ** 3)
+            chunk = max(1, min(400000 // self.norb ** 2, max(smallest, -(-len(stack) // self.workers))))
+        parts = [stack[c0:c0 + chunk] for c0 in range(0, len(stack), chunk)] or [stack]
+        if self.workers > 1 and len(parts) > 1:
+            with ThreadPoolExecutor(self.workers) as pool:
+                return list(pool.map(func, parts))
+        return [func(part) for part in parts]
 
     def _eig_chunk(
         self, ks: NDArray[np.float64], eigenvec: bool,
@@ -1652,9 +1698,7 @@ class KSpace():
         error_handling.nk(nk, len(axes))
         spin_op = None
         if spin_axis is not None:
-            error_handling.spinful(self.spin)
-            error_handling.spin_axis(spin_axis)
-            spin_op = np.kron(np.eye(self.n_sites), PAULI[spin_axis] / 2.)
+            spin_op = self._spin_operator(spin_axis)
         # Directions (Cartesian unit vectors) of the velocities, the pairs
         # (u, w) whose curvature Omega_uw = Omega.(u x w) is integrated, and
         # the prefactor turning the mesh average into the conductivity.
@@ -1876,7 +1920,7 @@ class KSpace():
     def spin_hall_conductivity(
         self, e_fermi: float | ArrayLike, temperature: float = 0., nk: int | tuple[int, int] = 60,
         plane: tuple[int, int] = (0, 1), k_fixed: float | None = None, positions: bool = True,
-        spin_axis: str = 'z', refine: int = 1, refine_fraction: float = 0.05,
+        spin_axis: str | ArrayLike = 'z', refine: int = 1, refine_fraction: float = 0.05,
     ) -> float | NDArray[np.float64]:
         r'''
         Get the intrinsic spin Hall conductivity of a spinful model
@@ -1904,6 +1948,11 @@ class KSpace():
         then no longer quantized (the :math:`\mathbb{Z}_2` invariant, see
         *z2_invariant*, still is).
 
+        Any other quantity :math:`s` carried by the current is given by its
+        matrix on the orbitals, whether the model is spinful or not. With
+        the orbital angular momentum (*slater_koster.orbital_angular_momentum*)
+        it is the orbital Hall conductivity.
+
         Parameters
         ----------
         e_fermi
@@ -1918,9 +1967,9 @@ class KSpace():
             plane (required in 3D, where only planes are computed).
         positions : Boolean, default True
             See *hall_conductivity*.
-        spin_axis : 'x', 'y' or 'z', default 'z'
-            Spin component
-            :math:`a` carried by the current.
+        spin_axis : 'x', 'y', 'z' or Hermitian array of shape (norb, norb), default 'z'
+            Spin component :math:`a` carried by the current, or the matrix
+            :math:`s` of another quantity (in units of :math:`\hbar`).
         refine
             See *hall_conductivity*.
         refine_fraction
@@ -2288,26 +2337,23 @@ class KSpace():
         if isinstance(n_cells, int):
             n_cells = (n_cells,) * self.dim
         n_tot = int(np.prod(n_cells))
-        cells = np.array(np.meshgrid(*[np.arange(n) for n in n_cells], indexing='ij'))
-        cells = cells.reshape(self.dim, -1).T  # (n_tot, dim)
-        strides = np.cumprod((1,) + tuple(n_cells[:-1]))
-        index = cells @ strides
-        order = np.argsort(index)
-        cells = cells[order]
-        dims = np.array(n_cells)
+        grid = np.arange(n_tot).reshape(n_cells[::-1])  # cell numbers, the first direction fastest
+        bonds: dict = {}  # lattice vector -> (cells, cells they are joined to)
         entries = []
         for (i, j, R, t), (_, _, R_cart, _) in zip(self._hop_cells(), self._hop):
-            target = cells + np.array(R)[None, :]
-            if periodic:
-                target = target % dims
-                keep = np.ones(n_tot, bool)
-            else:
-                keep = np.all((target >= 0) & (target < dims), axis=1)
-            rows = np.arange(n_tot)[keep] * self.norb + i
-            cols = (target[keep] @ strides) * self.norb + j
+            if R not in bonds:
+                if periodic:
+                    target = np.roll(grid, [-n for n in R[::-1]], tuple(range(self.dim)))
+                    bonds[R] = grid.ravel(), target.ravel()
+                else:
+                    pairs = list(zip(R, n_cells))[::-1]
+                    bonds[R] = (grid[tuple(slice(max(-n, 0), max(m - n, 0)) for n, m in pairs)].ravel(),
+                                     grid[tuple(slice(max(n, 0), max(m + n, 0)) for n, m in pairs)].ravel())
+            source, target = bonds[R]
             if twist is not None:
-                t = t * np.exp(1j * (((cells + np.array(R)[None, :]) // dims) @ twist))
-            entries.append((rows, cols, i, j, R, R_cart, t))
+                cells = np.stack(np.unravel_index(source, n_cells, order='F'), axis=1)
+                t = t * np.exp(1j * (((cells + np.array(R)) // np.array(n_cells)) @ twist))
+            entries.append((source * self.norb + i, target * self.norb + j, i, j, R, R_cart, t))
         return n_cells, n_tot, entries
 
     def finite_ham(
@@ -3462,6 +3508,15 @@ class KSpace():
         error_handling.positive_real(eta, 'eta')
         error_handling.boolean(bulk, 'bulk')
         error_handling.positive_int(max_iter, 'max_iter')
+        return self._surface_green(ks, energies, direction, side, eta, bulk, max_iter, 'surface_spectral_function',
+                                   lambda g: -np.trace(g, axis1=1, axis2=2).imag / PI)
+
+    def _surface_green(self, ks, energies, direction, side, eta, bulk, max_iter, name, reduce) -> NDArray:
+        '''
+        Private method. *reduce* of the Green's functions (ne, norb, norb) of
+        the outermost unit cell (see *surface_spectral_function*), stacked over
+        the k-points and energies: shape (nk, ne, ...).
+        '''
         # H_m(k): the hoppings from a cell to the cell m a_d away, with the
         # phase of their in-plane part only (independent of k along b_d)
         a_dir = np.array(self.lat.prim_vec[direction], dtype='f8')
@@ -3492,18 +3547,17 @@ class KSpace():
         def task(n_part):
             n, part = n_part
             gs, gb = _green_surface_bulk(energies[part] + 1j * eta, h0[n], alpha[n], beta[n], 1e-12,
-                                                       max_iter, 'surface_spectral_function')
-            g = gb if bulk else gs
-            return -np.trace(g[:, :norb, :norb], axis1=1, axis2=2).imag / PI
+                                                       max_iter, name)
+            return reduce((gb if bulk else gs)[:, :norb, :norb])
         if self.workers > 1 and len(tasks) > 1:
             with ThreadPoolExecutor(min(self.workers, len(tasks))) as pool:
                 out = list(pool.map(task, tasks))
         else:
             out = [task(t) for t in tasks]
-        spec = np.empty((nk, len(energies)))
-        for (n, part), a in zip(tasks, out):
-            spec[n, part] = a
-        return spec
+        green = np.empty((nk, len(energies)) + out[0].shape[1:], dtype=out[0].dtype)
+        for (n, part), g in zip(tasks, out):
+            green[n, part] = g
+        return green
 
     # ------------------------------------------------------------------
     # Projections, constant-energy contours and plot helpers
@@ -3526,6 +3580,17 @@ class KSpace():
         error_handling.spinful(self.spin)
         error_handling.spin_axis(axis)
         return np.kron(np.eye(self.n_sites), PAULI[axis])
+
+    def _spin_operator(self, spin_axis: str | ArrayLike) -> NDArray[np.complex128]:
+        r'''
+        Private method. The operator of a spin response: :math:`\sigma_a/2`
+        on every site for an axis, or the given matrix on the orbitals.
+        '''
+        if isinstance(spin_axis, str):
+            return self.spin_operator(spin_axis) / 2.
+        op = np.asarray(spin_axis)
+        error_handling.orbital_operator(op, self.norb)
+        return op.astype('c16')
 
     def _projector(self, projector) -> NDArray[np.complex128]:
         '''
@@ -4196,8 +4261,9 @@ class KSpace():
             Write, at each node of
             the *k_path*, the irreducible representation of each level (see
             *symmetry.irreps*), for these operations (True: those of
-            *symmetry.find_symmetries*). Nodes whose point group is not
-            tabulated (in 3D, the non-cubic ones) are left unlabelled.
+            *symmetry.find_symmetries*). Nodes without labels there
+            (some zone-boundary points of nonsymmorphic structures) are left
+            unlabelled.
 
         Returns
         -------
@@ -4210,7 +4276,6 @@ class KSpace():
         error_handling.tuple_2elem(figsize, 'figsize')
         if irreps is not None and irreps is not False:
             error_handling.empty_ndarray(self.nodes, 'k_path')
-            error_handling.spinless_irreps(self.spin)
         fig, ax = plt.subplots(figsize=figsize)
         if weights is None:
             for n in range(self.norb):
@@ -4579,11 +4644,23 @@ def _level_set(values: NDArray[np.float64], level: float) -> NDArray[np.float64]
     (n, 2, 2)) or triangles (shape (n, 3, 3)), in fractional coordinates
     (not folded: between 0 and 1 + 1/n_d).
     '''
+    return _level_pieces(values, level)[0] / np.array(values.shape)
+
+
+def _level_pieces(
+    values: NDArray[np.float64], level: float,
+) -> tuple[NDArray[np.float64], NDArray[np.int64], NDArray[np.int64]]:
+    '''
+    Private function. The segments or triangles of *_level_set*, in units of
+    the mesh cells, with the index of the simplex (of *dos._mesh_simplices*)
+    that each lies in and the lowest corner of its cell (shape (n, dim)).
+    '''
     shape, dim = values.shape, values.ndim
     offsets = dos._mesh_simplices(dim)
     vals = dos._simplex_values(values - level, offsets).reshape(dim + 1, -1)
     pattern = np.asarray(sum((vals[m] > 0).astype(int) << m for m in range(dim + 1)))
-    pieces = [np.empty((0, dim, dim))]
+    pieces, simplices, corners = ([np.empty((0, dim, dim))], [np.empty(0, int)],
+                                  [np.empty((0, dim), int)])
     for pat, polygons in _marching_table(dim).items():
         sel = np.nonzero(pattern == pat)[0]
         if not len(sel):
@@ -4596,7 +4673,9 @@ def _level_set(values: NDArray[np.float64], level: float) -> NDArray[np.float64]
             # the crossing on edge (a, b): v[a] > 0 >= v[b] or the reverse
             pieces.append(np.stack([pos[a] + (v[a] / (v[a] - v[b]))[:, None] * (pos[b] - pos[a])
                                               for a, b in polygon], axis=1))
-    return np.concatenate(pieces) / np.array(shape)
+            simplices.append(simplex)
+            corners.append(corner)
+    return np.concatenate(pieces), np.concatenate(simplices), np.concatenate(corners)
 
 
 def _zone_polygon(rec: NDArray[np.float64]) -> NDArray[np.float64]:

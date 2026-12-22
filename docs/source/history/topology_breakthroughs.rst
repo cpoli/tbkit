@@ -776,6 +776,39 @@ that vanish in the trivial phase.
 
 .. minigallery:: ../../examples/higher_order/plot_quadrupole_insulator.py
 
+2017 -- Topological Insulators in Random Lattices
+-------------------------------------------------
+
+Topological invariants were defined on the Brillouin zone, and disorder
+was a perturbation of a crystal. A. Agarwala and V. B. Shenoy started from
+sites thrown at random, without any lattice, with a hopping that depends
+only on the vector between two sites. Above a critical density they found
+a topological insulator, with a quantized Bott index and a quantized edge
+conductance. N. P. Mitchell and coauthors built amorphous networks of
+gyroscopes with chiral edge modes the year after: topology needs a gap,
+not a period.
+
+*Implementation:* :func:`tbkit.lattices.random_points` draws the sites,
+:meth:`tbkit.system.System.get_bonds_within` lists the pairs within the
+range of the hopping, on a flake or a torus, and
+:meth:`tbkit.orbital.OrbitalSystem.set_hopping_block` takes their
+matrices. The Bott index, the local Chern marker and
+:class:`~tbkit.transport.Transport` need no lattice.
+
+*References:* A. Agarwala and V. B. Shenoy, "Topological Insulators in
+Amorphous Systems," Phys. Rev. Lett. 118, 236402 (2017); N. P. Mitchell,
+L. M. Nash, D. Hexner, A. M. Turner, and W. T. M. Irvine, "Amorphous
+topological insulators constructed from random point sets," Nat. Phys. 14,
+380-385 (2018).
+
+*Example:* ``examples/topology/plot_amorphous_chern_insulator.py``
+reproduces the Bott index :math:`-1` of the model of Agarwala and Shenoy
+at the parameters of their figure 2, finds the same number in the local
+Chern marker of the open sample, and a conductance of
+:math:`e^2/h` through its gap within :math:`10^{-3}`.
+
+.. minigallery:: ../../examples/topology/plot_amorphous_chern_insulator.py
+
 2017 -- Symmetry Indicators and Topological Quantum Chemistry
 --------------------------------------------------------------------
 

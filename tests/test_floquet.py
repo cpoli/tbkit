@@ -204,6 +204,13 @@ class TestBranchCut(unittest.TestCase):
         self.assertTrue(np.allclose(fl.get_ham(k), ref, rtol=0, atol=1e-12))
         self.assertIsNone(fl.epsilon)
 
+    def test_schur_fallback(self):
+        # not unitary: only the Schur form gives accurate eigenvalues
+        u = np.array([[np.exp(-0.7j), 0.5], [0., np.exp(-0.3j)]])
+        eps, z = _floquet(np.array([u, np.diag(np.diag(u))]), 1.)
+        self.assertTrue(np.allclose(eps, [[0.3, 0.7]] * 2, rtol=0, atol=1e-12))
+        self.assertTrue(np.allclose(np.conj(np.swapaxes(z, -1, -2)) @ z, np.eye(2), rtol=0, atol=1e-12))
+
     def test_epsilon(self):
         h = np.diag([0.5, 2.5])
         period = 2 * np.pi / 3.  # omega = 3

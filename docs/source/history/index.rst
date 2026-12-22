@@ -22,9 +22,11 @@ is asserted without also being checked in code.
   numbers, Berry phases, the Bott index, Weyl points, higher-order
   phases, and symmetry indicators.
 - :doc:`response_breakthroughs` -- Hall-type responses, Landauer
-  transport between leads, and linear and nonlinear optics.
+  transport between leads, linear and nonlinear optics, and screening,
+  nesting and plasmons.
 - :doc:`interactions_breakthroughs` -- flat bands from geometry and from
-  a moiré twist, the Hubbard model, and superconductivity.
+  a moiré twist, the Hubbard model, density waves and electron crystals,
+  and superconductivity.
 - :doc:`driven_breakthroughs` -- wavepacket dynamics, Floquet lattices,
   and non-Hermitian bands with exceptional points.
 

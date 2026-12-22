@@ -143,10 +143,23 @@ def bdg_kspace(ks, pairing: list[dict], mu: float = 0.):
         chain.set_hopping([{'i': 0, 'j': 0, 'R': (1,), 't': t}])
         kit = bdg_kspace(chain, [{'i': 0, 'j': 0, 'R': (1,), 'delta': delta}], mu=mu)
     '''
-    from tbkit.kspace import KSpace
     error_handling.hermitian_kspace(ks.is_hermitian(), ks._overlap_hop)
     error_handling.pairing_kspace(pairing, ks.norb, ks.dim)
     error_handling.real_number(mu, 'mu')
+    pairs = []
+    for dic in pairing:
+        i, j, R, d = dic['i'], dic['j'], tuple(dic['R']), complex(dic['delta'])
+        pairs += [(i, j, R, d), (j, i, tuple(-n for n in R), -d)]
+    return _nambu_kspace(ks, pairs, mu)
+
+
+def _nambu_kspace(ks, pairs, mu):
+    '''
+    Private function. The *KSpace* of the blocks [[h - mu, D], [D^dagger,
+    -(h - mu)^T]], with D given by its elements (i, j, R, delta), R in units
+    of the primitive vectors.
+    '''
+    from tbkit.kspace import KSpace
     norb = ks.norb
     tau = ks.orbital_positions()
     tags = np.repeat(ks.tags, 2) if ks.spin else ks.tags
@@ -158,13 +171,10 @@ def bdg_kspace(ks, pairing: list[dict], mu: float = 0.):
     new._onsite_offdiag = np.block([[off, np.zeros((norb, norb))], [np.zeros((norb, norb)), -off.T]]).astype('c16')
     hops = [(i, j, R, t) for i, j, R, t in ks._hop]
     hops += [(j + norb, i + norb, -R, -t) for i, j, R, t in ks._hop]
-    for dic in pairing:
-        R = np.zeros(ks.space_dim)
-        for n, a in zip(dic['R'], ks.lat.prim_vec):
-            R += n * np.array(a)
-        i, j, d = dic['i'], dic['j'], complex(dic['delta'])
-        hops += [(i, j + norb, R, d), (j, i + norb, -R, -d),
-                     (j + norb, i, -R, np.conj(d)), (i + norb, j, R, -np.conj(d))]
+    prim = np.array(ks.lat.prim_vec, dtype='f8')
+    for i, j, cell_r, d in pairs:
+        R = np.asarray(cell_r, dtype='f8') @ prim
+        hops += [(i, j + norb, R, d), (j + norb, i, -R, np.conj(d))]
     new._hop = hops
     return new
 
@@ -438,6 +448,388 @@ def s_wave_gap(
     else:
         error_handling.converged(False, 's_wave_gap')
     return GapResult(new.astype('c16'), en, vec.astype('c16'), it)
+
+
+class BondGapResult():
+    '''
+    Self-consistent superconducting crystal, returned by *bond_gap*.
+
+    Attributes
+    ----------
+    kspace : **KSpace**
+        Bogoliubov-de Gennes model in the Nambu basis
+        :math:`(c_{i\\uparrow}, c^\\dagger_{i\\downarrow})`: the orbitals
+        *norb* to *2 norb - 1* are the holes of spin down. For a spinful
+        model, or with *spinless*, the basis is :math:`(c_a, c^\\dagger_a)`,
+        *a* running over the orbitals of the model. None for a **System**.
+    ham : Complex ndarray or None
+        For a **System**, its Bogoliubov-de Gennes matrix in the same basis.
+    bonds : List of dictionaries
+        The gap of every directed pair, ``{'i', 'j', 'R', 'delta'}``
+        (without 'R' for a **System**). *i* and *j* count the orbitals of the
+        model: of spins up and down in turn if it is spinful.
+    delta : Complex ndarray
+        The gaps, in the order of *bonds*.
+    mu : Real number
+        Chemical potential.
+    density : Real ndarray, shape (n_sites,)
+        Electrons per site, both spins.
+    energies : Real ndarray, shape (nk, 2 norb)
+        Quasiparticle energies on the mesh (nk = 1 for a **System**).
+    gap : Real number
+        Smallest excitation energy :math:`|E|` on the mesh.
+    free_energy : Real number
+        Free energy per cell :math:`\\Omega + \\mu n`, of the electrons with
+        their pairing interaction (at zero temperature, the energy).
+    iterations : Integer
+    '''
+    def __init__(self, kspace, bonds, delta, mu, density, energies, free_energy, iterations, ham=None) -> None:
+        self.kspace = kspace
+        self.ham = ham
+        self.bonds = bonds
+        self.delta = delta
+        self.mu = mu
+        self.density = density
+        self.energies = energies
+        self.gap = float(np.min(np.abs(energies)))
+        self.free_energy = free_energy
+        self.iterations = iterations
+
+
+def _system_pairs(sys, V):
+    '''
+    Private function. The attracting pairs (i, j, V), i < j, of a **System**:
+    *V* on every pair of *sys.hop* if it is a number, else a matrix.
+    '''
+    if V is None:
+        V = 0.
+    if np.ndim(V) == 0 and not sparse.issparse(V):
+        error_handling.real_number(V, 'V')
+        i, j = sys.hop['i'].astype(int), sys.hop['j'].astype(int)
+        ends = np.unique(np.sort(np.stack([i, j], axis=1), axis=1), axis=0)
+        ends = ends[ends[:, 0] != ends[:, 1]]
+        return ends[:, 0], ends[:, 1], np.full(len(ends), float(V))
+    mat = sparse.coo_matrix(V)
+    error_handling.attraction_matrix(mat, sys.lat.sites)
+    mat = sparse.csr_matrix(sparse.triu(mat, 1))
+    mat.sum_duplicates()  # sorted by (i, j), whatever the SciPy version
+    mat = mat.tocoo()
+    return mat.row.astype(int), mat.col.astype(int), mat.data.astype('f8')
+
+
+def _first_gap(delta0, vectors, spinful):
+    '''
+    Private function. The first gaps of *bond_gap* on pairs of given bond
+    vectors: numbers, or 2x2 spin matrices for a spinful model, where a number
+    f(d) stands for the gap between spin up at 0 and spin down at d.
+    '''
+    if not callable(delta0):
+        error_handling.number(delta0, 'delta0')
+
+    def value(d):
+        return np.asarray(delta0(*d) if callable(delta0) else delta0, dtype='c16')
+
+    vals = [value(d) for d in vectors]
+    if not spinful:
+        for val in vals:
+            error_handling.first_gap(val, ((),))
+        return np.array(vals)
+    out = np.zeros((len(vals), 2, 2), dtype='c16')
+    for k, val in enumerate(vals):
+        error_handling.first_gap(val, ((), (2, 2)))
+        # antisymmetrized by the caller, which halves a single element
+        out[k] = val if val.ndim else [[0., 2 * val], [0., 0.]]
+    return out
+
+
+def bond_gap(
+    ks, V=None, U: float | NDArray = 0., mu: float = 0., n_electrons: float | None = None, nk=24,
+    temperature: float = 0., delta0=0.1, keep_shape: bool = False, mixing: float = 1., tol: float = 1e-8,
+    max_iter: int = 1000, spinless: bool = False,
+) -> BondGapResult:
+    r'''
+    Solve the gap equation of electrons that attract each other on the bonds,
+    in a crystal (on a k-mesh) or in a finite sample. It gives d-wave, extended s-wave or chiral
+    pairing. The interaction
+
+    .. math::
+
+        H_{int} = -\sum_i U_i n_{i\uparrow}n_{i\downarrow}
+        - \sum_{\langle ij\rangle}V_{ij}
+        (n_{i\uparrow}n_{j\downarrow} + n_{i\downarrow}n_{j\uparrow})
+
+    (positive: attraction, as in *s_wave_gap*) is decoupled in the pairs of
+    opposite spins,
+
+    .. math::
+
+        H = \sum_\mathbf{k}\Psi^\dagger_\mathbf{k}
+        \begin{pmatrix} h(\mathbf{k}) - \mu & \Delta(\mathbf{k})\\
+        \Delta^\dagger(\mathbf{k}) & -(h(-\mathbf{k}) - \mu)^T\end{pmatrix}
+        \Psi_\mathbf{k}\, ,\qquad
+        \Psi_\mathbf{k} = (c_{\mathbf{k}\uparrow}, c^\dagger_{-\mathbf{k}\downarrow})\, ,
+
+    .. math::
+
+        \Delta_{ij}(\mathbf{k}) = \sum_\mathbf{R}\Delta_{ij}(\mathbf{R})
+        e^{i\mathbf{k}\cdot\mathbf{R}}\, ,\qquad
+        \Delta_{ij}(\mathbf{R}) = \frac{V_{ij}(\mathbf{R})}{2N_k}\sum_\mathbf{k}
+        e^{-i\mathbf{k}\cdot\mathbf{R}}
+        \Big[\tanh\frac{H(\mathbf{k})}{2T}\Big]_{i\uparrow, j\downarrow}\, .
+
+    The iteration (Anderson mixing) starts from *delta0* and leaves a symmetry
+    that is unstable once rounding errors have grown. To compare symmetries by
+    their *free_energy*, hold each one with *keep_shape*. The gaps of
+    :math:`(i, j, \mathbf{R})` and :math:`(j, i, -\mathbf{R})` are independent:
+    equal for a singlet, opposite for a triplet of :math:`S_z = 0`, which can
+    be the most stable one: an odd *delta0* such as ``lambda x, y: x + 1j*y``
+    starts from it.
+
+    Pairs of equal spins enter in two cases, with the same gap equation and
+    :math:`\Delta_{ji}(-\mathbf{R}) = -\Delta_{ij}(\mathbf{R})`:
+
+    - a spinful *ks* (spin-orbit coupling, Zeeman field), whose interaction
+      :math:`-\sum_{\langle ij\rangle}V_{ij}n_in_j` pairs all spins, so that
+      singlets and the three triplets can mix;
+    - *spinless* electrons, for instance fully polarized: odd pairing only.
+      Unpolarized electrons paired in equal spins are two such copies.
+
+    The Hartree and Fock terms of the interaction are left out. Phase separation, which a strong attraction can favour, is
+    then not seen either.
+
+    Parameters
+    ----------
+    ks : **KSpace** or **System** class instance
+        Hermitian. Without spin, the same model holds for both spins. Pairing
+        that changes from cell to cell needs a supercell, or a **System** (one
+        orbital per site, *get_ham* called, solved with dense matrices).
+    V : Real number, list of dictionaries or None, default None
+        Attraction of the pairs of sites, as *V* of *meanfield.hartree_fock*:
+        a number for the nearest neighbours, or a list in either form of
+        *KSpace.set_hopping*, each pair once. For a **System**, a number for
+        the pairs that *sys.hop* joins, or a real symmetric matrix.
+    U : Real number or array of shape (n_sites,), default 0
+        Onsite attraction (negative: repulsion).
+    mu : Real number, default 0
+        Chemical potential, or its first guess with *n_electrons*.
+    n_electrons : Real number or None, default None
+        Electrons per cell, both spins. If given, *mu* is solved for.
+    nk : Positive integer or tuple, default 24
+        k-points along each reciprocal vector. Unused for a **System**.
+    temperature : Positive real or zero, default 0
+    delta0 : Complex number or function, default 0.1
+        First gap: the same number for every pair, or a function of the
+        Cartesian components of the vector from *i* to *j*. For instance
+        ``lambda x, y: 0.1 * (x**2 - y**2)`` for a d wave. It is the gap
+        between spin up on *i* and spin down on *j*; for a spinful *ks* the
+        function can return the 2x2 matrix of all spins, for instance
+        ``lambda x, y: 0.1 * (x + 1j * y) * np.eye(2)``. For *spinless*
+        electrons it must have an odd part.
+    keep_shape : Boolean, default False
+        Only solve for the (complex) amplitude of *delta0*: the lowest free
+        energy of that shape. It solves the gap equation if symmetry fixes the
+        ratios of the gaps.
+    mixing : Real number in ]0, 1], default 1
+    tol : Positive real, default 1e-8
+        Largest change of a gap (and error of the density) at convergence.
+    max_iter : Positive integer, default 1000
+    spinless : Boolean, default False
+        The electrons of a *ks* without spin have a single spin state:
+        *n_electrons*, the density and the free energy count that one.
+
+    Returns
+    -------
+    res : **BondGapResult** instance
+
+    Raises
+    ------
+    TypeError
+        If a parameter is of the wrong type.
+    ValueError
+        If *ks* is not a Hermitian model without overlap, or a
+        parameter is out of range.
+    RuntimeError
+        If not converged after *max_iter* iterations.
+
+    Example usage::
+
+        d_wave = bond_gap(ks, V=1.5, n_electrons=0.9, nk=64,
+                          delta0=lambda x, y: 0.2 * (x**2 - y**2))
+        d_wave.kspace.density_of_states(...)
+    '''
+    from tbkit.kspace import KSpace
+    from tbkit.meanfield import _pairs
+    from tbkit.system import System
+    from tbkit.wannier import ANDERSON_DEPTH, _anderson
+    finite = isinstance(ks, System)
+    if finite:
+        error_handling.site_hamiltonian(ks.ham, ks.lat.sites)
+        error_handling.hermitian(ks.ham)
+    else:
+        error_handling.kspace(ks, KSpace)
+        error_handling.hermitian_kspace(ks.is_hermitian(), ks._overlap_hop)
+    spinful = not finite and ks.spin
+    error_handling.boolean(spinless, 'spinless')
+    if spinless:
+        error_handling.spin_degenerate(spinful)
+    # all pairs in the basis (c, c^dagger), which counts every state twice
+    full = spinful or spinless
+    n_sites = ks.lat.sites if finite else ks.n_sites
+    n = n_sites if finite else ks.norb
+    U = np.asarray(U)
+    error_handling.site_attraction(U, n_sites)
+    if spinless:
+        error_handling.no_onsite_pairs(U)
+    error_handling.real_number(mu, 'mu')
+    if n_electrons is not None:
+        error_handling.pair_filling(n_electrons, n if full else 2 * n)
+    error_handling.positive_real_zero(temperature, 'temperature')
+    error_handling.boolean(keep_shape, 'keep_shape')
+    error_handling.mixing(mixing)
+    error_handling.positive_real(tol, 'tol')
+    error_handling.positive_int(max_iter, 'max_iter')
+    if finite:
+        bi, bj, bV = _system_pairs(ks, V)
+        bR = np.zeros((len(bi), 0), dtype=int)
+        bond = ks._bond_vectors(bi, bj)
+        h0 = ks.ham.toarray()[None].astype('c16')
+        hole = h0
+    else:
+        mesh = ks.mesh_grid(nk)[1]
+        bi, bj, bR, bV = _pairs(ks, V)
+        prim = np.array(ks.lat.prim_vec, dtype='f8')
+        tau = ks.orbital_positions()[::2 if spinful else 1]
+        bond = bR @ prim + tau[bj] - tau[bi]
+        h0, hole = ks._hams(mesh), ks._hams(-mesh)
+    U = np.broadcast_to(U, (n_sites,)).astype('f8')
+    sites = np.flatnonzero(U)
+    # every pair in one direction, then its reverse (once onsite, where the
+    # reverse is the same pair if the spins are opposite)
+    pi, pj = np.concatenate([sites, bi]), np.concatenate([sites, bj])
+    pR = np.concatenate([np.zeros((len(sites), bR.shape[1]), dtype=int), bR])
+    vec_ij = np.concatenate([np.zeros((len(sites), bond.shape[1])), bond])
+    attraction = np.concatenate([U[sites], bV])
+    onsite = np.arange(len(pi)) < len(sites)
+    keep = attraction != 0
+    pi, pj, pR, vec_ij, attraction, onsite = (x[keep] for x in (pi, pj, pR, vec_ij, attraction, onsite))
+    error_handling.some_attraction(attraction)
+    back = np.full(len(pi), True) if full else ~onsite
+    n_forward = len(pi)
+    if spinful:
+        first = _first_gap(delta0, vec_ij, True)
+        first = (first - _first_gap(delta0, -vec_ij, True).swapaxes(1, 2)) / 2
+        s1, s2 = np.repeat([0, 1], 2), np.tile([0, 1], 2)
+        # spins of the pairs: all of them on a bond, up and down on a site
+        p, q = np.nonzero(~onsite[:, None] | ((s1 == 0) & (s2 == 1)))
+        delta, back = first[p, s1[q], s2[q]], back[p]
+        pi, pj, pR, attraction = 2 * pi[p] + s1[q], 2 * pj[p] + s2[q], pR[p], attraction[p]
+        n_forward = len(pi)
+        delta = np.concatenate([delta, -delta])
+    else:
+        delta, reverse = _first_gap(delta0, vec_ij, False), _first_gap(delta0, -vec_ij, False)
+        if spinless:
+            delta = (delta - reverse) / 2
+            reverse = -delta
+        delta = np.concatenate([delta, reverse[back]])
+    pi, pj = np.concatenate([pi, pj[back]]), np.concatenate([pj, pi[back]])
+    pR = np.concatenate([pR, -pR[back]])
+    attraction = np.concatenate([attraction, attraction[back]])
+    error_handling.nonzero_start(delta)
+
+    shape = delta
+    n_k = len(h0)
+    if finite:
+        cells, where, phases = np.zeros((1, 0), dtype=int), np.zeros(len(pi), dtype=int), np.ones((1, 1))
+    else:
+        cells, where = np.unique(pR, axis=0, return_inverse=True)
+        phases = np.exp(1j * mesh @ (cells @ prim).T)
+    place = np.ravel_multi_index((where.ravel(), pi, pj), (len(cells), n, n))
+    big = np.zeros((n_k, 2 * n, 2 * n), dtype='c16')
+    big[:, :n, :n], big[:, n:, n:] = h0, -hole.swapaxes(1, 2)
+    diag = np.arange(n)
+    normal = big[:, np.arange(2 * n), np.arange(2 * n)].copy()
+    copies = 2 if full else 1
+    # step of mu per missing electron: the bandwidth over the electrons that fill it
+    levels = np.linalg.eigvalsh(h0)
+    stiffness = max(np.ptp(levels), np.max(np.abs(delta))) * copies / (2 * n)
+
+    def signs(en):
+        if temperature > 0:
+            return np.tanh(en / (2 * temperature))
+        return np.where(np.abs(en) > 1e-12, np.sign(en), 0.)
+
+    def solve(delta, mu):
+        cell = np.zeros(len(cells) * n ** 2, dtype='c16')
+        np.add.at(cell, place, delta)
+        upper = (phases @ cell.reshape(len(cells), -1)).reshape(-1, n, n)
+        if n == 1:
+            # f(H) = s + d (H - m) / r for a 2 x 2 matrix of levels m -+ r
+            a, b, gap = normal[:, 0].real - mu, normal[:, 1].real + mu, upper[:, 0, 0]
+            r = np.sqrt(((a - b) / 2) ** 2 + np.abs(gap) ** 2)
+            en = ((a + b) / 2)[:, None] + r[:, None] * [-1., 1.]
+            low, high = signs(en).T
+            d = (high - low) / (4 * np.where(r > 0, r, 1.))
+            half_pair = d * gap
+            occ = np.array([np.sum(low + high) / 4 + x for x in (d @ (a - b) / 2, -d @ (a - b) / 2)]) / n_k
+        else:
+            big[:, :n, n:], big[:, n:, :n] = upper, upper.conj().swapaxes(1, 2)
+            big[:, diag, diag] = normal[:, :n] - mu
+            big[:, diag + n, diag + n] = normal[:, n:] + mu
+            parts = [np.linalg.eigh(big)] if finite else ks._chunks(np.linalg.eigh, big)
+            en, vec = np.concatenate([p[0] for p in parts]), np.concatenate([p[1] for p in parts])
+            half = (vec * signs(en)[:, None, :]) / 2
+            half_pair = (half[:, :n] @ vec[:, n:].conj().swapaxes(1, 2)).reshape(n_k, -1)
+            occ = np.sum(half * vec.conj(), axis=2).real.sum(axis=0) / n_k
+        pair = phases.conj().T @ half_pair / n_k
+        new = attraction * pair.ravel()[place]
+        if full:
+            # exact antisymmetry: rounding errors would grow
+            odd = (new[:n_forward] - new[n_forward:]) / 2
+            new = np.concatenate([odd, -odd])
+        if keep_shape:
+            new = shape * (np.vdot(shape, new / attraction) / np.vdot(shape, shape / attraction))
+        return new, (1 - occ[:n] + occ[n:]) / copies, en
+
+    memory: list = []
+    res_old = np.inf
+    mu = float(mu)
+    for it in range(1, max_iter + 1):
+        new, density, en = solve(delta, mu)
+        missing = 0. if n_electrons is None else n_electrons - density.sum()
+        res = np.append(new - delta, stiffness * missing)
+        size = np.linalg.norm(res[:-1])
+        if max(np.max(np.abs(res[:-1])), abs(missing)) < tol:
+            break
+        # Anderson mixing only where it cannot fall back to the normal state:
+        # the gap shrinks, or the steps contract (see s_wave_gap)
+        if np.linalg.norm(new) > np.linalg.norm(delta) and size >= res_old:
+            memory = []
+        memory = memory[-ANDERSON_DEPTH:] + [(np.append(delta, mu), res)]
+        nxt = _anderson(memory, mixing)
+        delta, mu = nxt[:-1], float(nxt[-1].real)
+        res_old = size
+    else:
+        error_handling.converged(False, 'bond_gap')
+    if temperature > 0:
+        gas = -temperature * np.logaddexp(0., -en / temperature).sum()
+    else:
+        gas = en[en < 0].sum()
+    trace = normal[:, :n].real.sum() - n * n_k * mu
+    omega = (np.sum(np.abs(delta) ** 2 / attraction) + (gas + trace) / n_k) / copies
+    if spinful:
+        density = density.reshape(-1, 2).sum(axis=1)
+    free_energy = float(omega + mu * density.sum())
+    if finite:
+        pairs = [{'i': int(i), 'j': int(j), 'delta': complex(d)} for i, j, d in zip(pi, pj, delta)]
+        gaps = np.zeros((n, n), dtype='c16')
+        gaps[pi, pj] = delta
+        level = h0[0] - mu * np.eye(n)
+        ham = np.block([[level, gaps], [gaps.conj().T, -level.T]])
+        return BondGapResult(None, pairs, delta, mu, density, en, free_energy, it, ham)
+    bonds = [{'i': int(i), 'j': int(j), 'R': tuple(int(r) for r in R), 'delta': complex(d)}
+             for i, j, R, d in zip(pi, pj, pR, delta)]
+    model = _nambu_kspace(ks, [(b['i'], b['j'], b['R'], b['delta']) for b in bonds], mu)
+    return BondGapResult(model, bonds, delta, mu, density, en, free_energy, it)
 
 
 def _normal_state_stable(xi, V, temperature, pack, unpack) -> bool:

@@ -24,10 +24,8 @@ positions, :math:`\mathbf{d} = \mathbf{R} + \boldsymbol\tau_j -
 \boldsymbol\tau_i`, so that the velocity is the physical :math:`i[H,
 \mathbf{r}]` (see *KSpace.hall_conductivity*). A model read from a
 Wannier90 ``_tb.dat`` file (*tbkit.io.read_wannier90_tb*) also carries the
-other matrix elements of the position operator: :func:`optical_conductivity`
-includes them in :math:`i[H, \mathbf{r}]`, while
-:func:`berry_curvature_dipole` and :func:`shift_current` refuse them (read
-the model with ``elements=False``, or pass ``positions=False``).
+other matrix elements of the position operator, which every function here
+includes in :math:`i[H, \mathbf{r}]` and its derivatives.
 
 Examples
 --------
@@ -127,7 +125,7 @@ def _eigh(ham: NDArray[np.complex128]) -> tuple[NDArray[np.float64], NDArray[np.
 
 def _over_bands(
     ks: KSpace, kpts: NDArray[np.float64], positions: bool, job: Callable[..., Any],
-    second: bool = False,
+    second: bool = False, curvature: bool = False,
 ) -> list:
     r'''
     Private function. Split the k-points *kpts* into chunks and call
@@ -136,6 +134,16 @@ def _over_bands(
     :math:`v^a_{nm} = \langle n|\partial_aH|m\rangle` in the eigenbasis
     (2, nk, n, n) and the matrices
     :math:`w^{ab}_{nm} = \langle n|\partial_a\partial_bH|m\rangle` (2, 2, nk, n, n).
+    With *curvature*, *job(en, vel, omega)* gets instead the diagonal of
+    :math:`\partial_xA_y - \partial_yA_x - i[A_x, A_y]` in the eigenbasis
+    (nk, n), 0 without position matrix elements.
+
+    With the position matrix elements of a ``_tb.dat`` model (the connection
+    :math:`A` of *KSpace._connection*), every derivative is the covariant one,
+    :math:`D_aO = \partial_aO - i[A_a, O]`: :math:`v^a = D_aH` and
+    :math:`w^{ab} = D_b(D_aH)`, the derivative of :math:`v^a` along b. The
+    sums over states of *generalized_derivative* hold unchanged.
+
     The chunks run over *ks.workers* threads (see *KSpace.set_workers*): the
     Bloch sums, the diagonalization and the NumPy work of *job* release the
     GIL. Returns the results of *job*, in the order of the k-points.
@@ -146,6 +154,7 @@ def _over_bands(
     smallest = max(1, 2 ** 14 // n ** 2)
     chunk = max(1, min(200000 // n ** 2, max(smallest, -(-len(kpts) // ks.workers))))
     scaled: list = []
+    internal = positions and bool(ks._position_hop)
     if second:
         # d^2 H / dk_a dk_b is the first derivative of the Bloch sum of the
         # hoppings t * i(d.u_a): the same _bloch_sum, with rescaled amplitudes.
@@ -162,10 +171,23 @@ def _over_bands(
         en, vec = _eigh(ham)
         vh = vec.conj().transpose(0, 2, 1)
         vel = vh[None] @ dham @ vec[None]
-        if not second:
+        if not second and not curvature:
             return job(en, vel)
         k_cart = kc @ ks.k_basis.T
+        if internal:
+            conn, dconn = ks._connection(k_cart, directions, True)
+        if curvature:
+            if not internal:
+                return job(en, vel, np.zeros(en.shape))
+            curl = dconn[1, 0] - dconn[0, 1] - 1j * (conn[0] @ conn[1] - conn[1] @ conn[0])
+            return job(en, vel, np.real(np.einsum('kni,kij,kjn->kn', vh, curl, vec)))
         w = np.array([ks._bloch_sum(h, k_cart, directions, positions)[1] for h in scaled])
+        if internal:
+            bare = dham - 1j * (ham @ conn - conn @ ham)  # d_a H, dham the covariant v^a
+            for a in range(2):
+                for b in range(2):
+                    w[a, b] += 1j * (bare[b] @ conn[a] - conn[a] @ bare[b] + ham @ dconn[a, b] - dconn[a, b] @ ham
+                                     - conn[b] @ dham[a] + dham[a] @ conn[b])
         return job(en, vel, vh[None, None] @ w @ vec[None, None])
     parts = [kpts[c0:c0 + chunk] for c0 in range(0, len(kpts), chunk)]
     if ks.workers > 1 and len(parts) > 1:
@@ -451,7 +473,6 @@ def berry_curvature_dipole(
         ``e_fermi.shape + (2,)``), in units of length (of *prim_vec*).
     '''
     kpts = _mesh(ks, nk, positions)
-    error_handling.no_position_elements(positions and bool(ks._position_hop), 'berry_curvature_dipole')
     error_handling.fermi_energies(e_fermi)
     error_handling.positive_real(temperature, 'temperature')
     mus = np.atleast_1d(np.asarray(e_fermi, dtype='f8')).ravel()
@@ -460,15 +481,15 @@ def berry_curvature_dipole(
         # -df/dE at E = mu - u, as f(1 - f) without the cancellation in 1 - f
         return expit(u / temperature) * expit(-u / temperature) / temperature
 
-    def job(en, vel):
+    def job(en, vel, internal):
         de = en[:, :, None] - en[:, None, :]
         degenerate = np.abs(de) < _DEGENERATE
         inv2 = np.where(degenerate, 0., 1. / np.where(degenerate, 1., de) ** 2)
-        omega_n = -2 * np.sum(np.imag(vel[0] * vel[1].transpose(0, 2, 1)) * inv2, axis=2)
+        omega_n = -2 * np.sum(np.imag(vel[0] * vel[1].transpose(0, 2, 1)) * inv2, axis=2) + internal
         vdiag = np.real(np.diagonal(vel, axis1=2, axis2=3))  # (2, nk, n)
         return _kernel_sum(mus, en.ravel(), (omega_n[None] * vdiag).reshape(2, -1).T, thermal,
                            _THERMAL_REACH * temperature)
-    total = np.sum(_over_bands(ks, kpts, positions, job), axis=0)
+    total = np.sum(_over_bands(ks, kpts, positions, job, curvature=True), axis=0)
     return _as_output(total / (len(kpts) * cell_area(ks)), e_fermi)
 
 
@@ -586,7 +607,6 @@ def shift_current(
     '''
     kpts = _mesh(ks, nk, positions)
     error_handling.no_overlap(bool(ks._overlap_hop))
-    error_handling.no_position_elements(positions and bool(ks._position_hop), 'shift_current')
     error_handling.frequencies(omega, 'omega')
     error_handling.real_number(e_fermi, 'e_fermi')
     error_handling.positive_real_zero(temperature, 'temperature')

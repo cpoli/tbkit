@@ -27,14 +27,16 @@ antiunitary operation). On this representation are built:
   symmetries of the model, as ``qsymm.symmetries`` does;
 * :func:`irreps`: the irreducible representations of the bands at a
   k-point (Bouckaert, Smoluchowski and Wigner, Phys. Rev. 50, 58 (1936)),
-  from the character tables of the ten 2D point groups and of the five
-  cubic ones; *KSpace.plot_bands* writes them on the bands;
+  from the character tables of the 2D and 3D point groups and of their
+  double groups; *KSpace.plot_bands* writes them on the bands;
 * the symmetry indicators :func:`rotation_indicator` (the Chern number
   modulo :math:`n` from the :math:`C_n` eigenvalues, Fang, Gilbert and
   Bernevig, Phys. Rev. B 86, 115112 (2012)), :func:`inversion_indicators`
   (Khalaf, Po, Vishwanath and Watanabe, Phys. Rev. X 8, 031070 (2018)) and
-  :func:`corner_charge` (of a :math:`C_4`-symmetric insulator, Benalcazar,
+  :func:`corner_charge` (of a :math:`C_n`-symmetric insulator, Benalcazar,
   Li and Hughes, Phys. Rev. B 99, 245151 (2019));
+* :func:`irreducible_mesh`: the k-points of a mesh that the symmetries
+  leave independent, and their weights;
 * :func:`symmetrize`: the group average of the hoppings, as
   ``TBmodels.Model.symmetrize``.
 '''
@@ -46,6 +48,8 @@ from typing import Callable
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+import scipy.sparse as sp
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial.transform import Rotation
 
 import tbkit.error_handling as error_handling
@@ -686,18 +690,174 @@ def _cubic_class(rot: NDArray[np.float64]) -> str | None:
     return None
 
 
-def _point_group(rots: list[NDArray[np.float64]], a1: NDArray[np.float64]):
+def _principal(rots: list[NDArray[np.float64]], a: NDArray[np.float64]) -> tuple | None:
+    '''
+    Private function. The axes of a 2D or axial 3D point group: the unit
+    principal axis p, the order n of the rotations about it in the group of
+    the proper parts det(R) R, and the reference axis e in the plane normal
+    to p: the twofold axis (normal of the mirror for a group C_nv) of the
+    class sigma_v or C2' (see *irreps*). None if several axes have an order
+    above 2 (cubic groups).
+    '''
+    pairs = [_angle_axis(rot) for rot in rots]
+    dets = [np.linalg.det(rot) for rot in rots]
+    if len(rots[0]) == 2:
+        p = np.array([0., 0., 1.])
+    else:
+        main = [ax for t, ax in pairs if TOL < t < PI - 1e-3]
+        if any(abs(ax @ main[0]) < 1 - 1e-4 for ax in main):
+            return None
+        # without an axis of higher order, a proper twofold axis goes first, then the one closest to z
+        twofold = sorted(((d > 0, round(abs(ax[2]), 6), round(abs(ax[1]), 6), k) for k, ((t, ax), d)
+                          in enumerate(zip(pairs, dets)) if t > PI - 1e-3), reverse=True)
+        p = main[0] if main else (pairs[twofold[0][-1]][1] if twofold else np.array([0., 0., 1.]))
+        p = p * np.sign(p[np.flatnonzero(np.abs(p) > 1e-6)[-1]])
+    about = [t < TOL or abs(ax @ p) > 1 - 1e-4 for t, ax in pairs]
+    n = len({tuple(np.round(_proper(rot), 4).ravel() + 0.) for rot, c in zip(rots, about) if c})
+    a3 = np.zeros((len(a), 3))
+    a3[:, :a.shape[1]] = a
+    flat = a3 - np.outer(a3 @ p, p)
+    ref = flat[np.flatnonzero(np.linalg.norm(flat, axis=1) > 1e-3)[0]]
+    perp = [(ax, d) for (_, ax), d, c in zip(pairs, dets, about) if not c]
+    if any(d > 0 for _, d in perp):
+        lines = [ax for ax, d in perp if d > 0]
+    else:  # C_nv: the mirror line closest to a_1, so the normal closest to p x a_1
+        lines, ref = [ax for ax, _ in perp], np.cross(p, ref)
+    if len(rots[0]) == 3 and n == 2 and any(d > 0 for _, d in perp):
+        ref = np.eye(3)[0]  # D2: B3 is even about the axis closest to x
+    e = max(lines, key=lambda ax: round(abs(ax @ ref), 6)) if lines else ref / np.linalg.norm(ref)
+    return p, n, e
+
+
+def _axial_group(rots: list[NDArray[np.float64]], a: NDArray[np.float64]):
+    '''
+    Private function. *_point_group* of the 3D groups with one principal axis:
+    the irreps of the proper group of the matrices det(R) R (C_n or D_n),
+    with the labels of the group itself.
+    '''
+    axes = _principal(rots, a)
+    if axes is None:
+        return None
+    p, n, e = axes
+    e2 = np.cross(p, e)
+    parity = np.array([np.linalg.det(rot) for rot in rots])
+    has_inv = any(np.allclose(rot, -np.eye(3), atol=TOL) for rot in rots)
+    desc, about = [], []
+    for rot in rots:
+        t, ax = _angle_axis(rot)
+        about.append(t < TOL or abs(ax @ p) > 1 - 1e-4)
+        if about[-1]:
+            desc.append(('rot', t * float(np.sign(ax @ p))))
+        else:
+            k = int(round(float(np.arctan2(ax @ e2, ax @ e)) * n / PI))
+            desc.append(('mir', 1. if k % 2 == 0 else -1.))
+    dihedral = not all(about)
+    improper = [c for c, d in zip(about, parity) if d < 0]
+    if has_inv:
+        name = ({2: 'D2h', 3: 'D3d', 4: 'D4h', 6: 'D6h'} if dihedral
+                else {1: 'Ci', 2: 'C2h', 3: 'S6', 4: 'C4h', 6: 'C6h'})[n]
+    elif not improper:
+        name = ('D{}' if dihedral else 'C{}').format(n)
+    elif not dihedral:
+        name = {2: 'Cs', 4: 'S4', 6: 'C3h'}[n]
+    else:
+        name = {4: 'D2d', 6: 'D3h'}[n] if any(improper) else 'C{}v'.format(n)
+    table = [(label, np.array([f(d) for d in desc], dtype='c16')) for label, f in (
+        _table_2d(n, True) if dihedral else _table_2d(n, False))]
+    if name in ('D2', 'D2h'):
+        new = {'A1': 'A', 'A2': 'B1', 'B1': 'B3', 'B2': 'B2'}
+        table = [(new[label], chi) for label, chi in table]
+    elif name in ('Cs', 'C3h', 'D3h'):
+        # sigma_h = - C2 about p: ' (even) or '' (odd)
+        flip = next(k for k, (c, d) in enumerate(zip(about, parity)) if c and d < 0 and abs(
+            _angle_axis(rots[k])[0] - PI) < 1e-3)
+        new = {'A': 'A', 'B': 'A', 'A1': 'A1', 'A2': 'A2', 'B1': 'A1', 'B2': 'A2', 'E1': 'E', 'E2': 'E',
+               '¹E1': '¹E', '²E1': '²E', '¹E2': '²E', '²E2': '¹E'}  # exp(2i t) = exp(-i t) at t = 120 degrees
+        table = [(new[label] + ("'" if chi[flip].real > 0 else "''"), chi) for label, chi in table]
+    if has_inv:
+        table = [(label + g, chi * sign) for label, chi in table for g, sign in (('g', 1.), ('u', parity))]
+    return name, table
+
+
+def _double_group(rots: list[NDArray[np.float64]], a: NDArray[np.float64], irreps: list) -> list:
+    r'''
+    Private function. The irreps of the double group (spin 1/2) as (label,
+    characters over *rots*), each operation being lifted to the matrix
+    *_su2* of its proper part, as *_Action* does. *irreps*: those of
+    *_point_group*.
+    '''
+    u = np.array([_su2(rot) for rot in rots])
+    half = np.real(np.einsum('gii->g', u)) / 2                   # cos(theta / 2)
+    vec = np.real(0.5j * np.einsum('gij,nji->gn', u, np.array([PAULI[c] for c in 'xyz'])))  # sin(theta / 2) n
+    axes = _principal(rots, a)
+    has_inv = len(rots[0]) == 3 and any(np.allclose(rot, -np.eye(3), atol=TOL) for rot in rots)
+    if axes is None:
+        single = {label.rstrip('g') if has_inv else label: chi for label, chi in irreps if label[-1] != 'u'}
+        if 'A2' in single:
+            out = [('E1/2', 2 * half), ('E5/2', 2 * half * single['A2']), ('G3/2', 2 * half * single['E'])]
+        else:
+            out = [('E1/2', 2 * half), ('¹G3/2', 2 * half * single['¹E']), ('²G3/2', 2 * half * single['²E'])]
+    else:
+        p, n, e = axes
+        phi = np.arctan2(vec @ p, half)                              # theta / 2 about p, with the lift
+        alpha = np.arctan2(vec @ np.cross(p, e), vec @ e)
+        about = np.linalg.norm(np.cross(vec, p), axis=1) < 1e-4
+        out = []
+        for m in range(1, n + 1, 2):  # j = m / 2
+            if m == n:  # j and -j are one irrep of C_n; D_n splits their pair
+                axial = np.cos(n * phi)
+                if np.all(about):
+                    out.append(('A{}/2'.format(m), axial + 0j))
+                else:
+                    perp = (-1j) ** n * np.cos(n * alpha)
+                    out += [(c + 'E{}/2'.format(m), np.where(about, axial, sign * perp))
+                            for c, sign in (('¹', 1.), ('²', -1.))]
+            elif np.all(about):
+                out += [('¹E{}/2'.format(m), np.exp(1j * m * phi)), ('²E{}/2'.format(m), np.exp(-1j * m * phi))]
+            else:
+                out.append(('E{}/2'.format(m), np.where(about, 2 * np.cos(m * phi), 0.) + 0j))
+    if has_inv:
+        parity = np.array([np.linalg.det(rot) for rot in rots])
+        out = [(label + g, chi * sign) for label, chi in out for g, sign in (('g', 1.), ('u', parity))]
+    return out
+
+
+def _small_phases(
+    k: NDArray[np.float64], rots: list[NDArray[np.float64]], t: NDArray[np.float64],
+) -> NDArray[np.complex128] | None:
+    r'''
+    Private function. The phases :math:`e^{i\mathbf{k}\cdot\mathbf{w}_g}`
+    that turn the matrices :math:`U_g(\mathbf{k})` of a little group into a
+    representation of its point group, :math:`\mathbf{w}_g =
+    \boldsymbol\tau_g - (\mathbf{c} - R_g\mathbf{c})`; None if they form
+    a projective one: :math:`(\mathbf{k} - R_g^{-1}\mathbf{k})\cdot
+    \mathbf{w}_h` is a multiple of :math:`2\pi` for every pair about no
+    centre :math:`\mathbf{c}` tried. *k* is Cartesian.
+    '''
+    lhs = np.array([np.eye(len(k)) - rot for rot in rots])
+    shift = np.array([k - k @ rot for rot in rots])
+    centres = [np.linalg.lstsq(np.concatenate(lhs), t.ravel(), rcond=None)[0]]
+    centres += [np.linalg.lstsq(m, x, rcond=None)[0] for m, x in zip(lhs, t)]
+    for c in centres:
+        w = t - lhs @ c
+        turns = shift @ w.T / (2 * PI)
+        if np.all(np.abs(turns - np.round(turns)) < TOL):
+            return np.exp(1j * w @ k)
+    return None
+
+
+def _point_group(rots: list[NDArray[np.float64]], a: NDArray[np.float64]):
     '''
     Private function. The name of the point group of the matrices *rots*
     and its irreps, as (name, [(label, characters over rots)]), or None if
-    it is not tabulated (3D groups other than the cubic ones).
+    it is not tabulated (cubic groups whose axes are not x, y, z).
     '''
     if len(rots[0]) == 2:
         dets = [np.linalg.det(r) for r in rots]
         n = sum(d > 0 for d in dets)
         mirrors = n < len(rots)
         lines = [float(np.arctan2(r[1, 0], r[0, 0]) / 2) % PI for r, d in zip(rots, dets) if d < 0]
-        alpha = float(np.arctan2(a1[1], a1[0])) % PI
+        alpha = float(np.arctan2(a[0, 1], a[0, 0])) % PI
         dist = [min(abs(phi - alpha) % PI, PI - abs(phi - alpha) % PI) for phi in lines]
         phi0 = lines[int(np.argmin(dist))] if mirrors else 0.
         desc = []
@@ -710,6 +870,9 @@ def _point_group(rots: list[NDArray[np.float64]], a1: NDArray[np.float64]):
         name = ('C{}v'.format(n) if n > 1 else 'Cs') if mirrors else 'C{}'.format(n)
         return name, [(label, np.array([f(x) for x in desc], dtype='c16'))
                              for label, f in _table_2d(n, mirrors)]
+    axial = _axial_group(rots, a)
+    if axial is not None:
+        return axial
     found = [_cubic_class(r) for r in rots]
     det3 = np.array([np.linalg.det(r) for r in rots])
     if None in found or sum(c in ('C3', 'C3^2') for c, d in zip(found, det3) if d > 0) != 8:
@@ -773,24 +936,22 @@ class Irreps():
 def _irreps(ks: KSpace, k: NDArray[np.float64], ops: list[Operation], deg_tol: float) -> Irreps | None:
     '''
     Private function. *irreps*, or None if the point group of the little
-    group is not tabulated.
+    group is not tabulated, or acts projectively.
     '''
     little = [op for op in ops if not op.antiunitary and _invariant(ks, op, k)]
     rots = [op.rotation for op in little]
     a = np.array(ks.lat.prim_vec, dtype='f8')
-    # symmorphic about a common centre c: t = c - R c for every operation
-    stack = np.concatenate([np.eye(ks.space_dim) - r for r in rots])
-    t = np.concatenate([op.translation for op in little])
-    c = np.linalg.lstsq(stack, t, rcond=None)[0]
-    error_handling.symmorphic(float(np.max(np.abs(stack @ c - t))))
-    table = _point_group(rots, a[0])
-    if table is None:
+    phases = _small_phases(ks.k_basis @ k, rots, np.array([op.translation for op in little]))
+    table = _point_group(rots, a)
+    if phases is None or table is None:
         return None
     name, irreps = table
+    if ks.spin:
+        irreps = _double_group(rots, a, irreps)
     en, vec = ks._eigs(k[None], eigenvec=True)
     en, vec = en[0].real, vec[0]
     blocks = (*_position_blocks(ks), np.linalg.pinv(a))
-    us = np.array([_representations(ks, op, k[None], blocks)[0][0] for op in little])
+    us = np.array([_representations(ks, op, k[None], blocks)[0][0] * z for op, z in zip(little, phases)])
     levels = np.split(np.arange(ks.norb), np.flatnonzero(np.diff(en) > deg_tol) + 1)
     chars = np.array([np.einsum('ia,gij,ja->g', vec[:, lv].conj(), us, vec[:, lv]) for lv in levels])
     chi = np.array([c for _, c in irreps])
@@ -816,19 +977,35 @@ def irreps(
     on each level :math:`V` (degenerate bands within *deg_tol*), and their
     decomposition on the character table of the point group.
 
-    Tabulated: the ten 2D point groups (C1, C2, C3, C4, C6, Cs, C2v, C3v,
-    C4v, C6v) and the five cubic ones (T, Th, O, Td, Oh, with the cube
-    axes along x, y, z); spinless models; symmorphic little groups (every
-    operation a rotation about one point, see *Operation*). Conventions: in
-    C4v and C6v (and C2v), :math:`\sigma_v` is the class of the mirror
-    lines closest to :math:`\mathbf{a}_1` (B1 is even under it); the
-    complex pairs of the cyclic groups are ¹E (:math:`\chi(C_n) =
-    e^{2\pi i/n}`, :math:`C_n` counterclockwise) and ²E; in T, :math:`C_3`
-    is the counterclockwise rotation about [111].
+    Tabulated: the ten 2D point groups and the 32 3D ones (the cubic ones
+    with the cube axes along x, y, z; the others about any axis), and
+    their double groups if ``spin=True``. Conventions:
+
+    * in C4v and C6v (and C2v), :math:`\sigma_v` is the class of the mirror
+      lines closest to :math:`\mathbf{a}_1` (B1 is even under it); in D4,
+      D6, D4h, D6h, D2d and D3h, :math:`C_2'` is the class of the twofold
+      axes closest to it (B1, or A1 of D3h, is even under it). In D2 and D2h,
+      B1, B2 and B3 are even about the axes closest to z, y and x;
+    * the complex pairs of the cyclic groups are ¹E (:math:`\chi(C_n) =
+      e^{2\pi i/n}`, :math:`C_n` counterclockwise about the axis, whose
+      last nonzero component is positive) and ²E; in T, :math:`C_3`
+      is the counterclockwise rotation about [111];
+    * double groups are labelled by the angular momentum :math:`j` about the
+      axis: E1/2, E3/2, ... and, one-dimensional, ¹E1/2 (:math:`\chi =
+      e^{ij\theta}`), ²E1/2, A3/2 (:math:`j = 3/2` of C3); in the cubic
+      groups, E1/2, E5/2 and G3/2 are :math:`\Gamma_6`, :math:`\Gamma_7` and
+      :math:`\Gamma_8`. Operations with explicit *orbitals* need the sign
+      of the spin rotation that *find_symmetries* takes.
+
+    An operation with a fractional translation (glide, screw) counts with
+    the phase :math:`e^{i\mathbf{k}\cdot\mathbf{w}}` of that translation,
+    which covers every point inside the zone. On its boundary the little
+    group of a nonsymmorphic structure can be projective (bands stick
+    together there): not covered, a ValueError.
 
     Parameters
     ----------
-    ks : **KSpace** instance, spinless, Hermitian, 2D or 3D (dim = space_dim)
+    ks : **KSpace** instance, Hermitian, 2D or 3D (dim = space_dim)
     k : k-point (coordinates of *get_ham*)
     ops : List of :class:`Operation`, default None (*find_symmetries*)
     deg_tol : Positive real, default 1e-6
@@ -845,7 +1022,6 @@ def irreps(
         res = irreps(graphene, K)
         res.group, res.labels      # 'C3v', ['E'] (the Dirac point)
     '''
-    error_handling.spinless_irreps(ks.spin)
     error_handling.full_dim(ks.dim, ks.space_dim)
     error_handling.dim_irreps(ks.dim)
     error_handling.hermitian_model(ks.is_hermitian())
@@ -1010,45 +1186,50 @@ def inversion_indicators(ks: KSpace, op: Operation, bands: list[int]) -> tuple[i
 
 def corner_charge(ks: KSpace, op: Operation, bands: list[int]) -> float:
     r'''
-    Get the corner charge of a :math:`C_4`-symmetric 2D insulator from its
+    Get the corner charge of a :math:`C_n`-symmetric 2D insulator from its
     rotation eigenvalues (Benalcazar, Li and Hughes, Phys. Rev. B 99,
     245151 (2019)):
 
     .. math::
 
-        Q^{(4)} = \tfrac{1}{4}\left([X_1^{(2)}] + 2[M_1^{(4)}] + 3[M_2^{(4)}]\right) \bmod 1\, ,
+        Q^{(2)} &= \tfrac{1}{4}\left(-[X_1^{(2)}] - [Y_1^{(2)}] + [M_1^{(2)}]\right),\qquad
+        Q^{(3)} = \tfrac{1}{3}[K_2^{(3)}],\\
+        Q^{(4)} &= \tfrac{1}{4}\left([X_1^{(2)}] + 2[M_1^{(4)}] + 3[M_2^{(4)}]\right),\qquad
+        Q^{(6)} = \tfrac{1}{4}[M_1^{(2)}] + \tfrac{1}{6}[K_1^{(3)}]
 
-    :math:`[\Pi_p^{(m)}] = \#\Pi_p^{(m)} - \#\Gamma_p^{(m)}` the number of
+    modulo 1, :math:`[\Pi_p^{(m)}] = \#\Pi_p^{(m)} - \#\Gamma_p^{(m)}` the number of
     bands of eigenvalue :math:`e^{2\pi i(p-1)/m}` of the rotation
-    :math:`C_m` that keeps :math:`\Pi` (:math:`C_4^2` at
-    X :math:`= \mathbf{b}_1/2`, :math:`C_4` at M :math:`=
-    (\mathbf{b}_1+\mathbf{b}_2)/2`), minus that at :math:`\Gamma`. It is
+    :math:`C_m` that keeps :math:`\Pi`, minus that at :math:`\Gamma` (X, Y
+    and M the points :math:`\mathbf{b}_1/2`, :math:`\mathbf{b}_2/2` and
+    :math:`(\mathbf{b}_1+\mathbf{b}_2)/2`, K a corner of the hexagonal zone). It is
     the excess number of electrons (charge in units of :math:`-e`, as
-    *higher_order.corner_charges*) in a quadrant of a square flake of whole
-    unit cells, with *bands* filled in the bulk (and the edge states below
-    the bulk gap) on an ionic background of len(*bands*) electrons per
-    cell. The flake is built from the unit cell, so the rotation must be
-    about its centre: it maps the orbitals of the unit cell onto
-    themselves. The formula assumes a spinless model with time reversal.
-
-    (The :math:`C_2` formula of the same paper needs a vanishing
-    polarization, and was not reproduced here by flakes: it is left out.)
+    *higher_order.corner_charges*) in one of the :math:`n` equal sectors of a
+    :math:`C_n`-symmetric flake of whole unit cells, with *bands* filled in the
+    bulk (and the edge states below the bulk gap) on an ionic background of
+    len(*bands*) electrons per cell. For :math:`C_4` a sector is a quadrant;
+    for :math:`C_2` it is half of the flake, and so holds *two* corners of a
+    parallelogram: only their sum is quantized. The flake is built from the unit cell, so the
+    rotation must be about its centre: it maps the orbitals of the unit
+    cell onto themselves. The formulas assume a spinless model with time
+    reversal, and those of :math:`C_2` and :math:`C_3` a vanishing
+    polarization, without which the charge of a sector grows with its
+    edges (a ValueError).
 
     Parameters
     ----------
     ks : **KSpace** instance, 2D, spinless
     op : :class:`Operation`
-        A rotation :math:`C_4` about the centre of the
+        A rotation :math:`C_2`, :math:`C_3`, :math:`C_4` or :math:`C_6`
+        about the centre of the
         unit cell, unitary, a symmetry of the model.
     bands : List of band indices (the occupied bands)
 
     Returns
     -------
-    q : Real number in [0, 1), a multiple of 1/4
+    q : Real number in [0, 1), a multiple of 1/n
     '''
     error_handling.spinless_irreps(ks.spin)
-    n, theta, _, eig = _rotation_data(ks, op, bands)
-    error_handling.corner_rotation(n)
+    n, theta, points, eig = _rotation_data(ks, op, bands)
     error_handling.cell_rotation(_Action(ks, op).L)
     b1, b2 = ks.rec_vec_k
     gamma = np.zeros(2)
@@ -1059,8 +1240,80 @@ def corner_charge(ks: KSpace, op: Operation, bands: list[int]) -> float:
         return int(np.sum(np.abs(eig(s, k) - target) < 1e-4)) - int(np.sum(np.abs(eig(s, gamma) - target) < 1e-4))
 
     m = (b1 + b2) / 2
-    q = (count(b1 / 2, 2, 1) + 2 * count(m, 1, 1) + 3 * count(m, 1, 2)) / 4
-    return float(q % 1.)
+    if n == 2:
+        x, y, xy = (count(k, 1, 1) for k in (b1 / 2, b2 / 2, m))
+        error_handling.no_polarization(x % 2 or y % 2 or xy % 2)
+        return float((-x - y + xy) / 4 % 1.)
+    if n == 4:
+        return float((count(b1 / 2, 2, 1) + 2 * count(m, 1, 1) + 3 * count(m, 1, 2)) / 4 % 1.)
+    # the first K point: the one, besides Gamma, that C3 keeps
+    corner = next(k for k, s in points if s == n // 3 and np.any(k))
+    if n == 3:
+        error_handling.no_polarization((count(corner, 1, 1) + 2 * count(corner, 1, 2)) % 3)
+        return count(corner, 1, 2) % 3 / 3
+    return (3 * count(m, 3, 1) + 2 * count(corner, 2, 1)) % 12 / 12
+
+
+def irreducible_mesh(
+    ks: KSpace, ops: list[Operation], nk: int | tuple[int, ...],
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    r'''
+    Get the irreducible k-points of the uniform mesh of *KSpace.mesh_grid*:
+    one per orbit of the group generated by the operations *ops*, and the
+    fraction of the mesh in its orbit. For a quantity that the symmetries leave invariant (the energies, the
+    density of states, the trace of a response tensor),
+
+    .. math::
+
+        \frac{1}{N}\sum_{\mathbf{k}} f(\mathbf{k}) = \sum_i w_i f(\mathbf{k}_i)\, .
+
+    A quantity that they change (a velocity, the Berry curvature under a
+    mirror or time reversal, a component of a tensor) has to be averaged
+    over the group first.
+
+    Parameters
+    ----------
+    ks : **KSpace** instance, whose lattice fills its space (dim = space_dim)
+    ops : List of :class:`Operation`
+        Symmetries of the model (*find_symmetries*). Antiunitary ones
+        count: time reversal joins :math:`\mathbf{k}` and
+        :math:`-\mathbf{k}`.
+    nk : Positive integer, or tuple of *dim* positive integers
+        Points along each reciprocal lattice vector. Every operation must
+        map the mesh onto itself (a ValueError otherwise).
+
+    Returns
+    -------
+    k : Real ndarray, shape (n_irr, dim)
+        Coordinates of *get_ham*.
+    weights : Real ndarray, shape (n_irr,), of sum 1
+
+    Examples
+    --------
+    Example usage::
+
+        k, w = irreducible_mesh(graphene, find_symmetries(graphene), 60)   # 331 points of 3600
+        energy = 2 * w @ np.minimum(graphene.get_bands(k) - mu, 0.).sum(axis=1)
+    '''
+    error_handling.full_dim(ks.dim, ks.space_dim)
+    error_handling.operations(ops)
+    error_handling.nk(nk, ks.dim)
+    shape = np.array([nk] * ks.dim if isinstance(nk, int) else nk)
+    size = int(np.prod(shape))
+    ints = np.stack(np.unravel_index(np.arange(size), tuple(shape)), axis=1)
+    k = (ints / shape) @ ks.rec_vec_k
+    to_frac = np.linalg.inv(ks.rec_vec_k)
+    rows = []
+    for op in ops:
+        error_handling.operation_space(op, ks.space_dim)
+        image = (_image(ks, op, k) @ ks.k_basis) @ to_frac * shape
+        error_handling.maps_mesh(np.abs(image - np.round(image)))
+        rows.append(np.ravel_multi_index(tuple((np.round(image).astype(int) % shape).T), tuple(shape)))
+    start = np.tile(np.arange(size), len(ops))
+    graph = sp.coo_matrix((np.ones(len(start)), (start, np.concatenate(rows))), shape=(size, size))
+    _, orbit = connected_components(graph, directed=False)
+    _, first, count = np.unique(orbit, return_index=True, return_counts=True)
+    return k[first], count / size
 
 
 def _closure(ks: KSpace, ops: list[Operation]) -> list[Operation]:

@@ -9,6 +9,7 @@ from numpy.typing import NDArray
 import scipy.sparse as sparse
 import scipy.linalg as LA
 import scipy.sparse.linalg as SLA
+from scipy.sparse.csgraph import connected_components, reverse_cuthill_mckee
 from scipy.spatial import cKDTree
 import numpy.random as rand
 npc = np.char  # `import numpy.char` needs NumPy >= 2.0
@@ -49,27 +50,54 @@ def _vector_angles(d: NDArray[np.float64]) -> NDArray[np.float64]:
     return ang
 
 
-def _inertia(ham: sparse.csc_matrix, sigma: float) -> int:
+def _banded_eigvals(ham: sparse.csr_matrix) -> NDArray[np.float64] | None:
+    '''
+    Private function. All the eigenvalues of the sparse Hermitian *ham* from
+    its bands, once reverse Cuthill-McKee has gathered the matrix elements
+    around the diagonal, or None if they fill more than 1/40 of the matrix,
+    where the dense solver takes over. A sample of width W and length L has
+    about W bands: the cost is of order W (W L)^2 instead of (W L)^3, and the
+    memory W^2 L instead of (W L)^2.
+    '''
+    n = ham.shape[0]
+    perm = reverse_cuthill_mckee(ham, symmetric_mode=True)
+    coo = ham[perm][:, perm].tocoo()
+    row, col = coo.row.astype(int), coo.col.astype(int)
+    width = int(np.max(row - col, initial=0))
+    if 40 * (width + 1) > n:
+        return None
+    data = coo.data if coo.data.imag.any() else coo.data.real
+    lower = row >= col
+    bands = np.zeros((width + 1, n), data.dtype)
+    bands[row[lower] - col[lower], col[lower]] = data[lower]
+    return LA.eigvals_banded(bands, lower=True)
+
+
+def _inertia(ham: sparse.csc_matrix, sigma: float, overlap: sparse.csc_matrix | None = None) -> int:
     '''
     Private function. The number of eigenvalues of the Hermitian *ham* below
     *sigma* (Sylvester's law of inertia): the negative pivots of the sparse
     LDL^dagger factorization of ham - sigma, from SuperLU with a symmetric
     permutation and diagonal pivots. Should SuperLU still exchange rows (or
     find an exactly zero pivot), the count comes from the dense spectrum.
+    With an *overlap* S (positive definite), the eigenvalues are those of
+    H v = E S v, and ham - sigma S has the same inertia as their E - sigma.
     '''
-    shifted = (ham - sigma * sparse.identity(ham.shape[0], format='csc')).tocsc()
+    metric = sparse.identity(ham.shape[0], format='csc') if overlap is None else overlap
+    shifted = (ham - sigma * metric).tocsc()
     try:
         lu = SLA.splu(shifted, permc_spec='MMD_AT_PLUS_A', diag_pivot_thresh=0.,
                       options={'SymmetricMode': True})
     except RuntimeError:  # exactly singular
         lu = None
     if lu is None or not np.array_equal(lu.perm_r, lu.perm_c):
-        return int(np.sum(LA.eigvalsh(ham.toarray()) < sigma))
+        return int(np.sum(LA.eigvalsh(ham.toarray(), metric.toarray()) < sigma))
     return int(np.sum(lu.U.diagonal().real < 0))
 
 
 def _slice_pairs(
     ham: sparse.csc_matrix, lo: float, hi: float, count: int, sigma: float,
+    overlap: sparse.csc_matrix | None = None,
 ) -> tuple[NDArray[np.float64], NDArray[np.complex128]]:
     r'''
     Private function. The *count* eigenpairs of the Hermitian *ham* in
@@ -79,10 +107,13 @@ def _slice_pairs(
     found. Lanczos from one start vector finds one vector of a degenerate
     eigenspace at a time (it may also return a vector twice); deflation
     makes the missing ones dominant. Every candidate is orthogonalized
-    against those kept, and kept only if it is independent of them.
+    against those kept, and kept only if it is independent of them. With an
+    *overlap* S, all of this holds in the scalar product of S:
+    :math:`P = 1 - XX^\dagger S` for the eigenvectors *X* found.
     '''
     n = ham.shape[0]
-    lu = SLA.splu((ham - sigma * sparse.identity(n, format='csc')).tocsc())
+    metric = sparse.identity(n, format='csc') if overlap is None else overlap
+    lu = SLA.splu((ham - sigma * metric).tocsc())
     found = np.zeros((n, 0), 'c16')
     values: list[float] = []
     rng = np.random.default_rng(0)
@@ -92,23 +123,221 @@ def _slice_pairs(
 
         def solve(x, basis=found):
             x = np.asarray(x, dtype='c16')
-            y = lu.solve(x - basis @ (basis.conj().T @ x))
-            return y - basis @ (basis.conj().T @ y)
+            y = lu.solve(x - metric @ (basis @ (basis.conj().T @ x)))
+            return y - basis @ (basis.conj().T @ (metric @ y))
 
         op = SLA.LinearOperator((n, n), matvec=solve, dtype='c16')
         v0 = rng.standard_normal(n) + 0j
-        v0 -= found @ (found.conj().T @ v0)
+        v0 -= found @ (found.conj().T @ (metric @ v0))
         k = min(count - len(values) + 2, n - found.shape[1] - 2)
-        en, vec = SLA.eigsh(ham, k=k, sigma=sigma, OPinv=op, v0=v0)
+        en, vec = SLA.eigsh(ham, k=k, M=overlap, sigma=sigma, OPinv=op, v0=v0)
         for e, v in zip(en, vec.T):
             if lo <= e < hi:
-                v = v - found @ (found.conj().T @ v)
-                norm = np.linalg.norm(v)
+                v = v / np.sqrt(np.vdot(v, metric @ v).real)
+                v = v - found @ (found.conj().T @ (metric @ v))
+                norm = np.sqrt(np.vdot(v, metric @ v).real)
                 if norm > 0.5:
                     found = np.column_stack([found, v / norm])
                     values.append(float(e))
     error_handling.slice_count(len(values), count, lo, hi)
     return np.array(values), found
+
+
+def _window_pairs(
+    ham, e_min: float, e_max: float, eigenvec: bool, n_slice: int, overlap: sparse.csc_matrix | None = None,
+) -> tuple[NDArray[np.float64], NDArray[np.complex128] | None]:
+    '''
+    Private function. All the eigenvalues in [e_min, e_max] of the sparse
+    Hermitian *ham*, sorted, and with *eigenvec* their eigenvectors
+    (columns), by spectrum slicing (see *System.get_eig_window*), for
+    H v = E S v with an *overlap* S.
+    '''
+    ham = sparse.csc_matrix(ham, dtype='c16')
+    n = ham.shape[0]
+    # the ends move out by delta, so that no count factorizes H - sigma
+    # at an eigenvalue (see get_eig_sparse), and the split points by
+    # delta from the midpoints, where symmetric spectra have levels
+    delta = 1e-9 * (1. + max(abs(e_min), abs(e_max)) + abs(ham).max())
+    lo, hi = e_min - delta, e_max + delta
+    counts = {lo: _inertia(ham, lo, overlap), hi: _inertia(ham, hi, overlap)}
+    total = counts[hi] - counts[lo]
+    if total + 2 > n - 2:  # the window holds (almost) the whole spectrum
+        metric = None if overlap is None else overlap.toarray()
+        if eigenvec:
+            en, vec = LA.eigh(ham.toarray(), metric)
+        else:
+            en, vec = LA.eigvalsh(ham.toarray(), metric), None
+        keep = (en >= lo) & (en < hi)
+        return en[keep], None if vec is None else vec[:, keep]
+    slices, todo = [], [(lo, hi)]
+    while todo:
+        a, b = todo.pop()
+        count = counts[b] - counts[a]
+        if count > n_slice and b - a > 1e3 * delta:
+            mid = (a + b) / 2. + delta
+            counts[mid] = _inertia(ham, mid, overlap)
+            todo += [(mid, b), (a, mid)]
+        elif count:
+            slices.append((a, b, count))
+    values, vectors = [], []
+    for a, b, count in sorted(slices):
+        en, vec = _slice_pairs(ham, a, b, count, (a + b) / 2. + delta, overlap)
+        values.append(en)
+        vectors.append(vec)
+    en = np.concatenate(values) if values else np.zeros(0)
+    ind = np.argsort(en, kind='stable')
+    if not eigenvec:
+        return en[ind], None
+    return en[ind], np.concatenate(vectors, axis=1)[:, ind] if vectors else np.zeros((n, 0), 'c16')
+
+
+def _log_det(mat: sparse.csc_matrix) -> complex:
+    '''
+    Private function. log det of a sparse matrix, from its SuperLU
+    factorization (imaginary part modulo 2 pi).
+    '''
+    lu = SLA.splu(mat)
+    n = mat.shape[0]
+    odd = 0
+    for perm in (lu.perm_r, lu.perm_c):  # parity: n minus the number of cycles
+        graph = sparse.csr_matrix((np.ones(n), (np.arange(n), perm)), shape=(n, n))
+        odd += n - connected_components(graph, directed=False)[0]
+    return complex(np.sum(np.log(lu.U.diagonal().astype('c16')))) + 1j * PI * (odd % 2)
+
+
+def _winding(ham: sparse.csc_matrix, metric: sparse.csc_matrix, box: tuple, delta: float) -> int | None:
+    r'''
+    Private function. The number of eigenvalues of H v = E S v (*metric* S) in
+    the rectangle *box* (re_lo, re_hi, im_lo, im_hi) of the complex plane, by
+    the argument principle: the winding of det(z S - H) along its edges. The
+    phase of a determinant of N levels turns up to N times faster than that
+    of a number, so its change over a step cannot be read modulo 2 pi alone:
+    it is predicted by the trapezoid rule from the logarithmic derivatives
+    at both ends (from a second factorization at *delta* from each), and the
+    step is cut until the prediction agrees with the change, in phase
+    (modulo 2 pi) and in modulus, and both derivatives agree. None if a step falls below 10 *delta*: an
+    eigenvalue lies on the edge.
+    '''
+    def node(z):
+        value = _log_det((z * metric - ham).tocsc())
+        ratio = _log_det(((z + delta) * metric - ham).tocsc()) - value
+        return z, value, complex(ratio.real, np.angle(np.exp(1j * ratio.imag))) / delta
+
+    x0, x1, y0, y1 = box
+    corners = [node(z) for z in (complex(x0, y0), complex(x1, y0), complex(x1, y1), complex(x0, y1))]
+    todo = [(corners[i], corners[(i + 1) % 4], False) for i in range(4)]
+    phase = 0.
+    while todo:
+        first, last, checked = todo.pop()
+        step = last[0] - first[0]
+        predicted = step * (first[2] + last[2]) / 2.
+        change = last[1] - first[1]
+        miss = complex(change.real - predicted.real, np.angle(np.exp(1j * (change.imag - predicted.imag))))
+        # the derivatives at both ends differ by 4 / step or more for each level
+        # next to the step, which a change of 2 pi (two levels) would hide
+        good = abs(miss) < 0.5 and abs(step * (last[2] - first[2])) < 2.
+        if good and checked:
+            phase += predicted.imag + miss.imag
+            continue
+        if abs(step) < 10. * delta:
+            return None
+        # off the middle, where a symmetric spectrum may cancel both errors; a
+        # step is accepted only as part of one that was cut
+        mid = node(first[0] + 0.4371 * step)
+        todo += [(first, mid, True), (mid, last, True)]
+    return int(np.rint(phase / (2. * PI)))
+
+
+class _RegionSlice:
+    r'''
+    Private class. The eigenvalues of H v = E S v near the centre of a
+    rectangle, by shift-invert block Arnoldi. *basis* is an orthonormal basis
+    of the invariant subspace found so far, Schur vectors rather than
+    eigenvectors, so that a defective level is no special case. Another
+    *search* projects it out, and finds further copies of degenerate levels.
+    '''
+    block = 4
+
+    def __init__(self, ham, metric, box):
+        self.box, self.n = box, ham.shape[0]
+        self.sigma = complex(box[0] + box[1], box[2] + box[3]) / 2.
+        self.radius = np.hypot(box[1] - box[0], box[3] - box[2]) / 2.
+        scale = 1e-9 * (1. + abs(self.sigma) + abs(ham).max())  # see System.get_eig_sparse
+        self.sigma += complex(scale, scale)
+        self.radius += 2. * scale
+        self.metric = metric
+        self.lu = SLA.splu((ham - self.sigma * metric).tocsc())
+        self.basis = np.zeros((self.n, 0), 'c16')
+        self.rng = np.random.default_rng(0)
+
+    def _inverse(self, x):
+        return self.lu.solve(self.metric @ np.asarray(x, dtype='c16'))
+
+    def search(self, k: int) -> bool:
+        '''
+        Add to the basis the eigenvalues within the radius of the rectangle,
+        apart from missed copies; False (and nothing added) if they are more
+        than *k* or did not converge.
+        '''
+        q, b = self.basis.shape[1], self.block
+        top = min(3 * k + 60, self.n - q)  # the largest Krylov space
+        # columns past the whole space stay zero
+        vec = np.zeros((self.n, q + top + 2 * b), 'c16', order='F')
+        vec[:, :q] = self.basis
+        hess = np.zeros((top + 2 * b, top + b), 'c16')
+
+        def append(w, m, column=None):
+            # orthonormalize w against the first q + m vectors, twice; an
+            # invariant subspace (nothing left of w) goes on with a random vector
+            size, coef = LA.norm(w), np.zeros(q + m, 'c16')
+            for _ in range(2):
+                c = vec[:, :q + m].conj().T @ w
+                w = w - vec[:, :q + m] @ c
+                coef += c
+            left = LA.norm(w)
+            if column is not None:
+                hess[:m, column] = coef[q:]
+            if left > 1e-13 * size and q + m < self.n:
+                vec[:, q + m] = w / left
+                if column is not None:
+                    hess[m, column] = left
+            elif q + m < self.n:
+                append(self.rng.standard_normal(self.n) + 0j, m)
+
+        for m in range(b):
+            append(self.rng.standard_normal(self.n) + 0j, m)
+        m, check = 0, min(k + 20, top)
+        while True:
+            new = self._inverse(vec[:, q + m:q + m + b])
+            for i in range(b):
+                append(new[:, i], m + b + i, m + i)
+            m += b
+            if m < check:
+                continue
+            m = min(m, top)
+            _, z, p = LA.schur(hess[:m, :m], output='complex', sort=lambda x: abs(x) * self.radius >= 1.)
+            size = LA.norm(hess[:m, :m], 2)
+            error = LA.norm(hess[m:m + b, :m] @ z[:, :p]) if m < top or top < self.n - q else 0.
+            if error < max(1e-11 / self.radius, 1e-14 * size):
+                if p <= k:
+                    self.basis = np.concatenate([self.basis, vec[:, q:q + m] @ z[:, :p]], axis=1)
+                return p <= k
+            if m >= top:
+                return False
+            check = min(m + max(m // 3, b), top)
+
+    def pairs(self) -> tuple[NDArray[np.complex128], NDArray[np.complex128]]:
+        '''
+        The eigenvalues of the subspace inside the rectangle, and their vectors.
+        '''
+        if not self.basis.shape[1]:  # SciPy < 1.14 refuses an empty matrix
+            return np.zeros(0, 'c16'), self.basis
+        theta, y = LA.eig(self.basis.conj().T @ self._inverse(self.basis))
+        # the inverse is singular where S is, never on the subspace found
+        en = self.sigma + 1. / theta
+        x0, x1, y0, y1 = self.box
+        keep = (en.real >= x0) & (en.real < x1) & (en.imag >= y0) & (en.imag < y1)
+        return en[keep], self.basis @ y[:, keep]
 
 
 class System():
@@ -153,6 +382,8 @@ class System():
     def __init__(self, lat: Lattice, periodic: bool | tuple[bool, ...] = False) -> None:
         error_handling.lat(lat)
         self.periodic = error_handling.periodic(periodic, len(lat.prim_vec))
+        if periodic is True:
+            error_handling.has_periods(lat.prim_vec)
         if any(self.periodic):
             error_handling.torus_lattice(lat.n1)
         self.lat = lat
@@ -781,6 +1012,84 @@ class System():
         self.hop = np.concatenate([self.hop, hop])
         self._assign_hopping(np.arange(len(self.hop) - len(hop), len(self.hop)), hop['t'])
 
+    def get_bonds_within(self, cutoff: float, r_min: float = 0.) -> tuple[NDArray, NDArray, NDArray[np.float64]]:
+        r'''
+        The pairs of sites at a distance between *r_min* and *cutoff*, both
+        included within the tolerance of 0.001 of the neighbour orders.
+
+        Parameters
+        ----------
+        cutoff : Positive real number
+            Longest distance; on a torus, less than half its shortest period.
+        r_min : Real number, default 0
+            Shortest distance.
+
+        Returns
+        -------
+        i, j : Integer ndarrays, shape (bonds,)
+            Sites, i < j.
+        d : Real ndarray, shape (bonds, space_dim)
+            Vectors from i to j (shortest image on a torus).
+        '''
+        error_handling.sites(self.lat.sites)
+        error_handling.bond_range(r_min, cutoff, self._shortest_period())
+        coords = self._coords()
+        pairs = self._near_pairs(cKDTree(coords), coords, cutoff + ATOL).astype(int)
+        i, j = pairs[np.lexsort((pairs[:, 1], pairs[:, 0]))].T
+        d = self._bond_vectors(i, j)
+        keep = np.linalg.norm(d, axis=1) >= r_min - ATOL
+        return i[keep], j[keep], d[keep]
+
+    def set_hopping_distance(self, cutoff: float, t: complex | Callable, r_min: float = 0.) -> None:
+        r'''
+        Set every hopping of length between *r_min* and *cutoff* (see
+        *get_bonds_within*), where neighbour orders mean nothing: quasicrystals,
+        amorphous networks, strained or relaxed lattices. The other bonds are
+        kept, those of these pairs of sites are replaced.
+
+        Parameters
+        ----------
+        cutoff : Positive real number
+            Longest bond.
+        t : Number or function
+            Hopping, or a function of the bond vectors
+            :math:`\mathbf{d} = \mathbf{r}_j - \mathbf{r}_i` (array of shape
+            (bonds, space_dim), across the boundary of a torus included)
+            returning the matrix elements :math:`\langle i|H|j\rangle`, with
+            :math:`t(-\mathbf{d}) = t(\mathbf{d})^*`.
+        r_min : Real number, default 0
+            Shortest bond.
+
+        Examples
+        --------
+        Example usage::
+
+            sys.set_hopping_distance(1., -1.)       # the tile edges of a tiling
+            sys.set_hopping_distance(3., lambda d: -np.exp(1. - np.linalg.norm(d, axis=1)))
+        '''
+        if not callable(t):
+            error_handling.number(t, 't')
+        i, j, d = self.get_bonds_within(cutoff, r_min)
+        error_handling.bonds_found(len(i))
+        # get_ham reads one triangle: every bond points into the upper half-plane
+        flip = ~_upper(_vector_angles(d))
+        i, j, d = np.where(flip, j, i), np.where(flip, i, j), np.where(flip[:, None], -d, d)
+        if callable(t):
+            val = np.asarray(t(d), dtype='c16')
+            error_handling.bond_function(val, np.asarray(t(-d), dtype='c16'), len(d))
+        else:
+            val = np.full(len(d), t, dtype='c16')
+        hop = np.zeros(len(d), dtype=HOP_DTYPE)
+        hop['i'], hop['j'] = i, j
+        hop['tag'] = npc.add(self.lat.coor['tag'][i], self.lat.coor['tag'][j])
+        hop['ang'] = np.maximum(_vector_angles(d), 0.)
+        n = self.lat.sites
+        old_i, old_j = self.hop['i'].astype('i8'), self.hop['j'].astype('i8')
+        same = np.isin(np.minimum(old_i, old_j) * n + np.maximum(old_i, old_j),
+                       np.minimum(i, j) * n + np.maximum(i, j))
+        self.hop = np.concatenate([self.hop[~same], hop])
+        self._assign_hopping(np.arange(len(self.hop) - len(hop), len(self.hop)), val)
+
     def _assign_hopping(self, rows: NDArray, t) -> None:
         '''
         Private method. Set the values of the rows *rows* (indices or mask)
@@ -947,11 +1256,21 @@ class System():
         '''
         error_handling.empty_hop(self.hop)
         error_handling.is_callable(phase, 'phase')
-        xi = self.lat.coor['x'][self.hop['i']]
-        yi = self.lat.coor['y'][self.hop['i']]
-        d = self._bond_vectors(self.hop['i'].astype(int), self.hop['j'].astype(int))
-        xj, yj = xi + d[:, 0], yi + d[:, 1]
-        self.hop['t'] = self.hop['t'] * np.exp(1j * phase(xi, yi, xj, yj))
+        self.hop['t'] *= self._peierls_factor(phase, self.hop['i'].astype(int), self.hop['j'].astype(int))
+
+    def _peierls_factor(self, phase: Callable[..., NDArray], i: NDArray, j: NDArray) -> NDArray[np.complex128]:
+        r'''
+        Private method. :math:`e^{i\phi_{ij}}` of the bonds from sites *i* to
+        sites *j* (the end of the short bond, outside the sample if it wraps around).
+        '''
+        xi, yi = self.lat.coor['x'][i], self.lat.coor['y'][i]
+        d = self._bond_vectors(i, j)
+        phi = np.asarray(phase(xi, yi, xi + d[:, 0], yi + d[:, 1]))
+        if np.iscomplexobj(phi):
+            return np.broadcast_to(np.exp(1j * phi), i.shape)
+        factor = np.empty(i.shape, 'c16')  # faster than a complex exponential
+        factor.real, factor.imag = np.cos(phi), np.sin(phi)
+        return factor
 
     def set_magnetic_field(self, alpha: float) -> None:
         r'''
@@ -1249,6 +1568,12 @@ class System():
         '''
         Get the eigenergies, eigenvectors and polarisation.
 
+        The eigenenergies alone of a long and narrow Hermitian sample (its
+        width below about 1/40 of its number of orbitals) come from a banded
+        solver, several times faster than the dense one and without the dense
+        matrix. *get_eig_window* gives the states of an energy window of
+        larger samples.
+
         Parameters
         ----------
         eigenvec : Boolean, default False
@@ -1286,6 +1611,10 @@ class System():
                 ind = np.argsort(self.en.real)
                 self.en = self.en[ind]
             else:
+                bands = _banded_eigvals(sparse.csr_matrix(self.ham))
+                if bands is not None:
+                    self.en = bands
+                    return
                 ham = self.ham.toarray()
                 # A real symmetric matrix (no fluxes, no spin-orbit) has the same
                 # eigenvalues from the real solver, about twice as fast.
@@ -1388,47 +1717,121 @@ class System():
         error_handling.boolean(eigenvec, 'eigenvec')
         error_handling.positive_int(n_slice, 'n_slice')
         error_handling.hermitian(self.ham)
+        self._window(e_min, e_max, eigenvec, n_slice)
+
+    def _window(
+        self, e_min: float, e_max: float, eigenvec: bool, n_slice: int, overlap: sparse.csc_matrix | None = None,
+    ) -> None:
+        '''
+        Private method. The spectrum slicing of *get_eig_window*, for
+        H v = E S v with an *overlap* S.
+        '''
+        self.ln = np.array([], 'c16')
+        self.en, vec = _window_pairs(self.ham, e_min, e_max, eigenvec, n_slice, overlap)
+        if vec is not None:
+            self.rn = vec
+            self._set_states()
+
+    def get_eig_region(
+        self, re_window: tuple[float, float], im_window: tuple[float, float], eigenvec: bool = False,
+        n_slice: int = 50,
+    ) -> None:
+        r'''
+        Get all the eigenvalues in a rectangle of the complex plane, and
+        optionally their right eigenvectors, without a dense matrix: the
+        *get_eig_window* of non-Hermitian Hamiltonians.
+
+        A non-Hermitian matrix has no inertia to count its eigenvalues with.
+        Their number in the rectangle is the winding of the determinant
+        along its edges (the argument principle),
+
+        .. math::
+
+            n = \frac{1}{2\pi i}\oint dz\,\frac{d}{dz}\ln\det(z - H)\, ,
+
+        with the determinants from sparse factorizations. The rectangle is
+        then cut until shift-invert Arnoldi about the centre of each piece
+        finds *n_slice* eigenvalues or fewer in it, and the total is compared
+        with *n*. Copies that Arnoldi missed (degenerate or defective levels)
+        are searched for with the subspace already found projected out.
+
+        The count takes the more factorizations the closer eigenvalues lie to
+        the edges: put them in gaps where there are some, not along the real
+        axis when the spectrum has real parts of it there.
+        Eigenvalues of strongly non-normal matrices (the skin effect of
+        long open chains) are sensitive to rounding, for this method as for
+        *get_eig*.
+
+        The results replace *en* (sorted by real part) and, with
+        *eigenvec*, *rn*, *intensity* and *pola*, as for *get_eig*.
+
+        Parameters
+        ----------
+        re_window, im_window : Tuples of two real numbers
+            The rectangle, (min, max) of the real and imaginary parts.
+            Eigenvalues within about 1e-6 (relative to the largest matrix
+            element) of its edges count as inside.
+        eigenvec : Boolean, default False
+        n_slice : Positive integer, default 50
+            Number of eigenvalues solved together.
+        '''
+        error_handling.empty_ham(self.ham)
+        error_handling.energy_window(re_window, 're_window')
+        error_handling.energy_window(im_window, 'im_window')
+        error_handling.boolean(eigenvec, 'eigenvec')
+        error_handling.positive_int(n_slice, 'n_slice')
+        self._region(re_window, im_window, eigenvec, n_slice)
+
+    def _region(self, re_window, im_window, eigenvec: bool, n_slice: int,
+                overlap: sparse.csc_matrix | None = None) -> None:
+        '''
+        Private method. *get_eig_region*, for H v = E S v with an *overlap* S.
+        '''
         self.ln = np.array([], 'c16')
         ham = sparse.csc_matrix(self.ham, dtype='c16')
         n = ham.shape[0]
-        # the ends move out by delta, so that no count factorizes H - sigma
-        # at an eigenvalue (see get_eig_sparse), and the split points by
-        # delta from the midpoints, where symmetric spectra have levels
-        delta = 1e-9 * (1. + max(abs(e_min), abs(e_max)) + abs(ham).max())
-        lo, hi = e_min - delta, e_max + delta
-        counts = {lo: _inertia(ham, lo), hi: _inertia(ham, hi)}
-        total = counts[hi] - counts[lo]
-        if total + 2 > n - 2:  # the window holds (almost) the whole spectrum
-            if eigenvec:
-                en, vec = LA.eigh(ham.toarray())
-            else:
-                en, vec = LA.eigvalsh(ham.toarray()), None
-            keep = (en >= lo) & (en < hi)
-            self.en = en[keep]
-            if vec is not None:
-                self.rn = vec[:, keep]
-                self._set_states()
-            return
-        slices, todo = [], [(lo, hi)]
-        while todo:
-            a, b = todo.pop()
-            count = counts[b] - counts[a]
-            if count > n_slice and b - a > 1e3 * delta:
-                mid = (a + b) / 2. + delta
-                counts[mid] = _inertia(ham, mid)
-                todo += [(mid, b), (a, mid)]
-            elif count:
-                slices.append((a, b, count))
-        values, vectors = [], []
-        for a, b, count in sorted(slices):
-            en, vec = _slice_pairs(ham, a, b, count, (a + b) / 2. + delta)
-            values.append(en)
-            vectors.append(vec)
-        en = np.concatenate(values) if values else np.zeros(0)
-        ind = np.argsort(en, kind='stable')
+        metric = sparse.identity(n, dtype='c16', format='csc') if overlap is None else overlap
+        scale = 1. + abs(ham).max() + max(np.abs(re_window + im_window))
+        for margin in (1e-6, 1.7e-6, 3.1e-6):  # an eigenvalue on an edge: move it out
+            box = (re_window[0] - margin * scale, re_window[1] + margin * scale,
+                   im_window[0] - margin * scale, im_window[1] + margin * scale)
+            total = _winding(ham, metric, box, 1e-8 * scale)
+            if total is not None:
+                break
+        total = error_handling.region_edges(total)
+        if total + 5 > n:  # (almost) the whole spectrum
+            en, vec = LA.eig(ham.toarray(), None if overlap is None else overlap.toarray())
+            keep = (en.real >= box[0]) & (en.real < box[1]) & (en.imag >= box[2]) & (en.imag < box[3])
+            en, vec = en[keep], vec[:, keep]
+        else:
+            slices, todo = [], [(box, n_slice)] if total else []
+            while todo:
+                (x0, x1, y0, y1), k = todo.pop()
+                piece = _RegionSlice(ham, metric, (x0, x1, y0, y1))
+                if piece.search(k):
+                    slices.append(piece)
+                elif max(x1 - x0, y1 - y0) < 1e-5 * scale:
+                    todo.append(((x0, x1, y0, y1), 2 * k))  # one level with more copies than a slice holds
+                elif x1 - x0 > y1 - y0:
+                    mid = x0 + 0.4871 * (x1 - x0)
+                    todo += [((x0, mid, y0, y1), k), ((mid, x1, y0, y1), k)]
+                else:
+                    mid = y0 + 0.4871 * (y1 - y0)
+                    todo += [((x0, x1, y0, mid), k), ((x0, x1, mid, y1), k)]
+            pairs = [piece.pairs() for piece in slices]
+            for i, piece in enumerate(slices):
+                while sum(len(p[0]) for p in pairs) < total and piece.basis.shape[1] < n:
+                    before = piece.basis.shape[1]
+                    if not piece.search(total) or piece.basis.shape[1] == before:
+                        break
+                    pairs[i] = piece.pairs()
+            en = np.concatenate([p[0] for p in pairs]) if pairs else np.zeros(0, 'c16')
+            vec = np.concatenate([p[1] for p in pairs], axis=1) if pairs else np.zeros((n, 0), 'c16')
+        error_handling.region_count(len(en), total)
+        ind = np.argsort(en.real, kind='stable')
         self.en = en[ind]
         if eigenvec:
-            self.rn = np.concatenate(vectors, axis=1)[:, ind] if vectors else np.zeros((n, 0), 'c16')
+            self.rn = vec[:, ind]
             self._set_states()
 
     def get_green(self, energy: complex, eta: float = 1e-6) -> NDArray[np.complex128]:
@@ -1683,7 +2086,8 @@ class System():
             with energies below it are occupied.
         area : Positive real number
             Default value None: the area of
-            the unit cell of *lat* divided by its number of sites.
+            the unit cell of *lat* divided by its number of sites. Required
+            for a flake of *Lattice.from_points*, which has no unit cell.
 
         Returns
         -------
@@ -1694,6 +2098,7 @@ class System():
         error_handling.real_number(e_fermi, 'e_fermi')
         error_handling.hermitian(self.ham)
         if area is None:
+            error_handling.has_periods(self.lat.prim_vec)
             error_handling.planar_cell(self.lat.prim_vec)
             (a1x, a1y), (a2x, a2y) = self.lat.prim_vec
             area = abs(a1x * a2y - a1y * a2x) / len(self.lat.unit_cell)

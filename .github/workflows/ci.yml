@@ -86,12 +86,16 @@ jobs:
       - run: pip install mypy .
       - run: mypy tbkit
 
-  # Builds the pages without running the gallery examples, the paper
-  # listings or the migration-guide ports: text, cross-references and
-  # toctrees only. The full build, which runs them all and checks their
-  # assertions, is `make -C docs publish`, run locally.
+  # Building the docs runs every gallery example, and each one asserts its
+  # key numbers, so a change that breaks an example fails here. Nothing is
+  # cached: every push runs them all. Publishing stays local, with
+  # `make -C docs publish`.
   docs:
     runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+      MKL_NUM_THREADS: 1
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -100,7 +104,11 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: pip install .[docs]
-      - run: make -C docs html-noplot
+      # The code listings printed in the paper assert their results too, and
+      # the tbkit ports of the migration guides their agreement with Kwant
+      # and PythTB.
+      - run: for f in paper/listings/*.py docs/source/migration/*.py; do python "$f" || exit 1; done
+      - run: make -C docs html
       - uses: actions/upload-artifact@v7
         with:
           name: docs-html

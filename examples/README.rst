@@ -45,7 +45,8 @@ Sections
 - **flat_bands** -- the kagome and Lieb lattices' exactly flat bands, the
   natural home for strong-correlation physics via Lieb's theorem.
 - **correlations** -- the Hubbard model in mean field: zigzag-edge
-  magnetism in graphene and Lieb's theorem.
+  magnetism in graphene, Lieb's theorem, density waves and generalized
+  Wigner crystals.
 - **superconductivity** -- the Bogoliubov-de Gennes formalism and the
   Majorana end modes of the Kitaev chain.
 - **transport** -- Landauer conductance through a device between
@@ -77,3 +78,7 @@ Sections
   conductivity and graphene's universal absorption, the Berry curvature
   dipole of the nonlinear Hall effect, and the shift current of the bulk
   photovoltaic effect.
+- **screening** -- the response at a finite wave vector: the Lindhard
+  function, nesting and the Stoner criterion, the plasmons of doped
+  graphene, and the Friedel oscillations and quasiparticle interference
+  around an impurity.

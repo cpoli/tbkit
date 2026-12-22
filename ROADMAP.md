@@ -17,13 +17,13 @@ ragged interfaces, are in place (see Done). For the scattering matrix,
 scale is no longer the limit: with MUMPS, tbkit is as fast as Kwant or
 faster up to 4x10^5 sites (see Done). On the physics side the
 audit found three holes that the other packages fill in part and tbkit
-not at all: crystal symmetry (item 6, now done), response at a finite wave vector
+did not at all: crystal symmetry (item 6), response at a finite wave vector
 (item 7) and the semiclassical conductivity of a metal (item 11). It
-found four more that none of them fills but a teaching package should:
-exact diagonalization as the reference for mean field (item 9, now
-done), spin observables in transport (item 8), lattices without a unit
+found four more that a teaching package should fill:
+exact diagonalization as the reference for mean field (item 9), spin
+observables in transport (item 8), lattices without a unit
 cell (item 10) and the scaling fit of a localization transition
-(item 12).
+(item 12). All seven are now done.
 
 Items 13 to 15 come from a second review (2026-11-17), which asked a
 different question: what stops someone from starting with tbkit, or from
@@ -33,36 +33,12 @@ ready-made models, a guide for users of the other packages and fitting
 to bands come first, and the physics items follow in their previous order.
 
 The items keep their numbers, because other notes cite them, so the
-numbers are not the priority order. The order is:
-
-1. **Item 2**, interoperability, without its units bullet: done (see
-   Done). The cross-checks of items 8 and 11 can now use
-   `tbkit.interop` (Kwant, PythTB, Z2Pack).
-2. **Item 15**, migration guides from Kwant and PythTB: done (see
-   Done).
-3. **Item 14**, fitting a model to bands.
-4. **Item 1**, performance and scale. What remains dense is
-   `Transport.get_green` and `self_energy` (full matrices) and the full
-   spectrum of `System.get_eig`; the scattering matrix runs on MUMPS,
-   every eigenstate of an energy window comes from spectrum slicing, and
-   the Chebyshev time evolution, spectral function, optical and
-   second-order optical conductivities that KITE and TBPLaS have are
-   done (see Done).
-5. **Item 2**, the units bullet.
-6. **Item 4**, interactions beyond on-site Hubbard mean field. Its exact
-   references come from `tbkit.manybody` (item 9, done).
-7. **Item 7**, the Lindhard function and RPA. It says which orders item 4
-   should look for, and in which enlarged cell.
-8. **Item 8**, spin densities, spin currents and torques.
-9. **Item 10**, quasicrystals and amorphous lattices.
-10. **Item 11**, semiclassical transport.
-11. **Item 12**, finite-size scaling. Small. Item 5 needs it, and it can
-    share the least-squares code of item 14.
-12. **Item 5**, disorder projected onto a flat band (research).
-13. **Item 3**, time-dependent transport (niche).
-
-Item 6, crystal symmetry, and item 13, the library of named models, are
-done (see Done).
+numbers are not the priority order. Item 5 (disorder projected onto a flat
+band) is gone: its code is done (see Done), and what was left, a critical
+exponent, is a research question. Every item has had its main pass, and so
+have the left-outs that needed no outside data or package ("The left-outs"
+under Done). What each item still leaves open is in its section; none of it
+is planned.
 
 Each item lists why it matters, the current state, and a sketch of the
 approach. The project conventions (validation in `error_handling.py`, 100%
@@ -75,12 +51,14 @@ source before a test or a history entry relies on it.
 ## 1. Performance and scale
 
 **Why.** Many workflows (Wilson loops on fine meshes, `System.get_eig` on
-large flakes, transport of 2D devices) are dense and single-threaded.
+large flakes, transport of 2D devices) started out dense and single-threaded.
+Release 0.10.0 made most of the package faster, with unchanged results
+(see Done); what is left is listed below.
 
 **Now.** The sparse paths (KPM, the k-d tree neighbour search,
 shift-invert, `RecursiveTransport`) cover part of this. The k-space
-diagonalizations are batched over k and optionally threaded
-(`KSpace.set_workers`, see Done), and `tests/benchmark_kspace.py` times
+diagonalizations are batched over k and threaded, by default since
+0.10.0 (`KSpace.set_workers`, see Done), and `tests/benchmark_kspace.py` times
 them. The energies of transport and of `surface_spectral_function` are
 threaded too (`set_workers`, see Done). The scattering matrix and the
 scattering states factorize the sparse device, with MUMPS when
@@ -89,28 +67,44 @@ see Done), and by default every
 transmission, conductance matrix, current and noise of `Transport`
 comes from them (see Done). With an explicit broadening `eta`, the
 same methods take only the columns of the Green's function on the lead
-sites from one sparse factorization (see Done); `Transport.get_green`
-and `self_energy`, which return full matrices, remain dense.
-Real-space `System.get_eig` is a full dense diagonalization, by
-definition `O(N^3)` (LAPACK, threaded through BLAS); the scalable paths
-are `get_eig_sparse` (shift-invert near a target energy),
+sites from one sparse factorization (see Done). `Transport.get_green`
+computes only the requested rows and columns the same way, and
+`self_energy` can return a sparse matrix; the full Green's function is
+dense by nature.
+Real-space `System.get_eig` is a full diagonalization, by
+definition `O(N^3)` (LAPACK, threaded through BLAS), except for the
+eigenenergies of long and narrow samples, solved as banded matrices; the
+scalable paths are `get_eig_sparse` (shift-invert near a target energy),
 `get_eig_window` (every eigenpair of an energy window by spectrum
-slicing, see Done) and KPM. Still open: spectrum slicing of a
-generalized problem (`OrbitalSystem` with an overlap, whose inertia is
-that of `H - sigma S`), and of non-Hermitian Hamiltonians, which have no
-inertia to count with.
+slicing, see Done), `get_eig_region` (every eigenvalue in a rectangle of the
+complex plane, for non-Hermitian Hamiltonians) and KPM. For large periodic
+cells, `moire.sparse_bands` gives the bands nearest an energy from a sparse
+`H(k)` (0.10.0). Spectrum slicing takes an overlap too.
+
+**Not faster yet.** The speed pass on the modules of items 3 to 5, 8, 10
+and 11 (see "Faster new solvers" under Done) gained nothing, or less than a
+factor of 2, on `meanfield.electron_lattice`, `bdg.bond_gap` with several
+orbitals, `Transport.density`, `current` and `source`,
+`get_green(rows=, cols=)`, the banded `System.get_eig`,
+`System.set_hopping_distance`, `Poisson.potential`, and
+`projected.hybrid_wannier` and its `matrix`. Most of them already spend
+their time in LAPACK, dense products or one sparse factorization: they need
+another algorithm, not a rewrite. A second profile (2026-12-22) found no hot
+spot outside those calls.
 
 **At scale.** `tbkit.kpm` now has Chebyshev time evolution, the
 spectral function `A(k, E)`, the optical conductivity and the
 second-order optical conductivity besides `dos`, `ldos`, `conductivity`
 and `hall_conductivity`, and `optical_conductivity` has its reactive
-part and Hall components (see Done). The Crank-Nicolson steps of
-`Propagation` factorize a sparse matrix (see Done). Nothing of KITE's
-list is missing. Open: the cost of the second-order conductivity, whose
-energy integral takes `O(M^4)` operations per pair of frequencies, and
-whose random trace is noisy (about 20% at `R N ~ 10^4`); and
-`hall_conductivity`-style Fermi-sea formulas for it, which would avoid
-the velocity-gauge cancellations at low frequency.
+part and Hall components (see Done). `Propagation` takes its
+Crank-Nicolson steps in blocks, by dense products or Chebyshev
+expansions, and falls back to a sparse LU (see Done). Nothing of KITE's
+list is missing. The second-order conductivity shares its work between
+frequencies and probes the lattice by colours, which cut its cost for a
+spectrum and its noise (see Done). Its energy integral still takes `O(M^4)`
+operations, and its velocity gauge still cancels large terms at low
+frequency, which a Fermi-sea formula like that of `hall_conductivity` would
+avoid.
 
 ## 2. Interoperability and API limits
 
@@ -119,210 +113,51 @@ models. If tbkit cannot read them, moving means rewriting them. Before
 this item, `io.py` read `_hr.dat` and tbkit's own archives, and nothing
 else.
 
-Done (0.9.0), except the units: see "Wannier90 output, `_tb.dat`
-and `tbkit.interop`" under Done. Left out of this pass, each small once
-needed:
+Done (0.9.0): see "Wannier90 output, `_tb.dat` and `tbkit.interop`" and
+"Physical units" under Done. Left out:
 
-- The position matrix elements of a `_tb.dat` model in the spin Hall
-  conductivity, the orbital magnetization, the axion angle, the Berry
-  curvature dipole and the shift current (each needs its own extra
-  terms, e.g. the generalized derivative of the connection for the
-  shift current). These refuse such a model with `positions=True` today.
-- Importing a TBmodels model, a qsymm model or a Kwant `Builder` (see
-  "Looked at and left out" for the last).
+- The position matrix elements of a `_tb.dat` model in the orbital
+  magnetization, which needs `<0|H r|R>` and `<0|r H r|R>` (the `.uHu` file
+  of Wannier90), in the spin Hall conductivity, which needs those of the
+  spin times the position, in `screening.lindhard`, which needs those of
+  `exp(iqr)`, and in the axion angle. They refuse such a model with
+  `positions=True`.
 - `paper/validation/pythtb_bridge.py` predates `interop.from_pythtb`,
   which does the same; the paper's cross-check could use the latter.
 
-Still open:
-
-- Optional physical units (eV, Å, tesla) for magnetic fields and
-  conductances, with conductances in e²/h. The current dimensionless
-  conventions stay the default. Lower priority than the rest of this
-  item (see the order at the top).
-
 ## 3. Time-dependent transport
 
-Transient currents and pulses through a device, like tkwant. This is
-niche. It can build on the scattering states (`Transport.wave_function`).
+Done (Unreleased): see "Time-dependent transport" under Done. Left out:
+interactions (a potential that follows the
+charge), superconducting leads, and a comparison with tkwant.
 
 ## 4. Interactions beyond on-site Hubbard mean field
 
-**Why.** Magnetic order in a bulk crystal, charge-density waves, and the
-correlated phases of moiré bands all need mean-field theory in k-space or
-interactions longer than on-site U. Devices need the charge to be
-self-consistent with the electrostatics.
-
-**Now.** `hubbard_mean_field`, `hubbard_mean_field_noncollinear` and
-`bdg.s_wave_gap` work only on a finite `System`, with on-site
-interactions. A bulk phase has to be approximated by a large flake or
-torus. `manybody.exact_diagonalization` already takes a
-nearest-neighbour V (or any two-body interaction) on a cluster, so the
-exact answer exists before the mean field does.
-
-**Approach.**
-- Hartree-Fock on a `KSpace` mesh: the density matrix per k, a
-  (possibly enlarged) magnetic unit cell, and the same linear mixing as
-  the real-space solver. The result is a `KSpace`, so every band and
-  topology tool applies to it.
-- Extended interactions: nearest-neighbour V, then a screened Coulomb
-  potential, with Hartree and Fock terms on the bonds.
-- Self-consistent Hartree-Poisson for gated devices, on the sparse
-  scattering states (`Transport.ldos`).
-- Pairing beyond on-site s-wave. `bdg.bdg_kspace` and `bdg.bdg_ham`
-  accept any pairing, but the only gap equation is `bdg.s_wave_gap`
-  (on-site, real space). Add the gap equation on bonds for a
-  nearest-neighbour attraction, in real space and on the `KSpace` mesh
-  of the first bullet. Check: on the square lattice near half filling
-  the d-wave solution has the lowest free energy, extended s-wave at low
-  filling (Micnas, Ranninger and Robaszkiewicz, Rev. Mod. Phys. 62, 113
-  (1990), *unverified*); the density of states of the d-wave state is
-  linear in energy at the nodes; with on-site attraction the k-space
-  solver gives the gap of `s_wave_gap` on the torus of the same mesh.
-- Electron-lattice coupling in the adiabatic limit (Peierls 1955;
-  Su, Schrieffer and Heeger 1979). Hoppings `t - alpha u_ij`, an elastic
-  energy `K u_ij^2 / 2`, and the bond displacements iterated to
-  self-consistency with the bond density matrix that the Fock term of the
-  second bullet already needs. Check: the half-filled chain dimerizes
-  for any coupling, with a gap that closes as `exp(-1/lambda)` at weak
-  coupling; an odd chain relaxes to a domain wall with one midgap state,
-  spread over several sites, where today's SSH example imposes a sharp
-  one. This is the only part of electron-phonon physics the audit found
-  worth an item (see "Looked at and left out" at the end).
-
-Each bullet is checked on a cluster small enough for the exact
-diagonalization of `tbkit.manybody` (item 9).
-
-## 5. Disorder projected onto a flat band
-
-**Why.** The localization of a disordered flat Chern band, and how its
-quantum geometry enters, is a current research question (the critical
-exponent of a projected Chern band, the role of the quantum metric). It
-needs disorder restricted to one band, `PVP`, whose matrix
-elements couple several slices.
-
-**Now.** `localization.lyapunov_exponents` (see Done) propagates strips
-with couplings to several slices, but only with onsite disorder added to
-a fixed slice Hamiltonian.
-
-**Approach.** Maximally localized hybrid Wannier functions of one band
-of a `KSpace` (parallel transport along the transfer direction, the
-twist spread uniformly), white-noise disorder projected onto them, and
-the coupling blocks `<w_x|V|w_{x+l}>` streamed slice
-by slice into the transfer matrix. Validated against exact
-diagonalization of `PVP` on a torus, and the Wannier variances
-against `quantum_geometric_tensor`. The critical exponent then comes
-from the scaling fit of item 12.
+Done (Unreleased): see "Hartree-Fock in k-space", "Hartree-Poisson",
+"Pairing on bonds" and "Electrons coupled to the lattice" under Done. Left
+out: a four-index interaction, and phonon dynamics (the lattice is
+classical).
 
 ## 6. Crystal symmetry: operations, irreps, indicators, symmetrization
 
 Done (0.8.0): see "Crystal symmetry" under Done. Left out of this
-pass, each small once needed: the double groups (irreps of spinful
-models), nonsymmorphic little groups and the 3D point groups other than
-the cubic ones (D4h at X of a cubic crystal, the hexagonal groups); the
-corner charge of C2, C3 and C6 insulators (the C2 formula of
-Benalcazar, Li and Hughes did not match flakes of the 2D SSH model at
-zero polarization, and `higher_order.corner_charges` cuts quadrants,
-not the thirds and sixths of C3 and C6 flakes); the models a group
-allows (`qsymm.continuum_hamiltonian`, `bloch_family`), and integrals
-over the irreducible wedge of the zone (WannierBerri).
+pass: the projective irreps on the zone boundary of nonsymmorphic
+structures, cubic groups whose axes are not x, y, z, and magnetic groups;
+the corner charge of spinful insulators; `higher_order.corner_charges` still
+cuts quadrants, not thirds and sixths. The models a group allows come from
+qsymm, whose Bloch models `interop.from_qsymm` imports.
 
 ## 7. Response at a finite wave vector: Lindhard function, RPA, plasmons
 
-**Why.** Every response function in tbkit is at q = 0 (Hall, optical,
-Berry-curvature responses). The susceptibility `chi_0(q, omega)` is what
-says where a Fermi surface is unstable (nesting, the Stoner criterion,
-the Peierls instability at 2k_F), how a charge is screened (Friedel
-oscillations) and where the plasmons are. It also tells item 4 which
-order to look for and which enlarged cell to give it.
-`tight_binding/plot_fermi_surfaces.py` shows the nesting of the
-half-filled square lattice and can only say in words what it drives.
-TBPLaS computes the Lindhard function, the dielectric function and the
-plasmon dispersion.
-
-**Now.** `KSpace._eigs` on a mesh and `occupation.fermi_dirac` are all
-the Lindhard sum needs. `optics.optical_conductivity` is its q = 0
-limit, and `optics.joint_dos` its interband weight.
-`hubbard_mean_field` gives the Stoner cross-check.
-
-**Approach.**
-- The Lindhard function
-  `chi_0(q, w) = (1/N) sum_k sum_nm (f_n(k) - f_m(k+q)) |<u_n(k)|u_m(k+q)>|^2 / (w + E_n(k) - E_m(k+q) + i eta)`,
-  for q on the mesh, so that `k + q` is a roll of the arrays of one
-  `_eigs` call; also resolved by orbital, as the matrix a multi-orbital
-  RPA needs. The overlaps take the orbital positions, as the Wilson
-  loops do. Check: the closed form for the cosine band of a chain, with
-  its logarithmic peak at 2k_F; the peak at (π, π) of the half-filled
-  square lattice; as q goes to zero at a fixed frequency,
-  `chi_0 = D q^2 / w^2` with D the Drude weight of
-  `optical_conductivity` (up to its convention for D); the polarization
-  of doped
-  graphene at low energy (Wunsch, Stauber, Sols and Guinea, New J.
-  Phys. 8, 318 (2006); Hwang and Das Sarma, Phys. Rev. B 75, 205418
-  (2007); both *unverified*); TBPLaS on the same model.
-- RPA. The spin susceptibility `chi_0 / (1 - U chi_0)` and the Stoner
-  criterion `U_c chi_0(Q) = 1`: on the torus of the same mesh and at the
-  same temperature, `hubbard_mean_field` must leave the paramagnet at
-  exactly that U, at that Q. The dielectric function
-  `1 - V(q) chi_0(q, w)`, the loss function and the plasmon dispersion:
-  proportional to `sqrt(q)` in 2D, and to `n^(1/4)` in graphene (Hwang
-  and Das Sarma 2007).
-- A point impurity. The T-matrix from the lattice Green's function of
-  the clean crystal, the Friedel oscillations of the local density of
-  states around it, and their Fourier transform, the quasiparticle
-  interference map that WannierTools computes for surface states.
-  Check: `System.get_ldos` around one impurity in a large flake, and
-  the vacancy limit of `disorder/plot_vacancy_zero_modes.py`.
+Done (Unreleased): see "Response at a finite wave vector" under Done. Left
+out: non-orthogonal orbitals and non-Hermitian models, and the comparison
+with TBPLaS, which needs a compiled install.
 
 ## 8. Spin densities, spin currents and torques
 
-**Why.** `Transport` gives charge only: `ldos`, `bond_currents`,
-`local_currents`. Spin enters only when it is conserved, through the
-blocks of a `conservation_law`. With spin-orbit coupling it is not
-conserved, and the observables are the spin density a current induces,
-the spin current, and the torque. Kwant evaluates all three for any
-onsite operator (`kwant.operator.Density`, `Current`, `Source`). The
-spin Hall entry of the history shows the Kubo number but not the spin
-accumulation at the edges, which is what was measured in 2004. The
-current-induced spin polarization (Edelstein, Solid State Commun. 73,
-233 (1990), *unverified*) and the spin-transfer torque (Slonczewski,
-J. Magn. Magn. Mater. 159, L1 (1996), *unverified*) cannot be told at
-all.
-
-**Now.** `Transport.wave_function` returns the scattering states, and
-`ldos`, `bond_currents` and `local_currents` contract them on the
-sites and on `_bond_list` with the identity. `KSpace.spin_operator`,
-`spin_texture` and `spin_hall_conductivity` (the Kubo sum `_kubo`, which
-already takes a `spin_op`) are the bulk side. `OrbitalSystem` builds the
-spinful devices (`set_rashba`, `set_spin_orbit`, `set_zeeman`), and
-`slater_koster.orbital_angular_momentum` gives L.
-
-**Approach.**
-- `Transport.density(energy, lead, op)`, `current(energy, lead, op)`
-  and `source(energy, lead, op)` for an operator `op` on the orbitals
-  of a site: `psi^+ M psi` per site, the current of M on each bond, and
-  `psi^+ i[H, M] psi` per site, which is the torque when M is a spin.
-  Check: `op = 1` returns `ldos` and `bond_currents`; the divergence of
-  the current equals the source on every site, to rounding; with s_z
-  conserved the spin current is the difference of the two
-  `conservation_law` blocks; Kwant's three operators on the same Rashba
-  strip (in the `paper/` environment).
-- Two examples for the history: the antisymmetric s_z accumulation at
-  the edges of a Rashba strip carrying a current (Kato et al., Science
-  306, 1910 (2004); Nikolić, Souma, Zârbo and Sinova, Phys. Rev. Lett.
-  95, 046601 (2005); both *unverified*), and the torque on the free
-  layer of a ferromagnet/normal/ferromagnet chain, which vanishes for
-  parallel and antiparallel magnetizations.
-- The bulk counterpart in `KSpace`. The Edelstein susceptibility, the
-  Fermi-surface integral of `<s_a> v_b` with a constant relaxation time
-  (the integral of item 11 with one velocity replaced by a spin).
-  Check: the Rashba model, linear in the Rashba coupling and independent
-  of the Fermi level when both subbands are occupied (Edelstein 1990;
-  prefactor *unverified*). Open `spin_hall_conductivity` to any
-  operator, which gives the orbital Hall effect with
-  `orbital_angular_momentum` (Bernevig, Hughes and Zhang, Phys. Rev.
-  Lett. 95, 066601 (2005); Go, Jo, Kim and Lee, Phys. Rev. Lett. 121,
-  086602 (2018); both *unverified*, and a published number to check
-  against is still to be found).
+Done (Unreleased): see "Spin densities, spin currents and torques" under
+Done. Left out: a published value of the orbital Hall conductivity to
+compare with.
 
 ## 9. Exact diagonalization of small interacting clusters
 
@@ -330,172 +165,228 @@ Done (0.8.0): see "Exact diagonalization" under Done.
 
 ## 10. Aperiodic lattices: quasicrystals and amorphous networks
 
-**Why.** The docstrings of `topology.bott_index` and
-`System.get_local_chern_marker` say they apply to quasicrystals and
-amorphous solids, and tbkit cannot build either. A `Lattice` is a unit
-cell repeated, and `System.set_hopping` selects bonds by neighbour
-order, which means nothing when every distance is different. TBPLaS
-lists quasicrystals and fractals among its models. The history cannot
-tell the Cantor spectrum of the Fibonacci chain (Kohmoto, Kadanoff and
-Tang, Phys. Rev. Lett. 50, 1870 (1983); Ostlund et al., Phys. Rev.
-Lett. 50, 1873 (1983); both *unverified*), the confined states of the
-Penrose tiling (Kohmoto and Sutherland, Phys. Rev. Lett. 56, 2740
-(1986), *unverified*), or amorphous topological insulators (Agarwala
-and Shenoy, Phys. Rev. Lett. 118, 236402 (2017); Mitchell et al., Nat.
-Phys. 14, 380 (2018); both *unverified*).
-
-**Now.** `Lattice.add_sites` adds arbitrary positions, but only to a
-crystal. `System._near_pairs` finds every pair closer than a radius
-with a k-d tree, periodic images included. Value functions
-`t(site_i, site_j)` and `set_hopping_manual` can set any bond once it
-is selected. `moire.pz_hopping` is a hopping as a function of the bond
-vector, used in `KSpace` only. The Bott index, the local Chern marker,
-`kpm` and `Transport` take the resulting Hamiltonian as it is.
-
-**Approach.**
-- A `Lattice` from a set of points, with no unit cell (`get_lattice`
-  refused), and `System.set_hopping` by distance: every bond shorter
-  than a cutoff, with a number or a function of the bond vector, through
-  `_near_pairs` and `_bond_vectors`, on a flake or a torus.
-- Generators in `lattices.py`: the Fibonacci chain, the Penrose and
-  Ammann-Beenker tilings by cut and project (sites on the vertices,
-  bonds on the tile edges), and random point sets with a minimum
-  distance.
-- Check: on the Fibonacci chain the integrated density of states in
-  every gap is `p + q/tau` modulo 1 with integers p and q (the
-  gap-labelling theorem). On the Penrose vertex model the fraction of
-  zero-energy states tends to `81 - 50 tau`, about 9.8% (Kohmoto and
-  Sutherland 1986; Arai, Tokihiro, Fujiwara and Kohmoto 1988; value
-  *unverified*). On a random point set with the hoppings of Agarwala
-  and Shenoy the Bott index is 1, it equals the mean local Chern
-  marker, and `Transport` gives one quantized edge channel.
+Done (Unreleased): see "Quasicrystals and amorphous networks" under Done.
+Left out: a derivation of the fraction of confined states on the Penrose
+tiling. The approximants converge to `81 - 50 tau = 0.0983`
+*(unverified as a published value)*.
 
 ## 11. Semiclassical transport: conductivity, thermopower, Hall coefficient
 
-**Why.** The first transport calculation of a solid-state course is
-`sigma = e^2 tau <v v>` on the Fermi surface, then the thermopower from
-the Mott formula, the Hall coefficient `1/ne` with its sign change
-between electron and hole surfaces, and the magnetoresistance. tbkit
-has the intrinsic Berry-curvature responses and phase-coherent Landauer
-transport, and between them only the Drude term inside
-`optics.optical_conductivity`, in 2D. WannierBerri has
-`conductivity_Ohmic`, and WannierTools the ordinary magnetoresistance.
-The response page of the history starts in 1954 with the anomalous
-velocity: Bloch's conductivity, the Mott formula and the
-magnetoresistance of open orbits are missing.
-
-**Now.** `KSpace._bloch_derivatives` gives the band velocities and
-inverse masses analytically. `dos._mesh_simplices` and
-`tetrahedron_dos` integrate over a constant-energy surface, and
-`fermi_surface` returns it. `Transport.thermoelectric` computes the
-same three Onsager integrals for a Landauer transmission
-(`_onsager`).
-
-**Approach.**
-- The transport distribution
-  `Sigma_ab(E) = sum_n int v_a v_b delta(E - E_n(k))` by the
-  tetrahedron method, in 2D and 3D, then the conductivity, the
-  thermopower and the electronic thermal conductivity at a constant
-  relaxation time from its three moments. Check: `n e^2 tau / m*` at
-  the bottom of a square or cubic band; the Mott formula and the
-  Wiedemann-Franz ratio at low temperature; the Drude weight of
-  `optical_conductivity` in 2D; `conductivity_Ohmic` of WannierBerri on
-  one `_hr.dat` model read by both.
-- The weak-field Hall conductivity, of order `tau^2 B`, and the Hall
-  coefficient. Check: `-1/ne` at low filling of the square lattice, a
-  sign change at half filling and `+1/n_h e` near the top of the band;
-  in 2D, the area swept by the mean-free-path vector around the Fermi
-  line (Ong, Phys. Rev. B 43, 193 (1991), *unverified*).
-- The magnetoresistance at any field, by integrating the orbits on the
-  Fermi surface (Chambers 1952; Zhang, Wu, Liu et al., Phys. Rev. B 99,
-  035142 (2019), the method of WannierTools; both *unverified*). Check:
-  none for one isotropic band; quadratic and unsaturated for a
-  compensated two-band model; saturating or not with the direction of
-  the field when the surface has open orbits; WannierTools on the same
-  model.
+Done (Unreleased): see "Semiclassical transport" under Done. Left out: the
+comparisons with `conductivity_Ohmic` of WannierBerri and the
+magnetoresistance of WannierTools.
 
 ## 12. Finite-size scaling of a localization transition
 
-**Why.** `lyapunov_exponents` returns `Lambda = lambda_M / M` with its
-error, and the two examples show the curves of two sizes crossing. The
-numbers a paper reports are the critical disorder and the exponent ν
-with their errors, and they come from a fit to a scaling function with
-corrections, which is where the method is hard. The 1981 entry of the
-history quotes ν ≈ 1.57 and cannot compute it. Item 5 asks
-for the exponent of a projected Chern band, so it needs this fit.
-
-**Now.** `localization.lyapunov_exponents` (several energies on one
-strip, errors from pieces of the strip). The mean ratio of consecutive
-level spacings is a function inside
-`examples/three_dimensions/plot_anderson_transition.py`, not in the
-library. `System.get_ipr`.
-
-**Approach.** `localization.scaling_fit`: Λ as a polynomial in the
-relevant variable `(W - W_c) M^(1/nu)` and in one irrelevant variable
-`M^y`, as Slevin and Ohtsuki (1999) do, fitted by least squares with
-the errors of the data, with the goodness of fit and bootstrap
-intervals for W_c, ν and y. Move the level-spacing ratio into
-`localization`, so the same fit applies to it. Check: data drawn from a
-known scaling function give back its W_c and ν within the intervals;
-the cubic Anderson model with box disorder at E = 0 gives W_c ≈ 16.5
-and ν ≈ 1.57 (Slevin and Ohtsuki 1999, cited on the history page; the
-digits beyond these are *unverified*). The example states the cross
-sections and the strip lengths it could afford and the interval it
-obtained, and asserts only that.
+Done (Unreleased): see "Finite-size scaling" under Done. Nothing left out.
 
 ## 13. A library of named models
 
-Done (0.9.0): see "Named models" under Done. Left out: more
-models (the Kagome and Lieb flat bands, the BBH quadrupole insulator,
-the 2D SSH model, Slater-Koster graphene beyond first neighbours), a
-`System` for the spinful models (`bridges.finite_system` takes spinless
-ones; `bridges.finite_model` gives the sparse Hamiltonian of all), and
-the TNN version of the TMD model (Table III of Liu et al.).
+Done (0.9.0), with a `System` for the spinful models since (Unreleased):
+see "Named models" under Done. Nothing left out.
 
 ## 14. Fitting a model to bands
 
-**Why.** Fitting tight-binding parameters to DFT or ARPES bands is one
-of the most common uses of a tight-binding code, and tbkit has no
-function for it. Neither Kwant nor PythTB has one.
-
-**Now.** Value functions and `KSpace.set_params` make a model a function
-of named parameters, and `KSpace._eigs` diagonalizes it on any set of
-k-points in one call. `slater_koster.sk_kspace` builds a `KSpace` from
-Slater-Koster parameters, and `read_wannier90` gives reference bands.
-Nothing minimizes over the parameters.
-
-**Approach.**
-- `fit_bands(ks, params, k_points, energies, weights=None, bands=None)`
-  with `scipy.optimize.least_squares` (SciPy only, no new dependency).
-  The residuals are the differences between the model's bands and the
-  reference ones, with a weight per k-point and per band, and `bands`
-  selects which model bands face the reference when it has fewer. It
-  returns the fitted parameters with their covariance and the residual
-  per band.
-- The Jacobian from the Hellmann-Feynman theorem,
-  `dE_n/dp = <u_n| dH/dp |u_n>`, with `dH/dp` exact when the parameter
-  is a hopping amplitude and by finite differences of `_bloch_sum`
-  otherwise. Degenerate levels are handled by diagonalizing `dH/dp` in
-  the degenerate subspace.
-- Check: bands computed from known parameters give them back, from a
-  displaced start and with noise within the covariance; a third-neighbour graphene model fitted to the bands of
-  a `read_wannier90` file reproduces them better than the
-  nearest-neighbour fit, band by band; the
-  analytical Jacobian equals the finite-difference one to 1e-6.
-- The polynomial scaling fit of item 12 uses the same wrapper (errors
-  of the data, goodness of fit, bootstrap intervals).
-- No automatic differentiation: see "Looked at and left out".
+Done (Unreleased): see "Fits to reference bands" under Done. Nothing left
+out.
 
 ## 15. Migration guides from Kwant and PythTB
 
-Done (0.9.0): see "Migration guides" under Done. Left out: a guide
-for pybinding or TBmodels users, and a port of a Kwant model with
-conservation laws or several orbitals per site.
+Done (0.9.0), with TBmodels and pybinding since (Unreleased): see
+"Migration guides" under Done. Nothing left out.
 
 ## Done
 
-- **Migration guides** (0.9.0, item 15): `coming_from_kwant.rst`
-  and `coming_from_pythtb.rst`, linked from the index. Each starts with
+- **The left-outs** (Unreleased, items 1 to 4, 6, 7 and 10 to 15). The
+  CHANGELOG lists the functions; these are the checks.
+  `System.get_eig_region` finds the spectrum of the dense matrix on 158
+  small cases, counted by the winding of the determinant; 244 eigenvalues
+  of a sample of more than 10,000 sites take 52 s.
+  `nonlinear_optical_conductivity` takes 1.7 s instead of 5.9 s for 12
+  frequencies at 128 moments, with 2 to 3 times less noise in 2D.
+  `Transport.bound_states` gives the closed forms of an impurity, of a short
+  Josephson junction and of a bound state in the continuum. It counts a
+  state coupled to the leads by less than 1e-7 as bound, and can miss one
+  that decays over more than `n_cells` cells.
+  `spin_susceptibility` equals the derivative of self-consistent mean fields,
+  and its spin waves approach those of the Heisenberg model (1.4% at
+  U = 16 t). `corner_charge` agrees with the charge counted on C2, C3 and C6
+  flakes. The Penrose approximants give a fraction of confined states that
+  tends to 0.0983.
+
+- **Faster new solvers** (Unreleased, item 1): the modules of items 3 to 5,
+  8, 10 and 11, timed against their first version on small problems.
+  `hartree_poisson` 25 to 31 times faster, `equilibrium_density` 17 to 29,
+  `Poisson.coulomb` 23, `transient` 16 to 29, `pulse_excitations` 44,
+  `random_points` 20, `tbkit.boltzmann` 8 to 19, the tilings 3,
+  `bond_gap` with one orbital 7, `localization_length` 2. New algorithms: a
+  recursion over layers for many energies at once
+  (`transport._LayeredGreen`), the lead modes of many energies together, a
+  Cholesky factorization by layers in `Poisson`, and an integral equation in
+  `transient`. Results change by 2e-4 at most, in `transient`,
+  `magnetoconductivity` (whose default `step` is now 0.04), the 3D
+  `hall_coefficient` and `hartree_poisson` with a bias; the others agree to
+  rounding or to the tolerance of the solver.
+
+- **Time-dependent transport** (Unreleased, item 3): `tbkit.transient`.
+  Each scattering state is followed under time-dependent voltages and
+  device terms, by an integral equation on the driven sites, with
+  semi-infinite leads. Checks: a pulse on a chain equals the exact evolution
+  of a long closed chain to 2e-6 (currents) and 1e-6 (densities); a voltage
+  step settles on the Landauer current of the biased device to 1e-5; the
+  charge entering equals the change in the device to 1e-6.
+  `transport/plot_levitons.py`: Lorentzian pulses of integer charge leave
+  no hole. Limits: a pulse much narrower than the inverse bandwidth needs an
+  explicit `dt`, which selects the Runge-Kutta steps of the source-sink
+  method (Gaury, Weston, Waintal et al.); so do, automatically, kernels
+  above 512 MB. There the ends of the leads reflect part of the slow waves
+  (0.2 to 0.4% of the charge of a slow pulse at t = 640 with the default
+  leads), which `n_cells` cures.
+
+- **Disorder projected onto one band** (Unreleased, item 5):
+  `tbkit.projected.hybrid_wannier`, by parallel transport, and
+  `HybridWannier.matrix` and `localization_length`. Checks: the variances of
+  the functions equal the quantum metric averaged over the zone to 1e-10,
+  and the spectrum of `PVP` its exact diagonalization to 1e-9. At
+  the band centre M/ξ stays between 0.92 and 0.98 for M = 6 to 16 in a Chern band,
+  and grows with M in a trivial one. Limits: *tol* matters when ξ is as short
+  as the reach of the functions; the dispersion of the band is dropped; one
+  band only, and white-noise disorder only in `localization_length`.
+
+- **Semiclassical transport** (Unreleased, item 11): `tbkit.boltzmann`,
+  at a constant relaxation time. Checks: the Mott
+  formula and the Wiedemann-Franz ratio at low temperature; the Drude weight
+  of `optical_conductivity` within 1%; `-1/ne` and `+1/n_h e` at the two
+  ends of a square band, with one sign change at half filling, and Ong's
+  area; no magnetoresistance for one isotropic band, `(w_c tau)^2` for
+  compensated bands, no saturation on open orbits.
+
+- **Quasicrystals and amorphous networks** (Unreleased, item 10):
+  `Lattice.from_points`, `System.set_hopping_distance` and
+  `get_bonds_within`, and four generators in `lattices`. Checks: the gaps of
+  the Fibonacci chain carry `p + q/tau` modulo 1 with integers; 9 to 10.5%
+  of the bulk states of a Penrose flake are at E = 0, with one confined
+  state exact on 10 vertices; on a random network the Bott index has the
+  magnitude 1, agrees with the mean local Chern marker within 0.15, and the
+  conductance in the gap is one quantum.
+
+- **Spin densities, spin currents and torques** (Unreleased, item 8):
+  `Transport.density`, `current` and `source` for any operator on a site,
+  any Hermitian operator in `spin_hall_conductivity`, and
+  `boltzmann.edelstein_susceptibility`. Checks: the identity gives `ldos`
+  and `bond_currents`; the divergence of the current equals the source; a
+  conserved spin gives the difference of its two blocks; the three
+  operators of Kwant 1.5 on a Rashba strip agree to 1e-14 (its spin current
+  is not symmetrized between the two sites of a bond, tbkit's is).
+
+- **Physical units** (Unreleased, item 2): `tbkit.units`, functions that
+  convert at the boundary; nothing in the package changes its conventions.
+  `magnetic_field/plot_graphene_in_tesla.py` gives the 100 meV first Landau
+  level of graphene at 10 T.
+
+- **Green's functions by blocks, banded and generalized eigensolvers**
+  (Unreleased, item 1): `get_green(rows=, cols=)`,
+  `self_energy(sparse=True)`, `System.get_eig` on narrow samples and
+  `get_eig_window` with an overlap. The CHANGELOG has the timings.
+
+- **Electrons coupled to the lattice** (Unreleased, item 4):
+  `meanfield.electron_lattice`, bonds that relax against springs, with the
+  interactions of `hartree_fock`. Checks: rings against
+  `manybody.exact_diagonalization`; the half-filled chain dimerizes, its gap
+  approaches the weak-coupling law within 2%; it melts with temperature; a
+  soliton spread over several sites holds one midgap level.
+
+- **Pairing on bonds** (Unreleased, item 4): `bdg.bond_gap`. Checks: the
+  on-site case equals `s_wave_gap`, the bond case a finite torus; extended
+  s-wave wins up to a filling of 0.3 and d-wave from 0.6 on the square
+  lattice, whose density of states is linear at the nodes.
+
+- **Hartree-Poisson** (Unreleased, item 4): `tbkit.electrostatics`, a
+  finite-difference `Poisson` solver between gates and `hartree_poisson`,
+  for closed samples and `Transport` devices, at zero or finite bias. Checks:
+  analytic capacitors, the 3D Coulomb potential, first order in the
+  interaction, and the series law `1/C = 1/C_geo + 1/C_q` for graphene.
+
+- **Finite-size scaling** (Unreleased, item 12): `localization.scaling_fit`,
+  a polynomial in `(W - W_c) M^(1/nu)` and one irrelevant variable `M^y`,
+  weighted by the errors, on the least squares of `fit_bands`
+  (`fitting._least_squares`), with the goodness of fit and bootstrap
+  intervals. `localization.level_spacing_ratio` moved out of
+  `plot_anderson_transition.py`. Data from a known scaling function give
+  back its parameters, and the intervals cover them as often as they
+  should. `disorder/plot_anderson_scaling_fit.py`: at 0.1% errors, with
+  the parameters of Slevin and Ohtsuki (checked against their Table I),
+  one-parameter scaling is rejected and the corrections recover W_c and ν.
+  Its own bars (M = 6 and 8, 60000 and 25000 slices) give W_c = 16.20
+  (15.73, 16.55) and ν = 1.27 (0.98, 1.83), against 16.54 and 1.57. Bars
+  of this size cannot resolve the correction term.
+
+- **Hartree-Fock in k-space, extended interactions** (Unreleased, item 4,
+  first two bullets): `meanfield.hartree_fock`, with on-site U and a
+  density-density V on any bonds, spinless or spinful, and
+  `meanfield.screened_coulomb` (Yukawa or two gates). The same iteration
+  as the real-space solvers; the result is a `KSpace`. Checks: equal to
+  `hubbard_mean_field` and `hubbard_mean_field_noncollinear` on the torus
+  of the same mesh, and with V to a direct Hartree-Fock on that torus;
+  against `manybody.exact_diagonalization`, the energy is exact to first
+  order in the interaction and always an upper bound; the square lattice
+  orders between 0.99 and 1.01 of the `U_c` of
+  `screening.stoner_interaction`; its spin- and charge-density waves
+  exchange at V = U/4, where the correlations of an exact 8-site cluster
+  jump too. Limits: the Thouless check only sees orders of the given
+  cell, and at T = 0 an order melting into a metal with a degenerate Fermi
+  level may not converge (a small temperature cures it). Not done: a
+  full four-index interaction and the projection onto a few moiré bands.
+
+- **Response at a finite wave vector** (Unreleased, item 7): the new
+  module `tbkit.screening`. `lindhard` sums over one `_eigs` call for every
+  q on the mesh (a second one off it), with the sign of `dn = chi_0 dV`, so
+  the Stoner criterion reads `U |chi_0(Q)| = 1`. Checks: equal to
+  `meanfield._response` on a 6x6 honeycomb torus to 1e-15, at T = 0 and 0.2,
+  orbital by orbital; within 1% of the closed form of the chain, with its
+  peak at 2k_F; `D q^2 / w^2` with the Drude weight of
+  `optical_conductivity` to 0.3% at the smallest q; the constant static
+  response of doped graphene below 2k_F to a few percent.
+  `hubbard_mean_field` leaves the paramagnet between 0.995 and 1.005 of the
+  `U_c` of `stoner_interaction`, at (π, π). The plasmon of graphene follows
+  `sqrt(2 e^2 E_F q / kappa)` within 3% at small q, and `n^(1/4)`: the
+  papers' closed forms of the dynamical polarization were not compared.
+  `impurity_ldos` (T-matrix) equals a direct inversion on the torus to
+  1e-15, and the vacancy limit the torus without the site to 1e-10;
+  `quasiparticle_interference` shows the contour at 2k. Three examples in
+  `examples/screening/`.
+
+- **Fits to reference bands** (Unreleased, item 14): `fit_bands` in
+  the new module `tbkit.fitting`, with SciPy's `least_squares`. The model
+  is a `KSpace` with value functions or a function that builds one, for
+  onsite energies, overlaps and Slater-Koster integrals. The Jacobian is
+  `<u|dH/dp - E dS/dp|u>`, diagonalized in degenerate levels, and equals
+  the finite-difference one to 1e-6. Known parameters come back from a
+  displaced start, and those of noisy bands scatter as their covariance
+  says. `models/plot_fitting_bands.py`: three shells reproduce the
+  Wannier90 graphene bands better than first neighbours, band by band.
+
+- **Faster solvers, builders and responses** (0.10.0, item 1): vectorized
+  and threaded rewrites across the package, checked against the previous
+  code; the CHANGELOG has the timings and the few behaviour changes. New
+  algorithms: optimal damping and Newton steps with a Thouless stability
+  check in `meanfield` (`method='linear'` restores the old mixing),
+  Newton-GMRES in `bdg.s_wave_gap`, preconditioned conjugate gradients
+  and Anderson mixing in `wannier.wannierize`, blocks of Crank-Nicolson
+  steps in `Propagation`, matrix-free Lanczos in
+  `manybody.exact_diagonalization`, and the k-d tree from 200 sites (64
+  on a torus) in `System`. New API: `moire.sparse_bands`, the bands
+  nearest an energy from a sparse `H(k)` (8 bands of the 11908-orbital
+  cell at 1.05° in 4.9 s per k-point, against 299 s dense), now used by
+  `moire/plot_magic_angle_twisted_bilayer.py`; and `set_workers` in
+  `kpm`, `dos` and `manybody`. `KSpace` uses up to 8 threads by default.
+  Two fixes: `Lattice.remove_dangling` on stacked sites, and the adaptive
+  refinement of the Berry-curvature responses, which depended on rounding
+  noise.
+
+- **Migration guides** (0.9.0, item 15; TBmodels and pybinding
+  Unreleased): `coming_from_kwant.rst`, `coming_from_pythtb.rst`,
+  `coming_from_tbmodels.rst` and `coming_from_pybinding.rst`, linked from the index. Each starts with
   the one-line `tbkit.interop` conversion, then a side-by-side table of
   the same tasks and the differences of convention: hopping values are
   `H_ij` with no sign added in all three codes, a Kwant hopping value
@@ -562,7 +453,11 @@ conservation laws or several orbitals per site.
   ways, spinful too), TBmodels (with its HDF5 file), Z2Pack (`H(k)` and
   `hm.System`), qsymm (`BlochModel`), pybinding (`Lattice` both ways,
   `Model` in), Kwant (`System` and `Transport` with its leads out, as
-  `ModesLead`s with their conservation laws; finalized systems in). Each
+  `ModesLead`s with their conservation laws; finalized systems in, and,
+  Unreleased, a `Builder` in with `from_kwant_builder`: a crystal as a
+  `KSpace`, a device as a `Transport` with its leads and their
+  conservation laws; its value functions are evaluated at the given
+  parameters, and its other symmetries are not imported). Each
   checked against the package itself where installed (bands, Chern and
   Z2 invariants, symmetry groups, transmissions); CI runs stand-ins.
   PythTB 2.0 does include the orbital positions in its Bloch phases
@@ -597,11 +492,12 @@ conservation laws or several orbitals per site.
   factorization. Narrow or small devices, the threads of `set_workers`
   and installations without python-mumps keep SuperLU. On the paper's
   benchmark tbkit is 1.1 to 2 times faster than Kwant from 400 to
-  409,600 sites (11.7 s against 17.1 s at the largest), where Kwant was
-  2.3 to 2.8 times faster. Not done: a criterion for `'auto'` that sees
-  a wide device behind narrow leads (it needs `solver = 'mumps'` set by
-  hand), and python-mumps in CI (the tests use a NumPy stand-in there,
-  and the library itself where it is installed).
+  409,600 sites (11.5 s against 17.2 s at the largest, timed again with
+  0.10.0); with SuperLU, Kwant is 2.3 to 2.7 times faster from 10^5 sites.
+  Not done: a criterion for `'auto'` that sees a wide device behind
+  narrow leads (it needs `solver = 'mumps'` set by hand), and
+  python-mumps in CI (the tests use a NumPy stand-in there, and the
+  library itself where it is installed).
 
 - **Crystal symmetry** (0.8.0, item 6): `tbkit.symmetry`.
   `Operation` (rotation or reflection, translation, orbital matrix,
@@ -830,6 +726,8 @@ conservation laws or several orbitals per site.
   publishes to PyPI by trusted publishing, creates the GitHub Release from
   the CHANGELOG section and rebuilds gh-pages; `GrapheneLattice` and
   `GrapheneSystem` have docstrings.
+  Since 0.9.0 the docs are published locally (`make -C docs publish`),
+  not by the release workflow.
 
 - **Automatic lead attachment** (0.5.0):
   `Transport.attach_lead(sys, ks, direction)` takes a lead as a 1D
@@ -965,32 +863,40 @@ conservation laws or several orbitals per site.
 
 | | tbkit | Kwant | PythTB |
 |---|---|---|---|
-| Model building | Real-space `System` and Bloch `KSpace`, with bridges between them, value functions (`get_ham(**params)`) and k·p discretization | Graph `Builder` with symmetries and value functions; k·p discretization, since 1.5 also in a Landau-level basis (`discretize_landau`) | `TBModel` (2.0; `tb_model` kept as an alias), any periodic and real-space dimensions, parametrized terms, predefined models (`pythtb.models`) |
-| Transport | S-matrix from exact lead modes (sparse), automatic lead attachment (completing ragged interfaces), conservation-law blocks, scattering states and LDOS, finite temperature and thermoelectrics; Landauer, multi-terminal, currents and shot noise, on the sparse S-matrix by default since 0.7.0 (dense with an explicit `eta`); recursive Green's function. Charge only: no spin densities, spin currents or torques (item 8) | S-matrix, lead modes, wavefunctions, conservation laws, sparse solver; densities, currents and sources of any onsite operator (`kwant.operator`); Peierls phases with leads (`magnetic_gauge`, `add_peierls_phase`) | None |
+| Model building | Real-space `System` and Bloch `KSpace`, with bridges between them, value functions (`get_ham(**params)`), k·p discretization, fits to reference bands, and lattices without a unit cell (quasicrystals, amorphous networks) | Graph `Builder` with symmetries and value functions; k·p discretization, since 1.5 also in a Landau-level basis (`discretize_landau`) | `TBModel` (2.0; `tb_model` kept as an alias), any periodic and real-space dimensions, parametrized terms, predefined models (`pythtb.models`) |
+| Transport | S-matrix from exact lead modes (sparse), automatic lead attachment (completing ragged interfaces), conservation-law blocks, scattering states and LDOS, finite temperature and thermoelectrics; Landauer, multi-terminal, currents and shot noise, on the sparse S-matrix by default since 0.7.0 (dense with an explicit `eta`); recursive Green's function; densities, currents and sources of any operator on a site (spin torques); time-dependent voltages (`tbkit.transient`); bound states; semiclassical transport with a constant, state-dependent or impurity relaxation time (`tbkit.boltzmann`) | S-matrix, lead modes, wavefunctions, conservation laws, sparse solver; densities, currents and sources of any onsite operator (`kwant.operator`); Peierls phases with leads (`magnetic_gauge`, `add_peierls_phase`) | None |
 | Band topology | Chern, spin and mirror Chern, Wilson loops, 2D Z2 and the four 3D indices, Fu-Kane parities, Majorana number, Weyl points, quantum geometry, tenfold way, higher order, local Chern marker, Bott index, entanglement spectrum | Minimal (via qsymm) | Berry phases, Wilson loops, hybrid Wannier centres; since 2.0 also Chern numbers, Berry curvature, quantum metric, local Chern marker, axion angle, second Chern number, Wannier functions with disentanglement |
-| Crystal symmetry | Space-group operations and their Bloch representation, a symmetry finder, irreps at high-symmetry points (2D and cubic point groups, spinless, symmorphic), rotation and inversion indicators, the C4 corner charge, symmetrization (`tbkit.symmetry`); no generator of symmetric models, no double groups (item 6) | qsymm: finds the symmetries of a model, generates the models a group allows | None |
+| Crystal symmetry | Space-group operations and their Bloch representation, a symmetry finder, irreps at high-symmetry points (all 2D and 3D point groups and their double groups, except on the zone boundary of nonsymmorphic structures), rotation and inversion indicators, the corner charges of C2, C3, C4 and C6 insulators, irreducible k-meshes, symmetrization (`tbkit.symmetry`); no generator of symmetric models, but qsymm's can be imported | qsymm: finds the symmetries of a model, generates the models a group allows | None |
 | Surface states | Ribbons and slabs, semi-infinite surface spectral function | Leads and `kwant.physics` | Finite slabs (`cut_piece`) |
-| Response | Anomalous and spin Hall, orbital magnetization, anomalous Nernst and thermal Hall, axion angle, Kubo-Bastin, optics, Berry curvature dipole, shift current | Kubo conductivity (KPM) | Berry curvature and velocities, no conductivity routines |
+| Response | Anomalous, spin and orbital Hall, Edelstein susceptibility, orbital magnetization, anomalous Nernst and thermal Hall, axion angle, Kubo-Bastin, optics, Berry curvature dipole, shift current; Lindhard function, RPA, plasmons, spin waves, impurity T-matrix in the bulk and at a surface | Kubo conductivity (KPM) | Berry curvature and velocities, no conductivity routines |
+| Localization | Lyapunov exponents and localization lengths of disordered bars, level spacing ratio, finite-size scaling fit with corrections (`tbkit.localization`); disorder projected onto one band (`tbkit.projected`) | No dedicated routines | None |
+| Interactions | Hartree-Fock on finite systems and on k-meshes, with on-site and extended interactions; gap equations on sites and on bonds; electrons coupled to a classical lattice; Hartree-Poisson with gates; exact diagonalization of small clusters | None | None |
 | Non-Hermitian, Floquet | Extensive | None | None |
-| Scale | NumPy/SciPy; k-meshes batched and threaded; SuperLU, or MUMPS with python-mumps, for the S-matrix; shift-invert and spectrum slicing for the eigenstates of large flakes; KPM for spectral, linear and second-order optical quantities | Cython and MUMPS, about 10^6 sites | Vectorized NumPy since 2.0 |
+| Scale | NumPy/SciPy; k-meshes batched and threaded; SuperLU, or MUMPS with python-mumps, for the S-matrix; shift-invert and spectrum slicing (Hermitian or not) for the eigenstates of large flakes; sparse shift-invert bands of large moiré cells; KPM for spectral, linear and second-order optical quantities | Cython and MUMPS, about 10^6 sites | Vectorized NumPy since 2.0 |
 
-Measured on one thread (`paper/benchmarks/run_benchmarks.py`, Kwant 1.5.0,
-PythTB 2.0.2): on k-meshes tbkit and PythTB 2 are within a factor of two of
-each other, tbkit using 5-14x less memory; for the scattering matrix tbkit
+Measured on one thread (`paper/benchmarks/run_benchmarks.py`, tbkit 0.10.0,
+Kwant 1.5.0, PythTB 2.0.2): on k-meshes tbkit is up to 2.3 times faster
+than PythTB 2, except for the band energies of the smallest problem, and
+with 32 orbitals on the largest mesh it uses 6x (Chern number), 8x (Wilson
+loops) and 50x (band energies) less memory; for the scattering matrix tbkit
 with MUMPS is 1.1 to 2 times faster than Kwant from 400 to 4x10^5 sites
-(with SuperLU alone, Kwant is 2.8 times faster at 4x10^5 sites).
+(with SuperLU alone, Kwant is 2.7 times faster at 4x10^5 sites).
 Kwant 1.5.0 (June 2024) and PythTB 2.0.2 were still the latest releases
-on 2026-11-15.
+on 2026-12-22.
 
 ### The other packages
 
 What each has that tbkit lacks, from their feature lists as read on
-2026-11-15.
+2026-11-15. The versions of tkwant, qsymm, pybinding-dev, WannierBerri,
+TBmodels, Z2Pack and sisl were checked on PyPI on 2026-12-22; the feature
+lists were not read again.
 
 - **tkwant** 1.1.0 (June 2023): time-dependent one-body and many-body
-  states of an open device, and a time-dependent mean field. Item 3.
+  states of an open device (now in `tbkit.transient`, item 3), and a
+  time-dependent mean field, which tbkit lacks.
 - **qsymm** 1.4.0 (December 2023): the generator of symmetric k·p and
-  Bloch models (its symmetry finder is in `tbkit.symmetry`, item 6).
+  Bloch models, which `interop.from_qsymm` imports (its symmetry finder is in
+  `tbkit.symmetry`, item 6).
 - **pybinding** 0.9.5 (2020), continued as pybinding-dev 1.0.6 (March
   2025): KPM spectral densities of any operator (item 1), and a material
   repository (graphene, phosphorene, group 6 TMDs; left out below).
@@ -1000,19 +906,24 @@ What each has that tbkit lacks, from their feature lists as read on
   `tbkit.kpm` (item 1, see Done), on the sizes a single NumPy process
   reaches.
 - **TBPLaS** 2.0.1 (July 2025): the Lindhard function, the dielectric
-  function and plasmons (item 7), time propagation at scale and GPUs
-  (item 1), quasicrystals and fractals (item 10).
-- **WannierTools** 2.6.2: the ordinary magnetoresistance (item 11) and
-  the quasiparticle interference of surface states (item 7). Its bulk,
+  function and plasmons (now in `tbkit.screening`, item 7), time
+  propagation at scale and GPUs (item 1), quasicrystals (now in
+  `tbkit.lattices`, like the Sierpinski fractals).
+- **WannierTools** 2.6.2: the ordinary magnetoresistance (now in
+  `tbkit.boltzmann`, item 11) and
+  the quasiparticle interference of surface states (`impurity_ldos` with
+  `surface`, item 7). Its bulk,
   slab and ribbon bands, surface spectral function, Fermi arcs, Wilson
   loops, Z2, Chern and mirror Chern numbers, Weyl chiralities and
   anomalous Hall conductivity are all in tbkit. Its search for nodes
   also finds nodal lines; `find_weyl_points` finds points only.
-- **WannierBerri** (version not confirmed): `conductivity_Ohmic`
-  (item 11) and symmetry-reduced k-meshes (left out of item 6); the gyrotropic
+- **WannierBerri** 26.12 (December 2026): `conductivity_Ohmic`
+  (now `tbkit.boltzmann`, item 11) and symmetry-reduced k-meshes
+  (`symmetry.irreducible_mesh`, item 6); the gyrotropic
   responses and the frequency-dependent spin Hall conductivity (left
   out below).
-- **TBmodels** 1.4: its HDF5 format (item 2; `symmetrize` is in
+- **TBmodels** 1.4.3 (April 2021): its HDF5 format (its models are read by
+  `interop.from_tbmodels`, item 2; `symmetrize` is in
   `tbkit.symmetry`, item 6), and
   `construct_kdotp`, the inverse of `continuum.discretize` (left out).
 - **Z2Pack** 2.2.1 (February 2025): nothing missing. `wannier_flow`,
@@ -1043,13 +954,16 @@ not start from them again.
   Peierls distortion went into item 4.
 - **Magnons and spin models.** Linear spin-wave theory needs a
   classical ground state of a spin Hamiltonian and a bosonic Bogoliubov
-  transformation. Neither is in tbkit and no package compared here has
+  transformation. Neither is in tbkit (`screening.spin_susceptibility` gives
+  the spin waves of an itinerant order), and no package compared here has
   them (SpinW and Sunny do). A separate domain: undecided.
 - **A plane-wave continuum model of moiré bands**
   (Bistritzer-MacDonald). `moire.twisted_bilayer` is atomistic: 11908
-  orbitals at 1.05°, 2.3 GB per Bloch matrix, so the magic-angle example
-  rescales the interlayer hopping at 6°. Item 4 names moiré bands as a
-  motivation and would need this to reach them. Undecided.
+  orbitals at 1.05°, 2.3 GB per dense Bloch matrix. Since 0.10.0
+  `moire.sparse_bands` computes the flat bands at that angle in seconds
+  per k-point, so single-particle bands no longer need the continuum
+  model. A self-consistent mean field (`meanfield.hartree_fock`, item 4) of
+  the atomistic cell on a mesh of k-points would still need it. Undecided.
 - **Nonlinear propagation** (the discrete nonlinear Schrödinger
   equation, for the discrete solitons the waveguide-array entry
   mentions). A small addition to `Propagation`; photonics only.
@@ -1058,13 +972,10 @@ not start from them again.
 - **A JAX backend and GPUs** (looked at on 2026-11-17). A second array
   backend doubles the code behind `_bloch_sum` and `_eigs`, which the
   package keeps single on purpose, and the 100% coverage with it. The
-  fits of item 14 get exact gradients without it. Gradients of
+  fits of `fit_bands` get exact gradients without it. Gradients of
   eigenvectors are ill-defined at degeneracies, where the topology is.
   The real-space bottlenecks are sparse factorizations and shift-invert,
   which a GPU array library does not speed up for free. TBPLaS has GPUs.
-- **Importing a Kwant `Builder`** with its value functions, symmetries
-  and leads. Item 2 exports to Kwant and imports a finalized system
-  only.
 - **One model definition for `System` and `KSpace`.** The two take
   different hopping lists (`{'n', 't'}` by neighbour order,
   `{'i', 'j', 'R', 't'}` by cell). Merging them touches the separation
