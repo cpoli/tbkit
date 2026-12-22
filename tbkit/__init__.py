@@ -91,3 +91,6 @@ __all__ += ["Poisson", "HartreePoissonResult", "equilibrium_density", "hartree_p
 # Semiclassical transport: used as tbkit.boltzmann
 import tbkit.boltzmann
 __all__ += ["boltzmann"]
+# Time-dependent transport: used as tbkit.transient (its main function has the module's name)
+import tbkit.transient
+__all__ += ["transient"]
