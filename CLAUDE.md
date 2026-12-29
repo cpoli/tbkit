@@ -14,7 +14,7 @@ pytest tests/test_kspace.py::test_name -q -n0        # a single test, without wo
 pytest tests/ --fragile                              # also list test-side near-ties and exact float asserts (tests/fragile_probe.py)
 
 python examples/<section>/plot_<name>.py             # run one gallery example
-cd docs && make html                                 # re-executes every examples/*/plot_*.py; output in docs/build/html
+cd docs && make html                                 # runs the examples that are new or whose code changed (docs/gallery_cache.py); output in docs/build/html
 make -C docs html-noplot                             # pages only, no examples run (what CI builds)
 make -C docs publish                                 # full build + listings, ports, coverage report, pushed to gh-pages (NOPUSH=1 to stop before the push)
 ```

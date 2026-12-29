@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Building the documentation runs only the new gallery examples and those that ran code
+  changed since; the other plots are reused.
+
 ### Fixed
 
 - The documentation homepage declares the site root, not `/index.html`, as
