@@ -186,6 +186,9 @@
 
 ### Fixed
 
+- The documentation homepage declares the site root, not `/index.html`, as
+  its canonical URL, `og:url` and sitemap entry, so search engines can
+  index the address that other sites link to.
 - The stability check of `hubbard_mean_field` and
   `hubbard_mean_field_noncollinear` could raise `ArpackNoConvergence` on
   systems with more than 128 densities. ARPACK's tolerance is relative to

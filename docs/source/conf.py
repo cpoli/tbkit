@@ -214,6 +214,8 @@ html_baseurl = 'https://cpoli.github.io/tbkit/'
 html_title = project
 sitemap_url_scheme = '{link}'
 sitemap_excludes = [
+    # Listed as the bare site root instead; see _homepage_at_site_root.
+    'index.html',
     'search.html',
     'genindex.html',
     'py-modindex.html',
@@ -535,3 +537,24 @@ epub_exclude_files = ['search.html']
 
 # If false, no index is generated.
 #epub_use_index = True
+
+
+def _homepage_at_site_root(app, pagename, templatename, context, doctree):
+    """Give the homepage the site root, not /index.html, as its one address.
+
+    External links point at the root. With index.html as the canonical URL,
+    search engines treat the root as an alternate page and don't index it.
+    """
+    if pagename != app.config.root_doc or app.builder.name != "html":
+        return
+    root = app.config.html_baseurl
+    context["pageurl"] = root
+    context["metatags"] = context.get("metatags", "").replace(
+        f'content="{root}index.html"', f'content="{root}"'
+    )
+    app.sitemap_links.put(("", None))
+
+
+def setup(app):
+    # After the theme and sphinxext-opengraph have set their own URLs.
+    app.connect("html-page-context", _homepage_at_site_root, priority=900)
