@@ -38,7 +38,7 @@ import re
 import shutil
 import sys
 import textwrap
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from importlib import metadata
 from pathlib import Path
 
@@ -431,6 +431,19 @@ def fingerprint(
 # --- Recording, in the process that runs the example -------------------------------------
 
 
+def caches(package: str) -> list[Callable[[], None]]:
+    """Functions that empty the caches of the package's loaded modules."""
+    found: list[Callable[[], None]] = []
+    for name, module in list(sys.modules.items()):
+        if name.partition(".")[0] == package:
+            for key, value in list(vars(module).items()):
+                if isinstance(value, functools._lru_cache_wrapper):
+                    found.append(value.cache_clear)
+                elif isinstance(value, dict) and key.strip("_").upper().endswith("CACHE"):
+                    found.append(value.clear)
+    return found
+
+
 class _Recorder:
     """Package functions entered and package files opened since ``start``."""
 
@@ -473,15 +486,8 @@ class _Recorder:
                 self.files.add(path)
 
     def start(self) -> None:
-        for name, module in list(sys.modules.items()):
-            # A value cached by an earlier example would hide the functions behind it.
-            if name.partition(".")[0] == self.source.package:
-                for value in list(vars(module).values()):
-                    if isinstance(value, functools._lru_cache_wrapper):
-                        value.cache_clear()
-                for key, value in list(vars(module).items()):
-                    if isinstance(value, dict) and key.strip("_").upper().endswith("CACHE"):
-                        value.clear()
+        for clear in caches(self.source.package):  # or a value cached by an earlier example
+            clear()  # would hide the functions behind it
         self.calls.clear()
         self.files.clear()
         self.compiled.clear()

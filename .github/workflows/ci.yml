@@ -1,15 +1,33 @@
 name: CI
 
+# A push or pull request runs only the tests that its changes affect
+# (docs/affected_tests.py). The full suite, with coverage,
+# runs every night, before a release (release.yml), and by hand (Actions → CI →
+# Run workflow).
+
 on:
   push:
     branches: [master]
   pull_request:
     branches: [master]
+  schedule:
+    - cron: "53 6 * * *"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Run every test, not only the affected ones
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      full:
+        type: boolean
+        default: true
 
 # A newer push to the same PR supersedes the run in progress; every run on
 # the default branch finishes.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -21,6 +39,7 @@ jobs:
       OMP_NUM_THREADS: 1
       OPENBLAS_NUM_THREADS: 1
       MKL_NUM_THREADS: 1
+      FULL: ${{ github.event_name == 'schedule' || inputs.full }}
     strategy:
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
@@ -33,15 +52,30 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: pip install -e .[test]
-      # Coverage is measured once, on 3.14, where tracing is cheapest.
-      - run: pytest tests/ -v ${{ matrix.python-version == '3.14' && '--cov=tbkit --cov-report=term-missing --cov-report=xml' || '' }}
+      # What each test used when it last passed. Without it, every test runs.
+      - uses: actions/cache/restore@v5
+        if: env.FULL != 'true'
+        with:
+          path: .affected
+          key: tests-ubuntu-py${{ matrix.python-version }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: tests-ubuntu-py${{ matrix.python-version }}-
+      # Coverage is measured once, on 3.14, where tracing is cheapest, and only
+      # when every test runs.
+      - run: python -m pytest -p docs.affected_tests --affected=.affected/unit.json tests/ -v ${{ env.FULL == 'true' && matrix.python-version == '3.14' && '--cov=tbkit --cov-report=term-missing --cov-report=xml' || '' }}
       - name: Upload coverage to Codecov
-        if: always() && (matrix.python-version == '3.14')
+        if: always() && env.FULL == 'true' && matrix.python-version == '3.14'
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage.xml
           fail_ci_if_error: false
+      # Also after a failure: the failed tests are not in the record, so they run again.
+      - uses: actions/cache/save@v5
+        if: always()
+        with:
+          path: .affected
+          key: tests-ubuntu-py${{ matrix.python-version }}-${{ github.run_id }}-${{ github.run_attempt }}
+
 
   # The oldest NumPy, SciPy and matplotlib that pyproject.toml allows, so the
   # declared floors stay true (NumPy 2-only calls such as np.trapezoid fail

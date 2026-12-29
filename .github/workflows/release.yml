@@ -26,7 +26,15 @@ env:
   ZENODO_CONCEPT: "23116497"
 
 jobs:
+  # Every test, not only the affected ones: nothing is published if one fails.
+  tests:
+    uses: ./.github/workflows/ci.yml
+    with:
+      full: true
+    secrets: inherit
+
   build:
+    needs: tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

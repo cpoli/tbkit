@@ -6,6 +6,9 @@
 
 - Building the documentation runs only the new gallery examples and those that ran code
   changed since; the other plots are reused.
+- CI runs only the tests affected by a push or pull request (`docs/affected_tests.py`),
+  on Linux. Every test, with coverage, runs nightly and before a release, which is not
+  published if one fails.
 
 ### Fixed
 
