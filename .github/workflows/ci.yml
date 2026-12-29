@@ -119,13 +119,28 @@ jobs:
 
   typecheck:
     runs-on: ubuntu-latest
+    env:
+      FULL: ${{ github.event_name == 'schedule' || inputs.full }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install mypy .
+      # What mypy found for each file last time; it rechecks only what changed. A
+      # full run checks everything from scratch.
+      - uses: actions/cache/restore@v5
+        if: env.FULL != 'true'
+        with:
+          path: .mypy_cache
+          key: mypy-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: mypy-
       - run: mypy tbkit
+      - uses: actions/cache/save@v5
+        if: always()
+        with:
+          path: .mypy_cache
+          key: mypy-${{ github.run_id }}-${{ github.run_attempt }}
 
   # Builds the pages without running the gallery examples, the paper
   # listings or the migration-guide ports: text, cross-references and

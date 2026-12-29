@@ -9,6 +9,7 @@
 - CI runs only the tests affected by a push or pull request (`docs/affected_tests.py`),
   on Linux. Every test, with coverage, runs nightly and before a release, which is not
   published if one fails.
+- The type check in CI rechecks only what changed, except nightly and before a release.
 
 ### Fixed
 
