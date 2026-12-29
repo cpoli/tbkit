@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- The documentation homepage declares the site root, not `/index.html`, as
+  its canonical URL, `og:url` and sitemap entry, so search engines can
+  index the address that other sites link to.
+
 ## 0.10.0 -- 2026-12-22
 
 ### Changed
