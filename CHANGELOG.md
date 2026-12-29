@@ -159,6 +159,11 @@
   blocks in one direction only (non-reciprocal hoppings by hand).
 - Migration guides from TBmodels and from pybinding, and a superconducting
   junction in the guide from Kwant.
+- **A course, with its first module** (`docs/source/course/`): the SSH
+  chain, in six exercises with automatic checks. The notebook runs in the
+  browser (JupyterLite) or locally, and a second one has the solutions. The
+  `docs` extra now needs `jupyterlite-sphinx` and
+  `jupyterlite-pyodide-kernel`.
 
 ### Changed
 

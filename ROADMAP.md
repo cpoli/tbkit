@@ -38,7 +38,8 @@ band) is gone: its code is done (see Done), and what was left, a critical
 exponent, is a research question. Every item has had its main pass, and so
 have the left-outs that needed no outside data or package ("The left-outs"
 under Done). What each item still leaves open is in its section; none of it
-is planned.
+is planned. Items 16 to 22 (2026-12-27) are the plan for what comes next:
+see "Goals and metrics" below.
 
 Each item lists why it matters, the current state, and a sketch of the
 approach. The project conventions (validation in `error_handling.py`, 100%
@@ -47,6 +48,43 @@ a breakthrough to tell) apply to all of them. In items 6 to 12 and in the
 additions to items 1, 2 and 4, a reference or a number followed by
 *(unverified)* was written from memory: check it against the primary
 source before a test or a history entry relies on it.
+
+## Goals and metrics (2027)
+
+tbkit already covers more physics than the packages it is compared with, so
+more physics is not what would make it the best choice for teaching and
+research. Users, course material and outside validation are. Items 16 to 22
+are the plan, in order.
+
+**The number to optimize: courses and papers by other people that use
+tbkit.** The others are there to move it. The baselines were taken on
+2026-12-27 on the `roadmap-features` branch; the targets are for the end of
+2027.
+
+| Area | Metric | Baseline | Target |
+|---|---|---|---|
+| Main | courses using tbkit | none known | 3 |
+| | papers using tbkit, by other people | none known | 5 |
+| Education | exercises with an automatic check | 0 | 60 |
+| | lecture modules | 0 (one long tutorial) | 10 |
+| | examples that run in the browser | 0 of 153 | 40 |
+| | time to a first band plot, for a new user | not measured | under 5 min |
+| | students who finish a set task unaided | not measured | 80% |
+| Research | published results reproduced, with reference and tolerance | a small set, in `paper/` | 50 |
+| | independent cross-checks | 13 (6 Kwant, 7 PythTB) | 30, against 5 codes |
+| | speed against Kwant and PythTB | 1.1 to 2x faster than Kwant with MUMPS (2.7x slower at 4x10^5 sites with SuperLU only); up to 2.3x faster than PythTB | never slower |
+| Usability | public functions with a runnable docstring example | 0 | the 50 most used |
+| | `import tbkit`, interpreter start included | 0.41 s | under 0.2 s |
+| Adoption | PyPI downloads per month | 275 (Kwant 7,416; PythTB 7,915) | 1,500 |
+| | outside contributors | 0 | 5 |
+
+Downloads and stars are weak signals: bots and CI inflate the first. The
+number of tests (1,230) and the line coverage (100%) are minimums to keep,
+not targets.
+
+To choose between two ideas, compare **people helped x how much it unblocks
+them / effort**. Review the table every quarter. If the course modules are
+not used after two quarters, talk to lecturers before writing more of them.
 
 ## 1. Performance and scale
 
@@ -194,6 +232,56 @@ out.
 
 Done (0.9.0), with TBmodels and pybinding since (Unreleased): see
 "Migration guides" under Done. Nothing left out.
+
+## 16. Release, and a paper to cite
+
+Why: researchers need a version on PyPI and something to cite. Current
+state: 0.10.0 is on PyPI, the work since is in pull request #2, and the
+paper is in `paper/`. Approach: merge, release, finish the paper and submit
+it to SciPost.
+
+## 17. Examples that run in the browser
+
+Why: a student should try tbkit before installing anything. Current state:
+the docs carry a JupyterLite site (tbkit is pure Python, so Pyodide installs
+the PyPI wheel), with the SSH module of item 18 as its only content.
+Approach: graphene, Haldane and Hofstadter next. A notebook runs the
+released tbkit, so it can only use released functions.
+
+## 18. A course in ten modules
+
+Why: a lecturer can adopt a module, not a gallery. Current state: the SSH
+module is done (Unreleased) and is the template: `docs/source/course/ssh.py`
+is the single source of the student and solution notebooks, and
+`tests/test_course.py` runs both. Approach: the 1D chain, graphene, SSH
+(done), the Berry phase, Haldane, Kane-Mele, Landau levels, disorder,
+transport and superconductivity. Each has learning goals, a notebook, about
+six exercises and automatic checks.
+
+## 19. A validation page
+
+Why: a researcher has to trust a number before using it. Current state: the
+cross-checks against Kwant and PythTB are in `paper/`, and the published
+values are spread over the tests and the gallery. Approach: one page of the
+docs, generated from the checks, with the reference, the tolerance and the
+status of each result.
+
+## 20. An easier first contribution
+
+Why: tbkit has one maintainer. Current state: no `CONTRIBUTING.md`, issue
+templates or GitHub Discussions. Approach: add the three, and label a few
+small issues for newcomers.
+
+## 21. Tests with real users
+
+Why: two of the metrics above are not measured. Current state: none done.
+Approach: watch 5 students and 2 researchers use tbkit, fix what stops
+them, then ask 3 lecturers to try one module.
+
+## 22. No new physics unless a user asks
+
+Why: `kspace.py` alone has 4,926 lines, a lot for one maintainer. What items
+1 to 15 leave open stays open until someone needs it.
 
 ## Done
 
