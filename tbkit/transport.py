@@ -57,7 +57,7 @@ from __future__ import annotations
 
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from typing import Callable, NamedTuple, TypeVar
+from typing import Any, Callable, NamedTuple, TypeVar
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -488,7 +488,8 @@ def _lead_modes_many(
     safe &= np.min(np.where(unit, np.abs(vel), 1), axis=1) > tol
     phi = phi / np.sqrt(np.where(unit, np.abs(vel), 1))[:, None]
     phi = np.take_along_axis(phi, order[:, None], axis=2)
-    lams, vel = (np.take_along_axis(x, order, axis=1) for x in (lams, vel))
+    lams = np.take_along_axis(lams, order, axis=1)
+    vel = np.take_along_axis(vel, order, axis=1)
     out = []
     for i, (n, ok) in enumerate(zip(n_in, safe)):
         u0 = phi[i, :, n:n + m]
@@ -2416,7 +2417,8 @@ class RecursiveTransport(_EnergyWorkers):
         gam = [1j * (s - s.conj().T) for s in sig]
         z = energy + 1j * eta
         last = len(self.blocks) - 1
-        g = g_n1 = None
+        g: Any = None
+        g_n1: Any = None
         for i, h in enumerate(self.blocks):
             a = z * np.eye(len(h)) - h
             if i == 0:

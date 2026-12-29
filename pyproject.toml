@@ -46,7 +46,12 @@ docs = ["sphinx>=7", "pydata-sphinx-theme>=0.15", "sphinx-gallery>=0.17", "jobli
 # a defect (e.g. complex energies reaching matplotlib), and one from a test is
 # usually the test misusing an API. Add a targeted `ignore::` entry below if a
 # dependency ever emits something genuinely out of our control.
-filterwarnings = ["error"]
+filterwarnings = [
+    "error",
+    # scipy.linalg.norm (SciPy 1.18, also behind logm) calls np.isfortran,
+    # deprecated in NumPy 2.6.
+    "ignore:numpy.isfortran is deprecated:DeprecationWarning",
+]
 # Run in parallel; worksteal rebalances the few slow Floquet/Hall/KPM tests.
 # Pass -n0 to run a single test without the worker startup cost.
 addopts = "-n auto --dist worksteal"

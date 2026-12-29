@@ -402,10 +402,10 @@ class System():
         self._value_rows_cache: tuple | None = None  # see _value_rows
         self.ham = sparse.csr_matrix(([], ([], [])), shape=(self.lat.sites, self.lat.sites))  # Hamiltonian
         self.en = np.array([], 'c16')  # Eigenenergies
-        self.rn = np.array([], 'c16')  # Right eigenvectors: H |rn> = en |rn>
-        self.ln = np.array([], 'c16')  # Left eigenvectors:  <ln| H = en <ln|
-        self.intensity = np.array([], 'f8')  # Intensities (|rn|**2)
-        self.pola = np.array([], 'f8')  # sublattices polarisation (|rn^{(S)}|**2)
+        self.rn: NDArray[np.complex128] = np.array([], 'c16')  # Right eigenvectors: H |rn> = en |rn>
+        self.ln: NDArray[np.complex128] = np.array([], 'c16')  # Left eigenvectors:  <ln| H = en <ln|
+        self.intensity: NDArray[np.float64] = np.array([], 'f8')  # Intensities (|rn|**2)
+        self.pola: NDArray[np.float64] = np.array([], 'f8')  # sublattices polarisation (|rn^{(S)}|**2)
         self.ipr = np.array([], 'f8')  # Inverse Participation Ratio
         self.petermann = np.array([], 'f8')  # Petermann factors
         self.nmax = 0  # number of different hoppings

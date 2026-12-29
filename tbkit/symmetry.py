@@ -1431,7 +1431,7 @@ def symmetrize(ks: KSpace, ops: list[Operation]) -> KSpace:
     codes = (out_cells - lo) @ strides
     order = np.argsort(codes)
     codes, out_cells = codes[order], out_cells[order]
-    out = np.zeros(len(out_cells) * norb * norb, dtype='c16')
+    out: NDArray[np.complex128] = np.zeros(len(out_cells) * norb * norb, dtype='c16')
     rc = np.arange(norb * norb).reshape(1, norb, norb)
     for g in group:
         new, w = images(g)

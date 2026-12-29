@@ -222,7 +222,7 @@ class Propagation():
     def __init__(self, lat: Lattice) -> None:
         error_handling.lat(lat)
         self.lat = lat
-        self.prop = np.array([], 'c16')
+        self.prop: NDArray[np.complex128] = np.array([], 'c16')
 
     def get_propagation(
         self, ham: sparse.spmatrix, psi_init: NDArray, steps: int, dz: float, norm: bool = False,
@@ -453,7 +453,7 @@ class Propagation():
         if prop_type == 'real':
             color = self.prop.real
             max_val = max(np.max(color), -np.min(color))
-            ticks = [-max_val, max_val]
+            ticks: list[float] = [-max_val, max_val]
             cmap = 'seismic'
         elif prop_type == 'imag':
             color = self.prop.imag
@@ -521,7 +521,7 @@ class Propagation():
         if prop_type == 'real' or prop_type == 'imag':
             color = self.prop.real if prop_type == 'real' else self.prop.imag
             max_val = max(np.max(color), -np.min(color))
-            ticks = [-max_val, max_val]
+            ticks: list[float] = [-max_val, max_val]
             cmap = 'seismic'
         else:
             color = np.abs(self.prop) ** 2

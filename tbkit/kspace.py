@@ -2996,7 +2996,7 @@ class KSpace():
         error_handling.band_indices(bands, self.norb)
         error_handling.hermitian_kspace(self.is_hermitian(), self._overlap_hop)
         v = self._subspaces(ks, bands)[:, region, :]
-        return np.linalg.eigvalsh(v @ v.conj().transpose(0, 2, 1))
+        return np.asarray(np.linalg.eigvalsh(v @ v.conj().transpose(0, 2, 1)), 'f8')
 
     @staticmethod
     def _largest_gap(centers: NDArray[np.float64]) -> float:
