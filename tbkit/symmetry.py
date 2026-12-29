@@ -1178,14 +1178,15 @@ def symmetrize(ks: KSpace, ops: list[Operation]) -> KSpace:
     codes = (out_cells - lo) @ strides
     order = np.argsort(codes)
     codes, out_cells = codes[order], out_cells[order]
-    out = np.zeros(len(out_cells) * norb * norb, dtype='c16')
+    flat_out = np.zeros(len(out_cells) * norb * norb, dtype='c16')
     rc = np.arange(norb * norb).reshape(1, norb, norb)
     for g in group:
         new, w = images(g)
         pos = np.searchsorted(codes, (new - lo) @ strides)
         flat = (pos * norb * norb + rc).ravel()
-        out += np.bincount(flat, w.real.ravel(), len(out)) + 1j * np.bincount(flat, w.imag.ravel(), len(out))
-    out = out.reshape(len(out_cells), norb, norb) / len(group)
+        flat_out += (np.bincount(flat, w.real.ravel(), len(flat_out))
+                     + 1j * np.bincount(flat, w.imag.ravel(), len(flat_out)))
+    out = flat_out.reshape(len(out_cells), norb, norb) / len(group)
     new_ks = KSpace(ks.lat, spin=ks.spin)
     new_ks._nonreciprocal = ks._nonreciprocal
     zero = int(np.flatnonzero(~out_cells.any(axis=1))[0])

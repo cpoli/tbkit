@@ -222,7 +222,7 @@ class Propagation():
     def __init__(self, lat: Lattice) -> None:
         error_handling.lat(lat)
         self.lat = lat
-        self.prop = np.array([], 'c16')
+        self.prop: NDArray = np.array([], 'c16')
 
     def get_propagation(
         self, ham: sparse.spmatrix, psi_init: NDArray, steps: int, dz: float, norm: bool = False,

@@ -56,7 +56,7 @@ from __future__ import annotations
 
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from typing import Callable, NamedTuple, TypeVar
+from typing import Any, Callable, NamedTuple, TypeVar
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -1812,7 +1812,8 @@ class RecursiveTransport(_EnergyWorkers):
         gam = [1j * (s - s.conj().T) for s in sig]
         z = energy + 1j * eta
         last = len(self.blocks) - 1
-        g = g_n1 = None
+        g: Any = None  # set by the first block
+        g_n1: Any = None
         for i, h in enumerate(self.blocks):
             a = z * np.eye(len(h)) - h
             if i == 0:

@@ -171,7 +171,7 @@ class System():
         self._value_rows_cache: tuple | None = None  # see _value_rows
         self.ham = sparse.csr_matrix(([], ([], [])), shape=(self.lat.sites, self.lat.sites))  # Hamiltonian
         self.en = np.array([], 'c16')  # Eigenenergies
-        self.rn = np.array([], 'c16')  # Right eigenvectors: H |rn> = en |rn>
+        self.rn: NDArray = np.array([], 'c16')  # Right eigenvectors: H |rn> = en |rn>
         self.ln = np.array([], 'c16')  # Left eigenvectors:  <ln| H = en <ln|
         self.intensity = np.array([], 'f8')  # Intensities (|rn|**2)
         self.pola = np.array([], 'f8')  # sublattices polarisation (|rn^{(S)}|**2)

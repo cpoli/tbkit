@@ -727,9 +727,9 @@ def find_exceptional_points(
     points: list = []
     for i in range(nk):
         for j in range(nk):
-            w = (edge[0, i, j] + edge[1, (i + 1) % nk, j]
-                   - edge[0, i, (j + 1) % nk] - edge[1, i, j]) / (2 * PI)
-            w = int(np.rint(orient * w))
+            flux = (edge[0, i, j] + edge[1, (i + 1) % nk, j]
+                    - edge[0, i, (j + 1) % nk] - edge[1, i, j]) / (2 * PI)
+            w = int(np.rint(orient * flux))
             if w == 0:
                 continue
             center = (kmesh[i, j] + kmesh[i + 1, j + 1]) / 2
