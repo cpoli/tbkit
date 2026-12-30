@@ -45,7 +45,19 @@ extensions = [
     'matplotlib.sphinxext.plot_directive',
     'sphinx_sitemap',
     'sphinxext.opengraph',
+    'jupyterlite_sphinx',
 ]
+
+# The course notebooks are generated from course/*.py (see
+# course_notebooks.py) before Sphinx reads the pages that link to them.
+import course_notebooks
+course_notebooks.build()
+
+# JupyterLite runs the course notebooks in the browser. The notebooks are
+# launched from the course pages (".. notebooklite::"), not pages themselves.
+jupyterlite_bind_ipynb_suffix = False
+# Without the source maps, the site is 50 MB smaller.
+jupyterlite_build_command_options = {'LiteBuildConfig.no_sourcemaps': True}
 
 # ".. plot::" blocks render a figure from code executed at build time, so the
 # lattice pictures in the narrative pages cannot drift from the geometry the
@@ -72,6 +84,9 @@ sphinx_gallery_conf = {
     'download_all_examples': False,
     'within_subsection_order': 'FileNameSortKey',
     'remove_config_comments': True,
+    # The gallery stays out of JupyterLite, which installs the released tbkit:
+    # many examples use functions that are not released yet.
+    'jupyterlite': None,
     # Records what each example runs, so that only a change to it reruns the example.
     'reset_modules': ('matplotlib', 'seaborn', 'gallery_cache.trace'),
     'reset_modules_order': 'both',

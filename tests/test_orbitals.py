@@ -10,7 +10,7 @@ import scipy.linalg as LA
 import tbkit.lattices as lattices
 from tbkit.kspace import KSpace
 from tbkit.lattice import Lattice
-from tbkit.orbital import OrbitalSystem, SIGMA
+from tbkit.orbital import OrbitalSystem, SIGMA, _BondBlocks
 from tbkit.plot import Plot
 from tbkit.slater_koster import sk_block, orbital_angular_momentum, _rep, _rotation
 from tbkit.system import System
@@ -160,7 +160,7 @@ class TestOrbitalSystem(unittest.TestCase):
         self.assertTrue(np.allclose(sys.intensity.sum(axis=0), 1.))
         self.assertRaises(ValueError, sys.get_eig, True, True)
         self.assertRaises(ValueError, sys.get_eig_sparse, 2)
-        self.assertRaises(ValueError, sys.get_eig_window, -1., 1.)
+        self.assertRaises(ValueError, sys.get_eig_window, 1., -1.)
         self.assertRaises(ValueError, sys.get_local_chern_marker, 0., 1.)
         # non-Hermitian with an overlap
         sys.set_onsite({'a': 0.2j, 'b': 0.})
@@ -172,6 +172,41 @@ class TestOrbitalSystem(unittest.TestCase):
         sys.set_slater_koster(1, {'pp_pi': -2.7})
         sys.get_ham()
         self.assertIsNone(sys.overlap)
+
+    def test_window_with_overlap(self):
+        # H v = E S v by spectrum slicing, degenerate levels included
+        sys = OrbitalSystem(honeycomb(9, 9), orbitals={'a': ['pz'], 'b': ['pz']})
+        sys.set_slater_koster(1, {'pp_pi': -2.7}, overlap={'pp_pi': 0.1})
+        sys.get_ham()
+        sys.get_eig()
+        dense, s = sys.en.copy(), sys.overlap.toarray()
+        for e_min, e_max in ((-2., 3.5), (-20., 20.)):
+            sys.get_eig_window(e_min, e_max, eigenvec=True, n_slice=7)
+            self.assertTrue(np.allclose(sys.en, dense[(dense >= e_min) & (dense <= e_max)], atol=1e-9))
+            self.assertTrue(np.allclose(sys.ham @ sys.rn, s @ sys.rn * sys.en, atol=1e-8))
+            self.assertTrue(np.allclose(sys.rn.conj().T @ s @ sys.rn, np.eye(len(sys.en)), atol=1e-8))
+            self.assertTrue(np.allclose(sys.intensity.sum(axis=0), 1.))
+
+    def test_region_with_overlap(self):
+        # H v = E S v with gain and loss, in a rectangle of the complex plane
+        sys = OrbitalSystem(honeycomb(9, 9), orbitals={'a': ['pz'], 'b': ['pz']})
+        sys.set_slater_koster(1, {'pp_pi': -2.7}, overlap={'pp_pi': 0.1})
+        sys.set_onsite({'a': 0.4j, 'b': -0.4j})
+        sys.get_ham()
+        s = sys.overlap.toarray()
+        dense = LA.eigvals(sys.ham.toarray(), s)
+        for lim in (3.1, 30.):
+            sys.get_eig_region((-2.05, lim), (-0.2, 1.), eigenvec=True, n_slice=7)
+            inside = dense[(dense.real > -2.05) & (dense.real < lim) & (dense.imag > -0.2)]
+            self.assertTrue(np.allclose(sys.en.real, np.sort(inside.real), atol=1e-7))
+            self.assertTrue(np.allclose(sys.ham @ sys.rn, s @ sys.rn * sys.en, atol=1e-7))
+        # without one
+        plain = OrbitalSystem(honeycomb(6, 6))
+        plain.set_hopping([{'n': 1, 't': 1.}])
+        plain.get_ham()
+        plain.get_eig_region((0.05, 1.05), (-0.1, 0.1))
+        exact = LA.eigvalsh(plain.ham.toarray())
+        self.assertTrue(np.allclose(plain.en, exact[(exact > 0.05) & (exact < 1.05)]))
 
     def test_spin_terms(self):
         one = Lattice(unit_cell=[{'tag': 'a', 'r0': (0., 0.)}], prim_vec=[(1., 0.)])
@@ -225,8 +260,107 @@ class TestOrbitalSystem(unittest.TestCase):
         sys2.get_ham()
         self.assertTrue(np.allclose(sys2.ham.toarray(), ref.ham.toarray()))
         self.assertRaises(ValueError, sys.set_hopping_block, {(0, 1): np.ones((2, 2))})
+        self.assertRaises(TypeError, sys.set_hopping_block, {(0, 1): [[1.]]}, hermitian=1)
+
+    def test_directed_blocks(self):
+        '''hermitian=False fills one direction only, alone or on top of the Hermitian terms.'''
+        lat = lattices.chain()
+        lat.get_lattice(3)
+        sys = OrbitalSystem(lat, spin=True)
+        block = np.array([[1., 2j], [0.5, -1.]])
+        sys.set_hopping_block({(1, 0): block}, hermitian=False)
+        sys.get_ham()
+        expected = np.zeros((6, 6), 'c16')
+        expected[2:4, 0:2] = block
+        np.testing.assert_allclose(sys.ham.toarray(), expected, atol=0)
+        sys.set_hopping([{'n': 1, 't': 1.}])
+        sys.get_ham()
+        expected += np.kron(np.eye(3, k=1) + np.eye(3, k=-1), np.eye(2))
+        np.testing.assert_allclose(sys.ham.toarray(), expected, atol=0)
         sys.clear_hopping()
         self.assertRaises(RuntimeError, sys.get_ham)
+        sys.clear_hopping()
+        self.assertRaises(RuntimeError, sys.get_ham)
+
+    def test_block_stores(self):
+        # stacked blocks still read and change as a list and a dictionary
+        lat = lattices.honeycomb()
+        lat.get_lattice(4, 4)
+        sys = OrbitalSystem(lat, spin=True)
+        sys.set_hopping([{'n': 1, 't': 1.}])
+        sys.set_rashba(.3)
+        sys.set_zeeman((.1, .2, .3))
+        sys.get_ham()
+        ham = sys.ham.toarray()
+        blocks, sites = sys.blocks[('rashba', 1)], sys.onsite_blocks['zeeman']
+        n, first = len(blocks), blocks[0]
+        self.assertIsInstance(blocks, _BondBlocks)
+        self.assertEqual(repr(blocks), repr(list(blocks)))
+        self.assertEqual(repr(sites), repr(dict(sites)))
+        # plain containers give the same Hamiltonian
+        sys.blocks[('rashba', 1)], sys.onsite_blocks['zeeman'] = list(blocks), dict(sites)
+        sys.get_ham()
+        np.testing.assert_allclose(sys.ham.toarray(), ham, atol=1e-14)
+        # in place, then as a list
+        sys.blocks[('rashba', 1)], sys.onsite_blocks['zeeman'] = blocks, sites
+        i, j, mat = first
+        mat *= 2
+        sys.get_ham()
+        expected = ham.copy()
+        extra = np.zeros_like(ham)
+        extra[2 * i:2 * i + 2, 2 * j:2 * j + 2] = mat / 2
+        expected += extra + extra.conj().T
+        np.testing.assert_allclose(sys.ham.toarray(), expected, atol=1e-14)
+        blocks[0] = (i, j, mat / 2)
+        blocks.append(first)
+        self.assertEqual(len(blocks), n + 1)
+        del blocks[n]
+        sites[0] = 2 * sites[0]
+        del sites[1]
+        self.assertEqual(len(sites), lat.sites - 1)
+        sys.get_ham()
+        zeeman = ham[:2, :2]
+        expected = ham.copy()
+        expected[:2, :2] += zeeman
+        expected[2:4, 2:4] = 0.
+        np.testing.assert_allclose(sys.ham.toarray(), expected, atol=1e-14)
+
+    def test_block_pattern(self):
+        # the pattern kept between calls follows the bonds; repeated pairs,
+        # in either orientation, add up to an exactly Hermitian matrix
+        lat = lattices.honeycomb()
+        lat.get_lattice(3, 3)
+        sys = OrbitalSystem(lat, orbitals={'a': ['s', 'px'], 'b': ['s']}, spin=True)
+        rng = np.random.default_rng(0)
+        expected = np.zeros((lat.sites * 3,) * 2, 'c16')
+        for pairs in ([(0, 1), (2, 5)], [(1, 0), (0, 1), (4, 6)], [(1, 0), (0, 1), (4, 6)]):
+            sys._index()
+            blocks = []
+            for i, j in pairs + pairs[:1]:
+                mat = rng.normal(size=(sys.norb_site[i], sys.norb_site[j])) * (1 + .5j)
+                blocks.append((i, j, mat))
+                p, q = sys.offset[i], sys.offset[j]
+                expected[p:p + mat.shape[0], q:q + mat.shape[1]] += mat
+                expected[q:q + mat.shape[1], p:p + mat.shape[0]] += mat.conj().T
+            sys.blocks[len(sys.blocks)] = blocks
+            sys.get_ham()
+            np.testing.assert_allclose(sys.ham.toarray(), expected, atol=1e-13)
+            self.assertEqual(abs(sys.ham - sys.ham.conj().T).max(), 0.)
+            sys.ham.data[:] = 0.  # does not reach the kept pattern
+            sys.ham.eliminate_zeros()
+            sys.get_ham()
+            np.testing.assert_allclose(sys.ham.toarray(), expected, atol=1e-13)
+
+    def test_missing_tag_and_complex_phase(self):
+        lat = lattices.honeycomb()
+        lat.get_lattice(3, 3)
+        sys = OrbitalSystem(lat, spin=True)
+        sys.set_hopping([{'n': 1, 't': 1.}])
+        sys.set_peierls_phase(lambda x, y, u, v: (.1 + .2j) * (u - x))
+        i, j = sys.hop['i'].astype(int), sys.hop['j'].astype(int)
+        np.testing.assert_allclose(sys.hop['t'], np.exp((.1j - .2) * (lat.coor['x'][j] - lat.coor['x'][i])), atol=1e-14)
+        lat.coor['tag'][0] = 'z'
+        self.assertRaises(KeyError, sys.get_ham)
 
     def test_batched_paths(self):
         # bonds from the k-d tree (above bond_tree_min sites) equal the dense ones

@@ -169,7 +169,10 @@ def load_model(path: str | os.PathLike) -> Lattice | System | KSpace:
         unit_cell = [{'tag': str(tag), 'r0': tuple(float(c) for c in r0)}
                           for tag, r0 in zip(data['uc_tag'], data['uc_r0'])]
         prim_vec = [tuple(float(c) for c in a) for a in data['prim_vec']]
-        lat = Lattice(unit_cell=unit_cell, prim_vec=prim_vec)
+        if prim_vec:
+            lat = Lattice(unit_cell=unit_cell, prim_vec=prim_vec)
+        else:  # a flake of Lattice.from_points
+            lat = Lattice.from_points(data['uc_r0'], [str(tag) for tag in data['uc_tag']])
         lat.coor = data['coor'].astype(lat.dtype)
         lat.sites = len(lat.coor)
         lat.n1, lat.n2, lat.n3 = (int(n) for n in data['n_cells'])
@@ -765,12 +768,11 @@ def read_wannier90_tb(
     elements, and the responses that take ``positions=True`` use the whole
     position operator instead of the centres alone: the velocity is
     :math:`i[H, \mathbf{r}]` (in *hall_conductivity* and the other
-    Berry-curvature responses, *tbkit.optics.optical_conductivity*), and the
+    Berry-curvature responses, and *tbkit.optics*), and the
     band curvature includes that of the Wannier functions' own Berry
     connection (Wang, Yates, Souza and Vanderbilt, Phys. Rev. B 74, 195118
     (2006)). *KSpace.spin_hall_conductivity*, *orbital_magnetization*,
-    *axion_angle* and the Berry curvature dipole and shift current of
-    *tbkit.optics* refuse them; the Wilson loops and the quantum geometric
+    *axion_angle* and *tbkit.screening* refuse them; the Wilson loops and the quantum geometric
     tensor use the centres only. *tbkit.io.save_model* keeps them.
 
     Parameters

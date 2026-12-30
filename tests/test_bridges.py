@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from tbkit import lattices
+from tbkit import lattices, models
 from tbkit.bridges import cell_orbitals, kspace_from_system, finite_model, finite_system
 from tbkit.kspace import KSpace, PAULI
 from tbkit.lattice import Lattice
@@ -215,6 +215,90 @@ class TestFiniteModel(unittest.TestCase):
 
 class TestErrors(unittest.TestCase):
 
+    def test_spinful_system(self):
+        '''A spinful model gives an OrbitalSystem with the matrix of finite_ham.'''
+        onsite = KSpace(lattices.honeycomb(), spin=True)
+        onsite.set_hopping([{'i': 0, 'j': 1, 'R': (0, 0), 't': 1. + 0.2j}])
+        onsite.set_onsite({'a': 0.3 - 0.1j, 'b': np.array([[0.2, 0.1j], [-0.1j, -0.4]])})
+        wire = KSpace(lattices.chain(), spin=True)
+        wire.set_hopping([{'i': 0, 'j': 0, 'R': (1,), 't': -np.eye(2) + 0.3j * PAULI['y']},
+                                {'i': 0, 'j': 0, 'R': (3,), 't': 0.2 * PAULI['x']}])
+        cases = [(models.kane_mele(1., 0.06, 0.05, 0.1), (4, 3)), (models.kane_mele(), (2, 1)),
+                     (models.bhz(), (3, 4)), (models.topological_insulator_3d(), (2, 3, 2)),
+                     (haldane().with_spin(), (3, 3)), (onsite, (3, 2)), (wire, (7,)), (wire, (3,))]
+        for ks, n_cells in cases:
+            for periodic in (False, True):
+                sys = finite_system(ks, n_cells, periodic=periodic)
+                self.assertIsInstance(sys, OrbitalSystem)
+                sys.get_ham()
+                ham, pos, _ = finite_model(ks, n_cells, periodic=periodic)
+                np.testing.assert_allclose(sys.ham.toarray(), ham.toarray(), atol=1e-14)
+                np.testing.assert_allclose(sys.lat.coor['x'], pos[::2, 0], atol=1e-14)
+
+    def test_spinful_nonreciprocal(self):
+        '''Non-reciprocal spinful models: the matrix of finite_ham, and its Peierls phases.'''
+        rng = np.random.default_rng(3)
+
+        def mat():
+            return rng.normal(size=(2, 2)) + 1j * rng.normal(size=(2, 2))
+
+        honey = KSpace(lattices.honeycomb(), spin=True)
+        honey.set_hopping([{'n': 1, 't': 1.}])
+        honey.set_hopping([{'i': 0, 'j': 1, 'R': (0, 0), 't': mat()}, {'i': 1, 'j': 0, 'R': (0, 0), 't': mat()},
+                                  {'i': 0, 'j': 0, 'R': (1, 0), 't': mat()}, {'i': 1, 'j': 1, 'R': (0, -1), 't': 0.3}],
+                                 hermitian=False)
+        honey.set_onsite({'a': 0.3 - 0.1j, 'b': np.array([[0.2, 0.1j], [-0.1j, -0.4]])})
+        for n_cells in ((4, 3), (2, 1)):  # the second wraps bonds onto their own site
+            for periodic in (False, True):
+                sys = finite_system(honey, n_cells, periodic=periodic)
+                sys.get_ham()
+                ham = finite_model(honey, n_cells, periodic=periodic)[0].toarray()
+                np.testing.assert_allclose(sys.ham.toarray(), ham, atol=1e-14)
+        sys = finite_system(honey, (4, 3))
+        ham = finite_model(honey, (4, 3))[0].toarray()
+        sys.set_peierls_phase(lambda xi, yi, xj, yj: 0.2 * (xj - xi) * (yi + yj))
+        sys.get_ham()
+        x, y = np.repeat(sys.lat.coor['x'], 2), np.repeat(sys.lat.coor['y'], 2)
+        phase = 0.2 * (x[None] - x[:, None]) * (y[None] + y[:, None])
+        np.testing.assert_allclose(sys.ham.toarray(), ham * np.exp(1j * phase), atol=1e-14)
+
+    def test_spin_dependent_skin_effect(self):
+        '''Hatano-Nelson chain with opposite drifts of the two spins: open spectrum 2 cos k, each spin at its end.'''
+        g, n = 0.3, 12
+        ks = KSpace(lattices.chain(), spin=True)
+        ks.set_hopping([{'i': 0, 'j': 0, 'R': (1,), 't': np.diag(np.exp([g, -g]))},
+                              {'i': 0, 'j': 0, 'R': (-1,), 't': np.diag(np.exp([-g, g]))}], hermitian=False)
+        sys = finite_system(ks, n)
+        sys.get_ham()
+        sys.get_eig()
+        exact = np.repeat(2 * np.cos(np.pi * np.arange(1, n + 1) / (n + 1)), 2)
+        np.testing.assert_allclose(np.sort(sys.en.real), np.sort(exact), atol=1e-8)
+        np.testing.assert_allclose(sys.en.imag, 0., atol=1e-8)
+        ham = sys.ham.toarray()
+        for spin, side in ((0, -1), (1, 1)):  # psi_x = exp(-+ g x) sin(k x)
+            vec = np.linalg.eig(ham[spin::2, spin::2])[1]
+            weight = np.sum(np.abs(vec) ** 2, axis=1)
+            self.assertGreater(side * (weight[n // 2:].sum() - weight[:n // 2].sum()), n / 2)
+
+    def test_spinful_system_tools(self):
+        '''The real-space tools act on the System of a spinful model.'''
+        km = models.kane_mele(1., 0.06, 0.05, 0.1)
+        sys = finite_system(km, (5, 4))
+        self.assertFalse(finite_system(haldane().with_spin(), 3).blocks)  # no spin term: scalar hoppings only
+        before = finite_model(km, (5, 4))[0].toarray()
+        sys.set_zeeman((0., 0., 0.3))
+        sys.get_ham()
+        zeeman = sys.ham.toarray() - before
+        np.testing.assert_allclose(zeeman, np.diag(np.diag(zeeman)), atol=1e-14)
+        np.testing.assert_allclose(np.abs(np.diag(zeeman)), abs(zeeman[0, 0]), atol=1e-14)
+        self.assertGreater(abs(zeeman[0, 0]), 0.1)
+        sys.set_magnetic_field(0.02)  # the field reaches the spin blocks too
+        sys.get_ham()
+        ham = sys.ham.toarray()
+        np.testing.assert_allclose(ham, ham.conj().T, atol=1e-14)
+        np.testing.assert_allclose(np.abs(ham), np.abs(before + zeeman), atol=1e-14)
+        self.assertGreater(np.abs(ham - before - zeeman).max(), 0.1)
+
     def test_disorder_breaks_translation(self):
         lat = lattices.square()
         lat.get_lattice(4, 4)
@@ -249,7 +333,6 @@ class TestErrors(unittest.TestCase):
         self.assertRaises(TypeError, finite_model, 'ks', 3)
         self.assertRaises(ValueError, finite_model, ks, 0)
         self.assertRaises(TypeError, finite_model, ks, 3, periodic=1)
-        self.assertRaises(ValueError, finite_system, ks, 3)
         self.assertRaises(TypeError, cell_orbitals, 'lat')
         self.assertRaises(RuntimeError, cell_orbitals, lattices.square())
 

@@ -6,13 +6,18 @@ shows how the same tasks are written in **tbkit**, where the two codes use
 different conventions, and one model ported line by line. A model you already
 have converts in one line, either way, with :mod:`tbkit.interop`::
 
-    from tbkit.interop import from_kwant, to_kwant
+    from tbkit.interop import from_kwant, from_kwant_builder, to_kwant
 
+    ks = from_kwant_builder(bulk)      # Builder with a translational symmetry -> KSpace
+    tr, positions = from_kwant_builder(syst, params={'alpha': 0.05})  # Builder with leads -> Transport
     ham, positions = from_kwant(fsyst, params={'alpha': 0.05})  # finalized Kwant system -> matrix
     builder = to_kwant(tr)    # tbkit System or Transport (with its leads) -> kwant.Builder
 
-:func:`~tbkit.interop.from_kwant` does not import the leads: attach tbkit leads
-to the matrix with :class:`~tbkit.transport.Transport`.
+:func:`~tbkit.interop.from_kwant_builder` takes the ``Builder`` before its
+finalization, with its leads and their conservation laws.
+:func:`~tbkit.interop.from_kwant` takes a finalized system and does not import the
+leads: attach tbkit leads to the matrix with
+:class:`~tbkit.transport.Transport`.
 
 The same tasks side by side
 ---------------------------
@@ -127,6 +132,30 @@ tbkit (run, with its assertions, when the docs are built):
    :language: python
    :start-at: import numpy as np
 
+A superconducting junction, ported line by line
+-----------------------------------------------
+
+A model with two orbitals per site and a conservation law, after the
+superconductivity section of Kwant's tutorial: a normal wire, a tunnel barrier
+and a superconductor, with the electron and the hole on every site. The
+conservation law of the normal lead separates the two, and the conductance is
+:math:`N - R_{ee} + R_{he}`. A :class:`~tbkit.system.System` holds one orbital
+per site, so the port builds the wire of one electron with it, and the
+electron-hole matrices with ``kron``. The two codes agree to
+:math:`10^{-11}`.
+
+Kwant (shown, not run when the docs are built):
+
+.. literalinclude:: migration/original/kwant_superconductor.py
+   :language: python
+   :start-at: import kwant
+
+tbkit (run, with its assertions, when the docs are built):
+
+.. literalinclude:: migration/kwant_superconductor.py
+   :language: python
+   :start-at: import numpy as np
+
 What tbkit adds, and what it does not do
 ----------------------------------------
 
@@ -138,6 +167,8 @@ diagonalization, all on the same :class:`~tbkit.system.System` and
 :doc:`example gallery </api/gallery/index>`).
 
 tbkit has no ``Builder``: a model is a lattice and its hoppings, not a graph
-of sites to edit one by one, and :func:`~tbkit.interop.from_kwant` imports the
-finalized matrix, not the ``Builder`` with its value functions. Kwant's
-time-dependent extension, tkwant, has no tbkit counterpart yet.
+of sites to edit one by one. :func:`~tbkit.interop.from_kwant_builder` evaluates
+the value functions at the ``params`` it is given, so import again to change
+them. Of Kwant's
+time-dependent extension, tkwant, :mod:`tbkit.transient` covers the currents and
+densities under time-dependent voltages, for electrons that do not interact.

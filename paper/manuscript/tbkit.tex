@@ -111,7 +111,7 @@ documentation is asserted by code that runs in continuous integration
 PythTB~\cite{pythtb} to near machine precision.
 
 This document is the user guide of tbkit release
-\tbkitversion~\cite{tbkit080}, and the reference to cite when tbkit is
+\tbkitversion~\cite{tbkit0100}, and the reference to cite when tbkit is
 used in research. This section gives the background and the added value
 of the package. Sections~\ref{sec:design} to~\ref{sec:beyond} describe
 its design and algorithms, Sec.~\ref{sec:usage} explains how to install,
@@ -120,7 +120,7 @@ example. Section~\ref{sec:validation} validates the results against
 independent packages and closed-form results, and
 Sec.~\ref{sec:performance} measures performance. The online
 documentation complements this guide with the full API reference and a
-gallery of 122 examples, and grows with each release.
+gallery of 125 examples, and grows with each release.
 
 \subsection{Background and motivation}
 
@@ -350,7 +350,7 @@ a non-Hermitian model without a line gap.
 plus a job on the oldest NumPy, SciPy and matplotlib the package declares.
 It covers every line, and any warning fails it. The linter and the type
 checker must pass as well. A fixed bug gets a test that pins it. CI
-builds the documentation on each push, which executes the 122 gallery
+builds the documentation on each push, which executes the 125 gallery
 examples, and each example asserts its key numbers before plotting. A
 change that breaks the physics of an example therefore fails CI.
 Section~\ref{sec:validation} adds independent checks against Kwant and
@@ -660,7 +660,7 @@ cd tbkit
 pip install -e ".[test]"
 pytest tests/
 \end{verbatim}
-The last command runs the 847 tests in parallel in under half a minute on
+The last command runs the 972 tests in parallel in under half a minute on
 a laptop, and \code{pytest tests/ --cov=tbkit} also reports their line
 coverage, as CI does. \code{pip install -e ".[docs]"} followed by
 \code{make html} in \code{docs/} builds the documentation, which re-runs
@@ -713,6 +713,7 @@ Entry point & Purpose \\
 \code{bridges.finite\_system} & Bloch model to finite system, and back \\
 \code{orbital.OrbitalSystem}, \code{slater\_koster.sk\_kspace} & several orbitals and spin per site \\
 \code{continuum.discretize}, \code{io.read\_wannier90} & models from $k\cdot p$ Hamiltonians and Wannier90 \\
+\code{interop} & exchange of models with other codes, including PythTB and Kwant \\
 \code{wannier.wannierize} & maximally localized Wannier functions \\
 \code{topology}, \code{higher\_order} & Bott index, Weyl points, corner charges \\
 \code{symmetry} & space-group operations, irreps, symmetry indicators, symmetrization \\
@@ -888,23 +889,22 @@ Sites & time (s) & memory (MB) & time (s) & memory (MB) \\
 [Fig.~\ref{fig:benchmarks}(a)--(c)]. Both are vectorized over $k$ and
 build $H(\mathbf{k})$ by grouping the hoppings by lattice vector
 (Sec.~\ref{sec:design}), and their run times stay within a factor of
-about three. tbkit is 1.3 to 3.0 times faster for the Chern number. For band
-energies it is 1.1 to 1.4 times faster, except on the two smallest
-two-orbital meshes, which either package solves in less than a
-millisecond. For Wilson loops, PythTB is up to 1.8 times faster on small
-meshes, and tbkit is 1.1 to 1.2 times faster on the $200\times200$ mesh
-with 8 and 32 orbitals. tbkit's chunked eigensolver bounds its memory: for 32
-orbitals on the largest mesh it needs 5 times less than PythTB for the
-Chern number, and 20 to 80 times less for the other two tasks. tbkit
-can also spread a mesh over threads (\code{KSpace.set\_workers}), which
-this single-thread comparison leaves out.
+2.3. tbkit is 1.2 to 2.3 times faster for the Chern number and 1.2 to
+2.1 times faster for Wilson loops. For band energies it is 1.1 to 1.4
+times faster, except on the smallest two-orbital mesh, which either
+package solves in less than a millisecond. tbkit's chunked eigensolver
+bounds its memory: for 32 orbitals on the largest mesh it needs 6 times
+less than PythTB for the Chern number, 8 times less for Wilson loops and
+50 times less for band energies. By
+default tbkit spreads a mesh over up to eight threads
+(\code{KSpace.set\_workers}), which this single-thread comparison turns
+off.
 
 \paragraph{Transport.} tbkit is faster than Kwant at every size
 [Fig.~\ref{fig:benchmarks}(d), Table~\ref{tab:bench-transport}]: 2.0
 times at 400 sites, 1.1 to 1.4 times between $10^3$ and $10^5$ sites,
-and 1.5 times at $4\times10^5$ sites, where one energy takes 12 seconds
-on one thread. From $2.5\times10^4$ sites on it needs 0.6 to 0.8 of
-Kwant's memory. From leads of 50 sites, both packages factorize with
+and 1.5 times at $4\times10^5$ sites, where one energy takes 11 seconds
+on one thread. From $10^5$ sites on it needs 0.6 of Kwant's memory. From leads of 50 sites, both packages factorize with
 MUMPS~\cite{amestoy2001} and its nested-dissection ordering, tbkit
 through the optional python-mumps package
 (\code{conda install -c conda-forge python-mumps}). They differ in what
@@ -919,7 +919,7 @@ complement is ill-conditioned; tbkit detects it by its size and
 factorizes the whole matrix instead. Narrow or small devices, where
 SuperLU~\cite{li2005} is as fast or faster, keep it, as does an
 installation without python-mumps. With SuperLU, Kwant is 2.3 times
-faster at about $10^5$ sites and 2.8 times faster at $4\times10^5$
+faster at about $10^5$ sites and 2.7 times faster at $4\times10^5$
 (\code{tbkit-superlu} in \code{paper/results/benchmarks.json}). The
 benchmark is one geometry at one energy: the scattering states and local
 densities, which need the whole solution, do not gain from the Schur
@@ -950,8 +950,8 @@ invariants through its linear response to the transport of a device cut
 from it, with one set of conventions. Its results agree with Kwant and
 PythTB to near machine precision, and its gallery reproduces closed-form
 results from the literature and asserts them on every commit. On Bloch
-meshes it is faster than PythTB for Chern numbers and band energies, and
-slower for Wilson loops except on the largest problems. With the MUMPS
+meshes it is faster than PythTB for Chern numbers, Wilson loops and band
+energies, except for the band energies of the smallest problem. With the MUMPS
 solver, it computes the scattering matrix of a two-dimensional device of
 up to $4\times10^5$ sites 1.1 to 2 times faster than Kwant.
 
@@ -963,8 +963,7 @@ leaves out the Lindhard function and the random-phase approximation. In
 transport, the local observables are charge densities and currents:
 spin densities and spin currents are not available yet. The irreducible
 representations cover spinless models with symmorphic symmetry. The
-roadmap also plans import and export of Kwant and PythTB models, and
-lattices without a unit cell, such as quasicrystals.
+roadmap also plans lattices without a unit cell, such as quasicrystals.
 
 \section*{Acknowledgements}
 The author thanks Matthieu Bellec, Ulrich Kuhl and Fabrice Mortessagne

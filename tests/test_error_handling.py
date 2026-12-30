@@ -129,6 +129,8 @@ class TestLatticeChecks(unittest.TestCase):
         self.assertRaises(ValueError, eh.prim_vec, [(1., 0., 0.)]*4)
         self.assertRaises(ValueError, eh.prim_vec, [(1., 'z')])
         self.assertRaises(ValueError, eh.prim_vec, [(0.01, 0.01)])
+        eh.prim_vec([(0.24595, 0.)])  # graphene in nm: the norm, not its square, is compared with 0.1
+        self.assertRaises(ValueError, eh.prim_vec, [(0.09, 0.)])
 
     def test_get_lattice(self):
         eh.get_lattice([(1., 0.)], 1, 1)
@@ -896,6 +898,65 @@ class TestMeanFieldChecks(unittest.TestCase):
         eh.scf_method('fast')
         eh.scf_method('linear')
         self.assertRaises(ValueError, eh.scf_method, 'anderson')
+
+    def test_hartree_fock(self):
+        eh.spinless_model(False)
+        self.assertRaises(ValueError, eh.spinless_model, True)
+        eh.spinless_interaction(np.zeros(2), False)
+        eh.spinless_interaction(np.ones(2), True)
+        self.assertRaises(ValueError, eh.spinless_interaction, np.ones(2), False)
+        eh.spin_magnetization(True)
+        self.assertRaises(ValueError, eh.spin_magnetization, False)
+        eh.one_start(None, (1, 2))
+        eh.one_start(1, (None, None))
+        self.assertRaises(ValueError, eh.one_start, 1, (None, 2))
+
+    def test_filling(self):
+        eh.mesh_electrons(0.5, 4)
+        self.assertRaises(ValueError, eh.mesh_electrons, 0.5, 3)
+        eh.partial_filling(0.5, 2)
+        for n in (0, 2):
+            self.assertRaises(ValueError, eh.partial_filling, n, 2)
+
+    def test_interactions(self):
+        bond = {'i': 0, 'j': 1, 'R': (1,), 't': 1.}
+        eh.bond_interactions([bond], 2, 1)
+        self.assertRaises(TypeError, eh.bond_interactions, [{**bond, 't': 1j}], 2, 1)
+        self.assertRaises(ValueError, eh.bond_interactions, [{**bond, 't': np.nan}], 2, 1)
+        eh.screening('gates')
+        self.assertRaises(ValueError, eh.screening, 'metal')
+        eh.distinct_sites(np.array([1., 2.]))
+        self.assertRaises(ValueError, eh.distinct_sites, np.array([0., 2.]))
+
+
+class TestScalingChecks(unittest.TestCase):
+    def test_level_window(self):
+        eh.level_window(np.arange(10.), 0.4)
+        self.assertRaises(TypeError, eh.level_window, np.arange(10.), '0.4')
+        for window in (0., 1.5):
+            self.assertRaises(ValueError, eh.level_window, np.arange(10.), window)
+        for energies in (np.array(1.), np.arange(10.) * 1j, np.array(['a'] * 10), np.full(10, np.nan), np.arange(4.)):
+            self.assertRaises(ValueError, eh.level_window, energies, 0.4)
+
+    def test_bootstrap(self):
+        eh.bootstrap(2, 0.95)
+        self.assertRaises(TypeError, eh.bootstrap, 2.5, 0.95)
+        self.assertRaises(ValueError, eh.bootstrap, 1, 0.95)
+        self.assertRaises(TypeError, eh.bootstrap, 2, '0.95')
+        self.assertRaises(ValueError, eh.bootstrap, 2, 1.)
+
+    def test_scaling_data(self):
+        sizes, disorder, values = np.array([[4], [6]]), np.arange(5.), np.ones((2, 5))
+        out = eh.scaling_data(sizes, disorder, values, 0.1, 9, 2)
+        self.assertEqual([a.shape for a in out], [(10,)] * 4)
+        for bad in ((-sizes, disorder, values, 0.1), (sizes, disorder, values, 0.), (sizes, disorder * 1j, values, 0.1),
+                    (sizes, disorder, values * np.nan, 0.1), (sizes, disorder, np.full((2, 5), 'a'), 0.1),
+                    (sizes, disorder, np.ones((5, 2)), 0.1), (sizes * 0 + 4, disorder, values, 0.1),
+                    (sizes, disorder * 0, values, 0.1)):
+            self.assertRaises(ValueError, eh.scaling_data, *bad, 9, 2)
+        self.assertRaises(ValueError, eh.scaling_data, sizes, disorder, values, 0.1, 10, 2)
+        self.assertRaises(ValueError, eh.scaling_data, sizes, disorder, values, 0.1, 9, 3)
+
 
 if __name__ == '__main__':
     unittest.main()

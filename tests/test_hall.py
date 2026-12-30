@@ -351,6 +351,18 @@ class TestSpinHall(unittest.TestCase):
         self.assertTrue(0.005 < abs(sigma_s) - 1. < 0.1)
         self.assertEqual(km.z2_invariant([0, 1], nk=40, nk_perp=21), 1)
 
+    def test_any_operator(self):
+        km = kane_mele_rashba(lam=0.06, rashba=0.05)
+        s_z = np.kron(np.eye(2), np.diag([0.5, -0.5]))
+        self.assertAlmostEqual(km.spin_hall_conductivity(0.3, nk=20, spin_axis=s_z),
+                               km.spin_hall_conductivity(0.3, nk=20), places=12)
+        # the identity gives the charge Hall conductivity, also without spin
+        up = kane_mele(0.06)[1]
+        self.assertAlmostEqual(up.spin_hall_conductivity(0.3, nk=20, spin_axis=np.eye(2)),
+                               up.hall_conductivity(0.3, nk=20), places=12)
+        for op in (np.eye(3), np.array([[0, 1], [0, 0]])):
+            self.assertRaises(ValueError, up.spin_hall_conductivity, 0., 10, spin_axis=op)
+
     def test_three_d_plane(self):
         wsm = weyl(np.pi / 2)
         self.assertLess(abs(wsm.spin_hall_conductivity(-5., nk=10, k_fixed=0.)), 1e-12)

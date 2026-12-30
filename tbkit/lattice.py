@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Callable, Sequence
 
 import numpy as np
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 from scipy.spatial import cKDTree
@@ -239,14 +239,85 @@ class Lattice():
         error_handling.unit_cell(unit_cell)
         error_handling.prim_vec(prim_vec)
         error_handling.space_dim(unit_cell, prim_vec)
+        self._setup(unit_cell, prim_vec, len(prim_vec[0]))
+
+    def _setup(self, unit_cell: list[dict], prim_vec: Sequence[tuple[float, ...]], space_dim: int) -> None:
+        '''
+        Private method. The attributes of a lattice without sites.
+        '''
         self.unit_cell = unit_cell
         self.prim_vec = prim_vec
         self.tags = np.unique(np.array([dic['tag'] for dic in self.unit_cell]))
-        self.space_dim = len(prim_vec[0])  # 2, or 3 for a lattice in 3D space
+        self.space_dim = space_dim  # 2, or 3 for a lattice in 3D space
         self.dtype = COOR_DTYPE if self.space_dim == 2 else COOR_DTYPE_3D
         self.n1, self.n2, self.n3 = 0, 0, 0
         self.coor = np.array([], dtype=self.dtype)
         self.sites = 0
+
+    @classmethod
+    def from_points(
+        cls, points: ArrayLike, tags: str | Sequence[str] = 'a', box: Sequence[tuple[float, ...]] | None = None,
+    ) -> 'Lattice':
+        r'''
+        Lattice whose sites are the given *points*, for what no unit cell
+        generates: quasicrystals, amorphous networks, relaxed structures.
+        Its sites are ready (no *get_lattice*), sorted by (y, x) as usual, so
+        their indices are not those of *points*. When every distance is
+        different, set the hoppings with *System.set_hopping_distance*.
+
+        Parameters
+        ----------
+        points : Real array, shape (sites, 2) or (sites, 3)
+            Positions.
+        tags : String or list of strings, default 'a'
+            Tag of every site, or one tag per site.
+        box : List of tuples, or None, default None
+            * None: a flake. It has no primitive vectors, so it takes neither
+              *get_lattice*, nor a periodic *System*, nor a *KSpace*.
+            * One to three vectors: the points are the unit cell of a crystal
+              with these primitive vectors, and one cell of it is built. A
+              *System* on it can be periodic (*get_bott_index*), and *KSpace*
+              gives the bands of the repeated cell.
+
+        Returns
+        -------
+        lat : **Lattice**
+
+        Examples
+        --------
+        Example usage::
+
+            rng = np.random.default_rng(0)
+            lat = Lattice.from_points(10 * rng.random((100, 2)), box=[(10., 0.), (0., 10.)])
+            sys = System(lat, periodic=True)
+            sys.set_hopping_distance(3., lambda d: np.exp(-np.linalg.norm(d, axis=1)))
+        '''
+        pos = error_handling.points(points)
+        labels = [tags] * len(pos) if isinstance(tags, str) else list(tags)
+        error_handling.point_tags(labels, len(pos))
+        unit_cell = [{'tag': str(tag), 'r0': tuple(r)} for tag, r in zip(labels, pos.tolist())]
+        if box is not None:
+            lat = cls(unit_cell=unit_cell, prim_vec=box)
+            lat.get_lattice(*(1,) * len(box))
+            return lat
+        error_handling.unit_cell(unit_cell)
+        lat = cls.__new__(cls)
+        lat._setup(unit_cell, [], pos.shape[1])
+        coor = np.zeros(len(pos), dtype=lat.dtype)
+        for c, f in enumerate(('x', 'y', 'z')[:lat.space_dim]):
+            coor[f] = pos[:, c]
+        coor['tag'] = labels
+        lat.coor = np.sort(coor, order=lat.sort_order())
+        lat.sites = len(pos)
+        return lat
+
+    def _empty(self) -> 'Lattice':
+        '''
+        Private method. A lattice of the same geometry, without sites.
+        '''
+        lat = lattice.__new__(lattice)
+        lat._setup(self.unit_cell, self.prim_vec, self.space_dim)
+        return lat
 
     def get_lattice(self, n1: int, n2: int = 1, n3: int = 1) -> None:
         r'''
@@ -679,7 +750,7 @@ class Lattice():
         error_handling.empty_coor(other.coor)
         coor = np.concatenate([self.coor, other.coor])
         tags = np.concatenate([self.tags, other.tags])
-        lat = lattice(unit_cell=self.unit_cell, prim_vec=self.prim_vec)
+        lat = self._empty()
         lat.add_sites(coor)
         lat.sites = self.sites + other.sites
         lat.tags = np.unique(tags)
@@ -710,7 +781,7 @@ class Lattice():
         error_handling.empty_coor(other.coor)
         boo = self.overlaps(other)
         coor = self.coor[np.logical_not(boo)]
-        lat = lattice(unit_cell=self.unit_cell, prim_vec=self.prim_vec)
+        lat = self._empty()
         lat.add_sites(coor)
         lat.sites = len(lat.coor)
         lat.tags = self.tags

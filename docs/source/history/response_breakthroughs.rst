@@ -4,13 +4,182 @@ Breakthroughs in Response and Transport
 How a lattice answers a probe: Berry-curvature responses (the anomalous,
 spin, Nernst and thermal Hall effects and orbital magnetization), the
 Landauer-Büttiker picture of conduction between leads and the Green's
-function and scattering-matrix methods that compute it, and linear and
-nonlinear optical response. It traces the ideas behind :mod:`tbkit.kspace`'s
-Kubo formulas, :mod:`tbkit.transport` and :mod:`tbkit.optics`.
+function and scattering-matrix methods that compute it, linear and
+nonlinear optical response, and the response at a finite wave vector
+(nesting, screening, plasmons and impurities). It traces the ideas behind
+:mod:`tbkit.kspace`'s Kubo formulas, :mod:`tbkit.transport`,
+:mod:`tbkit.optics` and :mod:`tbkit.screening`.
 
 .. contents:: Timeline
    :local:
    :depth: 1
+
+1952 -- Chambers' Orbits and the Magnetoresistance of Metals
+------------------------------------------------------------
+
+In a magnetic field an electron moves along the Fermi surface, in the
+plane normal to the field. R. G. Chambers solved the Boltzmann equation
+as an average over these orbits: the current of a state is its velocity
+averaged over its past, within the relaxation time,
+
+.. math::
+
+   \sigma_{ab} = \frac{e^2\tau}{(2\pi)^d}\sum_n\int d^dk\;\delta(E_F-E_n)\,
+   v^a\int_{-\infty}^0\frac{dt}{\tau}\,e^{t/\tau}\,v^b(\mathbf{k}(t))\, .
+
+The topology of the orbits follows: one isotropic pocket has no
+magnetoresistance, equal numbers of electrons and holes give a
+:math:`B^2` that never saturates, and orbits that run open across the
+Brillouin zone make the resistivity depend on the direction of the field.
+The formula is still how measured magnetoresistances are compared with
+computed Fermi surfaces.
+
+*Implementation:* :func:`tbkit.boltzmann.magnetoconductivity` (starting
+points on the Fermi surface of the tetrahedron method, orbits followed
+with the exact band velocities).
+
+*References:* R. G. Chambers, "The Kinetic Formulation of Conduction
+Problems," Proc. Phys. Soc. A 65, 458 (1952); S. Zhang, Q. Wu, Y. Liu,
+and O. V. Yazyev, "Magnetoresistance from Fermi surface topology," Phys.
+Rev. B 99, 035142 (2019).
+
+*Example:* ``examples/transport/plot_magnetoresistance_orbits.py``
+finds no magnetoresistance for one pocket (below 1%), Drude's
+:math:`(\omega_c\tau)^2` within 8% for a compensated metal up to
+:math:`\omega_c\tau = 3.8`, and, for a layered metal, a resistivity across
+the layers that grows eightfold in a field along the planes and does not
+change in a field normal to them.
+
+.. minigallery:: ../../examples/transport/plot_magnetoresistance_orbits.py
+
+1952/1993 -- Friedel Oscillations and Quasiparticle Interference
+-------------------------------------------------------------------
+
+J. Friedel (1952) worked out how the electrons of a metal gather around an
+impurity atom. The Fermi surface cuts off the available wave vectors, so the
+charge does not decay smoothly but oscillates with the wave vector
+:math:`2k_F`. M. Crommie, C. Lutz and D. Eigler (1993) saw such standing waves
+directly, in the local density of states around steps and point defects of a
+copper surface, with a scanning tunnelling microscope. The Fourier transform
+of such an image, the *quasiparticle interference* map, turns the ripples into
+a picture of the constant-energy contour; J. Hoffman and coworkers (2002) used
+it on a cuprate superconductor.
+
+For an onsite potential :math:`U` on the orbital *o* of one cell, the problem
+is solved exactly by the T-matrix,
+
+.. math::
+
+   \delta\rho_a(\mathbf{R}, E) = -\frac{1}{\pi}\,\mathrm{Im}\left[
+   G_0(\mathbf{R})_{ao}\,\frac{1}{U^{-1} - G_0(0)_{oo}}\,
+   G_0(-\mathbf{R})_{oa}\right] .
+
+*Implementation:* :func:`tbkit.screening.impurity_ldos` computes
+:math:`G_0(\mathbf{R})` from the Bloch states of any Hermitian
+:class:`~tbkit.kspace.KSpace`, up to the vacancy limit
+:math:`U\to\infty`, and
+:func:`tbkit.screening.quasiparticle_interference` takes the Fourier
+transform.
+
+*References:* J. Friedel, "XIV. The distribution of electrons round
+impurities in monovalent metals," Philos. Mag. 43, 153-189 (1952); M. F.
+Crommie, C. P. Lutz, and D. M. Eigler, "Imaging standing waves in a
+two-dimensional electron gas," Nature 363, 524-527 (1993); J. E. Hoffman et
+al., "Imaging Quasiparticle Interference in Bi2Sr2CaCu2O8+d," Science 297,
+1148-1151 (2002).
+
+*Example:* ``examples/screening/plot_friedel_qpi.py`` checks the T-matrix
+against an impurity in a finite flake, and finds the ripples of the square
+lattice at :math:`2k` for three energies: the interference map is the
+constant-energy contour, twice as large.
+
+.. minigallery:: ../../examples/screening/plot_friedel_qpi.py
+
+1953/2007 -- Plasmons: from the Random-Phase Approximation to Graphene
+-------------------------------------------------------------------------
+
+D. Bohm and D. Pines (1953) separated the Coulomb interaction of an electron
+gas into a collective oscillation, the plasmon, and a short-range screened
+part. In their *random-phase approximation* the electrons respond as
+independent ones to the total potential, so that
+
+.. math::
+
+   \varepsilon(\mathbf{q}, \omega) = 1 - V(\mathbf{q})\,
+   \chi_0(\mathbf{q}, \omega)\, ,
+
+and the plasmon is the zero of :math:`\varepsilon`. F. Stern (1967) computed
+the polarizability in two dimensions, where :math:`V = 2\pi e^2/\kappa q` and
+the plasmon energy vanishes as :math:`\sqrt{q}`. For the massless electrons of
+graphene, B. Wunsch and coworkers (2006) and E. Hwang and S. Das Sarma (2007)
+obtained the polarizability of the doped Dirac cones: the static response is
+constant up to :math:`2k_F`, and the plasmon energy grows with the density as
+:math:`n^{1/4}` instead of :math:`n^{1/2}`.
+
+*Implementation:* :func:`tbkit.screening.dielectric_function` takes the
+Coulomb interaction in 2D and 3D, or any :math:`V(q)`;
+:func:`~tbkit.screening.loss_function` gives
+:math:`-\mathrm{Im}\,1/\varepsilon` and
+:func:`~tbkit.screening.plasmon_energies` the zeros of
+:math:`\varepsilon`.
+
+*References:* D. Bohm and D. Pines, "A Collective Description of Electron
+Interactions: III. Coulomb Interactions in a Degenerate Electron Gas," Phys.
+Rev. 92, 609-625 (1953); F. Stern, "Polarizability of a Two-Dimensional
+Electron Gas," Phys. Rev. Lett. 18, 546-548 (1967); B. Wunsch, T. Stauber,
+F. Sols, and F. Guinea, "Dynamical polarization of graphene at finite
+doping," New J. Phys. 8, 318 (2006); E. H. Hwang and S. Das Sarma,
+"Dielectric function, screening, and plasmons in two-dimensional graphene,"
+Phys. Rev. B 75, 205418 (2007).
+
+*Example:* ``examples/screening/plot_graphene_plasmons.py`` finds, from the
+tight-binding bands of doped graphene, the constant static response below
+:math:`2k_F`, a plasmon that follows :math:`\sqrt{2e^2E_Fq/\kappa}` within 3%
+at long wavelengths, and its :math:`n^{1/4}` law.
+
+.. minigallery:: ../../examples/screening/plot_graphene_plasmons.py
+
+1954/1962 -- The Lindhard Function and Nesting
+-------------------------------------------------
+
+J. Lindhard (1954) computed how an electron gas responds to a potential of
+wave vector :math:`\mathbf{q}` and frequency :math:`\omega`. For Bloch
+electrons,
+
+.. math::
+
+   \chi_0(\mathbf{q}, \omega) = \frac1N\sum_{\mathbf{k}nm}
+   \frac{f_n(\mathbf{k}) - f_m(\mathbf{k}+\mathbf{q})}
+   {\hbar\omega + E_n(\mathbf{k}) - E_m(\mathbf{k}+\mathbf{q}) + i\eta}\,
+   |\langle u_n(\mathbf{k})|u_m(\mathbf{k}+\mathbf{q})\rangle|^2 .
+
+The static response is large at the wave vectors that join long portions of
+the Fermi surface. E. C. Stoner (1938) had shown that a metal becomes
+ferromagnetic when the interaction times the density of states exceeds one;
+with :math:`|\chi_0(\mathbf{q}, 0)|` in place of the density of states, the
+same criterion covers order at any wave vector, such as the spin-density
+waves of A. Overhauser (1962). In one dimension the response diverges at
+:math:`2k_F`, the root of the Peierls instability.
+
+*Implementation:* :func:`tbkit.screening.lindhard` sums over a k-mesh, with
+one diagonalization for every :math:`\mathbf{q}` on it, static or dynamical,
+and also resolved by orbital; :func:`~tbkit.screening.rpa` adds an
+interaction, and :func:`~tbkit.screening.stoner_interaction` gives the
+critical Hubbard *U* at each wave vector.
+
+*References:* J. Lindhard, "On the Properties of a Gas of Charged
+Particles," Dan. Vid. Selsk. Mat.-Fys. Medd. 28, no. 8 (1954); E. C. Stoner,
+"Collective electron ferromagnetism," Proc. R. Soc. Lond. A 165, 372-414
+(1938); A. W. Overhauser, "Spin Density Waves in an Electron Gas," Phys. Rev.
+128, 1437-1452 (1962).
+
+*Example:* ``examples/screening/plot_lindhard_nesting.py`` compares the
+response of a chain with its closed form, peaked at :math:`2k_F`; finds the
+maximum of the half-filled square lattice at :math:`(\pi, \pi)`, and off it
+with doping; and checks that the self-consistent Hubbard mean field leaves
+the paramagnet at the *U* of the Stoner criterion, at that wave vector.
+
+.. minigallery:: ../../examples/screening/plot_lindhard_nesting.py
 
 1954-2004 -- The Anomalous Hall Effect: from the Anomalous Velocity to the Berry Phase
 ------------------------------------------------------------------------------------------
@@ -375,6 +544,39 @@ the source flows along one edge.
 
 .. minigallery:: ../../examples/transport/plot_hall_bar_edge_channels.py
 
+1988 -- Quantum Capacitance
+---------------------------------
+
+A gate that adds electrons to a conductor pays the electrostatic energy
+of the field, and also moves the Fermi level, because the states of a band
+are finite in number. S. Luryi wrote the second price as a capacitance in
+series with the geometric one,
+
+.. math::
+
+   \frac{1}{C} = \frac{1}{C_{\mathrm{geo}}} + \frac{1}{C_q}\, ,\qquad
+   C_q = e^2\frac{\partial n}{\partial\mu}\, ,
+
+a direct probe of the density of states. It is negligible in a metal,
+but not in graphene, whose :math:`C_q` vanishes linearly towards the
+Dirac point and was measured in 2009 by J. Xia and co-workers.
+
+*Implementation:* :class:`tbkit.electrostatics.Poisson` solves the
+electrostatics of a layer between gates, and
+:func:`tbkit.electrostatics.hartree_poisson` makes the charge of a
+sample, isolated or attached to leads, consistent with it.
+
+*References:* S. Luryi, "Quantum Capacitance Devices," Appl. Phys. Lett.
+52, 501-503 (1988). J. Xia, F. Chen, J. Li, and N. Tao, "Measurement of
+the Quantum Capacitance of Graphene," Nat. Nanotechnol. 4, 505-509
+(2009).
+
+*Example:* ``examples/screening/plot_quantum_capacitance.py`` gates a
+sheet of graphene: the total capacitance is that of the series, and at the
+Dirac point the quantum one is set by the temperature alone.
+
+.. minigallery:: ../../examples/screening/plot_quantum_capacitance.py
+
 1989-1992 -- Shot Noise and the Fano Factor
 -----------------------------------------------
 
@@ -410,6 +612,122 @@ wires (20 samples, recursive Green's function), whose transmission
 eigenvalues pile up near 0 and 1.
 
 .. minigallery:: ../../examples/transport/plot_shot_noise_fano_factor.py
+
+1990 -- The Edelstein Effect
+----------------------------
+
+Without inversion symmetry the spin of a conduction electron is locked to
+its momentum, and a current polarizes the spins. V. M. Edelstein computed
+the effect for a two-dimensional electron gas with Rashba coupling
+:math:`\alpha(\sigma_xk_y-\sigma_yk_x)`: the shifted Fermi surface carries
+a spin in the plane, normal to the current,
+
+.. math::
+
+   |\langle s_y\rangle| = \frac{e\tau m\alpha}{4\pi}|E_x|\, ,
+
+independent of the Fermi energy while both subbands are occupied. The
+spin accumulated in this way exerts torques on an adjacent magnet.
+
+*Implementation:* :func:`tbkit.boltzmann.edelstein_susceptibility`, for
+the spin or any other operator of the unit cell.
+
+*References:* V. M. Edelstein, "Spin polarization of conduction electrons
+induced by electric current in two-dimensional asymmetric electron
+systems," Solid State Commun. 73, 233 (1990).
+
+*Example:* ``examples/transport/plot_edelstein_effect.py`` recovers
+:math:`m\alpha/4\pi` on a square lattice within 6%, its independence of the
+Fermi energy above the crossing of the two subbands and its fall below
+it, and checks the drawn spins of the two Fermi lines against the
+eigenstates.
+
+.. minigallery:: ../../examples/transport/plot_edelstein_effect.py
+
+1991 -- The Geometry of the Weak-Field Hall Effect
+--------------------------------------------------
+
+N. P. Ong showed that the Hall conductivity of a two-dimensional metal in
+a weak field is an area: that swept by the mean free path
+:math:`\boldsymbol\ell = \mathbf{v}\tau` as the wave vector goes around
+the Fermi line,
+
+.. math::
+
+   \sigma_{xy} \propto B\oint(\ell_x\,d\ell_y - \ell_y\,d\ell_x)\, ,
+
+whatever the shape of the line. The sense in which
+:math:`\boldsymbol\ell` turns is the sign of the carriers, and a line with
+concave parts can mix both signs.
+
+*Implementation:* :func:`tbkit.boltzmann.hall_coefficient`, in 2D and in
+3D for any direction of the field.
+
+*References:* N. P. Ong, "Geometric interpretation of the weak-field Hall
+conductivity in two-dimensional metals with arbitrary Fermi surface,"
+Phys. Rev. B 43, 193 (1991).
+
+*Example:* ``examples/hall_effects/plot_weak_field_hall_coefficient.py``
+follows the Hall coefficient of the square lattice from :math:`-1/n` at
+the bottom of the band to :math:`+1/n_h` at its top, through zero at half
+filling, and matches it within 1% to the area enclosed by the velocity
+along the Fermi line.
+
+.. minigallery:: ../../examples/hall_effects/plot_weak_field_hall_coefficient.py
+
+1996 -- The Transport Distribution of a Thermoelectric
+------------------------------------------------------
+
+G. D. Mahan and J. O. Sofo asked which electronic structure makes the
+best thermoelectric. They wrote the conductivity, the thermopower and the
+electronic thermal conductivity as moments of a single function of the
+energy, the transport distribution
+
+.. math::
+
+   \Sigma(E) \propto \sum_n\int d^dk\;v_n^2\,\tau\,\delta(E-E_n)\, ,
+
+and found that a narrow peak in it is best. It is the quantity that
+Boltzmann-transport codes compute from a band structure.
+
+*Implementation:* :func:`tbkit.boltzmann.transport_distribution` (linear
+tetrahedron method) and :func:`tbkit.boltzmann.thermoelectric`.
+
+*References:* G. D. Mahan and J. O. Sofo, "The best thermoelectric," Proc.
+Natl. Acad. Sci. USA 93, 7436 (1996).
+
+*Example:* ``examples/transport/plot_transport_distribution.py`` finds
+:math:`\Sigma = |E|` near the Dirac point of graphene, a thermopower that
+changes sign with the carriers and follows the Mott formula, the
+Wiedemann-Franz law in the metal and its failure at the Dirac point, and
+the same Drude conductivity as the Kubo formula within 1%.
+
+.. minigallery:: ../../examples/transport/plot_transport_distribution.py
+
+1996 -- Spin-Transfer Torque
+----------------------------
+
+A current polarized by one magnetic layer turns its spin when it crosses
+a second one magnetized in another direction. J. C. Slonczewski pointed
+out that angular momentum is conserved: what the electrons lose, the
+magnetization gains. In a thin film this torque is strong enough to
+excite or reverse the magnetization, which is how magnetic memories are
+now written.
+
+*Implementation:* :meth:`tbkit.transport.Transport.source` (the torque on
+the carriers, site by site) and :meth:`tbkit.transport.Transport.current`
+(the spin current) from the scattering states of each lead.
+
+*References:* J. C. Slonczewski, "Current-driven excitation of magnetic
+multilayers," J. Magn. Magn. Mater. 159, L1 (1996).
+
+*Example:* ``examples/transport/plot_spin_transfer_torque.py`` checks to
+:math:`10^{-10}` that the torque on the free layer is the spin current it
+absorbs, that it vanishes for parallel and antiparallel layers, and that
+its component in the plane of the two magnetizations exists only with a
+current.
+
+.. minigallery:: ../../examples/transport/plot_spin_transfer_torque.py
 
 2003/2004 -- The Intrinsic Spin Hall Effect
 --------------------------------------------------
@@ -451,6 +769,61 @@ its departure from quantization under Rashba coupling, while the
 :math:`\mathbb{Z}_2` invariant stays 1.
 
 .. minigallery:: ../../examples/hall_effects/plot_intrinsic_spin_hall_effect.py
+
+2004 -- The Spin Hall Effect Is Observed
+----------------------------------------
+
+Y. K. Kato, R. C. Myers, A. C. Gossard, and D. D. Awschalom imaged the
+spin polarization of a semiconductor channel by Kerr rotation and found
+it out of the plane and of opposite sign at the two edges: the spins that
+the current had sent sideways. B. K. Nikolić and coworkers then showed
+that a clean strip with Rashba coupling gives the same antisymmetric
+pattern, carried by the scattering states of its leads.
+
+*Implementation:* :meth:`tbkit.transport.Transport.density` (the density of
+any on-site operator carried by the states of one lead) and
+:meth:`tbkit.transport.Transport.current`.
+
+*References:* Y. K. Kato, R. C. Myers, A. C. Gossard, and D. D. Awschalom,
+"Observation of the Spin Hall Effect in Semiconductors," Science 306, 1910
+(2004); B. K. Nikolić, S. Souma, L. P. Zârbo, and J. Sinova,
+"Nonequilibrium Spin Hall Accumulation in Ballistic Semiconductor
+Nanostructures," Phys. Rev. Lett. 95, 046601 (2005).
+
+*Example:* ``examples/transport/plot_spin_accumulation.py`` draws the
+density of :math:`s_z` in a Rashba strip between normal leads:
+antisymmetric across the strip, reversed with the current, and zero in
+equilibrium.
+
+.. minigallery:: ../../examples/transport/plot_spin_accumulation.py
+
+2005 -- The Orbital Hall Effect
+-------------------------------
+
+B. A. Bernevig, T. L. Hughes, and S.-C. Zhang found that an electric field
+in hole-doped silicon drives a transverse current of orbital angular
+momentum, without any help from the weak spin-orbit coupling. D. Go and
+coworkers (2018) traced such currents to the orbital texture of the bands,
+present even when no state has an orbital moment in equilibrium, and
+showed that spin-orbit coupling converts them into the spin Hall effect.
+
+*Implementation:* :meth:`tbkit.kspace.KSpace.spin_hall_conductivity` with
+the matrix of :math:`L_z` as *spin_axis* (any Hermitian operator of the
+unit cell).
+
+*References:* B. A. Bernevig, T. L. Hughes, and S.-C. Zhang,
+"Orbitronics: The Intrinsic Orbital Current in p-Doped Silicon," Phys.
+Rev. Lett. 95, 066601 (2005); D. Go, D. Jo, C. Kim, and H.-W. Lee,
+"Intrinsic Spin and Orbital Hall Effects from Orbital Texture," Phys. Rev.
+Lett. 121, 086602 (2018).
+
+*Example:* ``examples/hall_effects/plot_orbital_hall_effect.py`` computes
+a large orbital Hall conductivity for the :math:`s`, :math:`p_x` and
+:math:`p_y` orbitals of a square lattice without spin-orbit coupling, none
+without the :math:`s`-:math:`p` hybridization, and a spin Hall
+conductivity that appears linearly in the coupling.
+
+.. minigallery:: ../../examples/hall_effects/plot_orbital_hall_effect.py
 
 2005 -- The Modern Theory of Orbital Magnetization
 --------------------------------------------------------

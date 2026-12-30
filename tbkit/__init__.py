@@ -47,8 +47,13 @@ __all__ += ["CornerCharges", "quadrupole_moment", "corner_charges"]
 from tbkit.moire import SupercellKSpace, MoireKSpace, supercell, twisted_bilayer
 __all__ += ["SupercellKSpace", "MoireKSpace", "supercell", "twisted_bilayer"]
 from tbkit.meanfield import NonCollinearResult, hubbard_mean_field_noncollinear
-from tbkit.bdg import GapResult, s_wave_gap
-__all__ += ["NonCollinearResult", "hubbard_mean_field_noncollinear", "GapResult", "s_wave_gap"]
+from tbkit.bdg import BondGapResult, GapResult, bond_gap, s_wave_gap
+__all__ += ["NonCollinearResult", "hubbard_mean_field_noncollinear", "GapResult", "s_wave_gap",
+            "BondGapResult", "bond_gap"]
+from tbkit.meanfield import (
+    ElectronLatticeResult, HartreeFockResult, electron_lattice, hartree_fock, screened_coulomb)
+__all__ += ["HartreeFockResult", "hartree_fock", "screened_coulomb",
+            "ElectronLatticeResult", "electron_lattice"]
 from tbkit.transport import RecursiveTransport
 __all__ += ["RecursiveTransport"]
 # Real-space and 3D topological diagnostics
@@ -63,9 +68,12 @@ __all__ += ["discretize", "discretize_symbolic"]
 # Wannier functions: projection and maximal localization
 from tbkit.wannier import WannierFunctions, wannierize
 __all__ += ["WannierFunctions", "wannierize"]
-# Localization lengths of disordered strips by the transfer matrix
-from tbkit.localization import Lyapunov, lyapunov_exponents
-__all__ += ["Lyapunov", "lyapunov_exponents"]
+# Localization lengths of disordered strips by the transfer matrix, finite-size scaling
+from tbkit.localization import Lyapunov, ScalingFit, level_spacing_ratio, lyapunov_exponents, scaling_fit
+__all__ += ["Lyapunov", "ScalingFit", "level_spacing_ratio", "lyapunov_exponents", "scaling_fit"]
+# Fits of model parameters to reference bands
+from tbkit.fitting import BandFit, fit_bands
+__all__ += ["BandFit", "fit_bands"]
 # Exact diagonalization of small interacting clusters
 from tbkit.manybody import FockSector, ExactResult, exact_diagonalization, project_interaction
 __all__ += ["FockSector", "ExactResult", "exact_diagonalization", "project_interaction"]
@@ -74,3 +82,18 @@ from tbkit.symmetry import (Operation, Irreps, find_symmetries, irreps, rotation
                                      inversion_indicators, corner_charge, symmetrize)
 __all__ += ["Operation", "Irreps", "find_symmetries", "irreps", "rotation_indicator",
             "inversion_indicators", "corner_charge", "symmetrize"]
+# Conversions to physical units: used as tbkit.units
+import tbkit.units
+__all__ += ["units"]
+# Electrostatics of gated devices: Poisson solver, Hartree-Poisson self-consistency
+from tbkit.electrostatics import Poisson, HartreePoissonResult, equilibrium_density, hartree_poisson
+__all__ += ["Poisson", "HartreePoissonResult", "equilibrium_density", "hartree_poisson"]
+# Semiclassical transport: used as tbkit.boltzmann
+import tbkit.boltzmann
+__all__ += ["boltzmann"]
+# Time-dependent transport: used as tbkit.transient (its main function has the module's name)
+import tbkit.transient
+__all__ += ["transient"]
+# Disorder projected onto one band
+from tbkit.projected import HybridWannier, hybrid_wannier
+__all__ += ["HybridWannier", "hybrid_wannier"]

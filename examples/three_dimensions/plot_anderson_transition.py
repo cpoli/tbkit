@@ -26,6 +26,7 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Line3DCollection
 
 from tbkit.lattice import Lattice
+from tbkit.localization import level_spacing_ratio
 from tbkit.system import System
 
 R_GOE, R_POISSON = 0.5307, 0.3863
@@ -49,10 +50,7 @@ def mean_ratio(sys, W, samples, seed=0):
         sys.set_onsite_dis(W / 2)  # uniform in [-W/2, W/2]
         sys.get_ham()
         sys.get_eig()
-        en = np.sort(sys.en)
-        mid = en[int(0.3 * len(en)):int(0.7 * len(en))]
-        s = np.diff(mid)
-        ratios.append(np.mean(np.minimum(s[1:], s[:-1]) / np.maximum(s[1:], s[:-1])))
+        ratios.append(level_spacing_ratio(sys.en, window=0.4))
     return np.mean(ratios), np.std(ratios) / np.sqrt(samples)
 
 

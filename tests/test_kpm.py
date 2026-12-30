@@ -595,6 +595,31 @@ class TestNonlinearOpticalConductivity(unittest.TestCase):
                                                       area=64 * cell, kernel='lorentz')
         self.assertEqual(per_area.shape, (2,))
 
+    def test_probing(self):
+        # the vectors resolve the identity between near orbitals: less noise
+        # than independent ones, none once there is one colour per orbital
+        ham = self.hbn.finite_ham(8, periodic=True, sparse=True)
+        der = self.hbn.finite_derivatives(8, 'yyy', periodic=True, sparse=True)
+
+        def sigma(**kwargs):
+            return kpm.nonlinear_optical_conductivity(ham, der, self.w1[1:], self.w2[1:], 'yyy', eta=0.5,
+                                                      n_moments=32, **kwargs)
+        exact = sigma(n_random=None)
+        self.assertTrue(np.allclose(sigma(n_random=128, seed=1), exact, atol=1e-10))
+        rms = [np.sqrt(np.mean([np.abs(sigma(n_random=48, seed=s, probing=p) / exact - 1) ** 2 for s in range(8)]))
+               for p in (True, False)]
+        self.assertLess(rms[0], 0.7 * rms[1])
+
+    def test_colours(self):
+        # a ring of 12: with 4 colours, equal ones are more than 2 bonds apart
+        ring = np.roll(np.eye(12), 1, axis=0)
+        ring = sparse.csr_matrix(ring + ring.T)
+        colours = kpm._distant_colours(ring, 4)
+        for d in (1, 2):
+            self.assertTrue(np.all(colours != np.roll(colours, d)))
+        # two orbitals out of reach of each other may share a colour
+        self.assertTrue(np.array_equal(kpm._distant_colours(sparse.csr_matrix((2, 2)), 1), [0, 0]))
+
     def test_finite_derivatives(self):
         hal = haldane(M=0.3)
         der = hal.finite_derivatives(3, 'xyy')
@@ -635,6 +660,8 @@ class TestNonlinearOpticalConductivity(unittest.TestCase):
         self.assertRaises(ValueError, f, self.ham, der, 1., 1., 'yyy', 0., -1.)
         self.assertRaises(ValueError, f, self.ham, der, 1., 1., 'yyy', 0., 0., 0.)
         self.assertRaises(ValueError, f, self.ham, der, 1., 1., 'yyy', area=-1.)
+        self.assertRaises(TypeError, f, self.ham, der, 1., 1., 'yyy', probing=1)
+        self.assertRaises(ValueError, f, self.ham, der, 1., 1., 'yyy', n_random=0)
 
 
 if __name__ == '__main__':

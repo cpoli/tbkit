@@ -18,7 +18,7 @@ from unittest import mock
 import numpy as np
 import scipy.sparse as sp
 
-from tbkit import interop, models, lattices
+from tbkit import interop, kspace, models, lattices
 from tbkit.kspace import KSpace
 from tbkit.lattice import Lattice
 from tbkit.system import System
@@ -243,6 +243,49 @@ def fake_kwant():
     return module
 
 
+class KwantFamily(types.SimpleNamespace):
+    '''A site family (name, norbs); its sites sit at their tag.'''
+    __hash__ = object.__hash__
+
+
+class KwantSite(tuple):
+    '''A Kwant site (family name, tag), sorted as in Kwant.'''
+    families: dict = {}
+    family = property(lambda self: self.families[self[0]])
+    pos = property(lambda self: self[1])
+
+
+def kwant_sites(name, norbs):
+    KwantSite.families.setdefault(name, KwantFamily(name=name, norbs=norbs))
+    return lambda *tag: KwantSite((name, tag))
+
+
+class KwantBuilder():
+    '''A Builder on integer tags, with the symmetry of the translations
+    by *periods* (along the axes) and the public methods of Kwant's.'''
+
+    def __init__(self, *periods, conservation_law=None):
+        self.onsite, self.hop, self.leads, self.conservation_law = {}, {}, [], conservation_law
+        self.symmetry = types.SimpleNamespace(num_directions=len(periods), periods=periods, which=self.which,
+                                              act=self.act)
+
+    def which(self, site):
+        return np.array([site[1][c] // period[c] for c, period in enumerate(self.symmetry.periods)], dtype=int)
+
+    def act(self, element, site):
+        shift = sum((int(n) * np.array(a) for n, a in zip(element, self.symmetry.periods)), np.zeros(len(site[1]), int))
+        return KwantSite((site[0], tuple((np.array(site[1]) + shift).tolist())))
+
+    def sites(self):
+        return iter(self.onsite)
+
+    def site_value_pairs(self):
+        return iter(self.onsite.items())
+
+    def hopping_value_pairs(self):
+        return iter(self.hop.items())
+
+
 def fake_tinyarray():
     module = types.ModuleType('tinyarray')
     module.array = tuple
@@ -395,6 +438,50 @@ class TestTBmodelsZ2PackQsymm(unittest.TestCase):
             self.assertEqual(interop.to_tbmodels(models.ssh()).files, [])
             self.assertRaises(TypeError, interop.to_tbmodels, models.ssh(), path=1)
 
+    def test_from_tbmodels(self):
+        for ks in sample_models():
+            # half of the matrices, as TBmodels stores them
+            hop = {}
+            for i, j, R, t in ks._hop:
+                key = tuple(np.rint(np.linalg.solve(np.array(ks.lat.prim_vec) @ ks.k_basis @ np.eye(ks.dim),
+                                                    np.eye(ks.dim)).T @ (np.array(R) @ ks.k_basis)).astype(int))
+                hop.setdefault(key, np.zeros((ks.norb, ks.norb), complex))[i, j] += t / 2
+            zero = (0,) * ks.dim
+            hop[zero] = hop.get(zero, 0) + (np.diag(ks.onsite) + ks._onsite_offdiag) / 2
+            uc = np.array(ks.lat.prim_vec) @ ks.k_basis
+            model = types.SimpleNamespace(hop={R: sp.csr_matrix(m) for R, m in hop.items()}, size=ks.norb,
+                                          dim=ks.dim, uc=uc, pos=interop._reduced_positions(ks))
+            for spin in {False, ks.spin}:
+                back = interop.from_tbmodels(model, spin=spin)
+                self.assertEqual((back.spin, back.norb), (spin, ks.norb))
+                kr = np.random.default_rng(1).random((5, ks.dim))
+                np.testing.assert_allclose(back.get_ham(kr[0] @ back.rec_vec_k), ks.get_ham(kr[0] @ ks.rec_vec_k),
+                                           atol=1e-12)
+                np.testing.assert_allclose(back.get_bands(kr @ back.rec_vec_k), ks.get_bands(kr @ ks.rec_vec_k),
+                                           atol=1e-12)
+        chain = types.SimpleNamespace(hop={(1,): np.array([[-1.]])}, size=1, dim=1, uc=None, pos=[[0.]])
+        self.assertAlmostEqual(interop.from_tbmodels(chain, tags=['x']).get_bands([[0.]])[0, 0], -2.)
+        self.assertRaises(ValueError, interop.from_tbmodels, chain, spin=True)
+        chain.dim = 4
+        self.assertRaises(ValueError, interop.from_tbmodels, chain)
+
+    def test_from_qsymm(self):
+        with patched(qsymm=fake_qsymm()):
+            for ks in sample_models():
+                back = interop.from_qsymm(interop.to_qsymm(ks), ks.lat, spin=ks.spin)
+                for k in np.random.default_rng(3).uniform(-2, 2, (3, ks.dim)):
+                    np.testing.assert_allclose(back.get_ham(k), ks.get_ham(k), atol=1e-12)
+        import sympy
+        t = sympy.Symbol('t')
+        lat = lattices.square()
+        model = {((d, 0.), t): np.eye(1) for d in (1., -1.)}
+        ks = interop.from_qsymm(model, lat, params={'t': -2})
+        self.assertAlmostEqual(ks.get_bands([[0., 0.]])[0, 0], -4.)
+        self.assertRaises(ValueError, interop.from_qsymm, model, lat)
+        self.assertRaises(ValueError, interop.from_qsymm, {}, lat)
+        self.assertRaises(ValueError, interop.from_qsymm, model, lat, spin=True, params={'t': 1})
+        self.assertRaises(ValueError, interop.from_qsymm, {((0.5, 0.), 1.): np.eye(1)}, lat)
+
     def test_z2pack(self):
         ks = models.haldane()
         with patched(z2pack=fake_z2pack()):
@@ -537,6 +624,91 @@ class TestKwant(unittest.TestCase):
         self.assertRaises(TypeError, interop.from_kwant, 'system')
 
 
+class TestKwantBuilder(unittest.TestCase):
+
+    def test_crystal(self):
+        # a chain along x with a one-orbital and a two-orbital site per cell
+        a, b = kwant_sites('a', 1), kwant_sites('b', 2)
+        chain = KwantBuilder((2,))
+        chain.onsite = {b(1): np.diag([0.2, -0.3]), a(0): lambda site, m: m * (1 + site.pos[0])}
+        chain.hop = {(a(0), b(1)): np.array([[1., 0.5j]]), (b(1), a(2)): lambda i, j, t: t * np.array([[1.], [1j]])}
+        ks = interop.from_kwant_builder(chain, {'m': 0.7, 't': 0.4, 'unused': 1.})
+        for k in (0.3, 1.9):
+            z = np.exp(2j * k)
+            up = np.array([1., 0.5j]) + 0.4 * np.array([1., -1j]) / z  # <a|H|b>
+            ham = np.diag([0.7, 0.2, -0.3]).astype(complex)
+            ham[0, 1:], ham[1:, 0] = up, up.conj()
+            np.testing.assert_allclose(ks.get_ham(np.array([k])), ham, atol=1e-14)
+        np.testing.assert_allclose(ks.orbital_positions(), [[0., 0.], [1., 0.], [1., 0.]])
+        self.assertRaises(ValueError, interop.from_kwant_builder, chain, {'m': 0.7})
+        self.assertRaises(TypeError, interop.from_kwant_builder, chain, [0.7])
+        self.assertRaises(ValueError, interop.from_kwant_builder, chain, {'m': 0.7, 't': 0.4}, True)
+
+    def test_spinful_crystal(self):
+        site = kwant_sites('s', 2)
+        t = -np.eye(2) + 0.3j * kspace.PAULI['y']
+        square = KwantBuilder((1, 0), (0, 1))
+        square.onsite = {site(0, 0): 0.2 * kspace.PAULI['z']}
+        square.hop = {(site(0, 0), site(1, 0)): t, (site(0, 0), site(0, 1)): -np.eye(2)}
+        spinful = interop.from_kwant_builder(square, spin=True)
+        self.assertTrue(spinful.spin)
+        ref = KSpace(lattices.square(), spin=True)
+        ref.set_onsite({'a': 0.2 * kspace.PAULI['z']})
+        ref.set_hopping([{'i': 0, 'j': 0, 'R': (1, 0), 't': t}, {'i': 0, 'j': 0, 'R': (0, 1), 't': -1.}])
+        same_bands(self, spinful, ref)
+        same_bands(self, interop.from_kwant_builder(square), ref)  # two orbitals per site
+
+    def strip(self, law=None):
+        '''A 4-site chain of two orbitals with a lead on each side.'''
+        site = kwant_sites('s', 2)
+        t = np.array([[-1., 0.], [0., -0.6]])
+        syst = KwantBuilder()
+        syst.onsite = {site(x): np.array([[0.1 * x, 0.2], [0.2, 0.]]) for x in range(4)}
+        syst.hop = {(site(x), site(x + 1)): t for x in range(3)}
+        for period, end in ((-1, 0), (1, 3)):
+            lead = KwantBuilder((period,), conservation_law=law)
+            lead.onsite = {site(0): np.diag([0.1, -0.1])}
+            lead.hop = {(site(0), site(-1)): t}
+            syst.leads.append(types.SimpleNamespace(builder=lead, interface=[site(end)]))
+        return syst
+
+    def test_leads(self):
+        t, e = np.diag([-1., -0.6]), np.diag([0.1, -0.1])
+        for law in (None, np.diag([1., -1.]), lambda site: np.diag([1., -1.]),
+                    {kwant_sites('s', 2)(0).family: np.diag([1., -1.])}):
+            syst = self.strip(law)
+            tr, pos = interop.from_kwant_builder(syst)
+            np.testing.assert_allclose(pos[:, 0], np.repeat(np.arange(4), 2))
+            ref = Transport(tr.ham)
+            for sites in ([0, 1], [6, 7]):
+                ref.add_lead(e, t, t, sites, None if law is None else np.diag([1., -1.]))
+            self.assertGreater(ref.transmission([0.3])[0], 0.1)
+            np.testing.assert_allclose(tr.transmission([0.3]), ref.transmission([0.3]), atol=1e-12)
+            if law is not None:
+                self.assertAlmostEqual(tr.smatrix(0.3).transmission((1, 0), (0, 1)),
+                                       ref.smatrix(0.3).transmission((1, 0), (0, 1)))
+            syst.leads[1].interface = [kwant_sites('s', 2)(3)] * 2
+            self.assertRaises(ValueError, interop.from_kwant_builder, syst)
+
+    def test_refused(self):
+        syst = self.strip()
+        self.assertRaises(ValueError, interop.from_kwant_builder, syst, None, True)
+        syst.leads = [types.SimpleNamespace(interface=[])]  # a ModesLead
+        self.assertRaises(ValueError, interop.from_kwant_builder, syst)
+        syst = self.strip()
+        site = kwant_sites('s', 2)
+        syst.leads[0].builder.hop[(site(0), site(-2))] = np.eye(2)
+        self.assertRaises(ValueError, interop.from_kwant_builder, syst)
+        syst.hop[(site(0), site(3))] = 1.  # a number between sites of two orbitals
+        self.assertRaises(ValueError, interop.from_kwant_builder, syst)
+        four = KwantBuilder(*np.eye(4, dtype=int).tolist())
+        four.onsite = {kwant_sites('f', 1)(0, 0, 0, 0): 0.}
+        self.assertRaises(ValueError, interop.from_kwant_builder, four)
+        self.assertRaises(ValueError, interop.from_kwant_builder, KwantBuilder())
+        self.assertRaises(TypeError, interop.from_kwant_builder, 'builder')
+        self.assertRaises(TypeError, interop.from_kwant_builder, syst, None, 1)
+
+
 # ----------------------------------------------------------------------------
 # the packages themselves, where installed
 # ----------------------------------------------------------------------------
@@ -584,6 +756,8 @@ class TestWithTBmodels(Quiet):
             model = interop.to_tbmodels(ks)
             kr = np.random.default_rng(9).random((10, ks.dim))
             np.testing.assert_allclose(model.eigenval(kr), ks.get_bands(kr @ ks.rec_vec_k), atol=1e-12)
+            back = interop.from_tbmodels(model, spin=ks.spin)
+            np.testing.assert_allclose(back.get_ham(kr[0] @ back.rec_vec_k), model.hamilton(kr[0]), atol=1e-12)
 
 
 @unittest.skipUnless(installed('z2pack'), 'Z2Pack is not installed')
@@ -613,6 +787,10 @@ class TestWithQsymm(Quiet):
         gra = models.haldane(t2=0., M=0.)
         group, _ = qsymm.symmetries(interop.to_qsymm(gra), qsymm.groups.hexagonal(dim=2, ph=False))
         self.assertEqual(len(group), len(find_symmetries(gra, antiunitary=True)))
+        for ks in sample_models():
+            back = interop.from_qsymm(interop.to_qsymm(ks), ks.lat, spin=ks.spin)
+            k = np.linspace(0.3, 1.1, ks.dim)
+            np.testing.assert_allclose(back.get_ham(k), ks.get_ham(k), atol=1e-12)
 
 
 @unittest.skipUnless(installed('pybinding'), 'pybinding is not installed')
@@ -664,6 +842,65 @@ class TestWithKwant(Quiet):
             for b in range(2):
                 self.assertAlmostEqual(s_kw.transmission((1, a), (0, b)), s_tb.transmission((1, a), (0, b)),
                                        places=10)
+
+
+    def test_builder_crystals(self):
+        import kwant
+        lat = kwant.lattice.honeycomb(norbs=1)
+        A, B = lat.sublattices
+        hal = kwant.Builder(kwant.TranslationalSymmetry(*lat.prim_vecs))
+        hal[A(0, 0)], hal[B(0, 0)] = lambda site, m: m, lambda site, m: -m
+        hal[lat.neighbors()] = -1.
+        hal[kwant.builder.HoppingKind((1, 0), A, A)] = lambda i, j, t2: 1j * t2
+        hal[kwant.builder.HoppingKind((0, 1), B, B)] = lambda i, j, t2: 0.5 * t2
+        square = kwant.lattice.square(norbs=2)
+        rashba = kwant.Builder(kwant.TranslationalSymmetry((2, 1), (0, 2)))  # a supercell of 4 sites
+        rashba[square.shape(lambda pos: True, (0, 0))] = np.diag([0.2, -0.2])
+        rashba[kwant.builder.HoppingKind((1, 0), square)] = -np.eye(2) + 0.3j * kspace.PAULI['y']
+        rashba[kwant.builder.HoppingKind((0, 1), square)] = -np.eye(2) - 0.3j * kspace.PAULI['x']
+        chain = kwant.Builder(kwant.TranslationalSymmetry((3,)))
+        line = kwant.lattice.chain(norbs=1)
+        chain[(line(x) for x in range(3))] = lambda site: 0.1 * site.tag[0]
+        chain[line.neighbors()] = -1.
+        params = {'m': 0.2, 't2': 0.1}
+        rng = np.random.default_rng(0)
+        for syst, spin in ((hal, False), (rashba, False), (rashba, True), (chain, False)):
+            ks = interop.from_kwant_builder(syst, params, spin)
+            dim = syst.symmetry.num_directions
+            wrapped = kwant.wraparound.wraparound(syst).finalized()
+            for theta in rng.uniform(-3, 3, (5, dim)):  # k.a_i = theta_i
+                names = dict(zip(('k_x', 'k_y', 'k_z'), theta))
+                ref = np.linalg.eigvalsh(wrapped.hamiltonian_submatrix(params={**params, **names}))
+                k = np.linalg.lstsq(np.array(ks.lat.prim_vec)[:, :dim], theta, rcond=None)[0]
+                np.testing.assert_allclose(ks.get_bands(k[None]).ravel(), ref, atol=1e-10)
+
+    def test_builder_leads(self):
+        import kwant
+        lat = kwant.lattice.honeycomb(norbs=2)
+        syst = kwant.Builder()
+        syst[lat.shape(lambda pos: abs(pos[0]) < 6 and abs(pos[1]) < 3, (0, 0))] = \
+            lambda site, V: V * np.exp(-site.pos[0]**2) * np.eye(2) + 0.1 * kspace.PAULI['x']
+        phase = lambda i, j, B: np.exp(0.5j * B * (i.pos[0] - j.pos[0]) * (i.pos[1] + j.pos[1]))  # noqa: E731
+        syst[lat.neighbors()] = lambda i, j, B: -phase(i, j, B) * np.diag([1., 0.8])
+        lead = kwant.Builder(kwant.TranslationalSymmetry((-1, 0)), conservation_law=np.diag([-1, 1]))
+        lead[lat.shape(lambda pos: abs(pos[1]) < 3, (0, 0))] = 0.2 * np.eye(2)
+        lead[lat.neighbors()] = lambda i, j, B: -phase(i, j, B) * np.diag([1., 0.8])
+        syst.attach_lead(lead)
+        syst.attach_lead(lead.reversed())
+        params = {'V': 0.4, 'B': 0.05}
+        fsys = syst.finalized()
+        tr, pos = interop.from_kwant_builder(syst, params)
+        ham, positions = interop.from_kwant(fsys, params)
+        np.testing.assert_allclose(tr.ham, ham.toarray(), atol=1e-14)
+        np.testing.assert_allclose(pos, positions)
+        for energy in (0.45, 1.1):
+            s_kw, s_tb = kwant.smatrix(fsys, energy, params=params), tr.smatrix(energy)
+            self.assertGreater(s_kw.transmission(1, 0), 0.5)
+            self.assertAlmostEqual(s_kw.transmission(1, 0), tr.transmission([energy])[0], places=9)
+            for a in range(2):
+                for b in range(2):
+                    self.assertAlmostEqual(s_kw.transmission((1, a), (0, b)), s_tb.transmission((1, a), (0, b)),
+                                           places=9)
 
 
 @unittest.skipUnless(installed('ase'), 'ASE is not installed')

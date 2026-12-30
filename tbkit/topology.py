@@ -138,7 +138,7 @@ def entanglement_spectrum(ham, region: list[int], e_fermi: float = 0.) -> NDArra
     occ = _occupied(ham, e_fermi)
     error_handling.region(region, len(occ))
     occ = occ[region]
-    return np.asarray(np.linalg.eigvalsh(occ @ occ.conj().T), dtype=np.float64)
+    return np.asarray(np.linalg.eigvalsh(occ @ occ.conj().T), 'f8')
 
 
 class WeylPoints():

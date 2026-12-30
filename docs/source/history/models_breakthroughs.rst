@@ -263,6 +263,9 @@ the rotation of the bond frame); :class:`tbkit.orbital.OrbitalSystem`
 :func:`tbkit.slater_koster.sk_kspace` (Bloch bands) build Hamiltonians
 from bond integrals, with the overlap matrix of a non-orthogonal basis
 (:meth:`tbkit.kspace.KSpace.set_overlap`) when it is given.
+:func:`tbkit.fitting.fit_bands` fits the integrals to reference bands,
+the interpolation scheme Slater and Koster had in mind
+(``examples/models/plot_fitting_bands.py``).
 
 *Example:* ``examples/orbitals/plot_slater_koster.py`` builds graphene's
 :math:`sp^3` bands, confirms that :math:`p_z` decouples into Wallace's
@@ -273,7 +276,9 @@ flake and the Bloch model agree.
 *References:* J. C. Slater and G. F. Koster, "Simplified LCAO Method for
 the Periodic Potential Problem," Phys. Rev. 94, 1498-1524 (1954).
 
-.. minigallery:: ../../examples/orbitals/plot_slater_koster.py
+.. minigallery::
+   ../../examples/orbitals/plot_slater_koster.py
+   ../../examples/models/plot_fitting_bands.py
 
 1955/1957 -- The k·p Method and Effective-Mass Theory
 -----------------------------------------------------------

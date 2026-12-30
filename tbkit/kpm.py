@@ -351,6 +351,48 @@ def _vectors(n: int, n_random: int | None, seed) -> NDArray[np.complex128]:
     return np.exp(2j * PI * rng.random((n, n_random)))
 
 
+def _distant_colours(ham: sparse.csr_matrix, n_colours: int) -> NDArray[np.int64]:
+    '''
+    Private function. One of *n_colours* colours for every orbital, two
+    orbitals of the same colour being more than d bonds of *ham* apart, for
+    the largest d that a greedy colouring reaches.
+    '''
+    n = ham.shape[0]
+    bonds = sparse.csr_matrix((np.ones(ham.nnz, 'f4'), ham.indices, ham.indptr), shape=ham.shape)
+    bonds = bonds + sparse.identity(n, dtype='f4', format='csr')
+    colours, near = np.zeros(n, 'i8'), bonds
+    while True:
+        trial, sizes = np.full(n, -1), np.zeros(n_colours, 'i8')
+        for i in range(n):
+            taken = np.zeros(n_colours + 1, bool)  # the last one for the orbitals without a colour (-1)
+            taken[trial[near.indices[near.indptr[i]:near.indptr[i + 1]]]] = True
+            free = np.flatnonzero(~taken[:-1])
+            if not len(free):
+                return colours
+            trial[i] = free[np.argmin(sizes[free])]
+            sizes[trial[i]] += 1
+        colours, before = trial, near.nnz
+        near = near @ bonds
+        near.data[:] = 1.
+        if near.nnz == before:  # every orbital within reach: nothing farther
+            return colours
+
+
+def _probing_vectors(ham: sparse.csr_matrix, n_random: int | None, seed) -> NDArray[np.complex128]:
+    '''
+    Private function. *_vectors* whose errors cancel between orbitals close to
+    each other: one random phase per orbital, times the characters
+    exp(2 pi i r c / R) of its colour c (see *_distant_colours*). Averaged over the
+    R vectors, <r|A|r> then holds only the elements A_ij between orbitals of
+    the same colour, all far apart (exact from R = n on).
+    '''
+    n = ham.shape[0]
+    if n_random is None:
+        return _vectors(n, n_random, seed)
+    colours = _distant_colours(ham, n_random)
+    return _vectors(n, 1, seed) * np.exp(2j * PI * colours[:, None] * np.arange(n_random) / n_random)
+
+
 def _chebyshev(op: _Operator, vec, n_moments: int):
     '''
     Private function. Yield T_m(H~) vec for m < n_moments (2D arrays, see
@@ -1161,11 +1203,26 @@ def _three_index_moments(op: _Operator, va, vb, vc, vec: NDArray[np.complex128],
     return gamma
 
 
+def _real_pairs(gamma: NDArray[np.complex128]) -> NDArray[np.float64]:
+    '''
+    Private function. A complex array (M, M, M) as a real matrix (M, 2M^2), the
+    real and imaginary parts side by side.
+    '''
+    return np.ascontiguousarray(gamma).reshape(len(gamma), -1).view('f8')
+
+
+def _sandwich(x: NDArray, mats: NDArray, y: NDArray) -> complex:
+    '''
+    Private function. sum_e x_e^T mats_e y_e, for vectors along the rows of x and y.
+    '''
+    return complex(np.sum(x * (mats @ y[:, :, None])[:, :, 0]))
+
+
 def nonlinear_optical_conductivity(
     ham, derivatives: dict, omega1: float | ArrayLike, omega2: float | ArrayLike,
     component: str = 'xxx', e_fermi: float = 0., temperature: float = 0., eta: float = 0.05,
     n_moments: int = 128, n_random: int | None = 10, kernel: str = 'jackson', seed=None,
-    bounds: tuple[float, float] | None = None, area: float | None = None,
+    bounds: tuple[float, float] | None = None, area: float | None = None, probing: bool = True,
 ) -> NDArray[np.complex128]:
     r'''
     Get the second-order optical conductivity :math:`\sigma^{abc}(\omega_1, \omega_2)`
@@ -1216,9 +1273,9 @@ def nonlinear_optical_conductivity(
     20% for :math:`\pi a/M\eta = 0.34`, 2-5% for 0.17, 0.6-1.3% for 0.085.
     The moments :math:`\mathrm{Tr}[T_m h^aT_n h^bT_p h^c]` cost
     :math:`O(M^2R)` sparse products and :math:`O(M^3RN)` operations,
-    :math:`O(M^3)` memory; they serve every frequency, Fermi level and
-    temperature, and each frequency pair then costs :math:`O(M^4)`
-    operations (the energy integral).
+    :math:`O(M^3)` memory. The energy integral sums the index of the delta
+    function first, once for all frequencies (:math:`O(M^4)` operations);
+    each frequency pair then costs :math:`O(M^3)` only.
 
     In the tight-binding basis the velocity gauge is exact, and equal to
     the length gauge of *tbkit.optics* with ``positions=True``: for a
@@ -1233,7 +1290,13 @@ def nonlinear_optical_conductivity(
     The random trace is much noisier than that of *dos* or
     *optical_conductivity*: on gapped graphene, about 20% for
     :math:`RN \sim 10^4` (:math:`R` random vectors, :math:`N` orbitals),
-    falling as :math:`1/\sqrt{RN}`.
+    falling as :math:`1/\sqrt{RN}`. With *probing* the :math:`R` vectors are
+    not independent: the orbitals get :math:`R` colours, those of one colour
+    as far apart as possible, and the vectors are orthogonal between colours,
+    so only matrix elements between distant orbitals add noise. From
+    :math:`R \approx 30` on (in 2D), the error is 2 to 3 times smaller for the same
+    :math:`R`; one call with a large *n_random* is then much better than the
+    average of several with a small one.
 
     The trace must run over a sample without edges, a torus
     (*KSpace.finite_ham* and *KSpace.finite_derivatives* with
@@ -1270,6 +1333,9 @@ def nonlinear_optical_conductivity(
     area : Positive real
         Default value None (the number of orbitals). Area (volume)
         :math:`\Omega` of the sample.
+    probing : Boolean, default True
+        Vectors orthogonal between nearby orbitals; False for independent
+        random vectors.
 
     Returns
     -------
@@ -1300,7 +1366,10 @@ def nonlinear_optical_conductivity(
     if area is None:
         area = float(n)
     error_handling.positive_real(area, 'area')
-    vec = _vectors(n, n_random, seed)
+    error_handling.boolean(probing, 'probing')
+    if n_random is not None:
+        error_handling.positive_int(n_random, 'n_random')
+    vec = _probing_vectors(sparse.csr_matrix(ham), n_random, seed) if probing else _vectors(n, n_random, seed)
     # the moments: Tr[h^abc T_m]; Tr[P T_m Q T_n] for the pairs (P, Q) of
     # the T terms; Tr[T_m h^a T_n h^b T_p h^c] (that of h^a, h^c, h^b is
     # its conjugate with m and n exchanged)
@@ -1313,7 +1382,6 @@ def nonlinear_optical_conductivity(
         mu1 = mu1 / n_random
         pairs = {pq: mu / n_random for pq, mu in pairs.items()}
         gamma = gamma / n_random
-    gamma_swap = gamma.transpose(1, 0, 2).conj()
     # the energy integral, on a grid uniform in theta = arccos(eps), where
     # delta(eps - H~) d eps = sum_m (2 - delta_m0) g_m cos(m theta) T_m d theta / pi
     n_int = max(201, 4 * n_moments + 1, int(4 * PI * a / eta) + 1)
@@ -1341,24 +1409,37 @@ def nonlinear_optical_conductivity(
         mu = pairs[(p, q)]
         return np.sum(delta * (mu @ green(omega, n_eta) + mu.T @ green(-omega, n_eta).conj()))
 
-    def triple(gam, om1, om2):
-        # the three terms of Tr[. h^a . h^b . h^c] with G and delta in turn
-        om3 = om1 + om2
-        total = 0j
-        for x, y, z in ((delta, green(om3, 2), green(om2)),
-                              (green(-om2).conj(), green(om1), delta),
-                              (green(-om3, 2).conj(), delta, green(-om1).conj())):
-            for e0 in range(0, n_int, 64):  # sum_p first, 64 energies at a time
-                sl = slice(e0, e0 + 64)
-                inner = (gam.reshape(-1, n_moments) @ z[:, sl]).reshape(n_moments, n_moments, -1)
-                total += np.einsum('mne,me,ne->', inner, x[:, sl], y[:, sl])
-        return total
+    # The three terms of Tr[. h^a . h^b . h^c] with G and delta in turn, for
+    # every frequency pair. Summing the index of delta first leaves matrices
+    # that depend on the energy alone; those of the swapped moments
+    # (h^b <-> h^c) are the conjugates of the same three.
+    greens = {}
+    for om, n_eta in {(s * om, k) for x, y in zip(w1, w2) for s in (1., -1.) for om, k in ((x, 1), (y, 1), (x + y, 2))}:
+        greens[om, n_eta] = green(om, n_eta)
+    triples = np.zeros((2, len(w1)), 'c16')
+    by_m = _real_pairs(gamma)
+    by_n = _real_pairs(gamma.transpose(1, 0, 2))
+    by_p = _real_pairs(gamma.transpose(2, 0, 1))
+    for e0 in range(0, n_int, 64):  # 64 energies at a time
+        sl = slice(e0, e0 + 64)
+        first, second, third = ((delta[:, sl].T @ mat).view('c16').reshape(-1, n_moments, n_moments)
+                                              for mat in (by_m, by_n, by_p))
+        for i, (om1, om2) in enumerate(zip(w1, w2)):
+            for j, (o1, o2) in enumerate(((om1, om2), (om2, om1))):
+                g_b, g_c, g_3 = (greens[o, k][:, sl].T for o, k in ((o1, 1), (o2, 1), (o1 + o2, 2)))
+                a_b, a_c, a_3 = (greens[-o, k][:, sl].T.conj() for o, k in ((o1, 1), (o2, 1), (o1 + o2, 2)))
+                if j == 0:
+                    terms = (g_3, first, g_c), (a_c, third, g_b), (a_3, second, a_b)
+                    triples[j, i] += sum(_sandwich(x, mat, y) for x, mat, y in terms)
+                else:  # Tr with h^b <-> h^c: x^T mat^* y = (x^dagger mat y^*)^*
+                    terms = (g_3, second, g_c), (g_b, third, a_c), (a_3, first, a_b)
+                    triples[j, i] += sum(_sandwich(x.conj(), mat, y.conj()).conjugate() for x, mat, y in terms)
 
     one = 0.5 * np.sum(delta * mu1.real[:, None])  # Tr[delta h^abc] is real
     sigma = np.zeros(len(w1), 'c16')
     for i, (om1, om2) in enumerate(zip(w1, w2)):
         rect = 0.5 * pair(keys[5], keys[0], om1 + om2, 2)
-        s_abc = one + rect + pair(keys[2], keys[3], om2, 1) + triple(gamma, om1, om2)
-        s_acb = one + rect + pair(keys[1], keys[4], om1, 1) + triple(gamma_swap, om2, om1)
+        s_abc = one + rect + pair(keys[2], keys[3], om2, 1) + triples[0, i]
+        s_acb = one + rect + pair(keys[1], keys[4], om1, 1) + triples[1, i]
         sigma[i] = (s_abc + s_acb) / (2. * area * om1 * om2)
     return sigma

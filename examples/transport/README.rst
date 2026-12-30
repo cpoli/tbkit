@@ -13,5 +13,17 @@ quantized resistances of a Hall bar with its edge channels; bond
 currents; shot noise and the Fano factor; and the recursive Green's
 function for long wires. The scattering matrix from the exact modes of
 the leads, the scattering states and the local density of states they
-carry. Thermoelectric transport: the Mott formula and the
-Wiedemann-Franz law, and their breakdown at a resonance.
+carry, and the bound states that it does not see (the Andreev levels of a
+Josephson junction). Thermoelectric transport: the Mott formula and the
+Wiedemann-Franz law, and their breakdown at a resonance. A point contact
+shaped by a split gate, with the charge and the electrostatic potential
+made consistent (Hartree-Poisson).
+
+Spin in transport: the spin accumulated at the edges of a Rashba strip and
+the torque of a current on a magnetic layer. Semiclassical transport of a
+crystal at a constant relaxation time: the transport distribution and the
+thermopower, the magnetoresistance of closed and open orbits, and the spin
+polarization of a current (Edelstein effect).
+
+Transport in time: the current that rings after a bias is switched on, and
+voltage pulses that send whole electrons without holes (levitons).

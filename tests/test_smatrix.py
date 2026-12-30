@@ -536,3 +536,99 @@ class TestSolver(unittest.TestCase):
             serial = tr.transmission(energies)
             tr.set_workers(4)  # one MUMPS call at a time
             self.assertTrue(np.array_equal(tr.transmission(energies), serial))
+
+
+class TestBoundStates(unittest.TestCase):
+    '''Transport.bound_states against closed forms and long closed systems.'''
+
+    @staticmethod
+    def chain(n, impurity, orb=1):
+        ham = np.kron(np.eye(n, k=1) + np.eye(n, k=-1), np.eye(orb))
+        ham[orb * (n // 2):orb * (n // 2 + 1), orb * (n // 2):orb * (n // 2 + 1)] = impurity
+        tr = Transport(ham)
+        tr.add_lead(np.zeros((orb, orb)), np.eye(orb), np.eye(orb), list(range(orb)))
+        tr.add_lead(np.zeros((orb, orb)), np.eye(orb), np.eye(orb), list(range(orb * (n - 1), orb * n)))
+        return tr
+
+    def test_impurity(self):
+        '''E = sqrt(4 + U^2), |psi_0|^2 = U / E, for any size of the device; dense and sparse.'''
+        energy = np.sqrt(4. + 0.8 ** 2)
+        for n in (1, 5, 401):
+            states = self.chain(n, 0.8).bound_states(2.001, 4.)
+            self.assertTrue(np.allclose(states.energies, [energy], rtol=0, atol=1e-12))
+            self.assertTrue(abs(abs(states.wave_functions[0, n // 2]) ** 2 - 0.8 / energy) < 1e-10)
+        # the levels of the band are no bound states, and none lies below it
+        self.assertTrue(np.allclose(self.chain(5, 0.8).bound_states(-4., 4.).energies, [energy]))
+        self.assertEqual(self.chain(5, 0.8).bound_states(-4., -2.001).wave_functions.shape, (0, 5))
+        # a candidate at a band edge, where the modes of the leads are undefined
+        self.assertIsNone(self.chain(5, 0.8)._bound(2., 1e-7))
+
+    def test_degenerate(self):
+        '''Six degenerate states, orthonormal over the device and the leads.'''
+        energy = np.sqrt(4. + 0.8 ** 2)
+        tr = self.chain(3, 0.8 * np.eye(6), orb=6)
+        states = tr.bound_states(2.001, 4.)
+        self.assertTrue(np.allclose(states.energies, 6 * [energy], rtol=0, atol=1e-12))
+        on_site = states.wave_functions[:, 6:12]
+        self.assertTrue(np.allclose(on_site @ on_site.conj().T, 0.8 / energy * np.eye(6)))
+
+    def test_continuum(self):
+        '''An antisymmetric level of a symmetric device, inside the band of the leads.'''
+        # two sites of energy 0.3 side-coupled to the same site of a chain
+        ham = np.zeros((3, 3))
+        ham[0, 1] = ham[1, 0] = ham[0, 2] = ham[2, 0] = 0.6
+        ham[1, 1] = ham[2, 2] = 0.3
+        tr = Transport(ham)
+        for _ in range(2):
+            tr.add_lead(np.zeros((1, 1)), ONE, ONE, [0])
+        states = tr.bound_states(-1.5, 1.5)
+        self.assertTrue(np.allclose(states.energies, [0.3]))
+        self.assertTrue(np.allclose(np.abs(states.wave_functions), [[0., 0.5 ** 0.5, 0.5 ** 0.5]]))
+        # without the symmetry it becomes a resonance
+        ham[2, 2] = 0.31
+        tr = Transport(ham)
+        tr.add_lead(np.zeros((1, 1)), ONE, ONE, [0])
+        self.assertEqual(len(tr.bound_states(-1.5, 1.5).energies), 0)
+
+    def test_singular_hopping(self):
+        '''Impurity states of a dimerized chain, in its gap and above its bands: a long closed chain.'''
+        states = dimer_device().bound_states(-3., 3.)
+        n = 200
+        ham = np.kron(np.eye(n), DIMER_H0) + np.kron(np.eye(n, k=1), DIMER_V) + np.kron(np.eye(n, k=-1), DIMER_V.T)
+        ham[205, 205] = 0.7
+        en, vec = np.linalg.eigh(ham)
+        local = np.abs(vec[205]) ** 2 > 0.1
+        self.assertTrue(np.allclose(states.energies, en[local], rtol=0, atol=1e-10))
+        self.assertTrue(np.allclose(np.abs(states.wave_functions), np.abs(vec[200:212, local].T)))
+
+    def test_andreev(self):
+        '''
+        A short junction between two superconducting leads: at small gap,
+        E = +- gap cos(phi / 2) for a transparent contact.
+        '''
+        gap, phi = 1e-3, 1.
+        hop = np.diag([-1., 1.])
+        tr = Transport(np.zeros((2, 2)))
+        for phase in (0., phi):
+            pair = gap * np.array([[0., np.exp(1j * phase)], [np.exp(-1j * phase), 0.]])
+            tr.add_lead(pair, hop, hop, [0, 1])
+        states = tr.bound_states(-0.99 * gap, 0.99 * gap, n_cells=6000)
+        self.assertTrue(np.allclose(states.energies, gap * np.cos(phi / 2) * np.array([-1., 1.]), rtol=2e-3))
+
+    def test_conservation_law(self):
+        '''Spins decoupled in the leads by a conservation law, each with its impurity state.'''
+        tr = self.chain(3, np.diag([0.8, -0.5]), orb=2)
+        tr._laws = [transport._law_blocks(np.diag([1., -1.]), h0, v) for h0, v, _, _ in tr.leads]
+        states = tr.bound_states(-4., 4.)
+        self.assertTrue(np.allclose(states.energies, [-np.sqrt(4.25), np.sqrt(4.64)]))
+
+    def test_errors(self):
+        tr = self.chain(3, 0.8)
+        self.assertRaises(ValueError, tr.bound_states, 1., 0.)
+        self.assertRaises(ValueError, tr.bound_states, 0., 1., 0)
+        self.assertRaises(ValueError, Transport(np.eye(2)).bound_states, 0., 1.)
+        ham = np.zeros((1, 1), 'c16')
+        ham[0, 0] = 1j
+        tr = Transport(ham)
+        tr.add_lead(np.zeros((1, 1)), ONE, ONE, [0])
+        self.assertRaises(ValueError, tr.bound_states, 0., 1.)

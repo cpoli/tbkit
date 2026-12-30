@@ -6,6 +6,7 @@ import unittest
 from unittest import mock
 
 import numpy as np
+from scipy import sparse
 from scipy.integrate import trapezoid
 
 import tbkit.lattices as lattices
@@ -78,6 +79,25 @@ def disordered_flake(n=16, w=1.5, vacancies=()):
         sys.set_onsite_dis(w)
     sys.get_ham()
     return sys
+
+
+class TestBandedSpectrum(unittest.TestCase):
+
+    def test_matches_dense(self):
+        # a narrow ribbon, its sites in random order: real, then complex
+        lat = lattices.square()
+        lat.get_lattice(150, 3)
+        lat.coor = lat.coor[np.random.default_rng(1).permutation(len(lat.coor))]
+        sys = System(lat)
+        sys.set_hopping([{'n': 1, 't': -1.}, {'n': 2, 't': 0.3}])
+        for flux in (0., 0.1):
+            if flux:
+                sys.set_magnetic_field(flux)
+            sys.get_ham()
+            self.assertIsNotNone(system_module._banded_eigvals(sys.ham))
+            sys.get_eig()
+            self.assertTrue(np.allclose(sys.en, np.linalg.eigvalsh(sys.ham.toarray()), atol=1e-11))
+        self.assertIsNone(system_module._banded_eigvals(disordered_flake(6).ham))  # as wide as long
 
 
 class TestEigWindow(unittest.TestCase):
@@ -154,6 +174,71 @@ class TestEigWindow(unittest.TestCase):
             self.assertRaises(RuntimeError, sys.get_eig_window, -1., 1., False, 5)
         non_hermitian = square_sys(6, onsite={0: 0.5j})
         self.assertRaises(ValueError, non_hermitian.get_eig_window, -1., 1.)
+
+
+class TestEigRegion(unittest.TestCase):
+
+    def gain_loss(self, n=14, gamma=0.3, w=0., seed=0):
+        lat = lattices.honeycomb()
+        lat.get_lattice(n, n)
+        sys = System(lat)
+        sys.set_hopping([{'n': 1, 't': 1.}])
+        sys.set_onsite({'a': 1j * gamma, 'b': -1j * gamma})
+        sys.set_onsite_dis(w) if w else None
+        sys.get_ham()
+        return sys
+
+    def assert_region(self, sys, re, im, n_slice):
+        dense = np.linalg.eigvals(sys.ham.toarray())
+        inside = dense[(dense.real > re[0] - 1e-6) & (dense.real < re[1] + 1e-6)
+                       & (dense.imag > im[0] - 1e-6) & (dense.imag < im[1] + 1e-6)]
+        sys.get_eig_region(re, im, eigenvec=True, n_slice=n_slice)
+        self.assertEqual(len(sys.en), len(inside))
+        dist = np.abs(sys.en[:, None] - inside[None, :])
+        self.assertLess(max(dist.min(axis=0).max(), dist.min(axis=1).max()), 1e-6)
+        self.assertTrue(np.allclose(sys.ham @ sys.rn, sys.rn * sys.en, atol=1e-6))
+        self.assertTrue(np.all(np.diff(sys.en.real) >= 0.))
+        self.assertTrue(np.allclose(sys.intensity.sum(axis=0), 1.))
+        return inside
+
+    def test_matches_dense(self):
+        self.assertGreater(len(self.assert_region(self.gain_loss(w=1.), (-1., 0.7), (-0.2, 0.3), 12)), 20)
+        # symmetric spectra with degenerate levels, real or in pairs +-i g
+        self.assert_region(self.gain_loss(), (-1.2, 1.1), (-0.1, 0.4), 6)
+        # more copies of one level than a slice holds
+        flat = self.gain_loss(6)
+        flat.ham = sparse.diags(np.repeat([0.5 + 0.1j, 2., -1j], [40, 16, 16])).tocsr()
+        self.assertEqual(len(self.assert_region(flat, (0., 1.), (0., 1.), 5)), 40)
+        # almost the whole spectrum, densely; nothing
+        sys = self.gain_loss(6)
+        self.assertEqual(len(self.assert_region(sys, (-5., 5.), (-1., 1.), 50)), sys.lat.sites)
+        sys.get_eig_region((5., 6.), (0., 1.), eigenvec=True)
+        self.assertEqual((sys.en.shape, sys.rn.shape), ((0,), (sys.lat.sites, 0)))
+
+    def test_exceptional_points(self):
+        # dimers with gain and loss equal to their hopping: a defective pair of
+        # eigenvalues each, one eigenvector for two
+        sys = self.gain_loss(6)
+        shift = 0.1 * np.arange(36)
+        sys.ham = sparse.block_diag([sparse.csr_matrix([[e + 1j, 1.], [1., e - 1j]]) for e in shift]).tocsr()
+        sys.get_eig_region((0.95, 2.05), (-0.05, 0.05), n_slice=8)
+        self.assertTrue(np.allclose(sys.en, np.repeat(shift[10:21], 2), atol=1e-6))
+
+    def test_errors(self):
+        sys = self.gain_loss(8, w=1.)
+        self.assertRaises(TypeError, sys.get_eig_region, 0., (0., 1.))
+        self.assertRaises(ValueError, sys.get_eig_region, (0., 1.), (1., 0.))
+        self.assertRaises(TypeError, sys.get_eig_region, (0., 1.), (0., 1.), 1)
+        self.assertRaises(ValueError, sys.get_eig_region, (0., 1.), (0., 1.), False, 0)
+        with mock.patch.object(system_module, '_winding', lambda *args: None):
+            self.assertRaises(RuntimeError, sys.get_eig_region, (0., 1.), (0., 1.))
+        with mock.patch.object(system_module, '_winding', lambda *args: 100):
+            self.assertRaises(RuntimeError, sys.get_eig_region, (0., 0.5), (0., 0.1))
+        # an eigenvalue on the contour itself cannot be counted
+        diag = sparse.diags([0.5, 3., 4.], dtype='c16', format='csc')
+        one = sparse.identity(3, dtype='c16', format='csc')
+        self.assertIsNone(system_module._winding(diag, one, (0., 1., 0., 1.), 1e-8))
+        self.assertEqual(system_module._winding(diag, one, (0., 1., -1., 1.), 1e-8), 1)
 
 
 class TestGreen(unittest.TestCase):

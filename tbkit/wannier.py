@@ -133,8 +133,9 @@ class WannierFunctions():
     def system(self):
         '''
         The finite *System* (open boundaries) whose sites carry *functions*:
-        *bridges.finite_system(ks, nk)*, built on first access. Spinless
-        models only (for a spinful one, use *positions*).
+        *bridges.finite_system(ks, nk)*, built on first access. For a
+        spinful model it is an *OrbitalSystem*: a row of *functions* is a
+        site and a spin.
         '''
         if self._system is None:
             self._system = finite_system(self._ks, self.n_cells)
@@ -330,6 +331,28 @@ def _unitary_step(g: NDArray[np.complex128], eps: float) -> NDArray[np.complex12
     return (vec * np.exp(-1j * eps * lam)[:, None, :]) @ vec.conj().transpose(0, 2, 1)
 
 
+def _anderson(memory: list, mixing: float) -> NDArray:
+    r'''
+    Private function. The next input of a self-consistent iteration, by
+    Anderson mixing of the last inputs *z* and residuals *f* = g(z) - z,
+    given as a list of pairs (z, f) of real or complex arrays (Walker and Ni
+    2011): the plain linear mixing for a single pair. The real least-squares
+    coefficients solve the small normal equations of the residual
+    differences.
+    '''
+    z_in, f = memory[-1]
+    step = z_in + mixing * f
+    if len(memory) == 1:
+        return step
+    dz = [b_[0] - a_[0] for a_, b_ in zip(memory[:-1], memory[1:])]
+    df = [b_[1] - a_[1] for a_, b_ in zip(memory[:-1], memory[1:])]
+    gram = np.array([[np.vdot(a_, b_).real for b_ in df] for a_ in df])
+    gamma = np.linalg.lstsq(gram, [np.vdot(a_, f).real for a_ in df], rcond=None)[0]
+    for g_, d_z, d_f in zip(gamma, dz, df):
+        step -= g_ * (d_z + mixing * d_f)
+    return step
+
+
 def _disentangle(m0, neighbour, w, inside, frozen, a, n_w, max_iter, tol, mixing):
     r'''
     Private function. Souza-Marzari-Vanderbilt subspace selection. At each
@@ -383,22 +406,6 @@ def _disentangle(m0, neighbour, w, inside, frozen, a, n_w, max_iter, tol, mixing
     def omega_i(u, z):
         return float(n_w * np.sum(w) - np.vdot(u, z @ u).real / n_k)
 
-    def anderson(memory):
-        # Anderson mixing of the last inputs Z_in and residuals F = Z(Z_in) - Z_in
-        # (Walker and Ni 2011): the plain linear mixing for a single entry; the real
-        # least-squares coefficients solve the small normal equations of the residual differences
-        z_in, f = memory[-1]
-        step = z_in + mixing * f
-        if len(memory) == 1:
-            return step
-        dz = [b_[0] - a_[0] for a_, b_ in zip(memory[:-1], memory[1:])]
-        df = [b_[1] - a_[1] for a_, b_ in zip(memory[:-1], memory[1:])]
-        gram = np.array([[np.vdot(a_, b_).real for b_ in df] for a_ in df])
-        gamma = np.linalg.lstsq(gram, [np.vdot(a_, f).real for a_ in df], rcond=None)[0]
-        for g_, d_z, d_f in zip(gamma, dz, df):
-            step -= g_ * (d_z + mixing * d_f)
-        return step
-
     u = select(a @ a.conj().transpose(0, 2, 1))
     z = z_matrix(u)
     history = [omega_i(u, z)]
@@ -411,7 +418,7 @@ def _disentangle(m0, neighbour, w, inside, frozen, a, n_w, max_iter, tol, mixing
         if len(memory) > 1 and omega > history[-1]:
             # the extrapolation overshot: back to a plain mixing step from the last subspace
             memory = memory[-1:]
-            z_in = anderson(memory)
+            z_in = _anderson(memory, mixing)
             continue
         u = u_new
         history.append(omega)
@@ -419,7 +426,7 @@ def _disentangle(m0, neighbour, w, inside, frozen, a, n_w, max_iter, tol, mixing
             converged = True
             break
         memory = (memory + [(z_in, z - z_in)])[-ANDERSON_DEPTH - 1:]
-        z_in = anderson(memory)
+        z_in = _anderson(memory, mixing)
     return u, np.array(history), converged
 
 

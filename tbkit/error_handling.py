@@ -406,8 +406,9 @@ def unit_cell(unit_cell):
         if len(dic['r0']) not in (2, 3):
             raise ValueError('\n\nKey "r0" must contain a tuple of length two (or three, '
                                       'for a lattice in 3D space).\n')
-        if not all(isinstance(c, (int, float)) for c in dic['r0']):
-            raise ValueError('\n\nKey "r0" must contain a tuple of real numbers.\n')
+        for c in dic['r0']:
+            if not isinstance(c, (int, float)):
+                raise ValueError('\n\nKey "r0" must contain a tuple of real numbers.\n')
     if len({len(dic['r0']) for dic in unit_cell}) > 1:
         raise ValueError('\n\nAll "r0" must have the same length.\n')
 
@@ -448,7 +449,7 @@ def prim_vec(prim_vec):
         if not all(isinstance(c, (int, float)) for c in coor):
             raise ValueError('\n\nParameter prim_vec must contain tuples of '
                                       'real numbers.\n')
-        if sum(c ** 2 for c in coor) < 0.1:
+        if sum(c ** 2 for c in coor) < 0.1 ** 2:
             raise ValueError('\n\nEach primitive vector must have a norm larger '
                                       'than 0.1.\n')
     if len({len(coor) for coor in prim_vec}) > 1:
@@ -456,6 +457,143 @@ def prim_vec(prim_vec):
     if len(prim_vec) > len(prim_vec[0]):
         raise ValueError('\n\nA lattice cannot have more primitive vectors than '
                                   'space dimensions (use 3-tuples for a 3D lattice).\n')
+
+
+def has_periods(prim_vec):
+    '''
+    Check that a lattice has primitive vectors.
+
+    Raises
+    ------
+    ValueError
+        The lattice has no primitive vectors.
+    '''
+    if len(prim_vec) == 0:
+        raise ValueError('\n\nThe lattice has no primitive vectors: it is a flake of '
+                                    'Lattice.from_points (give it a box).\n')
+
+
+def points(points):
+    '''
+    Check positions, and return them as a real array of shape (n, 2) or (n, 3).
+
+    Raises
+    ------
+    ValueError
+        Parameter points must be a finite array of shape (n, 2) or (n, 3), n > 0.
+    '''
+    pos = np.asarray(points, dtype='f8')
+    if pos.ndim != 2 or pos.shape[1] not in (2, 3) or len(pos) == 0 or not np.isfinite(pos).all():
+        raise ValueError('\n\nParameter points must be a finite array of shape (n, 2) or (n, 3), '
+                                    'with n > 0.\n')
+    return pos
+
+
+def point_tags(tags, sites):
+    '''
+    Check that there is one tag per point.
+
+    Raises
+    ------
+    ValueError
+        Parameter tags must be a string or contain one tag per point.
+    '''
+    if len(tags) != sites:
+        raise ValueError('\n\nParameter tags must be a string or contain one tag per point.\n')
+
+
+def bond_range(r_min, cutoff, period):
+    '''
+    Check a range of bond lengths, on a torus of shortest period *period*
+    (infinite with open boundaries).
+
+    Raises
+    ------
+    TypeError
+        Parameters r_min and cutoff must be real numbers.
+    ValueError
+        Parameters must satisfy 0 <= r_min <= cutoff.
+    ValueError
+        cutoff must be shorter than half the shortest period of the torus.
+    '''
+    positive_real(cutoff, 'cutoff')
+    real_number(r_min, 'r_min')
+    if not 0 <= r_min <= cutoff:
+        raise ValueError('\n\nParameters must satisfy 0 <= r_min <= cutoff.\n')
+    if 2 * (cutoff + ATOL) >= period:
+        raise ValueError('\n\nThe torus is too small for this cutoff: bonds of length {:.3f} '
+                                    'reach half-way around it (shortest period {:.3f}).\n'.format(cutoff, period))
+
+
+def bonds_found(n):
+    '''
+    Check that a range of bond lengths contains bonds.
+
+    Raises
+    ------
+    ValueError
+        No bond in this range of lengths.
+    '''
+    if n == 0:
+        raise ValueError('\n\nNo bond in this range of lengths.\n')
+
+
+def bond_function(t, t_rev, n):
+    '''
+    Check the values of a hopping function on *n* bond vectors, and on the
+    opposite vectors.
+
+    Raises
+    ------
+    ValueError
+        The function must return one number per bond vector.
+    ValueError
+        The function must satisfy t(-d) = conj(t(d)).
+    '''
+    if t.shape != (n,) or t_rev.shape != (n,):
+        raise ValueError('\n\nThe hopping function must return one number per bond vector '
+                                    '(an array of shape ({},)).\n'.format(n))
+    if not np.allclose(t_rev, t.conj()):
+        raise ValueError('\n\nThe hopping function must satisfy t(-d) = conj(t(d)) '
+                                    '(a Hermitian Hamiltonian).\n')
+
+
+def random_points(size, n, d_min):
+    '''
+    Check parameters of *lattices.random_points*.
+
+    Raises
+    ------
+    TypeError
+        Parameters must be a tuple of numbers, an integer and a number.
+    ValueError
+        size must be a tuple of 2 or 3 positive numbers, n positive and
+        d_min nonnegative.
+    '''
+    if not isinstance(size, tuple):
+        raise TypeError('\n\nParameter size must be a tuple.\n')
+    if len(size) not in (2, 3):
+        raise ValueError('\n\nParameter size must contain 2 or 3 lengths.\n')
+    for length in size:
+        positive_real(length, 'size')
+    positive_int(n, 'n')
+    real_number(d_min, 'd_min')
+    if d_min < 0:
+        raise ValueError('\n\nParameter d_min must be nonnegative.\n')
+
+
+def points_placed(placed, n):
+    '''
+    Check that all the random points have been placed.
+
+    Raises
+    ------
+    ValueError
+        d_min is too large for this density.
+    '''
+    if placed < n:
+        raise ValueError('\n\nOnly {} of the {} points fit at random at this minimum distance: '
+                                    'reduce d_min or n.\n'.format(placed, n))
 
 
 def independent(prim_vec):
@@ -468,6 +606,7 @@ def independent(prim_vec):
     ValueError
         The primitive vectors must be linearly independent.
     '''
+    has_periods(prim_vec)
     if np.linalg.matrix_rank(np.array(prim_vec, dtype='f8'), tol=1e-8) != len(prim_vec):
         raise ValueError('\n\nThe primitive vectors must be linearly independent.\n')
 
@@ -503,6 +642,7 @@ def get_lattice(prim_vec, n1, n2, n3=1):
     positive_int(n1, 'n1')
     positive_int(n2, 'n2')
     positive_int(n3, 'n3')
+    has_periods(prim_vec)
     if len(prim_vec) == 1 and n2 > 1:
         raise ValueError('\n\nParameter n2 should be equal to 1\n'
                                     'if one primitive vector is given\n')
@@ -2085,6 +2225,37 @@ def slice_count(found, expected, lo, hi):
                                       'instead of {} (Sylvester inertia): use get_eig.\n'.format(found, lo, hi, expected))
 
 
+def region_edges(total):
+    '''
+    Check that the winding number of *System.get_eig_region* could be computed
+    (None otherwise), and return it.
+
+    Raises
+    ------
+    RuntimeError
+        Eigenvalues lie on the edges of the rectangle.
+    '''
+    if total is None:
+        raise RuntimeError('\n\nEigenvalues lie on the edges of the rectangle, which cannot be counted: '
+                                      'move re_window or im_window.\n')
+    return total
+
+
+def region_count(found, expected):
+    '''
+    Check that *System.get_eig_region* found as many eigenvalues as the winding
+    of the determinant around the rectangle.
+
+    Raises
+    ------
+    RuntimeError
+        The sparse solver missed eigenvalues.
+    '''
+    if found != expected:
+        raise RuntimeError('\n\nThe sparse solver found {} eigenvalues in the rectangle instead of {} (winding of '
+                                      'the determinant): change n_slice, or use get_eig.\n'.format(found, expected))
+
+
 ####################################
 # TRANSPORT
 ####################################
@@ -2487,6 +2658,19 @@ def orbital_dict(orbital_dict, tags):
             raise ValueError('\n\nParameter orbitals has no entry for tag {!r}.\n'.format(tag))
     for orbs in orbital_dict.values():
         orbitals(orbs)
+
+
+def site_orbitals(missing):
+    '''
+    Check that the tag of every site has its orbitals.
+
+    Raises
+    ------
+    KeyError
+        Parameter orbitals has no entry for a tag of the lattice.
+    '''
+    if len(missing):
+        raise KeyError('Parameter orbitals has no entry for tag {!r}.'.format(str(missing[0])))
 
 
 def sk_params(params):
@@ -3769,6 +3953,74 @@ def numeric_terms(values, code):
                                        'give them numbers before importing it.\n'.format(code))
 
 
+def model_dim(dim):
+    '''
+    Check the dimension of an imported model.
+
+    Raises
+    ------
+    ValueError
+        The model must have 1 to 3 dimensions.
+    '''
+    if dim not in (1, 2, 3):
+        raise ValueError('\n\nThe model must have 1 to 3 dimensions, not {}.\n'.format(dim))
+
+
+def spin_orbitals(n, spin):
+    '''
+    Check that *n* orbitals can be the spin components of sites.
+
+    Raises
+    ------
+    ValueError
+        A spinful model needs an even number of orbitals.
+    '''
+    if n < 1 or (spin and n % 2):
+        raise ValueError('\n\nA model of {} orbitals cannot be imported{}.\n'.format(
+            n, ' with spin=True: it needs an even number' if spin else ''))
+
+
+def qsymm_coefficient(number):
+    '''
+    Check that a coefficient of a qsymm model is a number.
+
+    Raises
+    ------
+    ValueError
+        Every symbol needs a value in *params*.
+    '''
+    if getattr(number, 'free_symbols', None):
+        raise ValueError('\n\nThe coefficient {} of the qsymm model needs values in params.\n'.format(number))
+
+
+def qsymm_model(vectors, mats, dim, norb):
+    '''
+    Check the bond vectors and matrices of a qsymm model against a lattice.
+
+    Raises
+    ------
+    ValueError
+        The model must have terms, of the dimension and the number of orbitals of the lattice.
+    '''
+    if not mats or any(len(d) != dim for d in vectors) or any(m.shape != (norb, norb) for m in mats):
+        raise ValueError('\n\nThe qsymm model must have terms, in the {} dimension(s) of the lattice '
+                         'and with its {} orbital(s) (see spin).\n'.format(dim, norb))
+
+
+def lattice_bonds(cells):
+    '''
+    Check that the bond vectors of a qsymm model join sites of the lattice.
+
+    Raises
+    ------
+    ValueError
+        *cells*, the lattice vectors of the bonds, must be integers.
+    '''
+    if np.abs(cells - np.rint(cells)).max(initial=0.) > ATOL:
+        raise ValueError('\n\nA bond vector of the qsymm model joins no pair of sites of the lattice: '
+                         'check the primitive vectors and the positions.\n')
+
+
 def pybinding_aliases(unique):
     '''
     Check that a pybinding lattice has no sublattice aliases.
@@ -3840,7 +4092,128 @@ def kwant_finite(fsys):
     if not (hasattr(fsys, 'hamiltonian_submatrix') and hasattr(fsys, 'sites')) \
             or hasattr(fsys, 'cell_size'):
         raise TypeError('\n\nExpected a finalized, finite Kwant system '
-                                  '(builder.finalized(), not a lead).\n')
+                                  '(builder.finalized(), not a lead); for a Builder use from_kwant_builder.\n')
+
+
+def kwant_builder(builder):
+    '''
+    Check that an object is a Kwant ``Builder`` with sites.
+
+    Raises
+    ------
+    TypeError
+        Not a Kwant Builder.
+    ValueError
+        The Builder has no site.
+    '''
+    if not all(hasattr(builder, name) for name in ('site_value_pairs', 'hopping_value_pairs', 'symmetry', 'leads')):
+        raise TypeError('\n\nExpected a kwant.Builder (for a finalized system, use from_kwant).\n')
+    if not any(True for _ in builder.sites()):
+        raise ValueError('\n\nThe Kwant Builder has no site.\n')
+
+
+def kwant_params(names, params):
+    '''
+    Check the parameters given to the value functions of a Kwant ``Builder``.
+
+    Raises
+    ------
+    TypeError
+        Parameter params is a dictionary.
+    ValueError
+        A parameter of a value function has no value.
+    '''
+    if not isinstance(params, dict):
+        raise TypeError('\n\nParameter params must be a dictionary.\n')
+    missing = [name for name in names if name not in params]
+    if missing:
+        raise ValueError('\n\nThe value functions of the Kwant Builder need the parameters {}: '
+                                   'give them in params.\n'.format(missing))
+
+
+def kwant_block(shape, norbs):
+    '''
+    Check the shape of a value of a Kwant ``Builder``.
+
+    Raises
+    ------
+    ValueError
+        The value does not match the orbitals of its sites.
+    '''
+    if tuple(shape) != tuple(norbs):
+        raise ValueError('\n\nA value of the Kwant Builder has shape {}, but its sites have {} orbitals.\n'
+                                   .format(tuple(shape), tuple(norbs)))
+
+
+def kwant_crystal(dim, space_dim, norbs, spin):
+    '''
+    Check that a periodic Kwant ``Builder`` fits a KSpace.
+
+    Raises
+    ------
+    ValueError
+        More than three dimensions, or *spin* without two orbitals per site.
+    '''
+    if dim > 3 or space_dim > 3:
+        raise ValueError('\n\nA KSpace has at most three dimensions.\n')
+    if spin and np.any(np.asarray(norbs) != 2):
+        raise ValueError('\n\nspin=True needs two orbitals on every site of the Kwant Builder.\n')
+
+
+def kwant_finite_spin(spin):
+    '''
+    Check that *spin* is not asked of a finite Kwant ``Builder``.
+
+    Raises
+    ------
+    ValueError
+        Parameter spin is for a Builder with a translational symmetry.
+    '''
+    if spin:
+        raise ValueError('\n\nspin=True is for a Kwant Builder with a translational symmetry: the rows of a '
+                                   'Transport are orbitals already.\n')
+
+
+def kwant_lead(lead):
+    '''
+    Check that a lead of a Kwant ``Builder`` is itself a Builder.
+
+    Raises
+    ------
+    ValueError
+        A self-energy or modes lead has no Hamiltonian to import.
+    '''
+    if not hasattr(lead, 'builder'):
+        raise ValueError('\n\nOnly the leads built from a Kwant Builder can be imported, not a {}.\n'
+                                   .format(type(lead).__name__))
+
+
+def kwant_lead_range(domains):
+    '''
+    Check that a Kwant lead only couples neighbouring cells.
+
+    Raises
+    ------
+    ValueError
+        The lead has hoppings beyond the next cell.
+    '''
+    if max(abs(d) for d in domains) > 1:
+        raise ValueError('\n\nThe Kwant lead has hoppings beyond the next cell: double its period.\n')
+
+
+def kwant_interface(touching, expected, domains):
+    '''
+    Check the interface of a Kwant lead: one device site for each lead site
+    coupled to the next cell, all in one cell of the lead.
+
+    Raises
+    ------
+    ValueError
+        The interface does not match the lead.
+    '''
+    if list(touching) != list(expected) or len(domains) != 1:
+        raise ValueError('\n\nThe interface of a Kwant lead must be one cell of the sites that the lead '
+                                   'couples to its next cell (as Builder.attach_lead gives).\n')
 
 
 def kwant_orbitals(n_orbitals, n_ham):
@@ -3867,8 +4240,8 @@ def spinless(spin):
         This needs a spinless model.
     '''
     if spin:
-        raise ValueError('\n\nThis needs a spinless model (spin=False): a System has one '
-                                   'orbital per site; use bridges.finite_model for spinful models.\n')
+        raise ValueError('\n\nThis needs a spinless model (spin=False): the System it is '
+                                   'attached to has one orbital per site.\n')
 # HIGHER-ORDER TOPOLOGY, MOIRE SUPERCELLS, SELF-CONSISTENT INTERACTIONS
 ####################################
 
@@ -4020,6 +4393,148 @@ def magnetization(mag, n):
         raise ValueError('\n\nParameter magnetization must have the shape ({}, 3).\n'.format(n))
 
 
+def spinless_model(spin):
+    '''
+    Check that a KSpace model is spinless (*KSpace.with_spin*).
+
+    Raises
+    ------
+    ValueError
+        The model is already spinful.
+    '''
+    if spin:
+        raise ValueError('\n\nThe model is already spinful (spin=True).\n')
+
+
+def partial_filling(n_electrons, capacity):
+    '''
+    Check that a Fermi level exists at a finite temperature.
+
+    Raises
+    ------
+    ValueError
+        At a finite temperature, n_electrons must be larger than 0 and smaller than capacity.
+    '''
+    if not 0 < n_electrons < capacity:
+        raise ValueError('\n\nAt a finite temperature, n_electrons must be larger than 0 and smaller '
+                                    'than {:g} (the number of states).\n'.format(capacity))
+
+
+def mesh_electrons(n_electrons, n_k):
+    '''
+    Check that a k-mesh holds a whole number of electrons (zero temperature).
+
+    Raises
+    ------
+    ValueError
+        At zero temperature, n_electrons times the number of k-points must be an integer.
+    '''
+    total = n_electrons * n_k
+    if abs(total - round(total)) > 1e-8 * max(1., total):
+        raise ValueError('\n\nAt zero temperature, n_electrons times the number of k-points ({}) '
+                                    'must be an integer: choose a commensurate mesh, or a small '
+                                    'temperature.\n'.format(n_k))
+
+
+def spinless_interaction(U, spin):
+    '''
+    Check the onsite repulsion of a spinless model: zero (Pauli principle).
+
+    Raises
+    ------
+    ValueError
+        A spinless model has no onsite repulsion.
+    '''
+    if not spin and np.any(U):
+        raise ValueError('\n\nThe onsite repulsion U acts between two spins: the model must have '
+                                    'spin=True (see KSpace.with_spin).\n')
+
+
+def bond_interactions(V, n_sites, ndim):
+    '''
+    Check the interactions of *meanfield.hartree_fock* between the sites:
+    a list in the explicit form of *KSpace.set_hopping*, of finite real numbers.
+
+    Raises
+    ------
+    TypeError
+        "t" must be a real number.
+    ValueError
+        "t" must be finite.
+    '''
+    set_hopping_kspace(V, n_sites, ndim)
+    for dic in V:
+        real_number(dic['t'], 'V: "t"')
+        if not np.isfinite(dic['t']):
+            raise ValueError('\n\nParameter V: "t" must be finite.\n')
+
+
+def start_model(start, ks):
+    '''
+    Check the starting model of *meanfield.hartree_fock*: the orbitals of *ks*.
+
+    Raises
+    ------
+    ValueError
+        Parameter start must have the sites, dimension and spin of ks.
+    '''
+    if (start.n_sites, start.dim, start.spin) != (ks.n_sites, ks.dim, ks.spin):
+        raise ValueError('\n\nParameter start must have the sites, dimension and spin of ks.\n')
+
+
+def one_start(start, others):
+    '''
+    Check that *start* is the only starting value.
+
+    Raises
+    ------
+    ValueError
+        Give either start, or density and magnetization.
+    '''
+    if start is not None and any(other is not None for other in others):
+        raise ValueError('\n\nGive either start, or density and magnetization, not both.\n')
+
+
+def spin_magnetization(spin):
+    '''
+    Check that a model has the spin that a magnetization needs.
+
+    Raises
+    ------
+    ValueError
+        A spinless model has no magnetization.
+    '''
+    if not spin:
+        raise ValueError('\n\nA spinless model has no magnetization.\n')
+
+
+def screening(screening):
+    '''
+    Check the screening of *meanfield.screened_coulomb*.
+
+    Raises
+    ------
+    ValueError
+        Parameter screening must be "yukawa" or "gates".
+    '''
+    if screening not in ('yukawa', 'gates'):
+        raise ValueError('\n\nParameter screening must be "yukawa" or "gates".\n')
+
+
+def distinct_sites(dist):
+    '''
+    Check that no two sites are at the same position (a Coulomb interaction).
+
+    Raises
+    ------
+    ValueError
+        Two sites are at the same position.
+    '''
+    if np.any(dist < ATOL):
+        raise ValueError('\n\nTwo sites are at the same position, where the Coulomb interaction '
+                                    'diverges: give their interaction explicitly, in V.\n')
+
+
 def interaction(V, n):
     '''
     Check an attractive interaction: a positive number, or n non-negative numbers.
@@ -4090,6 +4605,135 @@ def frequencies(omega, var_name):
     if arr.size == 0 or not np.all(np.isfinite(arr)):
         raise ValueError('\n\nParameter {} must contain at least one finite '
                                     'number.\n'.format(var_name))
+
+
+def rpa_arrays(chi0, interaction):
+    '''
+    Check the response and the interaction of *screening.rpa*.
+
+    Raises
+    ------
+    TypeError
+        Parameters must be numbers.
+    ValueError
+        Parameter chi0 must be of shape (..., norb, norb).
+    ValueError
+        Parameter interaction must be a number or a matrix in the orbitals.
+    '''
+    chi0, interaction = np.asarray(chi0), np.asarray(interaction)
+    if chi0.dtype.kind not in 'iufc' or interaction.dtype.kind not in 'iufc':
+        raise TypeError('\n\nParameters chi0 and interaction must be arrays of numbers.\n')
+    if chi0.ndim < 2 or chi0.shape[-1] != chi0.shape[-2]:
+        raise ValueError('\n\nParameter chi0 must be of shape (..., norb, norb): use '
+                         'lindhard(..., orbitals=True).\n')
+    if interaction.ndim:
+        try:
+            fits = interaction.ndim > 1 and (np.broadcast_shapes(chi0.shape, interaction.shape) == chi0.shape
+                                             and interaction.shape[-2:] == chi0.shape[-2:])
+        except ValueError:
+            fits = False
+        if not fits:
+            raise ValueError('\n\nParameter interaction must be a number, or an array of matrices '
+                             'that broadcasts to the shape of chi0.\n')
+
+
+def screened_interaction(interaction, dim):
+    '''
+    Check the interaction of *screening.dielectric_function*.
+
+    Raises
+    ------
+    TypeError
+        Parameter interaction must be a real number or a function.
+    ValueError
+        Parameter interaction must be positive, and a function in 1D.
+    '''
+    if callable(interaction):
+        return
+    positive_real(interaction, 'interaction')
+    if dim == 1:
+        raise ValueError('\n\nParameter interaction must be a function V(|q|) for a 1D model: the '
+                         'Coulomb interaction of a wire depends on its thickness.\n')
+
+
+def nonzero_wave_vectors(modulus):
+    '''
+    Check that no wave vector is zero, where the Coulomb interaction diverges.
+
+    Raises
+    ------
+    ValueError
+        Parameter q must not be zero.
+    '''
+    if np.any(np.asarray(modulus) < 1e-12):
+        raise ValueError('\n\nParameter q must not be zero, where the Coulomb interaction diverges.\n')
+
+
+def plasmon_arrays(omega, epsilon):
+    '''
+    Check the frequencies and the dielectric function of
+    *screening.plasmon_energies*.
+
+    Raises
+    ------
+    TypeError
+        Parameter omega must be real, and epsilon an array of numbers.
+    ValueError
+        Parameter omega must be 1D and increasing, and epsilon of shape
+        (nw,) or (nq, nw).
+    '''
+    frequencies(omega, 'omega')
+    omega, epsilon = np.asarray(omega), np.asarray(epsilon)
+    if epsilon.dtype.kind not in 'iufc':
+        raise TypeError('\n\nParameter epsilon must be an array of numbers.\n')
+    if omega.ndim != 1 or len(omega) < 2 or np.any(np.diff(omega) <= 0):
+        raise ValueError('\n\nParameter omega must be a 1D array of increasing frequencies.\n')
+    if epsilon.ndim not in (1, 2) or epsilon.shape[-1] != len(omega):
+        raise ValueError('\n\nParameter epsilon must be of shape ({0},) or (nq, {0}).\n'.format(len(omega)))
+
+
+def impurity_strength(strength):
+    '''
+    Check the onsite energy of an impurity: nonzero, possibly infinite.
+
+    Raises
+    ------
+    TypeError
+        Parameter strength must be a real number.
+    ValueError
+        Parameter strength must not be zero or NaN.
+    '''
+    real_number(strength, 'strength')
+    if strength == 0 or np.isnan(strength):
+        raise ValueError('\n\nParameter strength must be a nonzero number (np.inf for a vacancy).\n')
+
+
+def ldos_map(delta, dim, norb):
+    '''
+    Check a local density of states resolved by cell and orbital.
+
+    Raises
+    ------
+    ValueError
+        Parameter delta must be a numerical array of shape (..., n1, ..., norb).
+    '''
+    if delta.dtype.kind not in 'iuf' or delta.ndim < dim + 1 or delta.shape[-1] != norb or delta.size == 0:
+        raise ValueError('\n\nParameter delta must be a real array whose last axes are the {} '
+                         'direction(s) of the lattice and the {} orbital(s).\n'.format(dim, norb))
+
+
+def on_mesh(fits):
+    '''
+    Check that wave vectors belong to a mesh.
+
+    Raises
+    ------
+    ValueError
+        Parameter q must be on the mesh.
+    '''
+    if not fits:
+        raise ValueError('\n\nParameter q must be on the mesh of the cells of delta: integer '
+                         'combinations of rec_vec_k[i]/n_i.\n')
 
 
 def optical_part(part):
@@ -4230,6 +4874,40 @@ def site_positions(positions, n_sites):
     '''
     if positions.ndim != 2 or len(positions) != n_sites:
         raise ValueError('\n\nParameter positions must have shape ({}, d).\n'.format(n_sites))
+
+
+def site_indices(sites, n_sites):
+    '''
+    Check that *sites* is a list of indices of device sites.
+
+    Raises
+    ------
+    ValueError
+    '''
+    sites = np.asarray(sites)
+    if sites.ndim != 1 or not len(sites) or not np.issubdtype(sites.dtype, np.integer) \
+            or sites.min() < 0 or sites.max() >= n_sites:
+        raise ValueError('\n\nSite indices must be a non-empty list of integers between 0 and {}.\n'
+                         .format(n_sites - 1))
+
+
+def site_operator(op, n_orbitals):
+    '''
+    Check that *op* is a Hermitian matrix on the orbitals of a site, (m, m) or
+    one per site (n_sites, m, m), for a device of *n_orbitals* orbitals.
+
+    Raises
+    ------
+    ValueError
+    '''
+    if op.ndim not in (2, 3) or op.shape[-1] != op.shape[-2] or not op.shape[-1] or n_orbitals % op.shape[-1]:
+        raise ValueError('\n\nop must have shape (m, m) or (n_sites, m, m), with m the number of orbitals '
+                         'per site, a divisor of the {} orbitals of the device.\n'.format(n_orbitals))
+    if op.ndim == 3 and len(op) != n_orbitals // op.shape[-1]:
+        raise ValueError('\n\nop must have one matrix per site: {} for this device.\n'
+                         .format(n_orbitals // op.shape[-1]))
+    if not np.allclose(op, np.swapaxes(op, -1, -2).conj()):
+        raise ValueError('\n\nop must be Hermitian.\n')
 
 
 def slices(slices, n_sites):
@@ -5437,7 +6115,8 @@ def callable_or_none(func, var_name):
 
 def spinless_irreps(spin):
     '''
-    Check that the model has no spin (the double groups are not tabulated).
+    Check that the model has no spin (the corner-charge formulas count
+    the electrons of spinless bands).
 
     Raises
     ------
@@ -5445,8 +6124,8 @@ def spinless_irreps(spin):
         This needs a spinless model.
     '''
     if spin:
-        raise ValueError('\n\nThis needs a spinless model (the double groups of spin 1/2 '
-                         'are not tabulated).\n')
+        raise ValueError('\n\nThis needs a spinless model (the formulas are those '
+                         'of spinless electrons).\n')
 
 
 def dim_irreps(dim):
@@ -5462,24 +6141,9 @@ def dim_irreps(dim):
         raise ValueError('\n\nThe point groups are tabulated in 2D and 3D only.\n')
 
 
-def symmorphic(residual):
-    '''
-    Check that the little group is made of rotations about one point.
-
-    Raises
-    ------
-    ValueError
-        The little group is not symmorphic about one point.
-    '''
-    if residual > 1e-6:
-        raise ValueError('\n\nThe operations are not rotations about one common point: '
-                         'nonsymmorphic groups are not covered, and a rotation about c needs '
-                         'translation c - R c exactly (see Operation.about).\n')
-
-
 def tabulated(res):
     '''
-    Check that the point group of a little group is tabulated.
+    Check that the irreps of a little group are tabulated.
 
     Raises
     ------
@@ -5487,8 +6151,9 @@ def tabulated(res):
         Point group not tabulated.
     '''
     if res is None:
-        raise ValueError('\n\nThis point group is not tabulated (in 3D, only the cubic '
-                         'groups T, Th, O, Td, Oh are).\n')
+        raise ValueError('\n\nNo irreps for this little group: either a cubic group whose '
+                         'cube axes are not x, y and z, or a k-point of the zone boundary '
+                         'where glides or screw axes act projectively.\n')
 
 
 def multiplicities(mult):
@@ -5523,17 +6188,32 @@ def proper_rotation(op):
         raise ValueError('\n\nThe operation must be a unitary 2D rotation C_n, n = 2, 3, 4 or 6.\n')
 
 
-def corner_rotation(n):
+def no_polarization(polarized):
     '''
-    Check that the rotation of *corner_charge* is C_4.
+    Check that the polarization vanishes (*corner_charge* of C_2 and C_3).
 
     Raises
     ------
     ValueError
-        The corner charge is given for C_4.
+        The bands have a polarization, or an odd Chern number.
     '''
-    if n != 4:
-        raise ValueError('\n\nThe corner charge is given for a C_4 rotation.\n')
+    if polarized:
+        raise ValueError('\n\nThe corner charge of a C_2 or C_3 insulator needs a vanishing '
+                         'polarization: these bands have one (or a Chern number).\n')
+
+
+def maps_mesh(distance):
+    '''
+    Check that an operation maps a k-mesh onto itself (*irreducible_mesh*).
+
+    Raises
+    ------
+    ValueError
+        The operation does not map the mesh onto itself.
+    '''
+    if np.max(distance) > 1e-4:
+        raise ValueError('\n\nAn operation does not map the k-mesh onto itself: take the same '
+                         'nk along the directions that it exchanges.\n')
 
 
 def cell_rotation(L):
@@ -5619,3 +6299,899 @@ def group_size(n, nmax=192):
     if n > nmax:
         raise ValueError('\n\nThe operations generate more than {} elements: they are not a '
                          'crystallographic group of the model.\n'.format(nmax))
+
+
+###############################
+# FITTING
+###############################
+
+
+def fit_params(params):
+    '''
+    Check the starting parameters of a fit.
+
+    Raises
+    ------
+    TypeError
+        Parameter *params* must be a dictionary {name: real number}.
+    ValueError
+        Parameter *params* must not be empty, and its values finite.
+    '''
+    if not isinstance(params, dict) or not all(isinstance(name, str) for name in params):
+        raise TypeError('\n\nParameter params must be a dictionary {name: real number}.\n')
+    if not params:
+        raise ValueError('\n\nParameter params must name at least one parameter to fit.\n')
+    for name, val in params.items():
+        real_number(val, 'params[{!r}]'.format(name))
+        if not np.isfinite(val):
+            raise ValueError('\n\nParameter params[{!r}] must be finite.\n'.format(name))
+
+
+def fit_value_params(names, funcs):
+    '''
+    Check that each parameter to fit is taken by a value function of the model.
+
+    Raises
+    ------
+    ValueError
+        No value function of the model takes the parameter.
+    '''
+    taken = set()
+    for func in funcs:
+        args = list(inspect.signature(func).parameters.values())
+        if any(p.kind is p.VAR_KEYWORD for p in args):
+            return
+        taken.update(p.name for p in args[2:])
+    missing = [name for name in names if name not in taken]
+    if missing:
+        raise ValueError('\n\nNo value function of the model takes the parameter(s) {}: give the '
+                         'hoppings as value functions (see KSpace.set_hopping), or pass a function '
+                         'that builds the model.\n'.format(', '.join(missing)))
+
+
+def fit_callable(model):
+    '''
+    Check the model of a fit that is not a KSpace.
+
+    Raises
+    ------
+    TypeError
+        Parameter *model* must be a KSpace or a function.
+    '''
+    if not callable(model):
+        raise TypeError('\n\nParameter model must be a KSpace, or a function that returns one.\n')
+
+
+def fit_kspace(ks, cls):
+    '''
+    Check the model built by the function given to a fit.
+
+    Raises
+    ------
+    TypeError
+        The function must return a KSpace.
+    '''
+    if not isinstance(ks, cls):
+        raise TypeError('\n\nThe function model(**params) must return a KSpace.\n')
+
+
+def fit_bounds(bounds, params):
+    '''
+    Check the limits of the parameters of a fit.
+
+    Returns
+    -------
+    low, high
+        Lists with the limits of every parameter.
+
+    Raises
+    ------
+    TypeError
+        Parameter *bounds* must be a dictionary {name: (low, high)}.
+    ValueError
+        Its names must be in *params*, and the starting values strictly
+        between the limits.
+    '''
+    if bounds is None:
+        bounds = {}
+    if not isinstance(bounds, dict):
+        raise TypeError('\n\nParameter bounds must be a dictionary {name: (low, high)}.\n')
+    for name, pair in bounds.items():
+        if name not in params:
+            raise ValueError('\n\nParameter bounds names {!r}, which is not in params.\n'.format(name))
+        if not isinstance(pair, (tuple, list)) or len(pair) != 2:
+            raise TypeError('\n\nParameter bounds[{!r}] must be a pair (low, high).\n'.format(name))
+        for val in pair:
+            real_number(val, 'bounds[{!r}]'.format(name))
+        if not pair[0] < params[name] < pair[1]:
+            raise ValueError('\n\nThe starting value of {!r} must lie strictly between its bounds.\n'.format(name))
+    pairs = [bounds.get(name, (-np.inf, np.inf)) for name in params]
+    return [p[0] for p in pairs], [p[1] for p in pairs]
+
+
+def fit_band_number(norb, n_ref):
+    '''
+    Check the number of reference bands of a non-Hermitian fit.
+
+    Raises
+    ------
+    ValueError
+        The reference must not have more bands than the model.
+    '''
+    if n_ref > norb:
+        raise ValueError('\n\nThe reference has {} bands and the model only {}.\n'.format(n_ref, norb))
+
+
+def fit_energies(energies, nk, sort=True, real=True):
+    '''
+    Check the reference energies of a fit.
+
+    Raises
+    ------
+    ValueError
+        Parameter *energies* must be a finite array of shape (nk, n_bands),
+        real if *real* and sorted at each k-point if *sort*.
+    '''
+    if (energies.ndim != 2 or len(energies) != nk or not energies.size or (real and np.iscomplexobj(energies))
+            or not np.issubdtype(energies.dtype, np.number) or not np.isfinite(energies).all()):
+        raise ValueError('\n\nParameter energies must be a finite {}array of shape '
+                         '({}, n_bands).\n'.format('real ' if real else '', nk))
+    if sort and (np.diff(energies, axis=1) < 0).any():
+        raise ValueError('\n\nParameter energies must be sorted in increasing order at each k-point.\n')
+
+
+def fit_band_list(bands, norb, n_ref):
+    '''
+    Check the bands of the model that face the reference ones.
+
+    Raises
+    ------
+    ValueError
+        Parameter *bands* must be increasing, one per reference band.
+    '''
+    band_indices(bands, norb)
+    if len(bands) != n_ref:
+        raise ValueError('\n\nThe reference has {} band(s) and the model {}: give one band of the '
+                         'model per reference band in parameter bands.\n'.format(n_ref, len(bands)))
+    if any(b <= a for a, b in zip(bands[:-1], bands[1:])):
+        raise ValueError('\n\nParameter bands must be in increasing order.\n')
+
+
+def fit_weights(weights, shape):
+    '''
+    Check the weights of a fit.
+
+    Raises
+    ------
+    ValueError
+        Parameter *weights* must be finite, nonnegative, not all zero, and
+        broadcast to the shape of the reference energies.
+    '''
+    try:
+        fits = np.broadcast_shapes(weights.shape, shape) == tuple(shape)
+    except ValueError:
+        fits = False
+    if (not fits or np.iscomplexobj(weights) or not np.issubdtype(weights.dtype, np.number)
+            or not np.isfinite(weights).all() or (weights < 0).any() or not weights.any()):
+        raise ValueError('\n\nParameter weights must be nonnegative real numbers, not all zero, of a '
+                         'shape that broadcasts to {}.\n'.format(tuple(shape)))
+
+
+###############################
+# FINITE-SIZE SCALING
+###############################
+
+
+def level_window(energies, window):
+    '''
+    Check the spectra and the window of *localization.level_spacing_ratio*.
+
+    Raises
+    ------
+    TypeError
+        Parameter *window* must be a real number.
+    ValueError
+        Parameter *window* must be in (0, 1], *energies* finite and real, with
+        at least three levels in the window.
+    '''
+    real_number(window, 'window')
+    if not 0 < window <= 1:
+        raise ValueError('\n\nParameter window must be in (0, 1].\n')
+    if (energies.ndim < 1 or np.iscomplexobj(energies) or not np.issubdtype(energies.dtype, np.number)
+            or not np.isfinite(energies).all()):
+        raise ValueError('\n\nParameter energies must be a finite real array of shape (..., n).\n')
+    n = energies.shape[-1]
+    if int(n * (1 + window) / 2) - int(n * (1 - window) / 2) < 3:
+        raise ValueError('\n\nThe window must hold at least three energy levels.\n')
+
+
+def bootstrap(n_bootstrap, confidence):
+    '''
+    Check the bootstrap parameters of *localization.scaling_fit*.
+
+    Raises
+    ------
+    TypeError
+        Parameter *n_bootstrap* must be an integer, *confidence* a real number.
+    ValueError
+        Parameter *n_bootstrap* must be at least 2, *confidence* in (0, 1).
+    '''
+    positive_int(n_bootstrap, 'n_bootstrap')
+    if n_bootstrap < 2:
+        raise ValueError('\n\nParameter n_bootstrap must be at least 2.\n')
+    real_number(confidence, 'confidence')
+    if not 0 < confidence < 1:
+        raise ValueError('\n\nParameter confidence must be in (0, 1).\n')
+
+
+def scaling_data(sizes, disorder, values, errors, n_params, n_sizes):
+    '''
+    Check the data of *localization.scaling_fit* and broadcast them together.
+
+    Returns
+    -------
+    sizes, disorder, values, errors
+        Real ndarrays, shape (n_data,).
+
+    Raises
+    ------
+    ValueError
+        The data must be finite real arrays that broadcast together, with
+        positive *sizes* and *errors*, at least *n_sizes* sizes, two disorder
+        strengths and more data than the *n_params* parameters.
+    '''
+    names = ('sizes', 'disorder', 'values', 'errors')
+    arrays = [np.asarray(a) for a in (sizes, disorder, values, errors)]
+    for a, name in zip(arrays, names):
+        if np.iscomplexobj(a) or not np.issubdtype(a.dtype, np.number) or not np.isfinite(a).all():
+            raise ValueError('\n\nParameter {} must be a finite real array.\n'.format(name))
+        if name in ('sizes', 'errors') and (a <= 0).any():
+            raise ValueError('\n\nParameter {} must be positive.\n'.format(name))
+    try:
+        arrays = [a.astype('f8').ravel() for a in np.broadcast_arrays(*arrays)]
+    except ValueError:
+        raise ValueError('\n\nParameters sizes, disorder, values and errors must broadcast together '
+                         '(sizes[:, None] for a grid sizes x disorder).\n') from None
+    if len(np.unique(arrays[0])) < n_sizes:
+        raise ValueError('\n\nThe fit needs data at {} sizes or more.\n'.format(n_sizes))
+    if len(np.unique(arrays[1])) < 2:
+        raise ValueError('\n\nThe fit needs data at two disorder strengths or more.\n')
+    if len(arrays[0]) <= n_params:
+        raise ValueError('\n\nThe fit has {} parameters and needs more data than that, not {}.\n'.format(
+            n_params, len(arrays[0])))
+    return arrays
+
+
+def site_values(values, var_name, n):
+    '''
+    Check that an array holds one finite number per site, shape (n,).
+
+    Raises
+    ------
+    ValueError
+    '''
+    if values.shape != (n,) or not np.all(np.isfinite(values)):
+        raise ValueError('\n\nParameter {} must be a number or an array of {} finite numbers, one per site.\n'
+                         .format(var_name, n))
+
+
+def poisson_grid(shape, spacing):
+    '''
+    Check the shape and the spacing of a Poisson grid of 1 to 3 axes.
+
+    Raises
+    ------
+    TypeError
+    ValueError
+    '''
+    if not isinstance(shape, tuple) or not 1 <= len(shape) <= 3:
+        raise TypeError('\n\nshape must be a tuple of 1 to 3 positive integers.\n')
+    for n in shape:
+        positive_int(n, 'shape')
+    h = np.asarray(spacing, dtype='f8')
+    if h.shape not in ((), (len(shape),)) or not np.all(h > 0):
+        raise ValueError('\n\nspacing must be positive, one number or one per axis.\n')
+
+
+def poisson_gates(gates, shape):
+    '''
+    Check the gates of a Poisson grid: boolean masks that share no node and
+    leave some node free.
+
+    Raises
+    ------
+    TypeError
+    ValueError
+    '''
+    if not isinstance(gates, dict) or not gates:
+        raise TypeError('\n\ngates must be a non-empty dictionary of boolean arrays.\n')
+    total = np.zeros(shape, dtype=int)
+    for name, mask in gates.items():
+        mask = np.asarray(mask)
+        if mask.shape != shape or mask.dtype != bool or not mask.any():
+            raise ValueError('\n\nGate {!r} must be a boolean array of shape {} with at least one node.\n'
+                             .format(name, shape))
+        total += mask
+    if total.max() > 1:
+        raise ValueError('\n\nTwo gates share a node.\n')
+    if total.min() > 0:
+        raise ValueError('\n\nThe gates leave no node of the grid free.\n')
+
+
+def gate_values(voltages, gates):
+    '''
+    Check the potentials of gates, a dictionary {name: real number}.
+
+    Raises
+    ------
+    TypeError
+    ValueError
+    '''
+    if not isinstance(voltages, dict):
+        raise TypeError('\n\ngates must be a dictionary {name: potential energy}.\n')
+    for name, value in voltages.items():
+        if name not in gates:
+            raise ValueError('\n\nNo gate {!r}: the gates are {}.\n'.format(name, sorted(gates)))
+        real_number(value, 'gates')
+
+
+def grid_values(values, var_name, shape):
+    '''
+    Check that an array holds one finite number per grid node.
+
+    Raises
+    ------
+    ValueError
+    '''
+    if values.shape != shape or not np.all(np.isfinite(values)):
+        raise ValueError('\n\nParameter {} must hold finite numbers, shape {}.\n'.format(var_name, shape))
+
+
+def positive_array(values, var_name):
+    '''
+    Check that every element of an array is positive.
+
+    Raises
+    ------
+    ValueError
+    '''
+    if not np.all(values > 0):
+        raise ValueError('\n\nParameter {} must be positive.\n'.format(var_name))
+
+
+def grid_positions(positions, shape, spacing, periodic):
+    '''
+    Check that positions, from the first node, are inside a grid (along its
+    open axes).
+
+    Raises
+    ------
+    ValueError
+    '''
+    if positions.ndim != 2 or positions.shape[1] != len(shape):
+        raise ValueError('\n\npositions must have shape (n, {}).\n'.format(len(shape)))
+    x = positions / spacing
+    if np.any(((x < -1e-9) | (x > np.array(shape) - 1 + 1e-9)) & ~np.asarray(periodic)):
+        raise ValueError('\n\nA position is outside the grid.\n')
+
+
+def transport_device(tr, cls):
+    '''
+    Check that *tr* is a *Transport* device.
+
+    Raises
+    ------
+    TypeError
+    '''
+    if not isinstance(tr, cls):
+        raise TypeError('\n\ntr must be a Transport device.\n')
+
+
+def coulomb_matrix(u, n):
+    '''
+    Check an interaction matrix between the n sites of a device.
+
+    Raises
+    ------
+    ValueError
+    '''
+    if u.shape != (n, n) or not np.allclose(u, u.T):
+        raise ValueError('\n\ncoulomb must be a real symmetric matrix of shape ({0}, {0}).\n'.format(n))
+
+
+def lead_potentials(mu, n_leads):
+    '''
+    Check chemical potentials: one, or one per lead.
+
+    Raises
+    ------
+    ValueError
+    '''
+    if mu.shape not in ((), (n_leads,)) or not mu.size or not np.all(np.isfinite(mu)):
+        raise ValueError('\n\nmu must be a real number, or one per lead ({}).\n'.format(n_leads))
+
+
+def real_values(values, var_name):
+    '''
+    Check a real number or an array of real numbers, and return it as a
+    float or a float array.
+
+    Raises
+    ------
+    TypeError
+    '''
+    values = np.asarray(values)
+    if values.dtype.kind not in 'iuf':
+        raise TypeError('\n\nParameter {} must be a real number or an array of real numbers.\n'.format(var_name))
+    return values.astype('f8') if values.ndim else float(values)
+
+
+def spin_degenerate(spin):
+    '''
+    Check that a model has one orbital per site and stands for both spins.
+
+    Raises
+    ------
+    ValueError
+    '''
+    if spin:
+        raise ValueError('\n\nks must be spinless: the same model for both spins.\n')
+
+
+def site_attraction(U, n):
+    '''
+    Check an onsite attraction: a real number, or one per site.
+
+    Raises
+    ------
+    ValueError
+    '''
+    if U.shape not in ((), (n,)) or U.dtype.kind not in 'iuf' or not np.all(np.isfinite(U)):
+        raise ValueError('\n\nU must be a real number, or one per site ({}).\n'.format(n))
+
+
+def surface_impurity(surface, dim):
+    '''
+    Check the *surface* of *screening.impurity_ldos*: (direction, side).
+
+    Raises
+    ------
+    TypeError
+    ValueError
+    '''
+    if not isinstance(surface, tuple) or len(surface) != 2:
+        raise TypeError('\n\nsurface must be None or a tuple (direction, side).\n')
+    direction(surface[0], dim)
+    surface_side(surface[1])
+
+
+def site_interactions(U, n_sites):
+    '''
+    Check a Hubbard interaction: a real number, or one per site.
+
+    Raises
+    ------
+    ValueError
+    '''
+    if U.shape not in ((), (n_sites,)) or U.dtype.kind not in 'iuf' or not np.all(np.isfinite(U)):
+        raise ValueError('\n\nU must be a real number, or one per site ({}).\n'.format(n_sites))
+
+
+def pair_filling(n_electrons, n_states):
+    '''
+    Check a number of electrons for *n_states* states.
+
+    Raises
+    ------
+    TypeError
+    ValueError
+    '''
+    real_number(n_electrons, 'n_electrons')
+    if not 0 < n_electrons < n_states:
+        raise ValueError('\n\nn_electrons must be between 0 and {}, both excluded.\n'.format(n_states))
+
+
+def no_onsite_pairs(U):
+    '''
+    Check that electrons without spin have no onsite attraction.
+
+    Raises
+    ------
+    ValueError
+    '''
+    if np.any(U):
+        raise ValueError('\n\nU must be 0 for spinless electrons: no two of them share a site.\n')
+
+
+def site_hamiltonian(ham, n_sites):
+    '''
+    Check the Hamiltonian of a *System* with one orbital per site.
+
+    Raises
+    ------
+    RuntimeError
+        *get_ham* has not been called.
+    ValueError
+        More than one orbital per site.
+    '''
+    if ham is None or not ham.nnz:
+        raise RuntimeError('\n\nRun method get_ham() first.\n')
+    if ham.shape[0] != n_sites:
+        raise ValueError('\n\nThe System must have one orbital per site.\n')
+
+
+def attraction_matrix(V, n):
+    '''
+    Check the attractions between *n* sites: a sparse real symmetric matrix,
+    zero on the diagonal.
+
+    Raises
+    ------
+    ValueError
+    '''
+    if V.shape != (n, n) or V.dtype.kind not in 'iuf' or not np.all(np.isfinite(V.data)):
+        raise ValueError('\n\nV must be a real number, or a finite real matrix of shape ({0}, {0}).\n'.format(n))
+    if abs(V - V.T).max() > ATOL * abs(V).max() or np.any(V.diagonal()):
+        raise ValueError('\n\nV must be symmetric, and zero on its diagonal (use U).\n')
+
+
+def first_gap(val, shapes):
+    '''
+    Check a value of *delta0* of *bdg.bond_gap*.
+
+    Raises
+    ------
+    ValueError
+    '''
+    if val.shape not in shapes:
+        raise ValueError('\n\ndelta0 must give a number, or a 2x2 matrix for a spinful KSpace.\n')
+
+
+def some_attraction(V):
+    '''
+    Check that an interaction acts on at least one pair.
+
+    Raises
+    ------
+    ValueError
+    '''
+    if not len(V):
+        raise ValueError('\n\nNo interaction: give U or V.\n')
+
+
+def nonzero_start(delta):
+    '''
+    Check the first gap of *bdg.bond_gap*: zero stays zero.
+
+    Raises
+    ------
+    ValueError
+    '''
+    if not np.any(delta) or not np.all(np.isfinite(delta)):
+        raise ValueError('\n\ndelta0 must be finite, and nonzero on some pair.\n')
+
+
+def coupled_bonds(values, var_name):
+    '''
+    Check the couplings of *meanfield.electron_lattice*.
+
+    Raises
+    ------
+    ValueError
+        At least one bond must be coupled.
+    '''
+    if not np.any(values):
+        raise ValueError(f'\n\nParameter {var_name} must couple at least one bond.\n')
+
+
+def bond_lengths(length):
+    '''
+    Check the bonds of *meanfield.electron_lattice*.
+
+    Raises
+    ------
+    ValueError
+        The two sites of a bond must be at different positions.
+    '''
+    if np.any(length < ATOL):
+        raise ValueError('\n\nThe two sites of a bond must be at different positions.\n')
+
+
+def spring_constants(springs):
+    '''
+    Check the spring constants of *meanfield.electron_lattice*.
+
+    Raises
+    ------
+    ValueError
+        They must be positive.
+    '''
+    if len(springs) == 0 or np.any(springs <= 0):
+        raise ValueError('\n\nParameter K must hold positive spring constants.\n')
+
+
+def springs_hold(held):
+    '''
+    Check that the springs of *meanfield.electron_lattice* hold the atoms.
+
+    Raises
+    ------
+    ValueError
+        No coupled bond may be free to change its length.
+    '''
+    if not held:
+        raise ValueError('\n\nThe springs K leave a bond of beta free to change its length.\n')
+
+
+def site_displacements(u, n_sites, dim):
+    '''
+    Check the displacements of the sites.
+
+    Raises
+    ------
+    ValueError
+        They must be finite, of shape (n_sites, dim).
+    '''
+    if u.shape != (n_sites, dim) or not np.all(np.isfinite(u)):
+        raise ValueError(f'\n\nParameter displacements must be finite, of shape ({n_sites}, {dim}).\n')
+
+
+####################################
+# SEMICLASSICAL TRANSPORT
+####################################
+
+
+def orbital_operator(op, norb):
+    '''
+    Check an operator on the orbitals of a unit cell.
+
+    Raises
+    ------
+    ValueError
+        It must be a Hermitian matrix of shape (norb, norb).
+    '''
+    if op.shape != (norb, norb) or not np.allclose(op, op.conj().T):
+        raise ValueError(f'\n\nThe operator must be a Hermitian matrix of shape ({norb}, {norb}).\n')
+
+
+def field_direction(field):
+    '''
+    Check the direction of a magnetic field.
+
+    Raises
+    ------
+    ValueError
+        It must hold three finite numbers, not all zero.
+    '''
+    if field.shape != (3,) or field.dtype.kind not in 'iuf' or not np.all(np.isfinite(field)) \
+            or not np.any(field):
+        raise ValueError('\n\nParameter field must hold three real numbers, not all zero.\n')
+
+
+def conducting(sigma):
+    '''
+    Check that a conductivity tensor can be inverted.
+
+    Raises
+    ------
+    ValueError
+        The model must conduct in every direction.
+    '''
+    s = np.linalg.svd(sigma, compute_uv=False)
+    if not s[-1] > 1e-12 * s[0]:
+        raise ValueError('\n\nNo resistivity: the model does not conduct in every direction '
+                         'at this chemical potential.\n')
+
+
+def relaxation_time(tau):
+    '''
+    Check a relaxation time: a positive number, or a function.
+
+    Raises
+    ------
+    TypeError
+        Parameter *tau* must be a real number or a function.
+    ValueError
+        Parameter *tau* must be positive.
+    '''
+    if not callable(tau):
+        positive_real(tau, 'tau')
+
+
+def relaxation_values(values, shape, vector):
+    '''
+    Check what a function *tau* returned for velocities of a given *shape*.
+
+    Raises
+    ------
+    ValueError
+        *tau* must return finite real numbers, positive relaxation times of
+        shape (nk, n_bands) or, if *vector*, mean free paths (nk, n_bands, dim).
+    '''
+    if values.shape == shape and not vector:
+        raise ValueError('\n\nIn a magnetic field *tau* must return relaxation times (nk, n_bands), '
+                         'not vector mean free paths.\n')
+    if values.shape not in (shape, shape[:2]) or values.dtype.kind not in 'iuf' or not np.all(np.isfinite(values)):
+        raise ValueError('\n\nThe function *tau* must return finite real numbers, of shape {} or {}.\n'
+                         .format(shape[:2], shape))
+    if values.ndim == 2 and not np.all(values > 0):
+        raise ValueError('\n\nThe relaxation times must be positive.\n')
+
+
+def impurity_energies(energies):
+    '''
+    Check the energies of *boltzmann.impurity_scattering*.
+
+    Raises
+    ------
+    ValueError
+        *energies* must be a real number or increasing real numbers.
+    '''
+    frequencies(energies, 'energies')
+    arr = np.atleast_1d(energies)
+    if arr.ndim != 1 or not arr.size or np.any(np.diff(arr) <= 0):
+        raise ValueError('\n\nParameter energies must be a number or an increasing list of numbers.\n')
+
+
+def scattering_strength(strength, n_sites):
+    '''
+    Check the strength of the impurities on the sites of the cell.
+
+    Raises
+    ------
+    ValueError
+        *strength* must be a positive number, or one number per site,
+        positive or zero, not all zero.
+    '''
+    arr = np.asarray(strength)
+    if arr.shape not in ((), (n_sites,)) or arr.dtype.kind not in 'iuf' or not np.all(np.isfinite(arr)) \
+            or np.any(arr < 0) or not np.any(arr > 0):
+        raise ValueError('\n\nParameter strength must be a positive number, or a list of {} numbers, '
+                         'positive or zero and not all zero.\n'.format(n_sites))
+
+
+def scattering_states(density, energies):
+    '''
+    Check that impurities scatter at the given energies.
+
+    Raises
+    ------
+    ValueError
+        The model must have states at every energy.
+    '''
+    if np.any(density <= 0):
+        raise ValueError('\n\nNo states to scatter into at the energies {}.\n'
+                         .format(np.asarray(energies)[density <= 0]))
+
+
+####################################
+# DISORDER PROJECTED ONTO A BAND
+####################################
+
+
+def open_unit(var, var_name):
+    '''
+    Check if *var* is a real number in (0, 1).
+
+    Raises
+    ------
+    TypeError
+        Parameter *var* must be a real number.
+    ValueError
+        Parameter *var* must be in (0, 1).
+    '''
+    real_number(var, var_name)
+    if not 0 < var < 1:
+        raise ValueError('\n\nParameter {} must be in (0, 1).\n'.format(var_name))
+
+
+def cylinder_potential(potential, width, norb):
+    '''
+    Check the onsite potential of *projected.HybridWannier.matrix*.
+
+    Raises
+    ------
+    ValueError
+        Parameter potential must be a finite real array of shape
+        (n1, width, norb).
+    '''
+    if (potential.ndim != 3 or potential.shape[1:] != (width, norb) or not len(potential)
+            or potential.dtype.kind not in 'iuf' or not np.all(np.isfinite(potential))):
+        raise ValueError('\n\nParameter potential must be a finite real array of shape '
+                                 '(n1, {}, {}).\n'.format(width, norb))
+
+
+def wannier_tails(tail, tol):
+    '''
+    Check that the hybrid Wannier functions vanish before the end of the
+    *n_k* cells they are computed on.
+
+    Raises
+    ------
+    ValueError
+        The Wannier functions do not fit in n_k cells.
+    '''
+    if tail >= tol:
+        raise ValueError('\n\nThe Wannier functions still are {:.1e} at the end of the n_k cells: '
+                                 'raise n_k (or tol).\n'.format(tail))
+
+
+####################################
+# TIME-DEPENDENT TRANSPORT
+####################################
+
+
+def driven_device(tr):
+    '''
+    Check that a **transport.Transport** has leads, and that its device and
+    its leads are Hermitian.
+
+    Raises
+    ------
+    ValueError
+        The device has no lead, or is not Hermitian.
+    '''
+    if not tr.leads:
+        raise ValueError('\n\nThe device has no lead: call add_lead first.\n')
+    if abs(tr._ham - tr._ham.conj().T).max() > 1e-10 or not tr._exact(None):
+        raise ValueError('\n\nThe device and its leads must be Hermitian.\n')
+
+
+def drive_times(times):
+    '''
+    Check the output times of *transient.transient*.
+
+    Raises
+    ------
+    ValueError
+        Parameter times must be a 1D array of increasing times >= 0.
+    '''
+    if times.ndim != 1 or not times.size or not np.all(np.isfinite(times)) or times[0] < 0 \
+            or np.any(np.diff(times) <= 0):
+        raise ValueError('\n\nParameter times must be a 1D array of increasing times >= 0.\n')
+
+
+def lead_voltages(voltages, n_leads):
+    '''
+    Check the voltages of *transient.transient*.
+
+    Raises
+    ------
+    TypeError
+        Parameter voltages must be a dictionary {lead: function}.
+    ValueError
+        The leads must be among those of the device.
+    '''
+    if not isinstance(voltages, dict) or not all(callable(func) for func in voltages.values()):
+        raise TypeError('\n\nParameter voltages must be a dictionary {lead: function of the time}.\n')
+    for lead_ in voltages:
+        lead_index(lead_, n_leads)
+
+
+def drive_value(value):
+    '''
+    Check a voltage returned by a function of the time, and return it.
+
+    Raises
+    ------
+    ValueError
+        A voltage must be a finite real number.
+    '''
+    value = np.asarray(value)
+    if value.shape != () or value.dtype.kind not in 'iuf' or not np.isfinite(value):
+        raise ValueError('\n\nA voltage must be a finite real number at every time.\n')
+    return float(value)
+
+
+def device_term(mat, n):
+    '''
+    Check the time-dependent term of the device of *transient.transient*.
+
+    Raises
+    ------
+    ValueError
+        It must be n onsite energies or a Hermitian matrix of size n.
+    '''
+    if mat.shape != (n, n) or not np.all(np.isfinite(mat.data)) or abs(mat - mat.conj().T).max() > 1e-10:
+        raise ValueError('\n\nParameter device must return the {0} onsite energies of the device '
+                         'or a Hermitian matrix of shape ({0}, {0}).\n'.format(n))

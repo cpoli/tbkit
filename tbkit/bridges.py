@@ -8,7 +8,7 @@ finite lattice, its sparse Hamiltonian) and the reciprocal-space *KSpace*
   neighbour order, *set_onsite*, ...).
 * *finite_model* and *finite_system* cut a finite sample (open boundaries,
   or a torus) out of a *KSpace* model: its sparse Hamiltonian with the site
-  positions, or a ready-to-use *System*.
+  positions, or a ready-to-use *System* (*OrbitalSystem* with spin).
 
 Both use the convention of *KSpace.finite_ham*: the hopping
 :math:`t_{ij}(\mathbf{R}) = \langle i,\mathbf{0}|H|j,\mathbf{R}\rangle`
@@ -27,7 +27,7 @@ import tbkit.error_handling as error_handling
 import tbkit.neighbours as neighbours
 from tbkit.kspace import KSpace
 from tbkit.lattice import Lattice
-from tbkit.orbital import OrbitalSystem
+from tbkit.orbital import OrbitalSystem, _BondBlocks, _SiteBlocks
 from tbkit.system import System, HOP_DTYPE, ATOL, _upper
 
 
@@ -59,6 +59,7 @@ def cell_orbitals(lat: Lattice) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
         :math:`o_s`.
     '''
     error_handling.lat(lat)
+    error_handling.has_periods(lat.prim_vec)
     error_handling.empty_coor(lat.coor)
     a, tau, tags = neighbours._geometry(lat)
     pos = _coords(lat)
@@ -253,9 +254,47 @@ def finite_model(
     return ks.finite_ham(n_cells, periodic=periodic, sparse=True), pos, tags
 
 
+def _site_entries(ks: KSpace, entries: list) -> tuple[list, list]:
+    r'''
+    Private function. The entries of *KSpace._finite_entries* of a spinful
+    model with one entry per pair of sites and lattice vector, the
+    spin-independent part :math:`t_0` of its 2x2 matrix as amplitude, and the
+    list of the remainders :math:`t - t_0 \sigma_0`.
+    '''
+    merged: dict = {}
+    for r, c, i, j, R, R_cart, t in entries:
+        key = (i // 2, j // 2, tuple(R))
+        if key not in merged:
+            merged[key] = (r // 2, c // 2, i // 2, j // 2, R, R_cart, np.zeros((2, 2), 'c16'))
+        merged[key][6][i % 2, j % 2] += t
+    sites, rest = [], []
+    for *entry, mat in merged.values():
+        t0 = np.trace(mat) / 2
+        sites.append((*entry, t0))
+        rest.append(mat - t0 * np.eye(2))
+    return sites, rest
+
+
+def _onsite_blocks(ks: KSpace, onsite: NDArray, n_tot: int, wrapped: NDArray) -> _SiteBlocks | None:
+    '''
+    Private function. The spin-dependent onsite terms of a spinful model on
+    *n_tot* cells: the rest of the onsite matrices beyond *onsite*, plus the
+    hoppings *wrapped* onto their own site (one 2x2 matrix per site of the cell).
+    '''
+    n = len(onsite)
+    s = np.arange(n)
+    mats = (np.diag(ks.onsite) + ks._onsite_offdiag).reshape(n, 2, n, 2)[s, :, s, :]
+    mats = mats - onsite[:, None, None] * np.eye(2) + wrapped
+    s = np.flatnonzero(mats.any((1, 2)))
+    if not len(s):
+        return None
+    sites = (np.arange(n_tot)[:, None] * n + s).ravel()
+    return _SiteBlocks([(np.arange(len(sites)), sites, sites, np.tile(mats[s], (n_tot, 1, 1)))])
+
+
 def finite_system(ks: KSpace, n_cells: int | tuple[int, ...], periodic: bool = False) -> System:
     r'''
-    Build a finite *System* out of a (spinless) *KSpace* model: *lat.coor*
+    Build a finite *System* out of a *KSpace* model: *lat.coor*
     holds the sites of :math:`N_1\times N_2\times\dots` unit cells (in the
     order of *finite_model*), and *sys.hop* / *sys.onsite* the model's
     hoppings and onsite energies, so that *sys.get_ham()* gives
@@ -273,16 +312,25 @@ def finite_system(ks: KSpace, n_cells: int | tuple[int, ...], periodic: bool = F
     (``sys.periodic``), so that further *set_hopping* calls, *Plot* and
     *get_bott_index* treat it as a torus.
 
+    A spinful model gives an *OrbitalSystem* with ``spin=True`` and one
+    orbital per site, whose rows run over the sites, then the spin (up,
+    down), as in *ks.finite_ham*. *sys.hop* and *sys.onsite* hold the
+    spin-independent part of the hoppings and onsite energies (a bond that
+    only couples spins has a zero amplitude there), *sys.blocks* and
+    *sys.onsite_blocks* the spin-dependent rest, under the name
+    ``'model'``. The bond blocks of a non-reciprocal model are in
+    *sys.directed_blocks* instead, one per direction.
+
     Parameters
     ----------
-    ks : **KSpace** instance, with ``spin=False``
+    ks : **KSpace** instance, spinless or spinful
     n_cells : Positive integer, or tuple of *dim* positive integers
     periodic : Boolean, default False
         Periodic boundaries (a torus).
 
     Returns
     -------
-    sys : **System** instance, with its hoppings set
+    sys : **System** instance (**OrbitalSystem** for a spinful model), with its hoppings set
 
     Examples
     --------
@@ -291,50 +339,84 @@ def finite_system(ks: KSpace, n_cells: int | tuple[int, ...], periodic: bool = F
         sys = finite_system(gra, (30, 30), periodic=True)
         sys.get_ham()
         sys.get_eig()   # = gra.mesh_bands((30, 30)), sorted
+
+        sys = finite_system(models.kane_mele(1., 0.06, 0.05, 0.1), (20, 20))
+        sys.set_zeeman((0., 0., 0.1))
+        sys.get_ham()
     '''
     error_handling.kspace(ks, KSpace)
     error_handling.nk(n_cells, ks.dim)
     error_handling.boolean(periodic, 'periodic')
-    error_handling.spinless(ks.spin)
     n_cells = (n_cells,) * ks.dim if isinstance(n_cells, int) else n_cells
     pos, tags = _finite_sites(ks, n_cells)
+    if ks.spin:
+        pos, tags = pos[::2], tags[::2]
     lat = Lattice(unit_cell=list(ks.lat.unit_cell), prim_vec=list(ks.lat.prim_vec))
     coor = np.zeros(len(pos), dtype=lat.dtype)
-    for c, f in enumerate(('x', 'y', 'z')[:ks.space_dim]):
-        coor[f] = pos[:, c]
+    for axis, f in enumerate(('x', 'y', 'z')[:ks.space_dim]):
+        coor[f] = pos[:, axis]
     coor['tag'] = tags
     lat.coor, lat.sites = coor, len(coor)
     lat.n1, lat.n2, lat.n3 = (tuple(n_cells) + (1, 1))[:3]
-    sys = System(lat, periodic=periodic)
+    sys = OrbitalSystem(lat, spin=True, periodic=periodic) if ks.spin else System(lat, periodic=periodic)
     _, n_tot, entries = ks._finite_entries(n_cells, periodic)
-    tau = ks.orbital_positions()
-    rows = np.concatenate([np.zeros(0, int)] + [e[0] for e in entries])
-    cols = np.concatenate([np.zeros(0, int)] + [e[1] for e in entries])
-    t = np.concatenate([np.zeros(0, 'c16')] + [np.full(len(e[0]), e[6], 'c16') for e in entries])
-    d = np.concatenate([np.zeros((0, ks.space_dim))]
-                              + [np.repeat((e[5] + tau[e[3]] - tau[e[2]])[None], len(e[0]), axis=0)
-                                 for e in entries])
-    n_sites = len(pos)
-    diag = rows == cols
-    sys.onsite = np.tile(ks.onsite, n_tot) + (np.bincount(rows[diag], t[diag].real, n_sites)
-                                                               + 1j * np.bincount(rows[diag], t[diag].imag, n_sites))
-    rows, cols, t, d = rows[~diag], cols[~diag], t[~diag], d[~diag]
-    dist = np.linalg.norm(d, axis=1)
-    zero = dist <= ATOL
+    tau, onsite = ks.orbital_positions(), ks.onsite
+    rest = [np.zeros((2, 2))] * len(entries)
+    if ks.spin:
+        entries, rest = _site_entries(ks, entries)
+        tau, onsite = tau[::2], (onsite[::2] + onsite[1::2]) / 2
+    # all the bonds of an entry share their geometry: one row of `bonds` per entry
+    own = np.zeros(len(onsite), 'c16')  # hoppings that wrap onto their own site
+    own_rest = np.zeros((len(onsite), 2, 2), 'c16')
+    used = []
+    for e, (r, c, i, _, _, _, t) in enumerate(entries):
+        if len(r) and r[0] == c[0]:
+            own[i] += t
+            own_rest[i] += rest[e]
+        elif len(r):
+            used.append(e)
+    entries, rest = [entries[e] for e in used], [rest[e] for e in used]
+    sys.onsite = np.tile(onsite + own, n_tot)
+    d = np.array([R + tau[j] - tau[i] for _, _, i, j, _, R, _ in entries]).reshape(-1, ks.space_dim)
+    length = np.linalg.norm(d, axis=1)
+    zero = length <= ATOL
     ang = neighbours._bond_angles(d)
-    up = np.where(zero, rows < cols, _upper(ang))
-    ang_up = np.where(zero, 0., np.maximum(np.where(up, ang, neighbours._bond_angles(-d)), 0.))
-    if ks._nonreciprocal:
-        i = np.concatenate([rows, cols])
-        j = np.concatenate([cols, rows])
-        t = np.concatenate([t, np.zeros(len(t), 'c16')])
-        ang = np.concatenate([np.where(up, ang_up, ang_up - 180.), np.where(up, ang_up - 180., ang_up)])
-        dist = np.concatenate([dist, dist])
-    else:
-        i, j, t, ang, dist = rows[up], cols[up], t[up], ang_up[up], dist[up]
-    hop = np.zeros(len(i), dtype=HOP_DTYPE)
-    hop['n'] = neighbours.shell_index(ks.lat, dist)
-    hop['i'], hop['j'], hop['t'], hop['ang'] = i, j, t, ang
-    hop['tag'] = np.char.add(tags[i], tags[j])
+    along = _upper(ang)
+    ang = np.where(zero, 0., np.maximum(np.where(along, ang, neighbours._bond_angles(-d)), 0.))
+    bonds = np.zeros(len(entries), dtype=HOP_DTYPE)
+    bonds['n'] = neighbours.shell_index(ks.lat, length)
+    bonds['t'] = [e[6] for e in entries]
+    bonds['tag'] = [str(tags[i]) + str(tags[j]) for _, _, i, j, *_ in entries]
+    # (row of `bonds`, sites, sites, angles)
+    forward: list[tuple] = []
+    backward: list[tuple] = []
+    for e, (r, c, *_) in enumerate(entries):
+        first = r < c if zero[e] else np.full(len(r), along[e])
+        if ks._nonreciprocal:
+            forward.append((e, r, c, np.where(first, ang[e], ang[e] - 180.)))
+            backward.append((e, c, r, np.where(first, ang[e] - 180., ang[e])))
+        elif zero[e]:
+            forward.append((e, r[first], c[first], ang[e]))
+        elif along[e]:
+            forward.append((e, r, c, ang[e]))
+    pieces = forward + backward
+    ends = [0] + np.cumsum([len(p[1]) for p in pieces], dtype=int).tolist()
+    hop = np.empty(ends[-1], dtype=HOP_DTYPE)
+    for k, (e, r, c, angle) in enumerate(pieces):
+        part = hop[ends[k]:ends[k + 1]]
+        part[:] = bonds[e]
+        part['i'], part['j'], part['ang'] = r, c, angle
+        if k >= len(forward):
+            part['t'] = 0.
+            part['tag'] = str(tags[entries[e][3]]) + str(tags[entries[e][2]])
     sys.hop = hop
+    if isinstance(sys, OrbitalSystem):
+        if any(np.any(rest[p[0]]) for p in forward):
+            n = ends[len(forward)]
+            mats = np.repeat(np.array([rest[p[0]] for p in forward]), [len(p[1]) for p in forward], axis=0)
+            (sys.directed_blocks if ks._nonreciprocal else sys.blocks)['model'] = _BondBlocks(
+                [(np.arange(n), hop['i'][:n].astype(int), hop['j'][:n].astype(int), mats)])
+        onsite_blocks = _onsite_blocks(ks, onsite, n_tot, own_rest)
+        if onsite_blocks is not None:
+            sys.onsite_blocks['model'] = onsite_blocks
     return sys

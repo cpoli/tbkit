@@ -6,9 +6,9 @@ tunnelling between its bands, light in waveguide arrays, periodically
 driven (Floquet) bands, from dynamic localization to their anomalous
 topology, and non-Hermitian bands with gain, loss, exceptional points,
 the skin effect, the generalized Brillouin zone and their 38 symmetry
-classes. It traces the ideas
-behind :mod:`tbkit.propagation`, :mod:`tbkit.floquet` and
-:mod:`tbkit.exceptional`.
+classes, and voltage pulses that send single electrons. It traces the ideas
+behind :mod:`tbkit.propagation`, :mod:`tbkit.floquet`,
+:mod:`tbkit.transient` and :mod:`tbkit.exceptional`.
 
 .. contents:: Timeline
    :local:
@@ -453,6 +453,38 @@ trivial, Chern and anomalous phases, where the Chern numbers of
 :math:`H_F` miss the edge states.
 
 .. minigallery:: ../../examples/floquet/plot_anomalous_floquet_phases.py
+
+2013 -- Levitons: Single Electrons from a Voltage Pulse
+-------------------------------------------------------
+
+A voltage pulse on a contact shakes the whole Fermi sea, and in general it
+leaves a cloud of electron-hole pairs besides the charge
+:math:`\int V\,dt/2\pi` that it sends. J. Keeling, I. Klich and L. S.
+Levitov showed in 2006 that a Lorentzian pulse carrying a whole number of
+electrons creates no such pair: the electrons leave alone, above an
+undisturbed Fermi sea. J. Dubois and co-workers produced these excitations
+in 2013 in a quantum point contact and named them levitons.
+
+*Implementation:* :func:`tbkit.transient.pulse_excitations` counts the
+electrons and holes of a periodic pulse, and
+:func:`tbkit.transient.transient` propagates the scattering states of a
+:class:`~tbkit.transport.Transport` device under time-dependent voltages
+(the source-sink method of Gaury, Weston, Waintal and co-workers).
+
+*References:* J. Keeling, I. Klich, and L. S. Levitov, "Minimal Excitation
+States of Electrons in One-Dimensional Wires," Phys. Rev. Lett. 97, 116403
+(2006); J. Dubois et al., "Minimal-excitation states for electron quantum
+optics using levitons," Nature 502, 659-663 (2013); B. Gaury, J. Weston, M.
+Santin, M. Houzet, C. Groth, and X. Waintal, "Numerical simulations of
+time-resolved quantum electronics," Phys. Rep. 534, 1-37 (2014).
+
+*Example:* ``examples/transport/plot_levitons.py`` compares the holes left
+by Lorentzian, sine and Gaussian pulses, which vanish only for Lorentzian
+pulses of integer charge. It then sends one leviton through a barrier: the
+transmitted charge is that of the Landauer current under the voltage of
+each instant.
+
+.. minigallery:: ../../examples/transport/plot_levitons.py
 
 2015-2018 -- Exceptional Points in Momentum Space: Vorticity, Exceptional Rings and Bulk Fermi Arcs
 -------------------------------------------------------------------------------------------------------
