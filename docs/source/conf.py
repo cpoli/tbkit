@@ -23,6 +23,8 @@ sys.path.insert(0, os.path.abspath('../../'))
 # lattice_figures.py lives next to this file and is imported by the
 # ".. plot::" blocks in tutorial.rst / history/.
 sys.path.insert(0, os.path.abspath('.'))
+sys.path.insert(2, os.path.abspath('..'))
+import gallery_cache  # docs/gallery_cache.py
 numpydoc_show_class_members = False
 # -- General configuration ------------------------------------------------
 
@@ -85,6 +87,9 @@ sphinx_gallery_conf = {
     # The gallery stays out of JupyterLite, which installs the released tbkit:
     # many examples use functions that are not released yet.
     'jupyterlite': None,
+    # Records what each example runs, so that only a change to it reruns the example.
+    'reset_modules': ('matplotlib', 'seaborn', 'gallery_cache.trace'),
+    'reset_modules_order': 'both',
     # Lets ".. minigallery::" (used throughout history/) resolve
     # fully-qualified object names in addition to the file paths/globs it
     # already handles, and is required for it to not warn about falling
@@ -556,5 +561,8 @@ def _homepage_at_site_root(app, pagename, templatename, context, doctree):
 
 
 def setup(app):
+    # Before sphinx-gallery (priority 500) decides which examples to skip.
+    app.connect('builder-inited', gallery_cache.refresh, priority=100)
+    app.connect('env-get-outdated', gallery_cache.refresh_figures)
     # After the theme and sphinxext-opengraph have set their own URLs.
     app.connect("html-page-context", _homepage_at_site_root, priority=900)

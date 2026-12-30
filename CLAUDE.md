@@ -9,12 +9,12 @@ pip install -e ".[test]"          # tests
 pip install -e ".[docs]"          # docs (sphinx, pydata-sphinx-theme, sphinx-gallery)
 
 pytest tests/                                        # full suite, in parallel (pytest-xdist, set in pyproject addopts)
-pytest tests/ --cov=tbkit --cov-report=term-missing  # what CI runs (Python 3.10-3.14)
+pytest tests/ --cov=tbkit --cov-report=term-missing  # what CI runs nightly and before a release (Python 3.10-3.15)
 pytest tests/test_kspace.py::test_name -q -n0        # a single test, without worker startup
 pytest tests/ --fragile                              # also list test-side near-ties and exact float asserts (tests/fragile_probe.py)
 
 python examples/<section>/plot_<name>.py             # run one gallery example
-cd docs && make html                                 # re-executes every examples/*/plot_*.py; output in docs/build/html
+cd docs && make html                                 # runs the examples that are new or whose code changed (docs/gallery_cache.py); output in docs/build/html
 make -C docs html-noplot                             # pages only, no examples run
 make -C docs publish                                 # full build + listings, ports, coverage report, pushed to gh-pages (NOPUSH=1 to stop before the push)
 ```
@@ -23,6 +23,7 @@ make -C docs publish                                 # full build + listings, po
 
 - `filterwarnings = ["error"]`: any warning fails the suite. A warning from tbkit is a defect. Add a targeted `ignore::` only for dependency warnings outside our control.
 - Coverage of `tbkit` is 100% of lines. New code needs tests that keep it there.
+- CI runs only the tests that a push or PR affects (`docs/affected_tests.py`; locally `python -m pytest tests/ -p docs.affected_tests --affected=.affected/unit.json`). The full suite runs nightly and before a release.
 - `test-minimum-versions` runs on the oldest NumPy/SciPy/matplotlib that `pyproject.toml` allows (Python 3.10). No NumPy 2-only APIs: use `scipy.integrate.trapezoid` and `np.char`, not `np.trapezoid` or `import numpy.char`.
 - `lint`: `ruff check tbkit` (no formatter). `typecheck`: `mypy tbkit`, must pass. `docs`: runs `paper/listings/*.py`, the migration-guide ports `docs/source/migration/*.py` and `make -C docs html`, which executes every gallery example. Publishing is local: `make -C docs publish` runs them all again, adds the coverage report and deploys gh-pages (the release workflow no longer does).
 - `tests/conftest.py` forces the matplotlib `Agg` backend.
