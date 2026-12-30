@@ -141,7 +141,6 @@ def test_finite_sample():
 
 def test_finite_open_sample_with_onsite_attraction():
     # an open disordered sample against the onsite solver
-    # fixed disorder: bond_gap does not converge for some samples
     np.random.seed(5)
     sys = finite_system(square(), (4, 4))
     sys.set_onsite_dis(1.)
@@ -155,6 +154,34 @@ def test_finite_open_sample_with_onsite_attraction():
     en, vec = np.linalg.eigh(res.ham)
     half = (vec * np.tanh(en / 0.1)) @ vec.conj().T / 2
     assert np.allclose([3. * half[b['i'], 16 + b['j']] for b in res.bonds], res.delta, atol=1e-8)
+
+
+@pytest.mark.parametrize('seed, disorder, kwargs', [
+    (18, 1., {}), (35, 1., {}), (72, 1., {}), (156, 1., {}), (18, 1., {'U': -2.}),
+    (4, 8., {'V': 1., 'n_electrons': 7., 'temperature': 0.02}),
+])
+def test_disordered_samples_at_fixed_filling(seed, disorder, kwargs):
+    # the Anderson steps alone wander around the solution of these samples
+    np.random.seed(seed)
+    sys = finite_system(square(), (4, 4))
+    sys.set_onsite_dis(disorder)
+    sys.get_ham()
+    kwargs = {'V': 3., 'U': 0., 'n_electrons': 10., 'temperature': 0.05, **kwargs}
+    t, filling = kwargs['temperature'], kwargs['n_electrons']
+    res = bond_gap(sys, mu=-0.5, tol=1e-10, **kwargs)
+    assert abs(res.density.sum() - filling) < 1e-8
+    en, vec = np.linalg.eigh(res.ham)
+    half = (vec * np.tanh(en / (2 * t))) @ vec.conj().T / 2
+    strength = [kwargs['U'] if b['i'] == b['j'] else kwargs['V'] for b in res.bonds]
+    assert np.allclose([v * half[b['i'], 16 + b['j']] for v, b in zip(strength, res.bonds)], res.delta, atol=1e-8)
+    # paired, below the free energy of the normal state
+    levels = np.linalg.eigvalsh(sys.ham.toarray())
+    low, high = -20., 20.
+    for _ in range(100):
+        mu = (low + high) / 2
+        low, high = (mu, high) if np.sum(1 - np.tanh((levels - mu) / (2 * t))) < filling else (low, mu)
+    normal = filling * mu - 2 * t * np.logaddexp(0., (mu - levels) / t).sum()
+    assert np.max(np.abs(res.delta)) > 0.05 and res.free_energy < normal - 1e-3
 
 
 def p_wave(x, y):

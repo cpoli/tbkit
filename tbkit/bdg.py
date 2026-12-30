@@ -26,6 +26,9 @@ from scipy.sparse.linalg import LinearOperator, eigsh
 import tbkit.error_handling as error_handling
 from tbkit.lattice import Lattice
 
+#: Steps of *bond_gap* without halving the residual before it descends the free energy.
+STALLED_STEPS = 50
+
 
 def bdg_ham(ham, pairing, mu: float = 0.) -> sparse.csr_matrix:
     r'''
@@ -578,8 +581,10 @@ def bond_gap(
         \Big[\tanh\frac{H(\mathbf{k})}{2T}\Big]_{i\uparrow, j\downarrow}\, .
 
     The iteration (Anderson mixing) starts from *delta0* and leaves a symmetry
-    that is unstable once rounding errors have grown. To compare symmetries by
-    their *free_energy*, hold each one with *keep_shape*. The gaps of
+    that is unstable once rounding errors have grown. If it stalls, it goes on
+    at the *mu* of the filling with steps that do not raise the free energy.
+    To compare symmetries by their *free_energy*, hold each one with
+    *keep_shape*. The gaps of
     :math:`(i, j, \mathbf{R})` and :math:`(j, i, -\mathbf{R})` are independent:
     equal for a singlet, opposite for a triplet of :math:`S_z = 0`, which can
     be the most stable one: an odd *delta0* such as ``lambda x, y: x + 1j*y``
@@ -630,6 +635,7 @@ def bond_gap(
         energy of that shape. It solves the gap equation if symmetry fixes the
         ratios of the gaps.
     mixing : Real number in ]0, 1], default 1
+        Lower it (0.3) if a strong repulsion prevents the convergence.
     tol : Positive real, default 1e-8
         Largest change of a gap (and error of the density) at convergence.
     max_iter : Positive integer, default 1000
@@ -790,16 +796,63 @@ def bond_gap(
             new = shape * (np.vdot(shape, new / attraction) / np.vdot(shape, shape / attraction))
         return new, (1 - occ[:n] + occ[n:]) / copies, en
 
+    trace = normal[:, :n].real.sum()
+
+    def grand_potential(delta, mu, en):
+        if temperature > 0:
+            gas = -temperature * np.logaddexp(0., -en / temperature).sum()
+        else:
+            gas = en[en < 0].sum()
+        return (np.sum(np.abs(delta) ** 2 / attraction) + (gas + trace - n * n_k * mu) / n_k) / copies
+
+    def solve_filling(delta, mu):
+        # the density grows with mu: secant steps, kept inside the bracket
+        low, high, slope, last = -np.inf, np.inf, stiffness, None
+        for _ in range(100):
+            out = solve(delta, mu)
+            missing = 0. if n_electrons is None else n_electrons - out[1].sum()
+            if abs(missing) < tol / 2 or high - low <= 4 * np.spacing(abs(mu)):
+                break
+            low, high = (mu, high) if missing > 0 else (low, mu)
+            if last is not None and last[1] != missing:
+                slope = (mu - last[0]) / (last[1] - missing)
+            last = mu, missing
+            mu += slope * missing
+            if not low < mu < high:
+                mu = (low + high) / 2 if np.isfinite(high - low) else last[0] + 2 * stiffness * missing
+        return mu, out
+
     memory: list = []
-    res_old = np.inf
+    res_old = best = np.inf
+    best_it, descend, lowest, plain = 0, False, np.inf, delta
     mu = float(mu)
     for it in range(1, max_iter + 1):
-        new, density, en = solve(delta, mu)
+        if descend:
+            # At the mu of the filling, a plain step cannot raise the free
+            # energy: it minimizes over the state, then over the gaps. Take
+            # the Anderson steps that do not raise it either.
+            mu, (new, density, en) = solve_filling(delta, mu)
+            energy = grand_potential(delta, mu, en) + (0. if n_electrons is None else mu * n_electrons)
+            if energy > lowest + 1e-13 * max(1., abs(lowest)) and memory:
+                delta, memory = plain, []
+                continue
+            lowest, plain = min(energy, lowest), delta + mixing * (new - delta)
+        else:
+            new, density, en = solve(delta, mu)
         missing = 0. if n_electrons is None else n_electrons - density.sum()
         res = np.append(new - delta, stiffness * missing)
         size = np.linalg.norm(res[:-1])
         if max(np.max(np.abs(res[:-1])), abs(missing)) < tol:
             break
+        if descend:
+            memory = memory[-ANDERSON_DEPTH:] + [(delta, new - delta)]
+            delta = _anderson(memory, mixing)
+            continue
+        if size < best / 2:
+            best, best_it = size, it
+        elif it - best_it >= STALLED_STEPS:
+            descend, memory = True, []
+            continue
         # Anderson mixing only where it cannot fall back to the normal state:
         # the gap shrinks, or the steps contract (see s_wave_gap)
         if np.linalg.norm(new) > np.linalg.norm(delta) and size >= res_old:
@@ -810,12 +863,7 @@ def bond_gap(
         res_old = size
     else:
         error_handling.converged(False, 'bond_gap')
-    if temperature > 0:
-        gas = -temperature * np.logaddexp(0., -en / temperature).sum()
-    else:
-        gas = en[en < 0].sum()
-    trace = normal[:, :n].real.sum() - n * n_k * mu
-    omega = (np.sum(np.abs(delta) ** 2 / attraction) + (gas + trace) / n_k) / copies
+    omega = grand_potential(delta, mu, en)
     if spinful:
         density = density.reshape(-1, 2).sum(axis=1)
     free_energy = float(omega + mu * density.sum())
