@@ -13,7 +13,6 @@ import tbkit.lattices as lattices
 import tbkit.occupation as occupation
 import tbkit.system as system_module
 from tbkit.kspace import KSpace
-from tbkit.lattice import Lattice
 from tbkit.system import System
 
 

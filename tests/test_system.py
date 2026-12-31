@@ -1,5 +1,5 @@
-from tbkit.lattice import *
-from tbkit.system import *
+from tbkit.lattice import lattice
+from tbkit.system import system
 
 import unittest
 import numpy as np
@@ -167,8 +167,6 @@ class TestSystem(unittest.TestCase):
         sys = system(lat)
         n1, n2 = 2, 2
         lat.get_lattice(n1=n1, n2=n2)
-        no_n1 = 10
-        no_n2 = 6
         sys.set_hopping([{'n': 1, 't': 1.}])
         sys.set_hopping([{'n': 1, 't': 2.}])
         sys.set_hopping([{'n': 1, 't': 3.}])
@@ -359,12 +357,12 @@ class TestSystem(unittest.TestCase):
                                 0.52343752,  0.5       ,  
                                 0.59375009,  0.5       ,  
                                 0.87500036]
-        self.assertTrue(np.allclose(sys.onsite, onsite) == True)
-        self.assertTrue(np.allclose(sys.en, en) == True)
+        self.assertTrue(np.allclose(sys.onsite, onsite))
+        self.assertTrue(np.allclose(sys.en, en))
         self.assertTrue(np.allclose(sys.get_intensity_pola_max(tag_pola='a'), 
-                                                   zero_mode) == True)
+                                                   zero_mode))
         self.assertTrue(np.allclose(sys.get_intensity_en(lims=[-3, 1e-3]), 
-                                                   modes_neg) == True)
+                                                   modes_neg))
 
     def test_square(self):
         unit_cell = [{'tag': 'a', 'r0': (0, 0)}]

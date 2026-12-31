@@ -17,7 +17,7 @@ def window(x):
 
 
 def hopping(site_i, site_j, alpha):  # H[i, j], Landau gauge A = (-B y g(x), 0)
-    (xi, yi), (xj, yj) = site_i.pos, site_j.pos
+    (xi, yi), (xj, _yj) = site_i.pos, site_j.pos
     return -t * np.exp(-2j * np.pi * alpha * yi * window((xi + xj) / 2) * (xj - xi))
 
 

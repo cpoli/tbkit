@@ -50,7 +50,7 @@ extensions = [
 
 # The course notebooks are generated from course/*.py (see
 # course_notebooks.py) before Sphinx reads the pages that link to them.
-import course_notebooks
+import course_notebooks  # noqa: E402
 course_notebooks.build()
 
 # JupyterLite runs the course notebooks in the browser. The notebooks are
@@ -142,7 +142,7 @@ author = 'Charles Poli'
 # built documents.
 #
 # Read from the package so the docs never drift from the release.
-import tbkit
+import tbkit  # noqa: E402
 # The full version, including alpha/beta/rc tags.
 release = tbkit.__version__
 # The short X.Y version.

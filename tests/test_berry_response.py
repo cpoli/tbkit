@@ -10,7 +10,6 @@ import numpy as np
 import scipy.linalg as LA
 from scipy.integrate import trapezoid
 
-import tbkit.lattices as lattices
 from tbkit.bridges import finite_system
 from tbkit.floquet import FloquetKSpace
 from tbkit.kspace import KSpace, PAULI

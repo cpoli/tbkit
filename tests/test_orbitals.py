@@ -10,7 +10,7 @@ import scipy.linalg as LA
 import tbkit.lattices as lattices
 from tbkit.kspace import KSpace
 from tbkit.lattice import Lattice
-from tbkit.orbital import OrbitalSystem, SIGMA, _BondBlocks
+from tbkit.orbital import OrbitalSystem, _BondBlocks
 from tbkit.plot import Plot
 from tbkit.slater_koster import sk_block, orbital_angular_momentum, _rep, _rotation
 from tbkit.system import System

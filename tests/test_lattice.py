@@ -152,10 +152,10 @@ class TestLattice(unittest.TestCase):
                                   dtype=[('x', 'f8'), ('y', 'f8'), ('tag', 'U1')])
         tags = np.array(['a'])
         sites = 4
-        self.assertTrue(np.allclose(lat.coor['x'], coor['x']) == True)
-        self.assertTrue(np.allclose(lat.coor['y'], coor['y']) == True)
-        self.assertTrue(np.array_equal(lat.coor['tag'], coor['tag']) == True)
-        self.assertTrue(np.array_equal(lat.tags, tags) == True)
+        self.assertTrue(np.allclose(lat.coor['x'], coor['x']))
+        self.assertTrue(np.allclose(lat.coor['y'], coor['y']))
+        self.assertTrue(np.array_equal(lat.coor['tag'], coor['tag']))
+        self.assertTrue(np.array_equal(lat.tags, tags))
         self.assertTrue(lat.sites == sites)
 
     def test_add_sites_valid(self):

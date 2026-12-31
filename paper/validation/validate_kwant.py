@@ -22,7 +22,7 @@ import tbkit.lattices as lattices
 from tbkit.kspace import ribbon
 from tbkit.orbital import OrbitalSystem
 from tbkit.system import System
-from tbkit.transport import Transport, lead_from_kspace, lead_modes
+from tbkit.transport import Transport, lead_from_kspace
 
 TOL = 1e-8
 RESULTS = {}

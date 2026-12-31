@@ -24,7 +24,6 @@ insulator made by light, observed in graphene by McIver et al. (2020).
 its bands and Chern numbers are those of :math:`H_F`.
 """
 import numpy as np
-import matplotlib.pyplot as plt
 
 import tbkit.lattices as lattices
 from tbkit.bridges import finite_system
