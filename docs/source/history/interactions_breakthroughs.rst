@@ -2,16 +2,59 @@ Breakthroughs in Flat Bands and Interactions
 ============================================
 
 Flat bands from lattice geometry and from a moiré twist, the Hubbard model
-and magnetic order in mean field, density waves and electron crystals, its exact solution in one dimension and
-the fractional Chern insulator of a flat Chern band, and superconductivity
-from the BCS gap equation to Kitaev's Majorana chain, the nanowires that
-realize it, and the superfluid weight of flat bands. It traces the ideas
+and magnetic order in mean field, from spin waves to altermagnets, density
+waves and electron crystals, its exact solution in one dimension and the
+fractional Chern insulator of a flat Chern band, and superconductivity from
+the BCS gap equation to chiral p-wave pairing, Kitaev's Majorana chain, the
+nanowires that realize it, and the superfluid weight of flat bands. It traces the ideas
 behind :mod:`tbkit.lattices`, :mod:`tbkit.moire`, :mod:`tbkit.meanfield`,
 :mod:`tbkit.manybody` and :mod:`tbkit.bdg`.
 
 .. contents:: Timeline
    :local:
    :depth: 1
+
+1930/1952 -- Spin Waves
+-------------------------
+
+F. Bloch showed in 1930 that the lowest excitations of a ferromagnet are not
+single reversed spins but waves of them. An antiferromagnet is harder: its
+ordered state is not an eigenstate of the Heisenberg model, and the waves
+change the ground state itself. P. W. Anderson and R. Kubo solved it in 1952
+by expanding in the fluctuations of the spins. Turning all the moments
+together costs nothing, so the energy vanishes linearly with the wave
+vector; on a lattice of spins 1/2 with :math:`z` neighbours and exchange
+:math:`J`,
+
+.. math::
+
+   \omega(\mathbf q) = \frac{zJ}{2}\sqrt{1 - |\gamma(\mathbf q)|^2}\, ,\qquad
+   \gamma(\mathbf q) = \frac1z\sum_n e^{i\mathbf q\cdot\mathbf d_n}\, .
+
+The same waves come out of the electrons. At half filling and strong
+repulsion the Hubbard model (1963, below) has :math:`J = 4t^2/U`, and the
+spin waves are the poles of its transverse spin response around the
+mean-field order, as Schrieffer, Wen and Zhang worked out for the cuprates
+in 1989.
+
+*Implementation:* :func:`tbkit.screening.spin_susceptibility` computes the
+spin response in the random-phase approximation around the order found by
+:func:`tbkit.meanfield.hartree_fock`.
+
+*References:* F. Bloch, "Zur Theorie des Ferromagnetismus," Z. Phys. 61,
+206-219 (1930); P. W. Anderson, "An approximate quantum theory of the
+antiferromagnetic ground state," Phys. Rev. 86, 694-701 (1952); R. Kubo,
+"The spin-wave theory of antiferromagnetics," Phys. Rev. 87, 568-580 (1952);
+J. R. Schrieffer, X. G. Wen, and S. C. Zhang, "Dynamic spin fluctuations and
+the bag mechanism of high-:math:`T_c` superconductivity," Phys. Rev. B 39,
+11663-11679 (1989).
+
+*Example:* ``examples/screening/plot_spin_waves.py`` follows the poles of the
+spin response of the honeycomb antiferromagnet and confirms that they
+approach the Heisenberg spin waves as :math:`U` grows: within 8% at
+:math:`U = 16t`, less than half the deviation at :math:`U = 8t`.
+
+.. minigallery:: ../../examples/screening/plot_spin_waves.py
 
 1955 -- The Peierls Instability
 -------------------------------------
@@ -408,6 +451,35 @@ nodes and their linear density of states.
 
 .. minigallery:: ../../examples/superconductivity/plot_d_wave_pairing.py
 
+2000 -- Chiral p-wave Superconductors
+---------------------------------------
+
+Spinless electrons in two dimensions can pair in the state
+:math:`p_x + ip_y`. N. Read and D. Green showed in 2000 that this
+superconductor has two phases. At strong pairing the pairs are ordinary
+bound molecules. At weak pairing the phase is topological, with a Chern
+number of 1 for its Bogoliubov quasiparticles: a chiral Majorana mode runs
+along the edge, and each vortex holds a Majorana zero mode. D. Ivanov showed
+in 2001 that exchanging these vortices rotates the ground state among several
+degenerate ones. They are non-abelian anyons, the starting point of
+topological quantum computing, and Kitaev's chain (2001, below) is the same
+idea in one dimension.
+
+*Implementation:* :func:`tbkit.bdg.bdg_kspace` with a complex pairing on the
+bonds, whose bands have a :meth:`~tbkit.kspace.KSpace.chern_number` and a
+:meth:`~tbkit.kspace.KSpace.surface_spectral_function`;
+:func:`tbkit.bdg.bdg_ham` for a finite disk with a vortex.
+
+*References:* N. Read and D. Green, Phys. Rev. B 61, 10267 (2000); D. A.
+Ivanov, Phys. Rev. Lett. 86, 268 (2001).
+
+*Example:* ``examples/superconductivity/plot_chiral_p_wave.py`` confirms the
+Chern number of each phase and the closing of the gap between them, the edge
+mode of the weak-pairing phase, and the zero mode that appears with a vortex,
+half in its core and half at the edge.
+
+.. minigallery:: ../../examples/superconductivity/plot_chiral_p_wave.py
+
 2000/2011 -- A Topological Flat Band on the Kagome Lattice
 ------------------------------------------------------------------
 
@@ -738,6 +810,43 @@ one site of three at 1/3, and, for four electrons on twelve sites, an exact
 weight of the crystal that grows with :math:`V_1` to more than 0.85.
 
 .. minigallery:: ../../examples/correlations/plot_generalized_wigner_crystal.py
+
+2019/2024 -- Altermagnets
+---------------------------
+
+Magnets with collinear moments were either ferromagnets, with a net moment
+and spin-split bands, or antiferromagnets, with neither. S. Hayami, Y.
+Yanagi and H. Kusunose (2019), R. González-Hernández et al. (2021) and L.
+Šmejkal, J. Sinova and T. Jungwirth (2022) recognized a third class. When a
+rotation, and no translation or inversion, relates the two opposite moments,
+the net moment vanishes but the bands are split, without spin-orbit
+coupling:
+
+.. math::
+
+   E_\uparrow(k_x, k_y) = E_\downarrow(-k_y, k_x)\, .
+
+The splitting changes sign around the Brillouin zone, like a d wave, and an
+electric current is spin-polarized. Photoemission showed such split
+bands in MnTe in 2024.
+
+*Implementation:* :func:`tbkit.meanfield.hartree_fock` finds the order;
+:func:`tbkit.boltzmann.transport_distribution` gives the conductivity of each
+spin.
+
+*References:* S. Hayami, Y. Yanagi, and H. Kusunose, J. Phys. Soc. Jpn. 88,
+123702 (2019); R. González-Hernández et al., Phys. Rev. Lett. 126, 127701
+(2021); L. Šmejkal, J. Sinova, and T. Jungwirth, Phys. Rev. X 12, 031042
+(2022) and 12, 040501 (2022); J. Krempaský et al., Nature 626, 517 (2024);
+P. Das, V. Leeb, J. Knolle, and M. Knap, Phys. Rev. Lett. 132, 263402 (2024).
+
+*Example:* ``examples/correlations/plot_altermagnet.py`` confirms opposite
+self-consistent moments of zero sum, a spin splitting that a rotation by 90
+degrees reverses and that vanishes on the diagonals, its absence in the plain
+antiferromagnet, and opposite spin polarizations of the currents along
+:math:`x` and :math:`y`.
+
+.. minigallery:: ../../examples/correlations/plot_altermagnet.py
 
 See Also
 --------

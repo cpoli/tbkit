@@ -474,7 +474,8 @@ Why: `kspace.py` alone has 4,926 lines, a lot for one maintainer. What items
 
 - **Migration guides** (0.9.0, item 15; TBmodels and pybinding
   Unreleased): `coming_from_kwant.rst`, `coming_from_pythtb.rst`,
-  `coming_from_tbmodels.rst` and `coming_from_pybinding.rst`, linked from the index. Each starts with
+  `coming_from_tbmodels.rst` and `coming_from_pybinding.rst`, linked from the hub page
+  `coming_from.rst`. Each starts with
   the one-line `tbkit.interop` conversion, then a side-by-side table of
   the same tasks and the differences of convention: hopping values are
   `H_ij` with no sign added in all three codes, a Kwant hopping value

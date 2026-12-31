@@ -2,11 +2,13 @@ Breakthroughs in Response and Transport
 =======================================
 
 How a lattice answers a probe: Berry-curvature responses (the anomalous,
-spin, Nernst and thermal Hall effects and orbital magnetization), the
+spin, valley, Nernst and thermal Hall effects and orbital magnetization), the
 Landauer-Büttiker picture of conduction between leads and the Green's
-function and scattering-matrix methods that compute it, linear and
-nonlinear optical response, and the response at a finite wave vector
-(nesting, screening, plasmons and impurities). It traces the ideas behind
+function and scattering-matrix methods that compute it, Klein tunnelling
+through a barrier in graphene, linear and
+nonlinear optical response, the levels of a Josephson junction, and the
+response at a finite wave vector (nesting, screening, plasmons and
+impurities). It traces the ideas behind
 :mod:`tbkit.kspace`'s Kubo formulas, :mod:`tbkit.transport`,
 :mod:`tbkit.optics` and :mod:`tbkit.screening`.
 
@@ -675,6 +677,50 @@ along the Fermi line.
 
 .. minigallery:: ../../examples/hall_effects/plot_weak_field_hall_coefficient.py
 
+1991 -- Andreev Bound States of a Josephson Junction
+------------------------------------------------------
+
+B. D. Josephson predicted in 1962 that a current flows without any voltage
+between two superconductors joined by a weak link, set by the difference
+:math:`\varphi` of their phases; Anderson and Rowell observed it a year
+later. Andreev reflection (1964/1982, above) explains how the link carries
+it: an electron in the gap returns as a hole from one superconductor and as
+an electron from the other, and is trapped in a level that depends on
+:math:`\varphi`. For a junction much shorter than the coherence length,
+C. W. J. Beenakker obtained these levels from the scattering matrix of the
+*normal* contact alone, one pair per channel of transmission :math:`T_n`,
+
+.. math::
+
+   E_n(\varphi) = \pm\Delta\sqrt{1 - T_n\sin^2(\varphi/2)}\, .
+
+Their slopes against :math:`\varphi` give the supercurrent of the junction.
+A perfectly transparent channel reaches zero energy at
+:math:`\varphi = \pi`. The levels were resolved one by one in a carbon
+nanotube in 2010.
+
+*Implementation:* :meth:`tbkit.transport.Transport.bound_states` finds the
+states of a device whose energies lie outside the bands of its leads, where
+the scattering matrix sees nothing, with their tails in the semi-infinite
+leads.
+
+*References:* B. D. Josephson, "Possible new effects in superconductive
+tunnelling," Phys. Lett. 1, 251-253 (1962); P. W. Anderson and J. M. Rowell,
+"Probable observation of the Josephson superconducting tunneling effect,"
+Phys. Rev. Lett. 10, 230-232 (1963); C. W. J. Beenakker, "Universal limit of
+critical-current fluctuations in mesoscopic Josephson junctions," Phys. Rev.
+Lett. 67, 3836-3839 (1991); J.-D. Pillet, C. H. L. Quay, P. Morfin, C. Bena,
+A. Levy Yeyati, and P. Joyez, "Andreev bound states in supercurrent-carrying
+carbon nanotubes revealed," Nature Physics 6, 965-969 (2010).
+
+*Example:* ``examples/transport/plot_andreev_bound_states.py`` finds the
+levels of a junction of two superconducting chains for three transmissions
+and confirms Beenakker's formula within 0.02 :math:`\Delta` at every phase,
+including the zero-energy level of the transparent contact at
+:math:`\varphi = \pi`, up to 0.02 :math:`\Delta`.
+
+.. minigallery:: ../../examples/transport/plot_andreev_bound_states.py
+
 1996 -- The Transport Distribution of a Thermoelectric
 ------------------------------------------------------
 
@@ -902,6 +948,74 @@ Hall conductivity to :math:`10^{-4}`, and approaches
 :math:`\frac{\pi^2}{3}k_BT\,d\sigma_{xy}/d\mu` at low temperature.
 
 .. minigallery:: ../../examples/hall_effects/plot_anomalous_nernst_effect.py
+
+2006 -- Klein Tunnelling in Graphene
+--------------------------------------
+
+In 1929 O. Klein found that a relativistic electron goes through a
+potential step that should stop it. The effect needs enormous fields for
+real electrons. M. Katsnelson, K. Novoselov and A. Geim pointed out in 2006
+that the electrons of graphene, massless Dirac fermions, show it in a
+laboratory device: at normal incidence a barrier is transparent whatever its
+height and width, because reversing the electron would mean flipping its
+pseudospin. In the same year V. Cheianov and V. Fal'ko showed that a smooth
+junction between electrons and holes, of slope :math:`F`, only passes a
+narrow beam,
+
+.. math::
+
+   T(k_y) = e^{-\pi\hbar v k_y^2/F}\, .
+
+Experiments on graphene junctions found both in 2009. It is why a gate cannot
+switch off a graphene transistor.
+
+*Implementation:* :class:`tbkit.transport.Transport`, with the exact modes of
+the leads; each transverse wave vector is one chain.
+
+*References:* O. Klein, Z. Phys. 53, 157 (1929); M. I. Katsnelson, K. S.
+Novoselov, and A. K. Geim, Nature Phys. 2, 620 (2006); V. V. Cheianov and V.
+I. Fal'ko, Phys. Rev. B 74, 041403 (2006); N. Stander, B. Huard, and D.
+Goldhaber-Gordon, Phys. Rev. Lett. 102, 026807 (2009); A. F. Young and P.
+Kim, Nature Phys. 5, 222 (2009).
+
+*Example:* ``examples/transport/plot_klein_tunnelling.py`` confirms a
+transmission above 0.999 at normal incidence for barriers up to five times
+the energy, where an ordinary electron is stopped, the Dirac formula at the
+other angles, and the law of Cheianov and Fal'ko for a smooth junction.
+
+.. minigallery:: ../../examples/transport/plot_klein_tunnelling.py
+
+2007 -- The Valley Hall Effect
+--------------------------------
+
+Graphene has two inequivalent Dirac points, or valleys. D. Xiao, W. Yao and
+Q. Niu showed in 2007 that when the two sublattices differ, which opens a
+gap, the valleys have opposite Berry curvatures. In an electric field their
+electrons drift to opposite sides: no charge current, but a valley current.
+Per spin, for a mass :math:`M` and a chemical potential :math:`\mu`,
+
+.. math::
+
+   |\sigma_v| = \frac{e^2}{2h}\,\min\left(1, \frac{M}{|\mu|}\right)\quad\text{in each valley.}
+
+It was observed in 2014 in MoS\ :sub:`2` and in graphene aligned with boron
+nitride, and it made the valley a degree of freedom to store and read, like
+spin.
+
+*Implementation:* :meth:`tbkit.kspace.KSpace.berry_curvature`, summed over
+half of the Brillouin zone around each valley; the model is
+:func:`tbkit.models.haldane` with ``t2=0``.
+
+*References:* D. Xiao, W. Yao, and Q. Niu, Phys. Rev. Lett. 99, 236809
+(2007); K. F. Mak, K. L. McGill, J. Park, and P. L. McEuen, Science 344,
+1489 (2014); R. V. Gorbachev et al., Science 346, 448 (2014).
+
+*Example:* ``examples/hall_effects/plot_valley_hall_effect.py`` confirms
+that the two valleys have opposite Berry fluxes and a total Chern number of
+zero, that each flux tends to one half as the gap closes, and the dependence
+on the chemical potential.
+
+.. minigallery:: ../../examples/hall_effects/plot_valley_hall_effect.py
 
 2008 -- The Universal Optical Absorption of Graphene
 -----------------------------------------------------------

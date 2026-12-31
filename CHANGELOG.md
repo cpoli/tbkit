@@ -4,6 +4,29 @@
 
 ### Added
 
+- **Documentation reorganized.** New pages: getting started (installation,
+  quickstart, conventions, troubleshooting), "Find a function" (a task, its
+  function, an example), a hub for the migration guides, and how to cite. The
+  API reference has one page per module, grouped by topic; links to the old
+  single page redirect. The tutorial's code now runs from top to bottom, and
+  `tests/test_docs_snippets.py` runs the code of these pages. Building the
+  docs needs `sphinx-design` (in the `docs` extra).
+- **Twelve history entries**: spin waves (1930/1952), Shirley's Floquet
+  Hamiltonian (1965), weak localization and universal conductance
+  fluctuations (1979/1985), the Andreev bound states of a Josephson junction
+  (1991), the ringing current of a resonant level (1993/1994), chiral p-wave
+  superconductors (2000), Klein tunnelling in graphene (2006), the valley Hall
+  effect (2007), the topological Anderson insulator (2009), nodal-line
+  (2011/2016) and Dirac (2012/2014) semimetals and altermagnets (2019/2024).
+  New examples `floquet/plot_shirley_floquet_hamiltonian.py`,
+  `disorder/plot_weak_localization.py`,
+  `superconductivity/plot_chiral_p_wave.py`,
+  `transport/plot_klein_tunnelling.py`,
+  `hall_effects/plot_valley_hall_effect.py`,
+  `topology/plot_topological_anderson_insulator.py`,
+  `three_dimensions/plot_nodal_line_semimetal.py`,
+  `three_dimensions/plot_dirac_semimetal.py` and
+  `correlations/plot_altermagnet.py`.
 - **Hartree-Fock in reciprocal space** (`meanfield.hartree_fock`): the
   mean field of an infinite crystal, on a k-mesh of a `KSpace` model,
   spinless or spinful (any orientation of the moments), at zero or finite

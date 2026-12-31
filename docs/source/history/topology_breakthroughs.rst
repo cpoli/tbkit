@@ -3,8 +3,9 @@ Breakthroughs in Band Topology
 
 How band structures acquire integer invariants: from the SSH chain, the
 TKNN invariant and the Zak phase, through the Haldane and Kane-Mele models
-and the tenfold way, to three-dimensional, crystalline, Weyl and
-higher-order topological phases, the symmetry indicators that read
+and the tenfold way, to three-dimensional, crystalline and
+higher-order topological phases, Weyl, Dirac and nodal-line semimetals,
+the insulator that disorder makes topological, the symmetry indicators that read
 topology from a few eigenvalues, and the real-space markers that detect
 them without a Brillouin zone. It traces the ideas behind
 :mod:`tbkit.kspace`'s Berry-phase tools, :mod:`tbkit.topology`,
@@ -603,6 +604,40 @@ trivial model's :math:`\theta` stays at 0.
 
 .. minigallery:: ../../examples/topology/plot_axion_angle.py
 
+2009 -- The Topological Anderson Insulator
+--------------------------------------------
+
+Disorder localizes electrons, so it should only harm a topological phase.
+J. Li, R.-L. Chu, J. Jain and S.-Q. Shen found the opposite in 2009: adding
+disorder to a trivial insulator made a quantized conductance appear.
+C. Groth et al. explained it the same year. On average, the disorder shifts
+the mass of the electrons. For a potential uniform in
+:math:`[-W/2, W/2]`, to lowest order,
+
+.. math::
+
+   \tilde m = m - \frac{W^2}{12}\int\frac{d^2k}{(2\pi)^2}\,
+   \frac{d_z}{d_x^2 + d_y^2 + d_z^2}\, ,
+
+which can invert the bands. The phase was observed in 2018, in chains of cold
+atoms and in a photonic lattice.
+
+*Implementation:* :func:`tbkit.topology.bott_index` on
+:meth:`tbkit.kspace.KSpace.finite_ham` with random onsite energies; the
+model is :func:`tbkit.models.qi_wu_zhang`.
+
+*References:* J. Li, R.-L. Chu, J. K. Jain, and S.-Q. Shen, Phys. Rev. Lett.
+102, 136806 (2009); C. W. Groth, M. Wimmer, A. R. Akhmerov, J. Tworzydło, and
+C. W. J. Beenakker, Phys. Rev. Lett. 103, 196805 (2009); E. J. Meier et al.,
+Science 362, 929 (2018); S. Stützer et al., Nature 560, 461 (2018).
+
+*Example:* ``examples/topology/plot_topological_anderson_insulator.py``
+starts from a clean insulator of Chern number 0, confirms that every
+sample has a Bott index of 1 at intermediate disorder and that it falls back
+to 0 at strong disorder, and compares the onset with the shifted mass.
+
+.. minigallery:: ../../examples/topology/plot_topological_anderson_insulator.py
+
 2010 -- The Bott Index
 -----------------------------
 
@@ -615,7 +650,8 @@ their commutator,
 :math:`B = \frac{1}{2\pi}\mathrm{Im}\,\mathrm{Tr}\log(\tilde V\tilde U\tilde V^\dagger\tilde U^\dagger)`,
 is an integer: the *Bott index*. It equals the Chern number of a clean
 crystal, and it applies to disordered lattices, amorphous solids and
-quasicrystals, where it locates the topological Anderson transitions.
+quasicrystals, where it locates the topological Anderson transitions
+(2009, above).
 It complements the local Chern marker below, which needs open edges and
 a bulk average.
 
@@ -691,6 +727,61 @@ and zero-energy surface states of a slab only between the projected
 Weyl points.
 
 .. minigallery:: ../../examples/three_dimensions/plot_weyl_semimetal.py
+
+2011/2016 -- Nodal-Line Semimetals
+------------------------------------
+
+Two bands can also touch along a whole curve. A. Burkov, M. Hook and L.
+Balents described such semimetals in 2011. A symmetry has to forbid one of
+the three Pauli matrices: the two others then vanish together on a line. An
+electron carried around that line picks up a Berry phase of :math:`\pi`, and
+so does a straight path across the Brillouin zone inside the ring. The
+surface therefore has a "drumhead" of nearly flat states filling the
+projection of the ring. Photoemission found nodal lines in
+PbTaSe\ :sub:`2` in 2016.
+
+*Implementation:* :meth:`tbkit.kspace.KSpace.berry_phase` along a direction
+of the zone, and :meth:`~tbkit.kspace.KSpace.surface_spectral_function` of a
+semi-infinite crystal.
+
+*References:* A. A. Burkov, M. D. Hook, and L. Balents, Phys. Rev. B 84,
+235126 (2011); G. Bian et al., Nature Commun. 7, 10556 (2016).
+
+*Example:* ``examples/three_dimensions/plot_nodal_line_semimetal.py``
+confirms that the gap vanishes all along the ring and opens when the
+symmetry is broken, that the Berry phase is :math:`\pi` inside the ring and
+0 outside, and that the zero-energy surface states fill the ring.
+
+.. minigallery:: ../../examples/three_dimensions/plot_nodal_line_semimetal.py
+
+2012/2014 -- Dirac Semimetals
+-------------------------------
+
+Two Weyl points of opposite chirality at the same momentum usually
+annihilate. With time reversal and inversion every band is doubly
+degenerate, and S. Young et al. and Z. Wang et al. showed in 2012 that a
+crystal symmetry can then hold the two together: a Dirac point, where four
+bands meet, a graphene in three dimensions. Wang et al. predicted it in
+Na\ :sub:`3`\ Bi, where Z. K. Liu et al. measured it in 2014. A Dirac
+semimetal is the parent of other phases: a magnetic order splits each Dirac
+point into two Weyl points, and a strain that breaks the rotation symmetry
+opens a gap.
+
+*Implementation:* 3D **KSpace** models;
+:meth:`tbkit.kspace.KSpace.sector_chern_numbers` for the Chern number of each
+spin in a plane, and :func:`tbkit.topology.find_weyl_points` once the Dirac
+points have split.
+
+*References:* S. M. Young et al., Phys. Rev. Lett. 108, 140405 (2012); Z.
+Wang et al., Phys. Rev. B 85, 195320 (2012); Z. K. Liu et al., Science 343,
+864 (2014).
+
+*Example:* ``examples/three_dimensions/plot_dirac_semimetal.py`` confirms the
+fourfold touching with its linear dispersion, the spin Chern numbers that
+change across it, its splitting into Weyl points by an exchange field, and
+the gap opened by strain.
+
+.. minigallery:: ../../examples/three_dimensions/plot_dirac_semimetal.py
 
 2012 -- Chern Numbers from Rotation Eigenvalues
 ------------------------------------------------------

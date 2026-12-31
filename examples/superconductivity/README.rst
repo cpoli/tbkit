@@ -12,4 +12,5 @@ compete.
 Andreev reflection at a normal-superconductor junction and the BTK
 conductance, from the scattering matrix resolved into electrons and
 holes. The superfluid weight of flat bands, set by the quantum metric
-(Peotta-Törmä).
+(Peotta-Törmä). The chiral p-wave superconductor in two dimensions, with
+its Majorana edge mode and the zero mode of a vortex.

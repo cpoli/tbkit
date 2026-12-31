@@ -8,7 +8,8 @@ lattice, and flat-band ferromagnetism (Nagaoka, Mielke, Tasaki). The
 non-collinear mean field finds the 120-degree order of the frustrated
 triangular lattice. In reciprocal space, with interactions between sites,
 it gives the spin- and charge-density waves of the square lattice and the
-generalized Wigner crystals of a moire lattice. Atoms free to move give the
+generalized Wigner crystals of a moire lattice. An altermagnet: spin-split bands
+without a net magnetization. Atoms free to move give the
 Peierls distortion of a half-filled chain and its solitons. Exact diagonalization of small clusters checks mean
 field (the Hubbard dimer, superexchange, where Hartree-Fock fails),
 reproduces the Lieb-Wu solution of the Hubbard chain and its Mott gap,

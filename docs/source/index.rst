@@ -1,8 +1,3 @@
-.. tbkit documentation master file, created by
-   sphinx-quickstart on Sat Feb 13 09:54:24 2016.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
-
 .. Google Search Console ownership check (same token as cpoli.github.io).
 .. meta::
    :google-site-verification: -kU_m9kdHUpm0800RreI0ftx_vcH5XIWWkT0mzcWWTE
@@ -13,41 +8,166 @@ tbkit: Tight-Binding Models in Python
 .. toctree::
     :hidden:
 
-    tutorial
-    course/index
-    coming_from_kwant
-    coming_from_pybinding
-    coming_from_pythtb
-    coming_from_tbmodels
-    history/index
-    api/gallery/index
-    tbkit
+    Get started <getting_started/index>
+    Learn <learn/index>
+    Find a function <how_to>
+    Examples <api/gallery/index>
+    History <history/index>
+    API <tbkit>
+    Switch to tbkit <coming_from>
+    About <about>
 
-**tbkit** is a Python package to build and solve **Tight-Binding** models,
-written in fully vectorized **NumPy**. It's built for physics students
-working through a textbook problem, curious learners exploring a topic
-on their own, and educators building a demonstration.
+**tbkit** builds and solves **tight-binding** models in Python: band
+structures, topology, transport, disorder, interactions and more, for research
+and for teaching. It needs only NumPy, SciPy and matplotlib.
+
+.. code-block:: bash
+
+    pip install tbkit        # or: conda install -c conda-forge tbkit
+
+.. grid:: auto
+    :gutter: 2
+
+    .. grid-item::
+
+        .. button-ref:: getting_started/quickstart
+            :ref-type: doc
+            :color: primary
+
+            Start in five minutes
+
+    .. grid-item::
+
+        .. button-ref:: api/gallery/index
+            :ref-type: doc
+            :color: primary
+            :outline:
+
+            Browse the examples
+
+    .. grid-item::
+
+        .. button-ref:: history/index
+            :ref-type: doc
+            :color: primary
+            :outline:
+
+            Explore the history
 
 .. image:: _static/images/readme_hero.png
    :alt: Graphene's Dirac cone, Hofstadter's butterfly, and helical edge states of a Kane-Mele ribbon, all computed with tbkit
    :width: 100%
 
-Start with the :doc:`tutorial`, work through a :doc:`course module with
-exercises </course/index>` in your browser, trace the :doc:`history of Tight-Binding
-breakthroughs </history/index>`, browse the :doc:`example gallery
-</api/gallery/index>`, or jump straight to the :doc:`API reference <tbkit>`.
-Coming from another code? See :doc:`coming_from_kwant`,
-:doc:`coming_from_pybinding`, :doc:`coming_from_pythtb` or
-:doc:`coming_from_tbmodels`.
+A first calculation
+-------------------
 
-For computational physics beyond tight-binding -- quantum mechanics,
-classical mechanics, statistical physics, general relativity, and more
--- see `physicskit <https://cpoli.github.io/physicskit/>`_, whose
-``physicskit.condensed`` subpackage covers tight-binding band theory and
-topology alongside superconductivity.
+The bands of graphene, then the Chern number of the Haldane model:
 
-Examples
---------
+.. code-block:: python
+
+    from tbkit import KSpace, lattices, models
+    from tbkit.kspace import high_symmetry_path
+
+    graphene = KSpace(lattices.honeycomb())
+    graphene.set_hopping([{'n': 1, 't': -2.7}])      # nearest neighbours, in eV
+
+    points, labels = high_symmetry_path(graphene.lat)
+    graphene.k_path(points, nk=60)
+    fig = graphene.plot_bands(node_labels=labels)
+    fig.savefig('graphene.png')
+
+    print(models.haldane().chern_number(bands=[0]))  # 1.0
+
+Where to start
+--------------
+
+.. grid:: 1 2 2 3
+   :gutter: 3
+
+   .. grid-item-card:: I am new to tbkit
+      :link: getting_started/quickstart
+      :link-type: doc
+
+      A flake, a band structure and an edge state, in five steps.
+
+   .. grid-item-card:: I am learning the physics
+      :link: learn/index
+      :link-type: doc
+
+      A tutorial, and a course module that runs in the browser.
+
+   .. grid-item-card:: I know what I want to compute
+      :link: how_to
+      :link-type: doc
+
+      Tasks, with the function for each and an example.
+
+   .. grid-item-card:: I use Kwant, PythTB or another code
+      :link: coming_from
+      :link-type: doc
+
+      The same tasks side by side, and one-line conversion of models.
+
+   .. grid-item-card:: I want a script to adapt
+      :link: api/gallery/index
+      :link-type: doc
+
+      Complete examples with their figures.
+
+   .. grid-item-card:: I need the details of a function
+      :link: tbkit
+      :link-type: doc
+
+      The API reference, by topic.
+
+History of tight-binding
+------------------------
+
+From Bloch's theorem in 1928 to Floquet and non-Hermitian lattices: the
+:doc:`breakthroughs of the field </history/index>`, in order, each with a
+tbkit example that reproduces it.
+
+.. grid:: 1 2 2 3
+   :gutter: 3
+
+   .. grid-item-card:: Models
+      :link: history/models_breakthroughs
+      :link-type: doc
+
+      Bloch's theorem, Slater-Koster, k·p, Wannier functions.
+
+   .. grid-item-card:: Fields, strain and disorder
+      :link: history/fields_breakthroughs
+      :link-type: doc
+
+      Peierls substitution, Landau levels, Hofstadter's butterfly, localization.
+
+   .. grid-item-card:: Topology
+      :link: history/topology_breakthroughs
+      :link-type: doc
+
+      Berry phases, Chern and Z2 numbers, Weyl points, higher-order phases.
+
+   .. grid-item-card:: Response and transport
+      :link: history/response_breakthroughs
+      :link-type: doc
+
+      Hall effects, Landauer transport, Klein tunnelling, optics, screening.
+
+   .. grid-item-card:: Interactions
+      :link: history/interactions_breakthroughs
+      :link-type: doc
+
+      Flat bands, the Hubbard model, altermagnets, density waves, superconductivity.
+
+   .. grid-item-card:: Driven and open systems
+      :link: history/driven_breakthroughs
+      :link-type: doc
+
+      Wavepackets, Floquet lattices, non-Hermitian bands.
+
+What you can compute
+--------------------
 
 Building and solving models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -61,6 +181,12 @@ localized Wannier functions, and solvers for very large lattices.
    :alt: An impurity bound state, Slater-Koster sp3 graphene bands with overlaps, and the kernel polynomial method on 45,000 sites
    :width: 100%
 
+Examples: :doc:`Tight-binding basics </api/gallery/tight_binding/index>` ·
+:doc:`Building models </api/gallery/models/index>` ·
+:doc:`Orbitals </api/gallery/orbitals/index>` ·
+:doc:`Large systems </api/gallery/large_scale/index>`.
+History: :doc:`breakthroughs in models </history/models_breakthroughs>`.
+
 Fields, strain and disorder
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -71,6 +197,11 @@ at all.
 .. image:: _static/images/readme_fields.png
    :alt: Graphene's sqrt(n) Landau ladder, triaxial strain as a pseudo-magnetic field, and Anderson localization
    :width: 100%
+
+Examples: :doc:`Magnetic field </api/gallery/magnetic_field/index>` ·
+:doc:`Strain </api/gallery/strain/index>` ·
+:doc:`Disorder </api/gallery/disorder/index>`.
+History: :doc:`breakthroughs in fields, strain and disorder </history/fields_breakthroughs>`.
 
 Band topology
 ~~~~~~~~~~~~~
@@ -83,6 +214,11 @@ symmetry classes, higher-order and 3D topological phases.
 .. image:: _static/images/readme_topology.png
    :alt: Berry curvature of the Haldane model, the Kane-Mele Z2 Wannier flow, and the four corner states of a quadrupole insulator
    :width: 100%
+
+Examples: :doc:`Topology </api/gallery/topology/index>` ·
+:doc:`Higher-order topology </api/gallery/higher_order/index>` ·
+:doc:`Three dimensions </api/gallery/three_dimensions/index>`.
+History: :doc:`breakthroughs in band topology </history/topology_breakthroughs>`.
 
 Response and transport
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -99,6 +235,12 @@ vector (nesting, screening, plasmons, spin waves, impurities).
    :alt: The anomalous Hall conductivity of the Haldane model, the conductance steps of a quantum point contact, and graphene's universal absorption
    :width: 100%
 
+Examples: :doc:`Hall effects </api/gallery/hall_effects/index>` ·
+:doc:`Transport </api/gallery/transport/index>` ·
+:doc:`Optics </api/gallery/optics/index>` ·
+:doc:`Screening </api/gallery/screening/index>`.
+History: :doc:`breakthroughs in response and transport </history/response_breakthroughs>`.
+
 Flat bands and interactions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -110,6 +252,12 @@ distortions, and superconductivity.
    :alt: The flat bands of twisted bilayer graphene, magnetic zigzag edges in Hubbard mean field, and the Majorana end modes of a Kitaev chain
    :width: 100%
 
+Examples: :doc:`Flat bands </api/gallery/flat_bands/index>` ·
+:doc:`Moiré </api/gallery/moire/index>` ·
+:doc:`Correlations </api/gallery/correlations/index>` ·
+:doc:`Superconductivity </api/gallery/superconductivity/index>`.
+History: :doc:`breakthroughs in interactions </history/interactions_breakthroughs>`.
+
 Driven and open systems
 ~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -120,27 +268,15 @@ non-Hermitian bands with exceptional points.
    :alt: Bloch oscillations in a tilted chain, the Floquet bands of graphene in circularly polarized light, and the non-Hermitian skin effect
    :width: 100%
 
-Install
--------
-
-To use **tbkit**:
-
-  * Install Python 3.10 or later and three additional packages:
-
-      * numpy
-      * scipy
-      * matplotlib
-
-  * ``pip install tbkit`` or ``conda install -c conda-forge tbkit``, or
-    ``pip install -e .`` from a clone of the repository.
-
-Examples are available at https://github.com/cpoli/tbkit/tree/master/examples,
-and rendered with their output in the :doc:`example gallery
-</api/gallery/index>`.
+Examples: :doc:`Dynamics </api/gallery/dynamics/index>` ·
+:doc:`Floquet </api/gallery/floquet/index>` ·
+:doc:`Non-Hermitian </api/gallery/non_hermitian/index>`.
+History: :doc:`breakthroughs in driven and open systems </history/driven_breakthroughs>`.
 
 .. rubric:: Related toolkits
 
-Sibling Python toolkits for learning and teaching, built the same way:
+Sibling Python toolkits for learning and teaching, built the same way. For
+physics beyond tight-binding, see physicskit.
 
 - `blockchainkit <https://cpoli.github.io/blockchainkit/>`__ -- cryptography, consensus and blockchain systems
 - `chemistrykit <https://cpoli.github.io/chemistrykit/>`__ -- computational chemistry

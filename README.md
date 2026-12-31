@@ -80,7 +80,8 @@ print(system.en)
 
 Named models in one call (`tbkit.models`: SSH, Rice-Mele, Kitaev chain,
 Haldane, Qi-Wu-Zhang, Kane-Mele, BHZ, the three-band TMD model, a 3D
-topological insulator, a Weyl semimetal), with the parameters of the
+topological insulator, a Weyl semimetal, kagome, Lieb, 2D SSH,
+Benalcazar-Bernevig-Hughes, graphene), with the parameters of the
 original papers. Each is a `KSpace`, and `bridges.finite_system` cuts the
 same model into a finite `System`:
 
@@ -107,9 +108,10 @@ prim_vec = [(2 * DX, 0.), (DX, 1.5)]
 lat = Lattice(unit_cell=unit_cell, prim_vec=prim_vec)
 
 gra = KSpace(lat)
-gra.set_hopping([{'i': 0, 'j': 1, 'R': (0, 0), 't': 1.},
-                        {'i': 0, 'j': 1, 'R': (-1, 0), 't': 1.},
-                        {'i': 0, 'j': 1, 'R': (0, -1), 't': 1.}])
+bonds = [{'i': 0, 'j': 1, 'R': (0, 0), 't': 1.},
+         {'i': 0, 'j': 1, 'R': (-1, 0), 't': 1.},
+         {'i': 0, 'j': 1, 'R': (0, -1), 't': 1.}]
+gra.set_hopping(bonds)
 
 b1, b2 = (np.array(v) for v in reciprocal_vectors(prim_vec))
 Gamma, K, M = np.zeros(2), (b1 - b2) / 3, b1 / 2
@@ -123,7 +125,7 @@ A magnetic field is added with `System.set_magnetic_field` (uniform field) or
 hoppings *after* `set_hopping`/`set_hopping_manual`:
 
 ```python
-system.set_hopping_manual(hop_dict)
+system.set_hopping([{'n': 1, 't': 1.}])
 system.set_magnetic_field(alpha=0.01)  # flux quanta per unit area
 system.get_ham()
 ```
@@ -136,7 +138,8 @@ A Chern number is the Berry curvature of a group of bands, integrated over
 the Brillouin zone:
 
 ```python
-chern = gra.chern_number(bands=[0], nk=40)   # ~0 for plain graphene
+omega = hal.berry_curvature(bands=[0], nk=40)
+print(round(omega.sum() / (2 * np.pi)))      # 1, the Chern number
 ```
 
 See [`examples/topology/plot_haldane_topology.py`](examples/topology/plot_haldane_topology.py) for the
@@ -149,6 +152,7 @@ values and hoppings then also accept 2x2 (Pauli) matrices:
 ```python
 from tbkit.kspace import KSpace, PAULI
 
+lam = 0.06
 kmele = KSpace(lat, spin=True)
 kmele.set_hopping([{'i': 0, 'j': 0, 'R': (1, 0), 't': 1j*lam*PAULI['z']}])  # intrinsic SOC
 ```
@@ -160,7 +164,8 @@ way to see edge states -- is cut out of a periodic model with
 ```python
 from tbkit.kspace import ribbon
 
-rib = ribbon(lat, list_hop, width=30, direction=1)   # 30 unit cells wide
+rib = ribbon(lat, bonds, width=30, direction=1)   # 30 unit cells wide
+rib.k_path([(-np.pi,), (np.pi,)], nk=200)
 fig = rib.plot_bands()
 ```
 
@@ -210,6 +215,10 @@ Wavepacket dynamics, periodically driven (Floquet) lattices, and non-Hermitian b
 
 Rendered docs (tutorial, API reference, example gallery): https://cpoli.github.io/tbkit/
 
+* [Get started](https://cpoli.github.io/tbkit/getting_started/index.html) -- installation,
+  a five-minute quickstart, units and conventions, troubleshooting.
+* [Find a function](https://cpoli.github.io/tbkit/how_to.html) -- a task, the function for it, and an example.
+* [Switch to tbkit](https://cpoli.github.io/tbkit/coming_from.html) from Kwant, PythTB, pybinding or TBmodels.
 * [`docs/source/tutorial.rst`](docs/source/tutorial.rst) -- a narrative walkthrough of the
   package, from building a lattice through topology, spin-orbit coupling,
   and edge states.
@@ -220,7 +229,7 @@ Rendered docs (tutorial, API reference, example gallery): https://cpoli.github.i
   one page per theme,
   each one linked to the corresponding **tbkit** functionality and example
   above.
-* `docs/source/tbkit.rst` -- the API reference (auto-generated from docstrings).
+* [`docs/source/tbkit.rst`](docs/source/tbkit.rst) -- the API reference by topic, one page per module.
 * [`ROADMAP.md`](ROADMAP.md) -- what is planned next, and what tbkit
   does not do yet (compared with Kwant and PythTB).
 
@@ -235,7 +244,7 @@ pip install -e ".[test]"
 pytest tests/
 ```
 
-The 781 tests cover 100% of the lines of the `tbkit` package; see the
+The test suite covers 100% of the lines of the `tbkit` package; see the
 [HTML coverage report](https://cpoli.github.io/tbkit/coverage/). CI runs
 those that a change affects on Python 3.10-3.15, and all of them nightly
 and before a release; its docs job re-runs every gallery example, each
@@ -246,8 +255,8 @@ of which asserts its key numbers.
 Version 0.2 modernized the package to run on current Python/NumPy/SciPy and
 cleaned up the API:
 
-* Sublattice tags are plain one-character **strings** (`'a'`) rather than
-  byte strings (`b'a'`).
+* Sublattice tags are **strings** of one to eight characters (`'a'`, `'Mo'`)
+  rather than byte strings (`b'a'`).
 * Classes are named in `PascalCase` (`Lattice`, `System`, ...) rather than
   lowercase names identical to their module (`lattice.lattice`,
   `system.system`, ...), which used to make `import tbkit.lattice as lattice`

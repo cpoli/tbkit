@@ -101,6 +101,8 @@ All argument checks live in `tbkit/error_handling.py`, called by every public me
 - `tbkit/__init__.py` imports classes explicitly, never with `from tbkit.<module> import *`: a wildcard would rebind the `tbkit.lattice` submodule to the alias class and break `import tbkit.lattice as lattice`.
 - A bug fix gets a pinning test (see `tests/test_regressions.py`) and a `CHANGELOG.md` entry saying what numbers were wrong and why.
 - Gallery examples (`examples/<topic>/plot_*.py`, one topic per folder, each with a `README.rst`) are self-contained and `assert` their key numeric claims before plotting. The docs claim nothing the code doesn't verify.
+- API reference: `docs/source/tbkit.rst` is the hub, `docs/source/reference/<module>.rst` one page per module. A new module needs its page, a row and a toctree entry in the hub, and its tasks in `docs/source/how_to.rst`.
+- `tests/test_docs_snippets.py` runs the Python blocks of the pages in its `PAGES`, in order, one session per page; a `print(x)  # value` line is checked. Keep them self-contained.
 - `docs/source/history/` is a chronology of Tight-Binding breakthroughs: `index.rst` plus one `<theme>_breakthroughs.rst` per examples subsection of `docs/source/index.rst` (models, fields, topology, response, interactions, driven). Each breakthrough links to its tbkit functionality and gallery examples.
   - Every breakthrough links to one or more gallery examples, and no example is linked from two breakthroughs.
   - An entry has a single `.. minigallery::` directive, with one example path per line when there are several, so the thumbnails sit side by side in one row.

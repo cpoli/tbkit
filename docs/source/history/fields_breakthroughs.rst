@@ -6,7 +6,8 @@ disorder: the Peierls phase and the Aharonov-Bohm effect, Landau levels,
 Zak's magnetic translations and Hofstadter's butterfly, Rashba
 spin-orbit coupling, strain as a pseudo-magnetic field, and disorder
 from Anderson localization, its scaling theory, the transfer-matrix
-localization length and the corrections to scaling to Lifshitz tails,
+localization length and the corrections to scaling to weak
+localization, universal conductance fluctuations, Lifshitz tails,
 multifractal wave functions, quasiperiodic localization and vacancy
 zero modes. It traces the ideas behind
 :class:`tbkit.system.System`'s field, strain and disorder modifiers and
@@ -464,6 +465,42 @@ statistics at strong disorder, and that the curves of two sizes cross
 between :math:`W = 12t` and :math:`20t`, around :math:`W_c`.
 
 .. minigallery:: ../../examples/three_dimensions/plot_anderson_transition.py
+
+1979/1985 -- Weak Localization and Universal Conductance Fluctuations
+-----------------------------------------------------------------------
+
+Localization starts long before a metal becomes an insulator. An electron
+can go around a closed path in both directions, and the two waves add up, so
+that it returns more often than a classical particle. This weak localization
+was found in 1979 along with the scaling theory (above), by E. Abrahams et
+al. and by L. Gor'kov, A. Larkin and D. Khmel'nitskii. A magnetic field
+dephases the two directions, so the conductance rises with the field
+(B. Altshuler et al., 1980); the measurement gives the coherence length of
+the electrons. The same interference gives every sample its own conductance.
+P. Lee and A. Stone, and Altshuler, showed in 1985 that the spread is of
+order :math:`e^2/h` whatever the mean. For a long wire of spinless electrons,
+
+.. math::
+
+   \mathrm{var}\,G = \frac{2}{15}\left(\frac{e^2}{h}\right)^2\ (B=0)\, ,\qquad
+   \frac{1}{15}\left(\frac{e^2}{h}\right)^2\ (B\neq0)\, .
+
+*Implementation:* :class:`tbkit.transport.RecursiveTransport`, whose cost
+grows linearly with the length of the wire, over hundreds of samples.
+
+*References:* E. Abrahams, P. W. Anderson, D. C. Licciardello, and T. V.
+Ramakrishnan, Phys. Rev. Lett. 42, 673 (1979); L. P. Gor'kov, A. I. Larkin,
+and D. E. Khmel'nitskii, JETP Lett. 30, 228 (1979); B. L. Altshuler, D.
+Khmel'nitzkii, A. I. Larkin, and P. A. Lee, Phys. Rev. B 22, 5142 (1980);
+P. A. Lee and A. D. Stone, Phys. Rev. Lett. 55, 1622 (1985); C. W. J.
+Beenakker, Rev. Mod. Phys. 69, 731 (1997).
+
+*Example:* ``examples/disorder/plot_weak_localization.py`` confirms that the
+mean conductance of disordered wires rises with the field and saturates,
+that its variance without field is near 2/15 for two lengths whose mean
+conductances differ almost by a factor of two, and that the field reduces it.
+
+.. minigallery:: ../../examples/disorder/plot_weak_localization.py
 
 1980 -- Aubry-André Quasiperiodic Localization
 ----------------------------------------------

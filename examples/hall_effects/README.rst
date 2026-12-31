@@ -14,5 +14,6 @@ Hall conductivity of a metal also depends on the position operator of the
 Wannier functions: a model read from a Wannier90 ``_tb.dat`` file uses all
 its matrix elements, not only the centres. The same Kubo formula with the
 orbital angular momentum gives the orbital Hall effect, which needs no
-spin-orbit coupling. The classical Hall effect is there too: the
+spin-orbit coupling. In gapped graphene the two valleys have opposite Hall
+responses (the valley Hall effect). The classical Hall effect is there too: the
 weak-field Hall coefficient from the shape of the Fermi line.

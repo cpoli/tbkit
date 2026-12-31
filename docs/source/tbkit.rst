@@ -1,327 +1,260 @@
-API
-===
+API reference
+=============
 
+Every class and function, by topic. To search by task instead, see
+:doc:`how_to`. For units, signs and indices, see
+:doc:`getting_started/conventions`.
 
-tbkit.lattice module
---------------------
+The main classes import from the top level, and the rest from their module:
 
-.. automodule:: tbkit.lattice
-    :members:
-    :undoc-members:
-    :show-inheritance:
+.. code-block:: python
 
+   from tbkit import Lattice, System, KSpace, Plot
+   from tbkit.transport import Transport
 
-tbkit.system module
--------------------
+Build a model
+-------------
 
-.. automodule:: tbkit.system
-    :members:
-    :undoc-members:
-    :show-inheritance:
+The lattice, the Hamiltonian, and ready-made models.
 
-tbkit.kspace module
--------------------
+.. list-table::
+   :widths: 30 70
 
-.. automodule:: tbkit.kspace
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   * - :doc:`tbkit.lattice <reference/lattice>`
+     - Finite and periodic lattices
+   * - :doc:`tbkit.lattices <reference/lattices>`
+     - Honeycomb, kagome, Lieb, quasicrystals, fractals
+   * - :doc:`tbkit.system <reference/system>`
+     - Finite samples in real space
+   * - :doc:`tbkit.kspace <reference/kspace>`
+     - Bloch models in reciprocal space
+   * - :doc:`tbkit.models <reference/models>`
+     - SSH, Haldane, Kane-Mele, BHZ, Weyl and more
+   * - :doc:`tbkit.orbital <reference/orbital>`
+     - Several orbitals per site and spin, in real space
+   * - :doc:`tbkit.slater_koster <reference/slater_koster>`
+     - Hoppings between s, p and d orbitals
+   * - :doc:`tbkit.graphene <reference/graphene>`
+     - Shaped and strained graphene flakes
+   * - :doc:`tbkit.neighbours <reference/neighbours>`
+     - Hoppings by neighbour order
+   * - :doc:`tbkit.values <reference/values>`
+     - Hoppings given as functions of positions and parameters
+   * - :doc:`tbkit.continuum <reference/continuum>`
+     - Lattice models from continuum Hamiltonians
+   * - :doc:`tbkit.moire <reference/moire>`
+     - Supercells, twisted bilayers, band unfolding
+   * - :doc:`tbkit.bridges <reference/bridges>`
+     - From a crystal to a finite sample, and back
+   * - :doc:`tbkit.fitting <reference/fitting>`
+     - Parameters fitted to reference bands
 
-tbkit.lattices module
----------------------
+Plot and save
+-------------
 
-.. automodule:: tbkit.lattices
-    :members:
-    :undoc-members:
-    :show-inheritance:
+Figures, animations, model files, other codes.
 
-tbkit.models module
--------------------
+.. list-table::
+   :widths: 30 70
 
-.. automodule:: tbkit.models
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   * - :doc:`tbkit.plot <reference/plot>`
+     - Figures of finite systems
+   * - :doc:`tbkit.save <reference/save>`
+     - Write figures and animations to files
+   * - :doc:`tbkit.io <reference/io>`
+     - Save and load models, read Wannier90 files
+   * - :doc:`tbkit.interop <reference/interop>`
+     - Kwant, PythTB, pybinding, TBmodels, ASE, Z2Pack, qsymm
+   * - :doc:`tbkit.units <reference/units>`
+     - eV, angstrom, tesla, kelvin, siemens
 
-tbkit.dos module
-----------------
-
-.. automodule:: tbkit.dos
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.plot module
------------------
-
-.. automodule:: tbkit.plot
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.propagation module
-------------------------
-
-.. automodule:: tbkit.propagation
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.save module
------------------
-
-.. automodule:: tbkit.save
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.graphene module
----------------------
-
-.. automodule:: tbkit.graphene
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.occupation module
+Spectra and occupations
 -----------------------
 
-.. automodule:: tbkit.occupation
-    :members:
-    :undoc-members:
-    :show-inheritance:
+Densities of states, filling, large systems, localization.
 
-tbkit.transport module
+.. list-table::
+   :widths: 30 70
+
+   * - :doc:`tbkit.dos <reference/dos>`
+     - Broadened and tetrahedron methods
+   * - :doc:`tbkit.occupation <reference/occupation>`
+     - Fermi-Dirac distribution and Fermi level
+   * - :doc:`tbkit.kpm <reference/kpm>`
+     - Spectra and conductivities of very large systems
+   * - :doc:`tbkit.localization <reference/localization>`
+     - Localization lengths and level statistics
+   * - :doc:`tbkit.projected <reference/projected>`
+     - Disorder in one band
+
+Topology and symmetry
+---------------------
+
+Beyond the invariants of KSpace.
+
+.. list-table::
+   :widths: 30 70
+
+   * - :doc:`tbkit.topology <reference/topology>`
+     - Bott index, entanglement spectrum, Weyl points
+   * - :doc:`tbkit.higher_order <reference/higher_order>`
+     - Nested Wilson loops, quadrupole moment, corner charges
+   * - :doc:`tbkit.symmetry <reference/symmetry>`
+     - Space-group operations, irreps, symmetry indicators
+   * - :doc:`tbkit.wannier <reference/wannier>`
+     - Maximally localized Wannier functions
+   * - :doc:`tbkit.exceptional <reference/exceptional>`
+     - Band touchings of non-Hermitian models
+
+Transport and response
 ----------------------
 
-.. automodule:: tbkit.transport
-    :members:
-    :undoc-members:
-    :show-inheritance:
+Currents, light and screening.
 
-tbkit.kpm module
+.. list-table::
+   :widths: 30 70
+
+   * - :doc:`tbkit.transport <reference/transport>`
+     - Conductance and scattering between leads
+   * - :doc:`tbkit.transient <reference/transient>`
+     - Currents under time-dependent voltages
+   * - :doc:`tbkit.electrostatics <reference/electrostatics>`
+     - Self-consistent potential of gated devices
+   * - :doc:`tbkit.boltzmann <reference/boltzmann>`
+     - Conductivity, thermopower, magnetoresistance of a metal
+   * - :doc:`tbkit.optics <reference/optics>`
+     - Optical conductivity, shift current, nonlinear Hall effect
+   * - :doc:`tbkit.screening <reference/screening>`
+     - Lindhard response, plasmons, impurities
+
+Interactions and superconductivity
+----------------------------------
+
+Mean field and exact diagonalization.
+
+.. list-table::
+   :widths: 30 70
+
+   * - :doc:`tbkit.meanfield <reference/meanfield>`
+     - Hubbard and Hartree-Fock
+   * - :doc:`tbkit.manybody <reference/manybody>`
+     - Small interacting clusters
+   * - :doc:`tbkit.bdg <reference/bdg>`
+     - Bogoliubov-de Gennes models
+
+Time and driving
 ----------------
 
-.. automodule:: tbkit.kpm
-    :members:
-    :undoc-members:
-    :show-inheritance:
+Dynamics and Floquet theory.
 
-tbkit.slater_koster module
---------------------------
+.. list-table::
+   :widths: 30 70
 
-.. automodule:: tbkit.slater_koster
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   * - :doc:`tbkit.propagation <reference/propagation>`
+     - Time evolution of wavepackets
+   * - :doc:`tbkit.floquet <reference/floquet>`
+     - Periodically driven models
 
-tbkit.orbital module
---------------------
+Internals
+---------
 
-.. automodule:: tbkit.orbital
-    :members:
-    :undoc-members:
-    :show-inheritance:
+For contributors.
 
-tbkit.meanfield module
-----------------------
+.. list-table::
+   :widths: 30 70
 
-.. automodule:: tbkit.meanfield
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   * - :doc:`tbkit.error_handling <reference/error_handling>`
+     - The checks behind the error messages
 
-tbkit.manybody module
----------------------
+.. toctree::
+   :hidden:
+   :caption: Build a model
 
-.. automodule:: tbkit.manybody
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   tbkit.lattice <reference/lattice>
+   tbkit.lattices <reference/lattices>
+   tbkit.system <reference/system>
+   tbkit.kspace <reference/kspace>
+   tbkit.models <reference/models>
+   tbkit.orbital <reference/orbital>
+   tbkit.slater_koster <reference/slater_koster>
+   tbkit.graphene <reference/graphene>
+   tbkit.neighbours <reference/neighbours>
+   tbkit.values <reference/values>
+   tbkit.continuum <reference/continuum>
+   tbkit.moire <reference/moire>
+   tbkit.bridges <reference/bridges>
+   tbkit.fitting <reference/fitting>
 
-tbkit.exceptional module
-------------------------
+.. toctree::
+   :hidden:
+   :caption: Plot and save
 
-.. automodule:: tbkit.exceptional
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   tbkit.plot <reference/plot>
+   tbkit.save <reference/save>
+   tbkit.io <reference/io>
+   tbkit.interop <reference/interop>
+   tbkit.units <reference/units>
 
-tbkit.bdg module
-----------------
+.. toctree::
+   :hidden:
+   :caption: Spectra and occupations
 
-.. automodule:: tbkit.bdg
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   tbkit.dos <reference/dos>
+   tbkit.occupation <reference/occupation>
+   tbkit.kpm <reference/kpm>
+   tbkit.localization <reference/localization>
+   tbkit.projected <reference/projected>
 
-tbkit.floquet module
---------------------
+.. toctree::
+   :hidden:
+   :caption: Topology and symmetry
 
-.. automodule:: tbkit.floquet
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   tbkit.topology <reference/topology>
+   tbkit.higher_order <reference/higher_order>
+   tbkit.symmetry <reference/symmetry>
+   tbkit.wannier <reference/wannier>
+   tbkit.exceptional <reference/exceptional>
 
-tbkit.neighbours module
------------------------
+.. toctree::
+   :hidden:
+   :caption: Transport and response
 
-.. automodule:: tbkit.neighbours
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   tbkit.transport <reference/transport>
+   tbkit.transient <reference/transient>
+   tbkit.electrostatics <reference/electrostatics>
+   tbkit.boltzmann <reference/boltzmann>
+   tbkit.optics <reference/optics>
+   tbkit.screening <reference/screening>
 
-tbkit.topology module
----------------------
+.. toctree::
+   :hidden:
+   :caption: Interactions and superconductivity
 
-.. automodule:: tbkit.topology
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   tbkit.meanfield <reference/meanfield>
+   tbkit.manybody <reference/manybody>
+   tbkit.bdg <reference/bdg>
 
-tbkit.symmetry module
----------------------
+.. toctree::
+   :hidden:
+   :caption: Time and driving
 
-.. automodule:: tbkit.symmetry
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   tbkit.propagation <reference/propagation>
+   tbkit.floquet <reference/floquet>
 
-tbkit.localization module
--------------------------
+.. toctree::
+   :hidden:
+   :caption: Internals
 
-.. automodule:: tbkit.localization
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   tbkit.error_handling <reference/error_handling>
 
-tbkit.wannier module
---------------------
+.. The reference used to be this one page: send its old anchors
+   (tbkit.html#tbkit.kspace.KSpace) to the page of their module.
 
-.. automodule:: tbkit.wannier
-    :members:
-    :undoc-members:
-    :show-inheritance:
+.. raw:: html
 
-tbkit.higher_order module
--------------------------
-
-.. automodule:: tbkit.higher_order
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.bridges module
---------------------
-
-.. automodule:: tbkit.bridges
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.continuum module
-----------------------
-
-.. automodule:: tbkit.continuum
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.io module
----------------
-
-.. automodule:: tbkit.io
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.fitting module
---------------------
-
-.. automodule:: tbkit.fitting
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.interop module
---------------------
-
-.. automodule:: tbkit.interop
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.moire module
-------------------
-
-.. automodule:: tbkit.moire
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.error_handling module
----------------------------
-
-.. automodule:: tbkit.error_handling
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-
-tbkit.optics module
--------------------
-
-.. automodule:: tbkit.optics
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.screening module
-----------------------
-
-.. automodule:: tbkit.screening
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.electrostatics module
----------------------------
-
-.. automodule:: tbkit.electrostatics
-    :members:
-    :exclude-members: transport, potential, density, iterations
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.boltzmann module
-----------------------
-
-.. automodule:: tbkit.boltzmann
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.projected module
-----------------------
-
-.. automodule:: tbkit.projected
-    :members:
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.transient module
-----------------------
-
-.. automodule:: tbkit.transient
-    :members:
-    :exclude-members: times, currents, charge, density
-    :undoc-members:
-    :show-inheritance:
-
-tbkit.units module
-------------------
-
-.. automodule:: tbkit.units
-    :members:
-    :undoc-members:
-    :show-inheritance:
+   <script>
+   (function () {
+     var m = /^#(?:module-)?tbkit\.([a-z_]+)/.exec(location.hash);
+     if (m) location.replace('reference/' + m[1] + '.html' + location.hash);
+   })();
+   </script>
