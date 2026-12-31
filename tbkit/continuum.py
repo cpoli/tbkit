@@ -30,7 +30,7 @@ depend on the position, so the order of the factors does not matter.
   set by ``get_ham(k, M=...)`` or *KSpace.set_params*.
   *bridges.finite_system* then gives the matching real-space **System**.
 
-sympy is an optional dependency: ``pip install tbkit[continuum]``.
+sympy is an optional dependency: ``pip install "tbkit[continuum]"``.
 '''
 from __future__ import annotations
 

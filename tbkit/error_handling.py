@@ -5377,7 +5377,7 @@ def sympy_module(module):
         sympy is not installed.
     '''
     if module is None:
-        raise ImportError('\n\ntbkit.continuum needs sympy: pip install tbkit[continuum].\n')
+        raise ImportError('\n\ntbkit.continuum needs sympy: pip install "tbkit[continuum]".\n')
 
 
 def continuum_type(ham, types):
