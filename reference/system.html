@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://cpoli.github.io/tbkit/reference/system.html" />
 <meta property="og:site_name" content="tbkit" />
-<meta property="og:description" content="A System is a finite lattice with its onsite energies and hoppings. It builds the sparse Hamiltonian and gives the energy levels, the states and what follows from them: Green’s functions, occupatio..." />
+<meta property="og:description" content="Tight-Binding models on finite lattices, in real space. A System is a finite lattice with its onsite energies and hoppings. It gives the energy levels, the states and what follows from them: Green’..." />
 <meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
 <meta property="og:image:alt" content="tbkit" />
-<meta name="description" content="A System is a finite lattice with its onsite energies and hoppings. It builds the sparse Hamiltonian and gives the energy levels, the states and what follows from them: Green’s functions, occupatio..." />
+<meta name="description" content="Tight-Binding models on finite lattices, in real space. A System is a finite lattice with its onsite energies and hoppings. It gives the energy levels, the states and what follows from them: Green’..." />
 
     <title>tbkit.system: Finite samples in real space &#8212; tbkit</title>
   
@@ -560,23 +560,33 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="tbkit-system-finite-samples-in-real-space">
-<h1>tbkit.system: Finite samples in real space<a class="headerlink" href="#tbkit-system-finite-samples-in-real-space" title="Link to this heading">#</a></h1>
-<p>A <a class="reference internal" href="#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a> is a finite lattice with its onsite energies and
-hoppings. It builds the sparse Hamiltonian and gives the energy levels, the
-states and what follows from them: Green’s functions, occupations, local Chern
-marker. Call <code class="docutils literal notranslate"><span class="pre">set_hopping</span></code>, then the modifiers, then <code class="docutils literal notranslate"><span class="pre">get_ham</span></code>, then
-<code class="docutils literal notranslate"><span class="pre">get_eig</span></code>.</p>
-<dl class="py class" id="module-tbkit.system">
+  <section id="module-tbkit.system">
+<span id="tbkit-system-finite-samples-in-real-space"></span><h1>tbkit.system: Finite samples in real space<a class="headerlink" href="#module-tbkit.system" title="Link to this heading">#</a></h1>
+<p>Tight-Binding models on finite lattices, in real space.</p>
+<p>A <a class="reference internal" href="#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a> is a finite lattice with its onsite energies and hoppings. It
+gives the energy levels, the states and what follows from them: Green’s
+functions, occupations, local Chern marker.</p>
+<p>The hoppings are stored in <em>System.hop</em>, a structured array with one row per
+bond, and the Hamiltonian in <em>System.ham</em>, a sparse matrix. The modifiers
+(disorder, defects, magnetic field) edit the hoppings: call them after
+<em>set_hopping</em> and before <em>get_ham</em>, then <em>get_eig</em>.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.system.HOP_DTYPE">
+<span class="sig-prename descclassname"><span class="pre">tbkit.system.</span></span><span class="sig-name descname"><span class="pre">HOP_DTYPE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[('n',</span> <span class="pre">'u2'),</span> <span class="pre">('i',</span> <span class="pre">'u4'),</span> <span class="pre">('j',</span> <span class="pre">'u4'),</span> <span class="pre">('ang',</span> <span class="pre">'f8'),</span> <span class="pre">('tag',</span> <span class="pre">'U16'),</span> <span class="pre">('t',</span> <span class="pre">'c16')]</span></span><a class="headerlink" href="#tbkit.system.HOP_DTYPE" title="Link to this definition">#</a></dt>
+<dd><p>Hopping dtype (neighbour order, sites <em>i</em> and <em>j</em>, angle (degrees), tags of
+the two sites, amplitude).</p>
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="tbkit.system.System">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.system.</span></span><span class="sig-name descname"><span class="pre">System</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><span class="pre">Lattice</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">periodic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/system.html#System"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Solve the Tight-Binding eigenvalue problem of a lattice defined
-by the class <strong>lattice</strong>.</p>
+by the class <strong>Lattice</strong>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>lat</strong> (<strong>*lattice</strong> class instance*)</p></li>
+<li><p><strong>lat</strong> (<a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a> instance)</p></li>
 <li><p><strong>periodic</strong> (<em>Boolean, or tuple of booleans (one per primitive vector), default False</em>) – Periodic boundary conditions along the
 primitive vectors <span class="math notranslate nohighlight">\(\mathbf{a}_i\)</span>: the sample is then the
 <span class="math notranslate nohighlight">\(n_1\mathbf{a}_1\times n_2\mathbf{a}_2\,(\times n_3\mathbf{a}_3)\)</span>
@@ -611,37 +621,83 @@ at 1000-5000 sites). On a torus the k-d tree takes over from
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.system.System.dense_max_periodic">
 <span class="sig-name descname"><span class="pre">dense_max_periodic</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">64</span></span><a class="headerlink" href="#tbkit.system.System.dense_max_periodic" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>The same limit for a torus (<em>periodic</em>).</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.system.System.store_hop">
 <span class="sig-name descname"><span class="pre">store_hop</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span><a class="headerlink" href="#tbkit.system.System.store_hop" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Bonds found so far, a dictionary with the neighbour order as key. Used by
+<em>set_hopping</em>, to search each order only once.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.hop">
+<span class="sig-name descname"><span class="pre">hop</span></span><a class="headerlink" href="#tbkit.system.System.hop" title="Link to this definition">#</a></dt>
+<dd><p>Hoppings, one row per bond (dtype <em>HOP_DTYPE</em>).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.onsite">
+<span class="sig-name descname"><span class="pre">onsite</span></span><a class="headerlink" href="#tbkit.system.System.onsite" title="Link to this definition">#</a></dt>
+<dd><p>Onsite energies, one per site.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.ham">
+<span class="sig-name descname"><span class="pre">ham</span></span><a class="headerlink" href="#tbkit.system.System.ham" title="Link to this definition">#</a></dt>
+<dd><p>Hamiltonian, a sparse matrix (see <em>get_ham</em>).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.en">
+<span class="sig-name descname"><span class="pre">en</span></span><a class="headerlink" href="#tbkit.system.System.en" title="Link to this definition">#</a></dt>
+<dd><p>Eigenenergies (see <em>get_eig</em>).</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.system.System.rn">
 <span class="sig-name descname"><span class="pre">rn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.system.System.rn" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Right eigenvectors, one per column, in the order of <em>en</em>.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.system.System.ln">
 <span class="sig-name descname"><span class="pre">ln</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.system.System.ln" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Left eigenvectors, one per column. Empty unless they are requested
+(see <em>get_eig</em>).</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.system.System.intensity">
 <span class="sig-name descname"><span class="pre">intensity</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.system.System.intensity" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Intensities <span class="math notranslate nohighlight">\(|\psi|^2\)</span>, one row per site and one column per state.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.system.System.pola">
 <span class="sig-name descname"><span class="pre">pola</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.system.System.pola" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Sublattice polarizations, the weight of each state (row) on each
+sublattice (column, in the order of <em>lat.tags</em>).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.ipr">
+<span class="sig-name descname"><span class="pre">ipr</span></span><a class="headerlink" href="#tbkit.system.System.ipr" title="Link to this definition">#</a></dt>
+<dd><p>Inverse participation ratio of each state (see <em>get_ipr</em>).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.petermann">
+<span class="sig-name descname"><span class="pre">petermann</span></span><a class="headerlink" href="#tbkit.system.System.petermann" title="Link to this definition">#</a></dt>
+<dd><p>Petermann factor of each state (see <em>get_petermann</em>).</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.system.System.clear_hopping">
 <span class="sig-name descname"><span class="pre">clear_hopping</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.clear_hopping"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.clear_hopping" title="Link to this definition">#</a></dt>
-<dd><p>Clear structured array <em>hop</em>.</p>
+<dd><p>Remove all the hoppings: empties the structured array <em>hop</em>.</p>
+<p>The onsite energies are kept.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1123,8 +1179,8 @@ Find hoppings within the ellipse.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>rx</strong> (<em>Positive Float</em>) – Radius along <span class="math notranslate nohighlight">\(x\)</span>.</p></li>
 <li><p><strong>ry</strong> (<em>Positive Float</em>) – Radius along <span class="math notranslate nohighlight">\(y\)</span>.</p></li>
-<li><p><strong>x0</strong> (<em>Float, default 0</em>) – <span class="math notranslate nohighlight">\(x\)</span> center.</p></li>
-<li><p><strong>y0</strong> (<em>Float, default 0</em>) – <span class="math notranslate nohighlight">\(y\)</span> center.</p></li>
+<li><p><strong>x0</strong> (<em>Float</em>) – <span class="math notranslate nohighlight">\(x\)</span> center.</p></li>
+<li><p><strong>y0</strong> (<em>Float</em>) – <span class="math notranslate nohighlight">\(y\)</span> center.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1167,8 +1223,9 @@ the ellipse of radii <em>rx</em>, <em>ry</em> centered at (<em>x0</em>, <em>y0</
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.system.System.get_coor_hop">
 <span class="sig-name descname"><span class="pre">get_coor_hop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_coor_hop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_coor_hop" title="Link to this definition">#</a></dt>
-<dd><p>Get the site coordinates in hopping space
-only considering the nearest neighbours hoppings.</p>
+<dd><p>Get the site coordinates in hopping space, stored in <em>coor_hop</em>.</p>
+<p>Only the nearest-neighbour hoppings count: each bond keeps its angle, and
+its length is the real part of the hopping. See <em>Plot.lattice_hop</em>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1234,7 +1291,7 @@ The factorization uses <em>sigma</em> shifted by about 1e-9 (relative to
 the largest matrix element), so that it may be exactly an
 eigenvalue, e.g. zero modes at the default <em>sigma</em> = 0; the
 eigenvalues themselves are not shifted.</p></li>
-<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>)</p></li>
+<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>) – Compute the eigenvectors too.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1265,7 +1322,7 @@ within reach. The results replace <em>en</em> (sorted) and, with
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>e_min, e_max</strong> (<em>Real numbers</em>) – The window. Eigenvalues within about 1e-9 (relative to the
 largest matrix element) of its ends count as inside.</p></li>
-<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>)</p></li>
+<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>) – Compute the eigenvectors too.</p></li>
 <li><p><strong>n_slice</strong> (<em>Positive integer, default 50</em>) – Largest number of eigenvalues solved together (a degenerate
 level that holds more is solved in one slice).</p></li>
 </ul>
@@ -1303,7 +1360,7 @@ long open chains) are sensitive to rounding, for this method as for
 <li><p><strong>re_window, im_window</strong> (<em>Tuples of two real numbers</em>) – The rectangle, (min, max) of the real and imaginary parts.
 Eigenvalues within about 1e-6 (relative to the largest matrix
 element) of its edges count as inside.</p></li>
-<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>)</p></li>
+<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>) – Compute the eigenvectors too.</p></li>
 <li><p><strong>n_slice</strong> (<em>Positive integer, default 50</em>) – Number of eigenvalues solved together.</p></li>
 </ul>
 </dd>
@@ -1382,7 +1439,7 @@ density of states.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>f</strong> (<em>Real ndarray, same length as *en*</em>)</p>
+<dd class="field-even"><p><strong>f</strong> (Real ndarray, same length as <code class="docutils literal notranslate"><span class="pre">en</span></code>)</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1425,9 +1482,12 @@ density of states.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.system.System.get_ipr">
 <span class="sig-name descname"><span class="pre">get_ipr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_ipr"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_ipr" title="Link to this definition">#</a></dt>
-<dd><p>Get the Inverse Participation Ratio:</p>
+<dd><p>Get the inverse participation ratio of every eigenstate, stored in <em>ipr</em>:</p>
 <div class="math notranslate nohighlight">
 \[IPR_n = \sum_i|\psi_i^{n}|^4\, .\]</div>
+<p>It is 1 for a state on a single site and <span class="math notranslate nohighlight">\(1/N\)</span> for a state spread
+evenly over the <span class="math notranslate nohighlight">\(N\)</span> sites. Call <em>get_eig</em> with <code class="docutils literal notranslate"><span class="pre">eigenvec=True</span></code>
+first.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1602,14 +1662,21 @@ whose occupied states are gapped or localized.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.HOP_DTYPE"><code class="docutils literal notranslate"><span class="pre">HOP_DTYPE</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System"><code class="docutils literal notranslate"><span class="pre">System</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.dense_max"><code class="docutils literal notranslate"><span class="pre">dense_max</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.dense_max_periodic"><code class="docutils literal notranslate"><span class="pre">dense_max_periodic</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.store_hop"><code class="docutils literal notranslate"><span class="pre">store_hop</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.hop"><code class="docutils literal notranslate"><span class="pre">hop</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.onsite"><code class="docutils literal notranslate"><span class="pre">onsite</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.ham"><code class="docutils literal notranslate"><span class="pre">ham</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.en"><code class="docutils literal notranslate"><span class="pre">en</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.rn"><code class="docutils literal notranslate"><span class="pre">rn</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.ln"><code class="docutils literal notranslate"><span class="pre">ln</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.intensity"><code class="docutils literal notranslate"><span class="pre">intensity</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.pola"><code class="docutils literal notranslate"><span class="pre">pola</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.ipr"><code class="docutils literal notranslate"><span class="pre">ipr</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.petermann"><code class="docutils literal notranslate"><span class="pre">petermann</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.clear_hopping"><code class="docutils literal notranslate"><span class="pre">clear_hopping()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_distances"><code class="docutils literal notranslate"><span class="pre">get_distances()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.print_distances"><code class="docutils literal notranslate"><span class="pre">print_distances()</span></code></a></li>

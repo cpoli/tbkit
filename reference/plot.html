@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://cpoli.github.io/tbkit/reference/plot.html" />
 <meta property="og:site_name" content="tbkit" />
-<meta property="og:description" content="Figures of a System: the lattice, the spectrum, the intensity of a state. Each method returns a matplotlib figure. KSpace has its own plotting methods, such as plot_bands()." />
+<meta property="og:description" content="Figures of a finite system: the lattice, the spectrum, the intensity of a state. Call the methods of System first: spectrum needs get_eig, for example. Each plot is returned as a Matplotlib figure,..." />
 <meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
 <meta property="og:image:alt" content="tbkit" />
-<meta name="description" content="Figures of a System: the lattice, the spectrum, the intensity of a state. Each method returns a matplotlib figure. KSpace has its own plotting methods, such as plot_bands()." />
+<meta name="description" content="Figures of a finite system: the lattice, the spectrum, the intensity of a state. Call the methods of System first: spectrum needs get_eig, for example. Each plot is returned as a Matplotlib figure,..." />
 
     <title>tbkit.plot: Figures of finite systems &#8212; tbkit</title>
   
@@ -559,22 +559,24 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="tbkit-plot-figures-of-finite-systems">
-<h1>tbkit.plot: Figures of finite systems<a class="headerlink" href="#tbkit-plot-figures-of-finite-systems" title="Link to this heading">#</a></h1>
-<p>Figures of a <a class="reference internal" href="system.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a>: the lattice, the spectrum, the
-intensity of a state. Each method returns a matplotlib figure.
+  <section id="module-tbkit.plot">
+<span id="tbkit-plot-figures-of-finite-systems"></span><h1>tbkit.plot: Figures of finite systems<a class="headerlink" href="#module-tbkit.plot" title="Link to this heading">#</a></h1>
+<p>Figures of a finite system: the lattice, the spectrum, the intensity of a state.</p>
+<p>Call the methods of <strong>System</strong> first: <em>spectrum</em> needs <em>get_eig</em>, for example.
+Each plot is returned as a Matplotlib figure, to edit or to save with <strong>Save</strong>.
 <a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> has its own plotting methods, such as
 <a class="reference internal" href="kspace.html#tbkit.kspace.KSpace.plot_bands" title="tbkit.kspace.KSpace.plot_bands"><code class="xref py py-meth docutils literal notranslate"><span class="pre">plot_bands()</span></code></a>.</p>
-<dl class="py class" id="module-tbkit.plot">
+<dl class="py class">
 <dt class="sig sig-object py" id="tbkit.plot.Plot">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.plot.</span></span><span class="sig-name descname"><span class="pre">Plot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sys</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="system.html#tbkit.system.System" title="tbkit.system.System"><span class="pre">System</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">colors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/plot.html#Plot"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.plot.Plot" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Plot the results of the classes <strong>lattice</strong> or <strong>system</strong>.</p>
+<p>Plot the results of the classes <strong>Lattice</strong> and <strong>System</strong>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>sys</strong> (<em>class instance **system**</em>)</p></li>
-<li><p><strong>colors</strong> – Default value None. Color plot.</p></li>
+<li><p><strong>sys</strong> (<a class="reference internal" href="system.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a> instance)</p></li>
+<li><p><strong>colors</strong> (<em>List of strings, default None</em>) – One Matplotlib color per sublattice tag, in the order of <em>lat.tags</em>.
+None: <code class="docutils literal notranslate"><span class="pre">['b',</span> <span class="pre">'r',</span> <span class="pre">'g',</span> <span class="pre">'y',</span> <span class="pre">'m',</span> <span class="pre">'k']</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -598,6 +600,7 @@ intensity of a state. Each method returns a matplotlib figure.
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>ms</strong> (<em>Positive number, default 20</em>) – Markersize.</p></li>
+<li><p><strong>lw</strong> (<em>Positive number, default 5</em>) – No effect, kept for compatibility: the linewidths are set by <em>c</em>.</p></li>
 <li><p><strong>c</strong> (<em>Positive number, default 3</em>) – Coefficient. Hopping linewidths given by c*|hop[‘t’]|.</p></li>
 <li><p><strong>fs</strong> (<em>Positive number, default 20</em>) – Fontsize.</p></li>
 <li><p><strong>plt_hop</strong> (<em>Boolean, default False</em>) – Plot hoppings.</p></li>
@@ -624,11 +627,13 @@ by side in one figure. <em>figsize</em> is then ignored.</p></li>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>ms</strong> (<em>Positive Float, default 20</em>) – Markersize.</p></li>
+<li><p><strong>lw</strong> (<em>Positive number, default 5</em>) – No effect, kept for compatibility: the linewidths are set by <em>c</em>.</p></li>
 <li><p><strong>c</strong> (<em>Positive Float, default 3</em>) – Coefficient.
 Hopping linewidths given by c*|hop[‘t’]|.</p></li>
 <li><p><strong>fs</strong> (<em>Positive Float, default 20</em>) – Fontsize.</p></li>
 <li><p><strong>axis</strong> (<em>Boolean, default False</em>) – Plot axis.</p></li>
 <li><p><strong>plt_hop</strong> (<em>Boolean, default False</em>) – Plot hoppings.</p></li>
+<li><p><strong>plt_hop_low</strong> (<em>Boolean, default False</em>) – Plot the hoppings stored with a negative angle.</p></li>
 <li><p><strong>plt_index</strong> (<em>Boolean, default False</em>) – Plot site labels.</p></li>
 <li><p><strong>figsize</strong> (<em>Tuple, default None</em>) – Figure size.</p></li>
 <li><p><strong>ax</strong> (<em>Axes, default None</em>) – Draw on this axis instead of
@@ -685,17 +690,18 @@ evaluate the density of states.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.plot.Plot.spectrum">
 <span class="sig-name descname"><span class="pre">spectrum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lims</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag_pola</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ipr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">petermann</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.html#matplotlib.figure.Figure" title="(in Matplotlib v3.11.2)"><span class="pre">Figure</span></a></span></span><a class="reference internal" href="../_modules/tbkit/plot.html#Plot.spectrum"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.plot.Plot.spectrum" title="Link to this definition">#</a></dt>
-<dd><p>Plot spectrum (eigenenergies real part (blue circles),
-and sublattice polarization if <em>pola</em> not empty (red circles).</p>
+<dd><p>Plot the spectrum: the real part of the eigenenergies (blue circles).</p>
+<p>A second axis (red circles) shows one property of the eigenstates, the
+first one requested among <em>tag_pola</em>, <em>ipr</em> and <em>petermann</em>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ms</strong> – Default value 10. Markersize.</p></li>
-<li><p><strong>fs</strong> – Default value 20. Fontsize.</p></li>
-<li><p><strong>lims</strong> (<em>List, lims[0] energy min, lims[1] energy max</em>)</p></li>
-<li><p><strong>tag_pola</strong> – Default value None. One-character string. Tag of the sublattice.</p></li>
-<li><p><strong>ipr</strong> – Default value None. If True plot the Inverse Participation Ratio.</p></li>
-<li><p><strong>petermann</strong> – Default value None. If True plot the Petermann factor.</p></li>
+<li><p><strong>ms</strong> (<em>Positive number, default 10</em>) – Markersize.</p></li>
+<li><p><strong>fs</strong> (<em>Positive number, default 20</em>) – Fontsize.</p></li>
+<li><p><strong>lims</strong> (<em>Pair of real numbers, default None</em>) – Lowest and highest energies shown. None: the whole spectrum.</p></li>
+<li><p><strong>tag_pola</strong> (<em>String, default None</em>) – Sublattice tag: plot the polarization on this sublattice.</p></li>
+<li><p><strong>ipr</strong> (<em>Boolean, default None</em>) – Plot the inverse participation ratio.</p></li>
+<li><p><strong>petermann</strong> (<em>Boolean, default None</em>) – Plot the Petermann factor.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -815,8 +821,8 @@ and imaginary part (red circles).</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>intensity</strong> (<em>np.array</em>) – Field intensity.</p></li>
-<li><p><strong>s</strong> – Default value 200. Disk size.</p></li>
-<li><p><strong>fs</strong> – Default value 20. Font size.</p></li>
+<li><p><strong>s</strong> (<em>Positive number, default 200</em>) – Disk size.</p></li>
+<li><p><strong>fs</strong> (<em>Positive number, default 20</em>) – Fontsize.</p></li>
 <li><p><strong>lims</strong> (<em>List, default None</em>) – Colormap limits.</p></li>
 <li><p><strong>figsize</strong> (<em>Tuple, default None</em>) – Figure size.</p></li>
 <li><p><strong>title</strong> (<em>String, default ‘$|psi|^2$’</em>) – Title.</p></li>
@@ -864,8 +870,7 @@ ones lying in <em>lims</em> at the smallest strain.</p>
 <li><p><strong>lw</strong> (<em>Positive Float, default 1</em>) – Linewidths.</p></li>
 <li><p><strong>fs</strong> (<em>Positive Float, default 20</em>) – Fontsize.</p></li>
 <li><p><strong>lims</strong> (<em>List, lims[0] energy min, lims[1] energy max</em>)</p></li>
-<li><p><strong>title</strong> – Default value ‘’. Figure title. If empty,
-‘Energies depending on strain’.</p></li>
+<li><p><strong>title</strong> (<em>String, default ‘’</em>) – Figure title. If empty, ‘Energies depending on strain’.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -877,7 +882,9 @@ ones lying in <em>lims</em> at the smallest strain.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.plot.Plot.show">
 <span class="sig-name descname"><span class="pre">show</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/plot.html#Plot.show"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.plot.Plot.show" title="Link to this definition">#</a></dt>
-<dd><p>Emulate Matplotlib method plt.show().</p>
+<dd><p>Display the open figures.</p>
+<p>Calls <code class="docutils literal notranslate"><span class="pre">plt.show()</span></code>: in a script, the program waits until the windows are
+closed.</p>
 </dd></dl>
 
 </dd></dl>

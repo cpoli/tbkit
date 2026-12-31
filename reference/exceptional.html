@@ -643,12 +643,12 @@ back swapped: <code class="docutils literal notranslate"><span class="pre">en[-1
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>model</strong> – 2D <strong>KSpace</strong>, or callable of a point of a plane returning
-a square matrix.</p></li>
-<li><p><strong>loop</strong> – Closed loop: a callable of <span class="math notranslate nohighlight">\(s\in[0, 1]\)</span> returning a
-point (e.g. <em>circle</em>), or an array of polygon vertices, shape (m, 2).
-For a <strong>KSpace</strong>, points are k in the coordinates of <em>get_ham</em>, and a
-loop may close up to a reciprocal lattice vector.</p></li>
+<li><p><strong>model</strong> (2D <a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, or callable) – The Hamiltonian. A callable takes a point of a plane and returns a
+square matrix.</p></li>
+<li><p><strong>loop</strong> (<em>Callable, or real array of shape (m, 2)</em>) – Closed loop: a function of <span class="math notranslate nohighlight">\(s\in[0, 1]\)</span> returning a point (e.g.
+<em>circle</em>), or the vertices of a polygon. For a <strong>KSpace</strong>, points are
+k in the coordinates of <em>get_ham</em>, and a loop may close up to a
+reciprocal lattice vector.</p></li>
 <li><p><strong>n_loops</strong> (<em>Positive integer, default 1</em>) – Number of turns.</p></li>
 <li><p><strong>nk</strong> (<em>Positive integer, default 100</em>) – Steps per turn before
 refinement.</p></li>
@@ -684,11 +684,14 @@ after one loop; <span class="math notranslate nohighlight">\(\pm1/3\)</span> for
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>model</strong> – See <em>track_eigenvalues</em>.</p></li>
-<li><p><strong>loop</strong> – See <em>track_eigenvalues</em>. Counterclockwise for the sign above.</p></li>
+<li><p><strong>model</strong> (2D <a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, or callable) – The Hamiltonian. A callable takes a point of a plane and returns a
+square matrix.</p></li>
+<li><p><strong>loop</strong> (<em>Callable, or real array of shape (m, 2)</em>) – Closed loop: a function of <span class="math notranslate nohighlight">\(s\in[0, 1]\)</span> returning a point (e.g.
+<em>circle</em>), or the vertices of a polygon. Counterclockwise for the sign
+above. See <em>track_eigenvalues</em>.</p></li>
 <li><p><strong>bands</strong> (<em>Pair of distinct integers</em>) – Default value (0, 1). Band labels
 <span class="math notranslate nohighlight">\((m, n)\)</span> at the start of the loop, sorted by real part.</p></li>
-<li><p><strong>nk</strong> (<em>Positive integer, default 100</em>) – See <em>track_eigenvalues</em>.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, default 100</em>) – Steps per turn before refinement.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -714,7 +717,8 @@ exactly where two eigenvalues meet. For a two-band model
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>model</strong> – See <em>track_eigenvalues</em>.</p></li>
+<li><p><strong>model</strong> (2D <a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, or callable) – The Hamiltonian. A callable takes a point of a plane and returns a
+square matrix.</p></li>
 <li><p><strong>k</strong> (<em>Tuple/list/ndarray of 2 real numbers</em>) – Point of the plane.</p></li>
 </ul>
 </dd>
@@ -742,8 +746,11 @@ sign coming from Shen, Zhen and Fu’s definition of <span class="math notransla
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>model</strong> – See <em>track_eigenvalues</em>.</p></li>
-<li><p><strong>loop</strong> – See <em>track_eigenvalues</em>. Counterclockwise for the sign above.</p></li>
+<li><p><strong>model</strong> (2D <a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, or callable) – The Hamiltonian. A callable takes a point of a plane and returns a
+square matrix.</p></li>
+<li><p><strong>loop</strong> (<em>Callable, or real array of shape (m, 2)</em>) – Closed loop: a function of <span class="math notranslate nohighlight">\(s\in[0, 1]\)</span> returning a point (e.g.
+<em>circle</em>), or the vertices of a polygon. Counterclockwise for the sign
+above. See <em>track_eigenvalues</em>.</p></li>
 <li><p><strong>nk</strong> (<em>Positive integer, default 100</em>) – Points on the loop; a
 step along which <span class="math notranslate nohighlight">\(\arg\Delta\)</span> turns by more than <span class="math notranslate nohighlight">\(\pi/4\)</span>
 is bisected.</p></li>
@@ -769,7 +776,8 @@ exceptional point, where <span class="math notranslate nohighlight">\(\langle L_
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>model</strong> – See <em>track_eigenvalues</em>.</p></li>
+<li><p><strong>model</strong> (2D <a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, or callable) – The Hamiltonian. A callable takes a point of a plane and returns a
+square matrix.</p></li>
 <li><p><strong>k</strong> (<em>Tuple/list/ndarray of 2 real numbers</em>)</p></li>
 </ul>
 </dd>
@@ -900,7 +908,7 @@ fine enough that no plaquette holds two EPs of opposite charge.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance with two primitive vectors*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance with two primitive vectors)</p></li>
 <li><p><strong>nk</strong> (<em>Positive integer, default 40</em>) – Mesh points along each
 reciprocal vector.</p></li>
 <li><p><strong>tol</strong> (<em>Positive real, default 1e-12</em>) – Newton’s method stops
@@ -936,7 +944,7 @@ eigenvalues cannot be followed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance with two primitive vectors*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance with two primitive vectors)</p></li>
 <li><p><strong>nk</strong> (<em>Positive integer, default 60</em>) – Mesh points along each
 reciprocal vector.</p></li>
 </ul>
@@ -1072,8 +1080,10 @@ a diabolical point. Around a second-order exceptional point:</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>model</strong> – See <em>track_eigenvalues</em>.</p></li>
-<li><p><strong>loop</strong> – See <em>track_eigenvalues</em>.</p></li>
+<li><p><strong>model</strong> (2D <a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, or callable) – The Hamiltonian. A callable takes a point of a plane and returns a
+square matrix.</p></li>
+<li><p><strong>loop</strong> (<em>Callable, or real array of shape (m, 2)</em>) – Closed loop: a function of <span class="math notranslate nohighlight">\(s\in[0, 1]\)</span> returning a point (e.g.
+<em>circle</em>), or the vertices of a polygon. See <em>track_eigenvalues</em>.</p></li>
 <li><p><strong>band</strong> (<em>Integer, default 0</em>) – Label of the state at the start of
 the loop (by real part of the eigenvalue).</p></li>
 <li><p><strong>n_loops</strong> (<em>Positive integer, default 1</em>) – Number of turns.</p></li>

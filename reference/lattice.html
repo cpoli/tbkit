@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://cpoli.github.io/tbkit/reference/lattice.html" />
 <meta property="og:site_name" content="tbkit" />
-<meta property="og:description" content="A lattice is a unit cell (tagged sites) and its primitive vectors. Lattice generates the sites of a finite sample and edits its geometry: shapes, vacancies, rotations." />
+<meta property="og:description" content="Lattices: the sites of a finite sample and its geometry. A Lattice is a unit cell (tagged sites) and its primitive vectors. The sites are stored in Lattice.coor, a structured array with the coordin..." />
 <meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
 <meta property="og:image:alt" content="tbkit" />
-<meta name="description" content="A lattice is a unit cell (tagged sites) and its primitive vectors. Lattice generates the sites of a finite sample and edits its geometry: shapes, vacancies, rotations." />
+<meta name="description" content="Lattices: the sites of a finite sample and its geometry. A Lattice is a unit cell (tagged sites) and its primitive vectors. The sites are stored in Lattice.coor, a structured array with the coordin..." />
 
     <title>tbkit.lattice: Finite and periodic lattices &#8212; tbkit</title>
   
@@ -560,15 +560,24 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="tbkit-lattice-finite-and-periodic-lattices">
-<h1>tbkit.lattice: Finite and periodic lattices<a class="headerlink" href="#tbkit-lattice-finite-and-periodic-lattices" title="Link to this heading">#</a></h1>
-<p>A lattice is a unit cell (tagged sites) and its primitive vectors.
-<a class="reference internal" href="#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a> generates the sites of a finite sample and edits
-its geometry: shapes, vacancies, rotations.</p>
-<dl class="py data" id="module-tbkit.lattice">
+  <section id="module-tbkit.lattice">
+<span id="tbkit-lattice-finite-and-periodic-lattices"></span><h1>tbkit.lattice: Finite and periodic lattices<a class="headerlink" href="#module-tbkit.lattice" title="Link to this heading">#</a></h1>
+<p>Lattices: the sites of a finite sample and its geometry.</p>
+<p>A <a class="reference internal" href="#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a> is a unit cell (tagged sites) and its primitive vectors. The
+sites are stored in <em>Lattice.coor</em>, a structured array with the
+coordinates and the sublattice tag of each site. <em>get_lattice</em> fills it, and
+the other methods (cuts, shifts, rotations, removal of sites) modify it in
+place.</p>
+<dl class="py data">
 <dt class="sig sig-object py" id="tbkit.lattice.TAG_LEN">
 <span class="sig-prename descclassname"><span class="pre">tbkit.lattice.</span></span><span class="sig-name descname"><span class="pre">TAG_LEN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#tbkit.lattice.TAG_LEN" title="Link to this definition">#</a></dt>
 <dd><p>Longest sublattice tag, in characters.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.lattice.COOR_DTYPE">
+<span class="sig-prename descclassname"><span class="pre">tbkit.lattice.</span></span><span class="sig-name descname"><span class="pre">COOR_DTYPE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[('x',</span> <span class="pre">'f8'),</span> <span class="pre">('y',</span> <span class="pre">'f8'),</span> <span class="pre">('tag',</span> <span class="pre">'U8')]</span></span><a class="headerlink" href="#tbkit.lattice.COOR_DTYPE" title="Link to this definition">#</a></dt>
+<dd><p>Site dtype of a lattice in the plane (coordinates and sublattice tag).</p>
 </dd></dl>
 
 <dl class="py data">
@@ -619,7 +628,7 @@ projection on the <span class="math notranslate nohighlight">\((x, y)\)</span> p
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Line-Centered Square lattice</span>
 <span class="n">unit_cell</span> <span class="o">=</span> <span class="p">[{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)},</span> <span class="p">{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">)}]</span>
 <span class="n">prim_vec</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
-<span class="n">lat</span> <span class="o">=</span> <span class="n">lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="n">unit_cell</span><span class="p">,</span> <span class="n">prim_vec</span><span class="o">=</span><span class="n">prim_vec</span><span class="p">)</span>
+<span class="n">lat</span> <span class="o">=</span> <span class="n">Lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="n">unit_cell</span><span class="p">,</span> <span class="n">prim_vec</span><span class="o">=</span><span class="n">prim_vec</span><span class="p">)</span>
 </pre></div>
 </div>
 <dl class="py method">
@@ -648,7 +657,7 @@ gives the bands of the repeated cell.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>lat</strong> (<strong>*Lattice*</strong>)</p>
+<dd class="field-even"><p><strong>lat</strong> (<a class="reference internal" href="#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a>)</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -679,7 +688,7 @@ gives the bands of the repeated cell.</p></li>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Line-Centered Square lattice</span>
 <span class="n">unit_cell</span> <span class="o">=</span> <span class="p">[{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)},</span> <span class="p">{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">)}]</span>
 <span class="n">prim_vec</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
-<span class="n">lat</span> <span class="o">=</span> <span class="n">lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="n">unit_cell</span><span class="p">,</span> <span class="n">prim_vec</span><span class="o">=</span><span class="n">prim_vec</span><span class="p">)</span>
+<span class="n">lat</span> <span class="o">=</span> <span class="n">Lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="n">unit_cell</span><span class="p">,</span> <span class="n">prim_vec</span><span class="o">=</span><span class="n">prim_vec</span><span class="p">)</span>
 <span class="n">lat</span><span class="o">.</span><span class="n">get_lattice</span><span class="p">(</span><span class="n">n1</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">n2</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -705,8 +714,7 @@ gives the bands of the repeated cell.</p></li>
 <dd><p>Add sites.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>coor</strong> – Structured array with keys: {‘x’, ‘y’, ‘tag’}
-({‘x’, ‘y’, ‘z’, ‘tag’} for a lattice in 3D space), with a tag
+<dd class="field-odd"><p><strong>coor</strong> (<em>Structured array</em>) – Fields ‘x’, ‘y’, ‘tag’ (and ‘z’ for a lattice in 3D space), with a tag
 field from ‘U1’ to ‘U8’.</p>
 </dd>
 </dl>
@@ -715,7 +723,7 @@ field from ‘U1’ to ‘U8’.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Square lattice</span>
 <span class="n">unit_cell</span> <span class="o">=</span> <span class="p">[{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)}]</span>
 <span class="n">prim_vec</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
-<span class="n">lat</span> <span class="o">=</span> <span class="n">lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="n">unit_cell</span><span class="p">,</span> <span class="n">prim_vec</span><span class="o">=</span><span class="n">prim_vec</span><span class="p">)</span>
+<span class="n">lat</span> <span class="o">=</span> <span class="n">Lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="n">unit_cell</span><span class="p">,</span> <span class="n">prim_vec</span><span class="o">=</span><span class="n">prim_vec</span><span class="p">)</span>
 <span class="n">lat</span><span class="o">.</span><span class="n">get_lattice</span><span class="p">(</span><span class="n">n1</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">n2</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <span class="n">coor</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([(</span><span class="o">-</span><span class="mf">1.</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mf">2.</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="s1">&#39;c&#39;</span><span class="p">)],</span>
                           <span class="n">dtype</span><span class="o">=</span><span class="p">[(</span><span class="s1">&#39;x&#39;</span><span class="p">,</span> <span class="s1">&#39;f8&#39;</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;y&#39;</span><span class="p">,</span> <span class="s1">&#39;f8&#39;</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;tag&#39;</span><span class="p">,</span> <span class="s1">&#39;U1&#39;</span><span class="p">)])</span>
@@ -740,7 +748,7 @@ to get access to the site indices).</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Square lattice</span>
 <span class="n">unit_cell</span> <span class="o">=</span> <span class="p">[{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)}]</span>
 <span class="n">prim_vec</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
-<span class="n">lat</span> <span class="o">=</span> <span class="n">lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="n">unit_cell</span><span class="p">,</span> <span class="n">prim_vec</span><span class="o">=</span><span class="n">prim_vec</span><span class="p">)</span>
+<span class="n">lat</span> <span class="o">=</span> <span class="n">Lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="n">unit_cell</span><span class="p">,</span> <span class="n">prim_vec</span><span class="o">=</span><span class="n">prim_vec</span><span class="p">)</span>
 <span class="n">lat</span><span class="o">.</span><span class="n">get_lattice</span><span class="p">(</span><span class="n">n1</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">n2</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <span class="n">lat</span><span class="o">.</span><span class="n">remove_sites</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
 </pre></div>
@@ -779,13 +787,13 @@ to get access to the site indices).</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.lattice.Lattice.change_sign_x">
 <span class="sig-name descname"><span class="pre">change_sign_x</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/lattice.html#Lattice.change_sign_x"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.lattice.Lattice.change_sign_x" title="Link to this definition">#</a></dt>
-<dd><p>Change x coordinates sign.</p>
+<dd><p>Mirror the lattice: <span class="math notranslate nohighlight">\(x \to -x\)</span> for every site.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.lattice.Lattice.change_sign_y">
 <span class="sig-name descname"><span class="pre">change_sign_y</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/lattice.html#Lattice.change_sign_y"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.lattice.Lattice.change_sign_y" title="Link to this definition">#</a></dt>
-<dd><p>Change y coordinates sign.</p>
+<dd><p>Mirror the lattice: <span class="math notranslate nohighlight">\(y \to -y\)</span> for every site.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -802,7 +810,7 @@ to get access to the site indices).</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.lattice.Lattice.change_sign_z">
 <span class="sig-name descname"><span class="pre">change_sign_z</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/lattice.html#Lattice.change_sign_z"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.lattice.Lattice.change_sign_z" title="Link to this definition">#</a></dt>
-<dd><p>Change z coordinates sign (3D lattices only).</p>
+<dd><p>Mirror the lattice: <span class="math notranslate nohighlight">\(z \to -z\)</span> for every site (lattices in 3D space only).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -813,7 +821,7 @@ to get access to the site indices).</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>z_min</strong> (<em>Real number</em>)</p></li>
-<li><p><strong>z_max</strong> (<em>Real number, larger than *z_min*</em>)</p></li>
+<li><p><strong>z_max</strong> (Real number, larger than <code class="docutils literal notranslate"><span class="pre">z_min</span></code>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -883,7 +891,7 @@ to get access to the site indices).</p>
 3D space) by the angle <span class="math notranslate nohighlight">\(\theta\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>theta</strong> – Rotation angle in degrees.</p>
+<dd class="field-odd"><p><strong>theta</strong> (<em>Real number</em>) – Rotation angle in degrees, counterclockwise.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -891,7 +899,10 @@ to get access to the site indices).</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.lattice.Lattice.clean_coor">
 <span class="sig-name descname"><span class="pre">clean_coor</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/lattice.html#Lattice.clean_coor"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.lattice.Lattice.clean_coor" title="Link to this definition">#</a></dt>
-<dd><p>Keep only the sites with different coordinates.</p>
+<dd><p>Remove duplicate sites.</p>
+<p>Sites whose coordinates agree to 4 decimals are the same site, whatever
+their tags: only one of them is kept. Use it after joining lattices or
+adding sites that may overlap.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -925,7 +936,9 @@ in 3D space).</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.lattice.Lattice.show">
 <span class="sig-name descname"><span class="pre">show</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/lattice.html#Lattice.show"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.lattice.Lattice.show" title="Link to this definition">#</a></dt>
-<dd><p>Emulate Matplotlib method plt.show().</p>
+<dd><p>Display the open figures.</p>
+<p>Calls <code class="docutils literal notranslate"><span class="pre">plt.show()</span></code>: in a script, the program waits until the windows are
+closed.</p>
 </dd></dl>
 
 </dd></dl>
@@ -986,6 +999,7 @@ in 3D space).</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.lattice.TAG_LEN"><code class="docutils literal notranslate"><span class="pre">TAG_LEN</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.lattice.COOR_DTYPE"><code class="docutils literal notranslate"><span class="pre">COOR_DTYPE</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.lattice.COOR_DTYPE_3D"><code class="docutils literal notranslate"><span class="pre">COOR_DTYPE_3D</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.lattice.Lattice"><code class="docutils literal notranslate"><span class="pre">Lattice</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.lattice.Lattice.from_points"><code class="docutils literal notranslate"><span class="pre">from_points()</span></code></a></li>

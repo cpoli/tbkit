@@ -632,7 +632,7 @@ or in <span class="math notranslate nohighlight">\([\epsilon_{cut} - \omega, \ep
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ham_t</strong> (<em>Callable</em>) – See <em>evolution_operator</em>.</p></li>
+<li><p><strong>ham_t</strong> (<em>Callable</em>) – <code class="docutils literal notranslate"><span class="pre">ham_t(t)</span></code> returns the Hamiltonian at time <em>t</em>, a square matrix.</p></li>
 <li><p><strong>period</strong> (<em>Positive real</em>)</p></li>
 <li><p><strong>n_steps</strong> (<em>Positive integer, default 100</em>)</p></li>
 <li><p><strong>epsilon</strong> (<em>Real number</em>) – Default value None (the zone
@@ -662,7 +662,7 @@ so the same Chern numbers and winding numbers).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ham_t</strong> (<em>Callable</em>) – See <em>evolution_operator</em>.</p></li>
+<li><p><strong>ham_t</strong> (<em>Callable</em>) – <code class="docutils literal notranslate"><span class="pre">ham_t(t)</span></code> returns the Hamiltonian at time <em>t</em>, a square matrix.</p></li>
 <li><p><strong>period</strong> (<em>Positive real</em>)</p></li>
 <li><p><strong>n_steps</strong> (<em>Positive integer, default 100</em>)</p></li>
 <li><p><strong>epsilon</strong> (<em>Real number</em>) – Default value None (<span class="math notranslate nohighlight">\(\epsilon_{cut} = \omega/2\)</span>,
@@ -685,7 +685,7 @@ of the drive, <span class="math notranslate nohighlight">\(H(t) = \sum_m H_m e^{
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ham_t</strong> (<em>Callable</em>) – See <em>evolution_operator</em>.</p></li>
+<li><p><strong>ham_t</strong> (<em>Callable</em>) – <code class="docutils literal notranslate"><span class="pre">ham_t(t)</span></code> returns the Hamiltonian at time <em>t</em>, a square matrix.</p></li>
 <li><p><strong>period</strong> (<em>Positive real</em>)</p></li>
 <li><p><strong>n_harmonics</strong> (<em>Positive integer or zero</em>)</p></li>
 <li><p><strong>n_samples</strong> (<em>Positive integer</em>) – Default value None (4 n_harmonics + 16).
@@ -711,7 +711,7 @@ converge fastest as <em>n_max</em> grows.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>harm</strong> (<em>Dictionary {m: square complex array}, see *harmonics*</em>)</p></li>
+<li><p><strong>harm</strong> (Dictionary {m: square complex array}, see <code class="docutils literal notranslate"><span class="pre">harmonics</span></code>)</p></li>
 <li><p><strong>omega</strong> (<em>Positive real</em>) – Driving frequency.</p></li>
 <li><p><strong>n_max</strong> (<em>Positive integer or zero</em>)</p></li>
 </ul>
@@ -738,7 +738,7 @@ matrices (see <em>DrivenKSpace</em> for Bloch models and ribbons).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>hams</strong> – List of square complex ndarrays, one Hermitian matrix per step (all of one shape).</p></li>
+<li><p><strong>hams</strong> (<em>List of complex ndarrays</em>) – One square Hermitian matrix per step, all of one shape.</p></li>
 <li><p><strong>durations</strong> (List of positive reals, the step durations <span class="math notranslate nohighlight">\(\delta t_n\)</span>)</p></li>
 <li><p><strong>epsilon</strong> (<em>Real number, default None</em>) – Default branch cut of
 <em>quasienergies</em> and <em>effective_hamiltonian</em>.</p></li>
@@ -833,7 +833,7 @@ exponentials, no time grid, see <em>StepDrive</em>).</p>
 <dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul>
-<li><p><strong>models</strong> – List of models of one size, all of one kind:</p>
+<li><p><strong>models</strong> (List of <a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a>, <a class="reference internal" href="system.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a> or square matrices) – One model per step, of one size and all of one kind:</p>
 <ul class="simple">
 <li><p><strong>KSpace</strong> instances (including ribbons made by <em>kspace.ribbon</em>)
 – returns a <em>DrivenKSpace</em>, whose <em>get_ham</em> is the Floquet
@@ -879,7 +879,7 @@ hoppings (<em>finite_ham</em>, <em>get_ham_beta</em>, <em>gbz</em>) are not avai
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – The model driven: its lattice, orbitals
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance) – The model driven: its lattice, orbitals
 and k-space conventions (periodic gauge) are those of the driven model.</p></li>
 <li><p><strong>ham_kt</strong> (<em>Callable</em>) – <code class="docutils literal notranslate"><span class="pre">ham_kt(k,</span> <span class="pre">t)</span></code> returns the Hermitian Bloch
 Hamiltonian <span class="math notranslate nohighlight">\(H(\mathbf{k}, t)\)</span>, shape (norb, norb), in the
@@ -900,62 +900,74 @@ periodic gauge of <em>ks</em> (<span class="math notranslate nohighlight">\(H(\m
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.static">
 <span class="sig-name descname"><span class="pre">static</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.static" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>The static model, without the drive.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.period">
 <span class="sig-name descname"><span class="pre">period</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.period" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Period <span class="math notranslate nohighlight">\(T\)</span>.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.epsilon">
 <span class="sig-name descname"><span class="pre">epsilon</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.epsilon" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Branch cut of <em>get_ham</em>.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.steps">
 <span class="sig-name descname"><span class="pre">steps</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.steps" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Models of a stepwise drive (<em>step_drive</em>), else None.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.durations">
 <span class="sig-name descname"><span class="pre">durations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">np.float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.durations" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Duration of each of the <em>steps</em>.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.n_steps">
 <span class="sig-name descname"><span class="pre">n_steps</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.n_steps" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Time steps per period.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.ham_kt">
 <span class="sig-name descname"><span class="pre">ham_kt</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Callable</span></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.ham_kt" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>The driven Bloch Hamiltonian, <code class="docutils literal notranslate"><span class="pre">ham_kt(k,</span> <span class="pre">t)</span></code>.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.lat">
 <span class="sig-name descname"><span class="pre">lat</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><span class="pre">Lattice</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.lat" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Unit cell and primitive vectors.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.dim">
 <span class="sig-name descname"><span class="pre">dim</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.dim" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Number of periodic directions.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.norb">
 <span class="sig-name descname"><span class="pre">norb</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.norb" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Number of orbitals per cell, spin included.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.spin">
 <span class="sig-name descname"><span class="pre">spin</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.spin" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Whether the orbitals carry a spin.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.rec_vec_k">
 <span class="sig-name descname"><span class="pre">rec_vec_k</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">np.float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.rec_vec_k" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Reciprocal lattice vectors.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.get_evolution">
@@ -964,7 +976,7 @@ periodic gauge of <em>ks</em> (<span class="math notranslate nohighlight">\(H(\m
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>k</strong> (<em>k point (see *KSpace.get_ham</em>)*)</p></li>
+<li><p><strong>k</strong> (k point (see <code class="docutils literal notranslate"><span class="pre">KSpace.get_ham</span></code>))</p></li>
 <li><p><strong>t</strong> (Real number in <span class="math notranslate nohighlight">\([0, T]\)</span>) – Default value None (one
 period: the Floquet operator <span class="math notranslate nohighlight">\(U(\mathbf{k}, T)\)</span>).</p></li>
 </ul>
@@ -983,7 +995,7 @@ period: the Floquet operator <span class="math notranslate nohighlight">\(U(\mat
 <span class="math notranslate nohighlight">\([-\omega/2, \omega/2)\)</span>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>k</strong> (<em>k point (see *KSpace.get_ham</em>)*)</p>
+<dd class="field-odd"><p><strong>k</strong> (k point (see <code class="docutils literal notranslate"><span class="pre">KSpace.get_ham</span></code>))</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>H_F</strong> (<em>Complex ndarray, shape (norb, norb)</em>)</p>
@@ -994,7 +1006,13 @@ period: the Floquet operator <span class="math notranslate nohighlight">\(U(\mat
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.is_hermitian">
 <span class="sig-name descname"><span class="pre">is_hermitian</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#DrivenKSpace.is_hermitian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.is_hermitian" title="Link to this definition">#</a></dt>
-<dd><p>The Floquet Hamiltonian of a Hermitian drive is Hermitian.</p>
+<dd><p>Whether the Floquet Hamiltonian is Hermitian: always, since
+every step of the drive is.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>hermitian</strong> (<em>Boolean</em>)</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -1132,7 +1150,7 @@ static hoppings (<em>finite_ham</em>, <em>get_ham_beta</em>, <em>gbz</em>) are n
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance (the static model)*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance (the static model))</p></li>
 <li><p><strong>vector_potential</strong> (<em>Callable</em>) – <code class="docutils literal notranslate"><span class="pre">vector_potential(t)</span></code> returns
 <span class="math notranslate nohighlight">\(\mathbf{A}(t)\)</span> (space_dim components).</p></li>
 <li><p><strong>period</strong> (<em>Positive real</em>) – <span class="math notranslate nohighlight">\(T\)</span>.</p></li>
@@ -1146,12 +1164,19 @@ Branch cut of <em>get_ham</em>, see <em>effective_hamiltonian</em>.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.floquet.FloquetKSpace.vector_potential">
 <span class="sig-name descname"><span class="pre">vector_potential</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Callable</span></span><a class="headerlink" href="#tbkit.floquet.FloquetKSpace.vector_potential" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>The vector potential of the drive, a function of time.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.floquet.FloquetKSpace.is_hermitian">
 <span class="sig-name descname"><span class="pre">is_hermitian</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#FloquetKSpace.is_hermitian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.FloquetKSpace.is_hermitian" title="Link to this definition">#</a></dt>
-<dd><p>The Floquet Hamiltonian of a Hermitian drive is Hermitian.</p>
+<dd><p>Whether the Floquet Hamiltonian is Hermitian: it is when the
+static model is.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>hermitian</strong> (<em>Boolean</em>)</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>

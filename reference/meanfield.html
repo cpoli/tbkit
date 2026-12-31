@@ -680,7 +680,12 @@ hoppings: the Peierls distortion and its solitons.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="tbkit.meanfield.MeanFieldResult.total_spin">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">total_spin</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#tbkit.meanfield.MeanFieldResult.total_spin" title="Link to this definition">#</a></dt>
-<dd><p>Total <span class="math notranslate nohighlight">\(S_z = \sum_i m_i\)</span>.</p>
+<dd><p>Total magnetization <span class="math notranslate nohighlight">\(\sum_i m_i\)</span>, summed over the sites.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>total_spin</strong> (<em>Real number</em>)</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -696,8 +701,7 @@ magnetization on the two sublattices of a bipartite lattice).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ham</strong> – Square Hermitian matrix (sparse or dense), the spin-independent
-single-particle Hamiltonian (e.g. <em>System.ham</em>).</p></li>
+<li><p><strong>ham</strong> (<em>Square Hermitian matrix, sparse or dense</em>) – The spin-independent single-particle Hamiltonian (e.g. <em>System.ham</em>).</p></li>
 <li><p><strong>U</strong> (<em>Real number, or array of one per site</em>) – Onsite repulsion.</p></li>
 <li><p><strong>n_electrons</strong> (<em>Positive real, at most 2N</em>) – Number of electrons (both
 spins; N for half filling). An integer at T = 0.</p></li>
@@ -714,7 +718,7 @@ slowly near a magnetic transition: raise <em>max_iter</em> there.</p></li>
 <li><p><strong>tol</strong> (<em>Positive real, default 1e-8</em>) – Convergence threshold on
 the largest density change.</p></li>
 <li><p><strong>max_iter</strong> (<em>Positive integer, default 20000</em>)</p></li>
-<li><p><strong>seed</strong> – Default value None. Seed of the random initial magnetization.</p></li>
+<li><p><strong>seed</strong> (<em>Integer, default None</em>) – Seed of the random initial magnetization.</p></li>
 <li><p><strong>method</strong> (<em>{‘fast’, ‘linear’}, default ‘fast’</em>) – <code class="docutils literal notranslate"><span class="pre">'fast'</span></code>: optimal damping (each step lowers the energy) and Newton
 steps near the solution, checked for Thouless stability (an
 unstable solution is left along its unstable mode).
@@ -828,7 +832,12 @@ rows site-major (spin up, down).</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="tbkit.meanfield.NonCollinearResult.total_spin">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">total_spin</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.meanfield.NonCollinearResult.total_spin" title="Link to this definition">#</a></dt>
-<dd><p>Total spin <span class="math notranslate nohighlight">\(\sum_i\mathbf{m}_i\)</span>, shape (3,).</p>
+<dd><p>Total magnetization <span class="math notranslate nohighlight">\(\sum_i\mathbf{m}_i\)</span>, summed over the sites.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>total_spin</strong> (<em>Real ndarray, shape (3,)</em>)</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -853,21 +862,21 @@ solution). As there, several starts should be compared by <em>energy</em>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ham</strong> – Square Hermitian matrix: the single-particle Hamiltonian,
-(N, N) spin independent, or, with <code class="docutils literal notranslate"><span class="pre">spinful=True</span></code>, (2N, 2N) with
-rows site-major (spin up, down) – e.g. with spin-orbit coupling.</p></li>
+<li><p><strong>ham</strong> (<em>Square Hermitian matrix</em>) – The single-particle Hamiltonian: (N, N) and spin independent, or, with
+<code class="docutils literal notranslate"><span class="pre">spinful=True</span></code>, (2N, 2N) with rows site-major (spin up, down), e.g.
+with spin-orbit coupling.</p></li>
 <li><p><strong>U</strong> (<em>Real number, or array of one per site</em>) – Onsite repulsion.</p></li>
 <li><p><strong>n_electrons</strong> (<em>Positive real, at most 2N</em>) – An integer at T = 0.</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
 <li><p><strong>magnetization</strong> (<em>Real array, shape (N, 3)</em>) – Default value None
 (random directions of length 0.1). Initial moments, on top of a
 uniform density.</p></li>
-<li><p><strong>spinful</strong> (<em>Boolean, default False</em>) – See <em>ham</em>.</p></li>
+<li><p><strong>spinful</strong> (<em>Boolean, default False</em>) – Whether <em>ham</em> acts on both spin components. See <em>ham</em>.</p></li>
 <li><p><strong>mixing</strong> (<em>Real in (0, 1], default 0.5</em>)</p></li>
 <li><p><strong>tol</strong> (<em>Positive real, default 1e-8</em>) – Convergence threshold on
 the largest change of <span class="math notranslate nohighlight">\(\rho\)</span>.</p></li>
 <li><p><strong>max_iter</strong> (<em>Positive integer, default 20000</em>)</p></li>
-<li><p><strong>seed</strong> – Default value None. Seed of the random initial moments.</p></li>
+<li><p><strong>seed</strong> (<em>Integer, default None</em>) – Seed of the random initial moments.</p></li>
 <li><p><strong>method</strong> (<em>{‘fast’, ‘linear’}, default ‘fast’</em>) – <code class="docutils literal notranslate"><span class="pre">'fast'</span></code>: optimal damping (each step lowers the energy) and Newton
 steps near the solution, checked for Thouless stability (an
 unstable solution is left along its unstable mode).
@@ -896,7 +905,7 @@ interaction. Every band and topology tool applies to it. Its band
 energy counts the interaction twice, see <em>energy</em>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>KSpace</strong> instance</p>
+<dd class="field-odd"><p><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1068,10 +1077,10 @@ mesh, which any order splits): a small <em>temperature</em> smooths it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – The non-interacting model, Hermitian and without overlaps. With
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance) – The non-interacting model, Hermitian and without overlaps. With
 <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>, electrons with spin (see <em>KSpace.with_spin</em> for a
 spinless model); with <code class="docutils literal notranslate"><span class="pre">spin=False</span></code>, spinless (spin-polarized) ones.</p></li>
-<li><p><strong>n_electrons</strong> (<em>Real between 0 and *ks.norb</em> (both excluded at T &gt; 0)*) – Number of electrons per unit cell (<em>ks.n_sites</em> for half filling
+<li><p><strong>n_electrons</strong> (Real between 0 and <code class="docutils literal notranslate"><span class="pre">ks.norb</span></code> (both excluded at T &gt; 0)) – Number of electrons per unit cell (<em>ks.n_sites</em> for half filling
 with spin). At T = 0, its product with the number of k-points
 must be an integer.</p></li>
 <li><p><strong>U</strong> (<em>Real number, or array of one per site, default 0</em>) – Onsite repulsion (zero for spinless electrons).</p></li>
@@ -1079,12 +1088,12 @@ must be an integer.</p></li>
 neighbours. A list: as in <em>KSpace.set_hopping</em> (<code class="docutils literal notranslate"><span class="pre">{'n':</span> <span class="pre">1,</span> <span class="pre">'t':</span> <span class="pre">V1}</span></code>
 by neighbour order, or <code class="docutils literal notranslate"><span class="pre">{'i',</span> <span class="pre">'j',</span> <span class="pre">'R',</span> <span class="pre">'t'}</span></code>), each pair once,
 ‘t’ the real interaction, e.g. from <em>screened_coulomb</em>.</p></li>
-<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers, default 12*) – k-points along each reciprocal vector. The mesh is that of a torus
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers, default 12) – k-points along each reciprocal vector. The mesh is that of a torus
 of <em>nk</em> cells: it should exceed the range of <em>V</em>.</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
 <li><p><strong>density</strong> (<em>Real array, shape (n_sites,), default None</em>) – Initial densities (uniform if only <em>magnetization</em> is given).</p></li>
 <li><p><strong>magnetization</strong> (<em>Real array, shape (n_sites, 3), default None</em>) – Initial moments (zero if only <em>density</em> is given).</p></li>
-<li><p><strong>start</strong> (<strong>*KSpace</strong> instance, default None*) – Model whose ground state at this filling and temperature is the
+<li><p><strong>start</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, default None) – Model whose ground state at this filling and temperature is the
 initial state: <em>ks</em> with a small symmetry-breaking term, or the
 <em>kspace</em> of another result (to follow a solution as a parameter
 changes). It also sets the initial bond orders. By default (none of
@@ -1092,8 +1101,11 @@ the three), small random densities, moments and bond orders.</p></li>
 <li><p><strong>mixing</strong> (<em>Real in (0, 1], default 0.5</em>)</p></li>
 <li><p><strong>tol</strong> (<em>Positive real, default 1e-8</em>) – Convergence threshold on the largest change of <span class="math notranslate nohighlight">\(\rho\)</span>.</p></li>
 <li><p><strong>max_iter</strong> (<em>Positive integer, default 20000</em>)</p></li>
-<li><p><strong>seed</strong> – Default value None. Seed of the random start.</p></li>
-<li><p><strong>method</strong> (<em>{‘fast’, ‘linear’}, default ‘fast’</em>) – See <em>hubbard_mean_field</em>.</p></li>
+<li><p><strong>seed</strong> (<em>Integer, default None</em>) – Seed of the random start.</p></li>
+<li><p><strong>method</strong> (<em>{‘fast’, ‘linear’}, default ‘fast’</em>) – <code class="docutils literal notranslate"><span class="pre">'fast'</span></code>: optimal damping (each step lowers the energy) and Newton
+steps near the solution, checked for Thouless stability.
+<code class="docutils literal notranslate"><span class="pre">'linear'</span></code>: plain linear mixing (many more iterations). See
+<em>hubbard_mean_field</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1136,7 +1148,7 @@ onsite energies.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>lat</strong> (<strong>*Lattice</strong> instance*) – Only <em>unit_cell</em> and <em>prim_vec</em> are used.</p></li>
+<li><p><strong>lat</strong> (<a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a> instance) – Only <em>unit_cell</em> and <em>prim_vec</em> are used.</p></li>
 <li><p><strong>strength</strong> (<em>Positive real</em>) – <span class="math notranslate nohighlight">\(e^2/4\pi\epsilon\)</span>, in the units of energy times length of
 the model (1.44 eV nm in vacuum).</p></li>
 <li><p><strong>length</strong> (<em>Positive real</em>) – Screening length, or distance between the gates.</p></li>
@@ -1198,7 +1210,7 @@ coordinates of the positions.</p>
 potentials if there is an interaction.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>KSpace</strong> instance</p>
+<dd class="field-odd"><p><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1209,7 +1221,7 @@ potentials if there is an interaction.</p>
 <dd><p>The electrons of the distorted crystal: <em>density</em>, <em>energies</em>, <em>gap</em>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>HartreeFockResult</strong> instance</p>
+<dd class="field-odd"><p><a class="reference internal" href="#tbkit.meanfield.HartreeFockResult" title="tbkit.meanfield.HartreeFockResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">HartreeFockResult</span></code></a> instance</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1273,21 +1285,23 @@ stays on an undistorted crystal given as the start.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – The undistorted model, Hermitian and without overlaps. With
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance) – The undistorted model, Hermitian and without overlaps. With
 <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>, electrons with spin (see <em>KSpace.with_spin</em>).</p></li>
 <li><p><strong>n_electrons</strong> (<em>Real number</em>) – Number of electrons per unit cell, as in <em>hartree_fock</em>.</p></li>
 <li><p><strong>beta</strong> (<em>Real number, or list of dictionaries</em>) – Relative decrease of the hopping per unit of length,
 <span class="math notranslate nohighlight">\(\beta = -d\ln|t|/ds\)</span>. A number: on the bonds between nearest
 neighbours. A list: as <em>V</em> of <em>hartree_fock</em>, ‘t’ the coupling.</p></li>
 <li><p><strong>K</strong> (<em>Positive real, or list of dictionaries</em>) – Spring constants. A number: on the bonds of <em>beta</em>. A list: as <em>beta</em>.</p></li>
-<li><p><strong>U, V</strong> – Interactions, see <em>hartree_fock</em>. They do not depend on the
-displacements.</p></li>
+<li><p><strong>U</strong> (<em>Real number, or array of one per site, default 0</em>) – Onsite repulsion. See <em>hartree_fock</em>.</p></li>
+<li><p><strong>V</strong> (<em>Real number, or list of dictionaries, default None</em>) – Repulsion between nearest neighbours (a number), or between the pairs
+listed as in <em>KSpace.set_hopping</em>, each pair once. <em>U</em> and <em>V</em> do not
+depend on the displacements.</p></li>
 <li><p><strong>displacements</strong> (<em>Real array, shape (n_sites, d), default None</em>) – Start. By default random, of 2% of the shortest coupled bond.</p></li>
-<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers, default 12*) – k-points along each reciprocal vector.</p></li>
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers, default 12) – k-points along each reciprocal vector.</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
 <li><p><strong>tol</strong> (<em>Positive real, default 1e-7</em>) – Largest change of a displacement at convergence.</p></li>
 <li><p><strong>max_iter</strong> (<em>Positive integer, default 2000</em>)</p></li>
-<li><p><strong>seed</strong> – Default value None. Seed of the random start.</p></li>
+<li><p><strong>seed</strong> (<em>Integer, default None</em>) – Seed of the random start.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

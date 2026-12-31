@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://cpoli.github.io/tbkit/reference/graphene.html" />
 <meta property="og:site_name" content="tbkit" />
-<meta property="og:description" content="Graphene flakes cut into triangles, hexagons, squares and circles, and the hoppings of graphene under linear strain." />
+<meta property="og:description" content="Graphene flakes and strained graphene. GrapheneLattice and GrapheneSystem extend Lattice and System. The distance between neighbouring sites is 1." />
 <meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
 <meta property="og:image:alt" content="tbkit" />
-<meta name="description" content="Graphene flakes cut into triangles, hexagons, squares and circles, and the hoppings of graphene under linear strain." />
+<meta name="description" content="Graphene flakes and strained graphene. GrapheneLattice and GrapheneSystem extend Lattice and System. The distance between neighbouring sites is 1." />
 
     <title>tbkit.graphene: Shaped and strained graphene flakes &#8212; tbkit</title>
   
@@ -560,11 +560,12 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="tbkit-graphene-shaped-and-strained-graphene-flakes">
-<h1>tbkit.graphene: Shaped and strained graphene flakes<a class="headerlink" href="#tbkit-graphene-shaped-and-strained-graphene-flakes" title="Link to this heading">#</a></h1>
-<p>Graphene flakes cut into triangles, hexagons, squares and circles, and the
-hoppings of graphene under linear strain.</p>
-<dl class="py class" id="module-tbkit.graphene">
+  <section id="module-tbkit.graphene">
+<span id="tbkit-graphene-shaped-and-strained-graphene-flakes"></span><h1>tbkit.graphene: Shaped and strained graphene flakes<a class="headerlink" href="#module-tbkit.graphene" title="Link to this heading">#</a></h1>
+<p>Graphene flakes and strained graphene.</p>
+<p><strong>GrapheneLattice</strong> and <strong>GrapheneSystem</strong> extend <strong>Lattice</strong> and <strong>System</strong>.
+The distance between neighbouring sites is 1.</p>
+<dl class="py class">
 <dt class="sig sig-object py" id="tbkit.graphene.GrapheneLattice">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.graphene.</span></span><span class="sig-name descname"><span class="pre">GrapheneLattice</span></span><a class="reference internal" href="../_modules/tbkit/graphene.html#GrapheneLattice"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.graphene.GrapheneLattice" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a></p>
@@ -635,7 +636,7 @@ fills the ones of the system.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.graphene.GrapheneLattice.square">
 <span class="sig-name descname"><span class="pre">square</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/graphene.html#GrapheneLattice.square"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.graphene.GrapheneLattice.square" title="Link to this definition">#</a></dt>
-<dd><p>Squared flake.</p>
+<dd><p>Square flake, with zigzag edges along x and armchair edges along y.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>n</strong> (<em>Int</em>) – Number of plaquettes along x.</p>
@@ -646,7 +647,7 @@ fills the ones of the system.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.graphene.GrapheneLattice.circle">
 <span class="sig-name descname"><span class="pre">circle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/graphene.html#GrapheneLattice.circle"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.graphene.GrapheneLattice.circle" title="Link to this definition">#</a></dt>
-<dd><p>Circular flake.</p>
+<dd><p>Circular flake, centred at the origin. Dangling sites are removed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>n</strong> (<em>Int</em>) – Number of plaquettes along the diameter.</p>
@@ -698,9 +699,9 @@ before calling this.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>t</strong> – Hopping value without strain.</p></li>
-<li><p><strong>beta</strong> – Strength of the strain. See <em>get_beta_lims</em> for the
-range that keeps every hopping positive.</p></li>
+<li><p><strong>t</strong> (<em>Complex number</em>) – Hopping without strain.</p></li>
+<li><p><strong>beta</strong> (<em>Real number</em>) – Strength of the strain. <em>get_beta_lims</em> gives the range that keeps
+every hopping positive.</p></li>
 </ul>
 </dd>
 </dl>
@@ -723,7 +724,7 @@ values of the half-size block <span class="math notranslate nohighlight">\(B\)</
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>t</strong> – Unstrained hopping value.</p></li>
+<li><p><strong>t</strong> (<em>Complex number</em>) – Hopping without strain.</p></li>
 <li><p><strong>N</strong> (<em>Positive integer</em>) – Number of strain values between the
 minimal and maximal strains given by <em>get_beta_lims</em>.</p></li>
 </ul>

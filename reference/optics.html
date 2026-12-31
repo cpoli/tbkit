@@ -605,7 +605,7 @@ Brillouin-zone average into an integral:
 <span class="math notranslate nohighlight">\(\int\frac{d^2k}{(2\pi)^2}g = \frac{1}{N_kA_c}\sum_{\mathbf{k}}g\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ks</strong> (<strong>*KSpace</strong> instance, 2D*)</p>
+<dd class="field-odd"><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, 2D)</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>area</strong> (<em>Positive real</em>)</p>
@@ -647,7 +647,7 @@ spinless model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, 2D, Hermitian*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, 2D, Hermitian)</p></li>
 <li><p><strong>omega</strong> (<em>Real number or array of real numbers</em>) – Photon energies
 <span class="math notranslate nohighlight">\(\hbar\omega\)</span>.</p></li>
 <li><p><strong>e_fermi</strong> (<em>Real number, default 0</em>) – Fermi energy.</p></li>
@@ -683,7 +683,7 @@ pairs per k-point. For graphene at neutrality,
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, 2D, Hermitian*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, 2D, Hermitian)</p></li>
 <li><p><strong>omega</strong> (<em>Real number or array of real numbers</em>) – Photon energies.</p></li>
 <li><p><strong>e_fermi</strong> (<em>Real number, default 0</em>)</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
@@ -729,11 +729,12 @@ the conduction band (<span class="math notranslate nohighlight">\(\mu &gt; |m|\)
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, 2D, Hermitian*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, 2D, Hermitian)</p></li>
 <li><p><strong>e_fermi</strong> (<em>Real number, or array of real numbers</em>) – Fermi energies.</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real</em>) – Temperature (<span class="math notranslate nohighlight">\(k_B = 1\)</span>).</p></li>
 <li><p><strong>nk</strong> (<em>Positive integer, or tuple of 2, default 100</em>)</p></li>
-<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – See <em>KSpace.hall_conductivity</em>.</p></li>
+<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital positions in the bond vectors. See
+<em>KSpace.hall_conductivity</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -806,15 +807,15 @@ cell origin, describes a different crystal.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, 2D, Hermitian, without overlap*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, 2D, Hermitian, without overlap)</p></li>
 <li><p><strong>omega</strong> (<em>Real number or array of real numbers</em>) – Photon energies <span class="math notranslate nohighlight">\(\hbar\omega\)</span>.</p></li>
 <li><p><strong>e_fermi</strong> (<em>Real number, default 0</em>)</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
 <li><p><strong>eta</strong> (<em>Positive real, default 0.05</em>) – Gaussian width.</p></li>
 <li><p><strong>nk</strong> (<em>Positive integer, or tuple of 2, default 100</em>)</p></li>
-<li><p><strong>component</strong> – Three letters among ‘x’, ‘y’ (current direction, then
-the two field directions). Default value ‘xxx’.</p></li>
-<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – See <em>KSpace.hall_conductivity</em>.</p></li>
+<li><p><strong>component</strong> (<em>String of three letters among ‘x’, ‘y’, default ‘xxx’</em>) – Current direction, then the two field directions.</p></li>
+<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital positions in the bond vectors. See
+<em>KSpace.hall_conductivity</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

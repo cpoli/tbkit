@@ -614,9 +614,9 @@ missing axes.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>shape</strong> (<em>Tuple of 1 to 3 positive integers</em>) – Number of grid nodes along each axis.</p></li>
-<li><p><strong>gates</strong> (<em>Dictionary {name: boolean array of shape *shape</em>}*) – The nodes of each gate, a metal at a fixed potential. At least one.</p></li>
+<li><p><strong>gates</strong> (Dictionary {name: boolean array of shape <code class="docutils literal notranslate"><span class="pre">shape</span></code>}) – The nodes of each gate, a metal at a fixed potential. At least one.</p></li>
 <li><p><strong>spacing</strong> (<em>Positive real or tuple of them, default 1.</em>) – Grid spacing along each axis.</p></li>
-<li><p><strong>epsilon</strong> (<em>Positive real, or real array of shape *shape</em>, default 1.*) – Relative dielectric constant of the box of every node.</p></li>
+<li><p><strong>epsilon</strong> (Positive real, or real array of shape <code class="docutils literal notranslate"><span class="pre">shape</span></code>, default 1.) – Relative dielectric constant of the box of every node.</p></li>
 <li><p><strong>e2</strong> (<em>Positive real, default 1.</em>) – <span class="math notranslate nohighlight">\(e^2/\epsilon_0\)</span> in the units of energy times length of the
 device (<code class="docutils literal notranslate"><span class="pre">units.E2_EPS0</span></code> in eV and angstrom).</p></li>
 <li><p><strong>periodic</strong> (<em>Boolean or tuple of booleans, default False</em>) – Periodic axes.</p></li>
@@ -633,7 +633,8 @@ and the others grounded, it is the lever arm of that gate.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>positions</strong> (<em>Real array, shape (n, dim)</em>) – From the first node of the grid.</p></li>
-<li><p><strong>gates</strong> (<em>Dictionary {name: energy}</em>) – See <em>potential</em>.</p></li>
+<li><p><strong>gates</strong> (<em>Dictionary {name: energy}</em>) – Potential energy of an electron on each gate (<span class="math notranslate nohighlight">\(-eV_g\)</span>). The
+gates left out are grounded.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -668,7 +669,7 @@ that leaves it (Gauss’s law). With the density inside, their sum is
 zero.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>potential</strong> (<em>Real array, shape *shape*</em>) – As given by <em>potential</em>.</p>
+<dd class="field-odd"><p><strong>potential</strong> (Real array, shape <code class="docutils literal notranslate"><span class="pre">shape</span></code>) – As given by <em>potential</em>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>charge</strong> (<em>Dictionary {name: number of electrons}</em>)</p>
@@ -693,7 +694,7 @@ without any lead.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>tr</strong> (<strong>*Transport*</strong>) – The device with its leads.</p></li>
+<li><p><strong>tr</strong> (<a class="reference internal" href="transport.html#tbkit.transport.Transport" title="tbkit.transport.Transport"><code class="xref py py-class docutils literal notranslate"><span class="pre">Transport</span></code></a>) – The device with its leads.</p></li>
 <li><p><strong>mu</strong> (<em>Real number, default 0.</em>) – Chemical potential.</p></li>
 <li><p><strong>temperature</strong> (<em>Non-negative real, default 0.</em>) – <span class="math notranslate nohighlight">\(k_BT\)</span>. At zero temperature <span class="math notranslate nohighlight">\(\mu\)</span> must not be at a level
 of the device that no lead broadens.</p></li>
@@ -717,7 +718,7 @@ of the device that no lead broadens.</p></li>
 <dd><p>The device in its self-consistent potential, with the same leads.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>Transport</strong></p>
+<dd class="field-odd"><p><a class="reference internal" href="transport.html#tbkit.transport.Transport" title="tbkit.transport.Transport"><code class="xref py py-class docutils literal notranslate"><span class="pre">Transport</span></code></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -777,7 +778,7 @@ exceeds the level spacing.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>tr</strong> (<strong>*Transport*</strong>) – The device without the potential, with its leads.</p></li>
+<li><p><strong>tr</strong> (<a class="reference internal" href="transport.html#tbkit.transport.Transport" title="tbkit.transport.Transport"><code class="xref py py-class docutils literal notranslate"><span class="pre">Transport</span></code></a>) – The device without the potential, with its leads.</p></li>
 <li><p><strong>coulomb</strong> (<em>Real symmetric array, shape (n_sites, n_sites)</em>) – Interaction of two electrons, from <em>Poisson.coulomb</em>.</p></li>
 <li><p><strong>external</strong> (<em>Real number or array, shape (n_sites,), default 0.</em>) – External potential energy, from <em>Poisson.gate_potential</em>.</p></li>
 <li><p><strong>background</strong> (<em>Real number or array, shape (n_sites,), default 0.</em>) – Positive charge <span class="math notranslate nohighlight">\(n^0\)</span> of every site.</p></li>
@@ -794,7 +795,7 @@ the potential of the last point.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>result</strong> (<strong>*HartreePoissonResult*</strong>)</p>
+<dd class="field-even"><p><strong>result</strong> (<a class="reference internal" href="#tbkit.electrostatics.HartreePoissonResult" title="tbkit.electrostatics.HartreePoissonResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">HartreePoissonResult</span></code></a>)</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If it does not converge.</p>

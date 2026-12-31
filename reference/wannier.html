@@ -811,7 +811,7 @@ model is the one <em>io.read_wannier90</em> would read from Wannier90’s
 <dd class="field-odd"><p><strong>cutoff</strong> (<em>Positive real number or zero, default 1e-10</em>) – Drop the hoppings with <span class="math notranslate nohighlight">\(|t| \le\)</span> <em>cutoff</em>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ks</strong> (<strong>*KSpace</strong> instance, Hermitian, with n_wann orbitals*)</p>
+<dd class="field-even"><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, Hermitian, with n_wann orbitals)</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -867,16 +867,15 @@ states with the windows.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, Hermitian*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, Hermitian)</p></li>
 <li><p><strong>bands</strong> (<em>Band index, or list of band indices</em>) – With one trial
 orbital per band and no window, the group, which must be separated
 in energy from the other bands over the whole mesh; otherwise the
 candidate bands of the disentanglement.</p></li>
-<li><p><strong>trial</strong> – Trial orbitals, one per Wannier function (at most one per
-band): a list of orbital indices (each a single orbital of the home
-cell), or a complex array of shape (norb, n_wann) whose columns are
-combinations of the orbitals of the home cell (e.g. a bond orbital).</p></li>
-<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> integers*) – Default value
+<li><p><strong>trial</strong> (<em>List of orbital indices, or complex array of shape (norb, n_wann)</em>) – Trial orbitals, one per Wannier function (at most one per band):
+single orbitals of the home cell, or, in the columns of an array,
+combinations of them (e.g. a bond orbital).</p></li>
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> integers) – Default value
 12. k-mesh, at least 3 along each direction; the Wannier functions
 live on the same number of cells.</p></li>
 <li><p><strong>max_iter</strong> (<em>Positive integer or zero, default 500</em>) – Maximal
@@ -904,7 +903,7 @@ the Anderson extrapolation.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>wf</strong> (<strong>*WannierFunctions</strong> instance*)</p>
+<dd class="field-even"><p><strong>wf</strong> (<a class="reference internal" href="#tbkit.wannier.WannierFunctions" title="tbkit.wannier.WannierFunctions"><code class="xref py py-class docutils literal notranslate"><span class="pre">WannierFunctions</span></code></a> instance)</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>

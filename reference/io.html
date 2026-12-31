@@ -623,7 +623,7 @@ or a driven (Floquet) model cannot be saved.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>model</strong> (<strong>*Lattice</strong>, <strong>System</strong> or <strong>KSpace</strong> instance*)</p></li>
+<li><p><strong>model</strong> (<a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a>, <a class="reference internal" href="system.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a> or <a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance)</p></li>
 <li><p><strong>path</strong> (<em>String or path</em>) – File name; <code class="docutils literal notranslate"><span class="pre">.npz</span></code> is appended if missing.</p></li>
 </ul>
 </dd>
@@ -743,7 +743,7 @@ element is kept, with <code class="docutils literal notranslate"><span class="pr
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>hr</strong> (<em>String or path</em>) – The <code class="docutils literal notranslate"><span class="pre">seedname_hr.dat</span></code> file.</p></li>
-<li><p><strong>prim_vec</strong> (<em>List of *dim</em> tuples of <em>dim</em> real numbers*) – Default
+<li><p><strong>prim_vec</strong> (List of <code class="docutils literal notranslate"><span class="pre">dim</span></code> tuples of <code class="docutils literal notranslate"><span class="pre">dim</span></code> real numbers) – Default
 value None. Primitive vectors, in the units of the positions
 (Angstrom for Wannier90). If None, read from <em>win</em>.</p></li>
 <li><p><strong>win</strong> (<em>String or path, default None</em>) – The <code class="docutils literal notranslate"><span class="pre">seedname.win</span></code>
@@ -768,7 +768,7 @@ Hermiticity and 2D checks (the file has 6 decimals).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ks</strong> (<strong>*KSpace</strong> instance, with num_wann orbitals*)</p>
+<dd class="field-even"><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, with num_wann orbitals)</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -793,7 +793,7 @@ of <em>set_params</em>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – 2D (in the plane) or 3D, without overlap (<em>set_overlap</em>). A spinful
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance) – 2D (in the plane) or 3D, without overlap (<em>set_overlap</em>). A spinful
 model is written orbital by orbital (site-major).</p></li>
 <li><p><strong>path</strong> (<em>String or path</em>) – The file to write.</p></li>
 </ul>
@@ -817,7 +817,8 @@ third cell vector <span class="math notranslate nohighlight">\((0, 0, c)\)</span
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – See <em>write_hr</em>.</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance) – 2D (in the plane) or 3D, without overlap. A spinful model is written
+orbital by orbital. See <em>write_hr</em>.</p></li>
 <li><p><strong>path</strong> (<em>String or path</em>) – The file to write.</p></li>
 </ul>
 </dd>
@@ -846,7 +847,8 @@ are, in the units of the model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – See <em>write_hr</em>.</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance) – 2D (in the plane) or 3D, without overlap. A spinful model is written
+orbital by orbital. See <em>write_hr</em>.</p></li>
 <li><p><strong>seedname</strong> (<em>String or path</em>) – The common prefix of the files.</p></li>
 </ul>
 </dd>
@@ -919,18 +921,19 @@ tensor use the centres only. <em>tbkit.io.save_model</em> keeps them.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>tb</strong> (<em>String or path</em>) – The <code class="docutils literal notranslate"><span class="pre">seedname_tb.dat</span></code> file.</p></li>
-<li><p><strong>tags</strong> (<em>List of num_wann strings (1 to 8 characters), default None</em>) – See <em>read_wannier90</em>.</p></li>
+<li><p><strong>tags</strong> (<em>List of num_wann strings (1 to 8 characters), default None</em>) – Sublattice tags. None tags every orbital ‘a’.</p></li>
 <li><p><strong>dim</strong> (<em>2 or 3, default 3</em>) – See <em>read_wannier90</em>. For a 2D model, the position elements with
 <span class="math notranslate nohighlight">\(R_3 \neq 0\)</span> must vanish too, and their z components are dropped.</p></li>
 <li><p><strong>cutoff</strong> (<em>Positive real number or zero, default 0</em>) – Drop the hoppings
 and the position elements (by the norm of the vector) of size at
 most <em>cutoff</em>.</p></li>
-<li><p><strong>tol</strong> (<em>Positive real number, default 1e-6</em>) – See <em>read_wannier90</em>.</p></li>
+<li><p><strong>tol</strong> (<em>Positive real number, default 1e-6</em>) – Tolerance of the Hermiticity check and, with <code class="docutils literal notranslate"><span class="pre">dim=2</span></code>, of the check
+that nothing leaves the plane.</p></li>
 <li><p><strong>elements</strong> (<em>Boolean, default True</em>) – Keep the position matrix elements other than the centres.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ks</strong> (<strong>*KSpace</strong> instance, with num_wann orbitals*)</p>
+<dd class="field-even"><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, with num_wann orbitals)</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>

@@ -580,7 +580,7 @@ and, optionally, spin.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>lat</strong> (<strong>*Lattice</strong> class instance*)</p></li>
+<li><p><strong>lat</strong> (<a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a> class instance)</p></li>
 <li><p><strong>orbitals</strong> (<em>Dictionary</em>) – Default value None (one ‘s’ orbital per
 site). key: sublattice tag, val: list of orbital names (see
 <a class="reference internal" href="slater_koster.html#tbkit.slater_koster.ORBITALS" title="tbkit.slater_koster.ORBITALS"><code class="xref py py-data docutils literal notranslate"><span class="pre">tbkit.slater_koster.ORBITALS</span></code></a>), e.g. <code class="docutils literal notranslate"><span class="pre">{'a':</span> <span class="pre">['s',</span> <span class="pre">'px',</span> <span class="pre">'py',</span> <span class="pre">'pz']}</span></code>.</p></li>
@@ -696,10 +696,10 @@ the same <em>n</em>. The blocks are spin independent.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>n</strong> (<em>Positive integer</em>) – Neighbour order (1 for nearest neighbours).</p></li>
-<li><p><strong>params</strong> – Dictionary of bond integrals (e.g. <code class="docutils literal notranslate"><span class="pre">{'pp_sigma':</span> <span class="pre">5.04,</span>
-<span class="pre">'pp_pi':</span> <span class="pre">-3.03}</span></code>), or dictionary {tag pair: bond integrals} (e.g.
-<code class="docutils literal notranslate"><span class="pre">{'ab':</span> <span class="pre">{...},</span> <span class="pre">'ba':</span> <span class="pre">{...}}</span></code>, for bonds from an ‘a’ to a ‘b’ site;
-with longer tags, pairs as keys: <code class="docutils literal notranslate"><span class="pre">{('Mo',</span> <span class="pre">'S'):</span> <span class="pre">{...},</span> <span class="pre">...}</span></code>).</p></li>
+<li><p><strong>params</strong> (<em>Dictionary</em>) – Bond integrals (e.g. <code class="docutils literal notranslate"><span class="pre">{'pp_sigma':</span> <span class="pre">5.04,</span> <span class="pre">'pp_pi':</span> <span class="pre">-3.03}</span></code>), or {tag
+pair: bond integrals} (e.g. <code class="docutils literal notranslate"><span class="pre">{'ab':</span> <span class="pre">{...},</span> <span class="pre">'ba':</span> <span class="pre">{...}}</span></code>, for bonds
+from an ‘a’ to a ‘b’ site; with longer tags, pairs as keys: <code class="docutils literal notranslate"><span class="pre">{('Mo',</span>
+<span class="pre">'S'):</span> <span class="pre">{...},</span> <span class="pre">...}</span></code>).</p></li>
 <li><p><strong>overlap</strong> (<em>Dictionary, default None</em>) – Bond integrals of the
 overlap matrix <span class="math notranslate nohighlight">\(S_{ij} = \langle i|j\rangle\)</span>, in the same
 format: the basis is then non-orthogonal, and <em>get_eig</em> solves
@@ -817,7 +817,7 @@ problem <span class="math notranslate nohighlight">\(H\psi = ES\psi\)</span> (ei
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>)</p></li>
+<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>) – Compute the eigenvectors too.</p></li>
 <li><p><strong>left</strong> (<em>Boolean</em>) – Default value False (orthogonal basis only).</p></li>
 </ul>
 </dd>
@@ -829,6 +829,15 @@ problem <span class="math notranslate nohighlight">\(H\psi = ES\psi\)</span> (ei
 <span class="sig-name descname"><span class="pre">get_eig_sparse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_eig</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eigenvec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/orbital.html#OrbitalSystem.get_eig_sparse"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.orbital.OrbitalSystem.get_eig_sparse" title="Link to this definition">#</a></dt>
 <dd><p>Get the eigenpairs closest to <em>sigma</em> (see <em>System.get_eig_sparse</em>;
 orthogonal basis only).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_eig</strong> (<em>Positive integer, default 10</em>) – Number of eigenpairs.</p></li>
+<li><p><strong>sigma</strong> (<em>Number, default 0</em>) – Energy around which they are searched.</p></li>
+<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>) – Compute the eigenvectors too.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -839,6 +848,15 @@ orthogonal basis only).</p>
 those of the generalized problem <span class="math notranslate nohighlight">\(H\psi = ES\psi\)</span>: the inertia
 of <span class="math notranslate nohighlight">\(H - \sigma S\)</span> counts its eigenvalues below <span class="math notranslate nohighlight">\(\sigma\)</span>,
 and the eigenvectors are normalized as <span class="math notranslate nohighlight">\(\psi^\dagger S\psi = 1\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>e_min, e_max</strong> (<em>Real numbers</em>) – The energy window.</p></li>
+<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>) – Compute the eigenvectors too.</p></li>
+<li><p><strong>n_slice</strong> (<em>Positive integer, default 50</em>) – Largest number of eigenvalues solved together.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">

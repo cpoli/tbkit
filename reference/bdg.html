@@ -588,9 +588,9 @@ Berry phases, <em>finite_ham</em>, … all apply).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ham</strong> (<em>Square Hermitian matrix, shape (N, N) (e.g. *System.ham</em>)*)</p></li>
-<li><p><strong>pairing</strong> – Square antisymmetric matrix, shape (N, N): <span class="math notranslate nohighlight">\(\Delta\)</span>
-(see <em>pairing_bonds</em>, <em>pairing_s_wave</em>).</p></li>
+<li><p><strong>ham</strong> (Square Hermitian matrix, shape (N, N) (e.g. <code class="docutils literal notranslate"><span class="pre">System.ham</span></code>))</p></li>
+<li><p><strong>pairing</strong> (<em>Complex ndarray, shape (N, N)</em>) – Antisymmetric pairing matrix <span class="math notranslate nohighlight">\(\Delta\)</span> (see <em>pairing_bonds</em>,
+<em>pairing_s_wave</em>).</p></li>
 <li><p><strong>mu</strong> (<em>Real number, default 0</em>) – Chemical potential.</p></li>
 </ul>
 </dd>
@@ -611,7 +611,7 @@ them: angle in <span class="math notranslate nohighlight">\([0, 180)\)</span>). 
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>sys</strong> (<strong>*System</strong> instance, with hoppings*)</p></li>
+<li><p><strong>sys</strong> (<a class="reference internal" href="system.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a> instance, with hoppings)</p></li>
 <li><p><strong>delta</strong> (<em>Complex number</em>) – <span class="math notranslate nohighlight">\(\Delta\)</span>.</p></li>
 </ul>
 </dd>
@@ -656,15 +656,15 @@ enters antisymmetrized, <span class="math notranslate nohighlight">\(\Delta_{ij}
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance (Hermitian, orthogonal basis)*)</p></li>
-<li><p><strong>pairing</strong> – List of dictionaries with keys (‘i’, ‘j’, ‘R’, ‘delta’):
-orbital indices of <em>ks</em> (<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">...</span> <span class="pre">norb-1</span></code>; with <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>,
-<code class="docutils literal notranslate"><span class="pre">2*site</span> <span class="pre">+</span> <span class="pre">spin</span></code>), lattice vector, amplitude.</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance (Hermitian, orthogonal basis))</p></li>
+<li><p><strong>pairing</strong> (<em>List of dictionaries</em>) – Keys (‘i’, ‘j’, ‘R’, ‘delta’): orbital indices of <em>ks</em> (<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">...</span>
+<span class="pre">norb-1</span></code>; with <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>, <code class="docutils literal notranslate"><span class="pre">2*site</span> <span class="pre">+</span> <span class="pre">spin</span></code>), lattice vector,
+amplitude.</p></li>
 <li><p><strong>mu</strong> (<em>Real number, default 0</em>) – Chemical potential.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ks_bdg</strong> (<strong>*KSpace</strong> instance, 2 norb orbitals*)</p>
+<dd class="field-even"><p><strong>ks_bdg</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, 2 norb orbitals)</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -735,8 +735,8 @@ B 82, 184525 (2010)). The invariant changes only where the gap closes
 at one of the <span class="math notranslate nohighlight">\(\Gamma_i\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ks</strong> – <strong>KSpace</strong> instance of a BdG model, 2n orbitals: n particles
-then their n holes (see <em>bdg_kspace</em>).</p>
+<dd class="field-odd"><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance) – A BdG model of 2n orbitals: n particles, then their n holes (see
+<em>bdg_kspace</em>).</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>m</strong> (<em>Integer, -1 (topological) or +1 (trivial)</em>)</p>
@@ -798,7 +798,12 @@ Hamiltonian (symmetric, <span class="math notranslate nohighlight">\(\pm E_n\)</
 <dl class="py property">
 <dt class="sig sig-object py" id="tbkit.bdg.GapResult.mean_gap">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">mean_gap</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#tbkit.bdg.GapResult.mean_gap" title="Link to this definition">#</a></dt>
-<dd><p>Average <span class="math notranslate nohighlight">\(|\Delta_i|\)</span> over the sites.</p>
+<dd><p>Average gap <span class="math notranslate nohighlight">\(|\Delta_i|\)</span> over the sites.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>mean_gap</strong> (<em>Real number</em>)</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -838,7 +843,7 @@ stable; elsewhere the growth of the map is extrapolated.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ham</strong> (<em>Square Hermitian matrix, (N, N), spin independent (e.g. *System.ham</em>)*)</p></li>
+<li><p><strong>ham</strong> (Square Hermitian matrix, (N, N), spin independent (e.g. <code class="docutils literal notranslate"><span class="pre">System.ham</span></code>))</p></li>
 <li><p><strong>V</strong> (<em>Positive real, or array of N non-negative reals</em>) – Attraction.</p></li>
 <li><p><strong>mu</strong> (<em>Real number, default 0</em>) – Chemical potential.</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
@@ -871,7 +876,7 @@ model, or with <em>spinless</em>, the basis is <span class="math notranslate noh
 <em>a</em> running over the orbitals of the model. None for a <strong>System</strong>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>KSpace</strong></p>
+<dd class="field-odd"><p><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1026,7 +1031,7 @@ then not seen either.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> or <strong>System</strong> class instance*) – Hermitian. Without spin, the same model holds for both spins. Pairing
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> or <a class="reference internal" href="system.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a> class instance) – Hermitian. Without spin, the same model holds for both spins. Pairing
 that changes from cell to cell needs a supercell, or a <strong>System</strong> (one
 orbital per site, <em>get_ham</em> called, solved with dense matrices).</p></li>
 <li><p><strong>V</strong> (<em>Real number, list of dictionaries or None, default None</em>) – Attraction of the pairs of sites, as <em>V</em> of <em>meanfield.hartree_fock</em>:
@@ -1056,7 +1061,7 @@ ratios of the gaps.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>res</strong> (<strong>*BondGapResult</strong> instance*)</p>
+<dd class="field-even"><p><strong>res</strong> (<a class="reference internal" href="#tbkit.bdg.BondGapResult" title="tbkit.bdg.BondGapResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">BondGapResult</span></code></a> instance)</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1111,16 +1116,16 @@ small compared to the band gaps, there is no dispersion, and
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance (Hermitian, orthogonal basis, spinless)*) – Spin-up model.</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance (Hermitian, orthogonal basis, spinless)) – Spin-up model.</p></li>
 <li><p><strong>delta</strong> (<em>Number, or array of norb numbers</em>) – Onsite pairing <span class="math notranslate nohighlight">\(\Delta_i\)</span>.</p></li>
 <li><p><strong>mu</strong> (<em>Real number, default 0</em>) – Chemical potential.</p></li>
-<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers, default 60*) – k-mesh (see <em>mesh_grid</em>).</p></li>
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers, default 60) – k-mesh (see <em>mesh_grid</em>).</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
 <li><p><strong>dq</strong> (<em>Positive real, default 1e-3</em>) – Finite-difference step in <span class="math notranslate nohighlight">\(\mathbf{A}\)</span>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>D</strong> (<em>Real ndarray, shape (dim, dim), in the k coordinates of *get_ham*</em>)</p>
+<dd class="field-even"><p><strong>D</strong> (Real ndarray, shape (dim, dim), in the k coordinates of <code class="docutils literal notranslate"><span class="pre">get_ham</span></code>)</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>

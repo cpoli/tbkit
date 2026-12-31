@@ -617,8 +617,8 @@ system of <em>nk</em> cells; for other <em>q</em> they are computed again.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – 1D to 3D, Hermitian.</p></li>
-<li><p><strong>q</strong> (<em>List of *dim</em> real numbers, or real ndarray, shape (nq, dim)*) – Cartesian wave vector(s).</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance) – 1D to 3D, Hermitian.</p></li>
+<li><p><strong>q</strong> (List of <code class="docutils literal notranslate"><span class="pre">dim</span></code> real numbers, or real ndarray, shape (nq, dim)) – Cartesian wave vector(s).</p></li>
 <li><p><strong>omega</strong> (<em>Real number or array, default None</em>) – Frequencies. None is the static limit, taken without broadening:
 degenerate pairs contribute <span class="math notranslate nohighlight">\(\partial f/\partial E\)</span> at finite
 temperature, and nothing at zero temperature.</p></li>
@@ -627,7 +627,7 @@ temperature, and nothing at zero temperature.</p></li>
 wave vectors of several mesh steps.</p></li>
 <li><p><strong>eta</strong> (<em>Positive real number, default 0.01</em>) – Broadening, for a given <em>omega</em> only. It should exceed the level
 spacing of the mesh.</p></li>
-<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers, default 100*)</p></li>
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers, default 100)</p></li>
 <li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital positions in the density operator.</p></li>
 <li><p><strong>orbitals</strong> (<em>Boolean, default False</em>) – Return the matrix in the orbitals.</p></li>
 </ul>
@@ -664,8 +664,15 @@ are then the poles of the transverse part, with a gapless one at
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – With <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>, Hermitian.</p></li>
-<li><p><strong>q, omega, e_fermi, temperature, eta, nk, positions</strong> – See <a class="reference internal" href="#tbkit.screening.lindhard" title="tbkit.screening.lindhard"><code class="xref py py-func docutils literal notranslate"><span class="pre">lindhard()</span></code></a>.</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance) – With <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>, Hermitian.</p></li>
+<li><p><strong>q</strong> (List of <code class="docutils literal notranslate"><span class="pre">dim</span></code> real numbers, or real ndarray, shape (nq, dim)) – Wave vector, or several, in Cartesian coordinates.</p></li>
+<li><p><strong>omega</strong> (<em>Real number or array, default None</em>) – Frequencies. None: the static limit.</p></li>
+<li><p><strong>e_fermi</strong> (<em>Real number, default 0</em>) – Fermi energy.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real number or zero, default 0</em>) – In units of energy (<span class="math notranslate nohighlight">\(k_B T\)</span>).</p></li>
+<li><p><strong>eta</strong> (<em>Positive real number, default 0.01</em>) – Broadening, used only when <em>omega</em> is given.</p></li>
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers, default 100) – k-mesh.</p></li>
+<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital positions in the density operator. See
+<a class="reference internal" href="#tbkit.screening.lindhard" title="tbkit.screening.lindhard"><code class="xref py py-func docutils literal notranslate"><span class="pre">lindhard()</span></code></a>.</p></li>
 <li><p><strong>U</strong> (<em>Real number or array, shape (n_sites,), default 0</em>) – Hubbard interaction (positive: repulsion).</p></li>
 </ul>
 </dd>
@@ -695,11 +702,11 @@ paramagnet is unstable, and the RPA around it meaningless.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>chi0</strong> (<em>Complex ndarray, shape (…, norb, norb)</em>) – From <a class="reference internal" href="#tbkit.screening.lindhard" title="tbkit.screening.lindhard"><code class="xref py py-func docutils literal notranslate"><span class="pre">lindhard()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">orbitals=True</span></code>.</p></li>
-<li><p><strong>interaction</strong> (<em>Real number, or ndarray that broadcasts to the shape of *chi0*</em>) – A number is the same interaction within every orbital.</p></li>
+<li><p><strong>interaction</strong> (Real number, or ndarray that broadcasts to the shape of <code class="docutils literal notranslate"><span class="pre">chi0</span></code>) – A number is the same interaction within every orbital.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>chi</strong> (<em>Complex ndarray, same shape as *chi0*</em>)</p>
+<dd class="field-even"><p><strong>chi</strong> (Complex ndarray, same shape as <code class="docutils literal notranslate"><span class="pre">chi0</span></code>)</p>
 </dd>
 </dl>
 </dd></dl>
@@ -720,9 +727,12 @@ contain the mean field.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – Without spin, the electrons of one spin of the paramagnet; or a
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance) – Without spin, the electrons of one spin of the paramagnet; or a
 spinful model.</p></li>
-<li><p><strong>q, e_fermi, temperature, nk</strong> – See <a class="reference internal" href="#tbkit.screening.lindhard" title="tbkit.screening.lindhard"><code class="xref py py-func docutils literal notranslate"><span class="pre">lindhard()</span></code></a>.</p></li>
+<li><p><strong>q</strong> (List of <code class="docutils literal notranslate"><span class="pre">dim</span></code> real numbers, or real ndarray, shape (nq, dim)) – Wave vector, or several, in Cartesian coordinates.</p></li>
+<li><p><strong>e_fermi</strong> (<em>Real number, default 0</em>) – Fermi energy.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real number or zero, default 0</em>) – In units of energy (<span class="math notranslate nohighlight">\(k_B T\)</span>).</p></li>
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers, default 100) – k-mesh. See <a class="reference internal" href="#tbkit.screening.lindhard" title="tbkit.screening.lindhard"><code class="xref py py-func docutils literal notranslate"><span class="pre">lindhard()</span></code></a>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -746,8 +756,15 @@ much longer than the cell.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks, omega, e_fermi, temperature, eta, nk, positions</strong> – See <a class="reference internal" href="#tbkit.screening.lindhard" title="tbkit.screening.lindhard"><code class="xref py py-func docutils literal notranslate"><span class="pre">lindhard()</span></code></a>.</p></li>
-<li><p><strong>q</strong> (<em>List of *dim</em> real numbers, or real ndarray, shape (nq, dim)*) – Nonzero wave vector(s).</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance) – 1D to 3D, Hermitian.</p></li>
+<li><p><strong>omega</strong> (<em>Real number or array, default None</em>) – Frequencies. None: the static limit.</p></li>
+<li><p><strong>e_fermi</strong> (<em>Real number, default 0</em>) – Fermi energy.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real number or zero, default 0</em>) – In units of energy (<span class="math notranslate nohighlight">\(k_B T\)</span>).</p></li>
+<li><p><strong>eta</strong> (<em>Positive real number, default 0.01</em>) – Broadening, used only when <em>omega</em> is given.</p></li>
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers, default 100) – k-mesh.</p></li>
+<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital positions in the density operator. See
+<a class="reference internal" href="#tbkit.screening.lindhard" title="tbkit.screening.lindhard"><code class="xref py py-func docutils literal notranslate"><span class="pre">lindhard()</span></code></a>.</p></li>
+<li><p><strong>q</strong> (List of <code class="docutils literal notranslate"><span class="pre">dim</span></code> real numbers, or real ndarray, shape (nq, dim)) – Nonzero wave vector(s).</p></li>
 <li><p><strong>interaction</strong> (<em>Positive real number, or function, default 1</em>) – The strength <span class="math notranslate nohighlight">\(e^2/\kappa\)</span> of the Coulomb interaction (energy
 times length; <span class="math notranslate nohighlight">\(e^2\)</span> = 14.40 eV Å in vacuum), with
 <span class="math notranslate nohighlight">\(V = 2\pi e^2/\kappa q\)</span> for a 2D model and
@@ -817,13 +834,13 @@ not to feel the images of the impurity, the mean free path
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – 1D to 3D, Hermitian.</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance) – 1D to 3D, Hermitian.</p></li>
 <li><p><strong>energies</strong> (<em>Real number or array</em>)</p></li>
 <li><p><strong>site</strong> (<em>Integer, default 0</em>) – Site of the unit cell which carries the impurity (both spin
 components with <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>).</p></li>
 <li><p><strong>strength</strong> (<em>Nonzero real number, default infinity</em>) – The onsite energy <em>U</em>; <em>np.inf</em> removes the site (a vacancy).</p></li>
 <li><p><strong>eta</strong> (<em>Positive real number, default 0.05</em>) – Lorentzian broadening.</p></li>
-<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers, default 100*) – Number of cells of the periodic system in each direction.</p></li>
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers, default 100) – Number of cells of the periodic system in each direction.</p></li>
 <li><p><strong>surface</strong> (<em>Tuple (direction, side) or None, default None</em>) – If given, the crystal is semi-infinite and the impurity is in its
 outermost layer of cells: <em>direction</em> and <em>side</em> are those of
 <em>KSpace.surface_spectral_function</em>, and <span class="math notranslate nohighlight">\(G_0\)</span> its surface
@@ -854,7 +871,7 @@ contour. Scanning tunnelling microscopy measures its modulus.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance)</p></li>
 <li><p><strong>delta</strong> (<em>Real ndarray, shape (…, n1, …, norb)</em>) – From <a class="reference internal" href="#tbkit.screening.impurity_ldos" title="tbkit.screening.impurity_ldos"><code class="xref py py-func docutils literal notranslate"><span class="pre">impurity_ldos()</span></code></a>.</p></li>
 <li><p><strong>q</strong> (<em>Real ndarray, shape (nq, dim), default None</em>) – Cartesian wave vectors on the mesh of the (n1, …) cells, in any
 Brillouin zone: the phases of the orbital positions differ between

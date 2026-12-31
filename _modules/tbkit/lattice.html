@@ -31,10 +31,14 @@
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../../_static/jupyterlite_sphinx.css?v=f676e775" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=fd6457a4" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=7df084bf" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
@@ -46,11 +50,14 @@
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/tbkit/lattice';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <script src="../../_static/js/force_light.js?v=8e7666d6"></script>
     <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
     <link rel="canonical" href="https://cpoli.github.io/tbkit/_modules/tbkit/lattice.html" />
+    <link rel="author" title="About these documents" href="../../about.html" />
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -142,29 +149,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../tutorial.html">
-    Tutorial
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Get started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../coming_from_kwant.html">
-    Coming from Kwant
+  <a class="nav-link nav-internal" href="../../learn/index.html">
+    Learn
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../coming_from_pythtb.html">
-    Coming from PythTB
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../history/index.html">
-    History
+  <a class="nav-link nav-internal" href="../../how_to.html">
+    Find a function
   </a>
 </li>
 
@@ -177,8 +177,29 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../tbkit.html">
     API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../about.html">
+    About
   </a>
 </li>
 
@@ -283,29 +304,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../tutorial.html">
-    Tutorial
+  <a class="nav-link nav-internal" href="../../getting_started/index.html">
+    Get started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../coming_from_kwant.html">
-    Coming from Kwant
+  <a class="nav-link nav-internal" href="../../learn/index.html">
+    Learn
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../coming_from_pythtb.html">
-    Coming from PythTB
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../history/index.html">
-    History
+  <a class="nav-link nav-internal" href="../../how_to.html">
+    Find a function
   </a>
 </li>
 
@@ -318,8 +332,29 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../tbkit.html">
     API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../about.html">
+    About
   </a>
 </li>
 
@@ -430,7 +465,16 @@
                 <article class="bd-article">
                   
   <h1>Source code for tbkit.lattice</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+<span></span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Lattices: the sites of a finite sample and its geometry.</span>
+
+<span class="sd">A :class:`Lattice` is a unit cell (tagged sites) and its primitive vectors. The</span>
+<span class="sd">sites are stored in *Lattice.coor*, a structured array with the</span>
+<span class="sd">coordinates and the sublattice tag of each site. *get_lattice* fills it, and</span>
+<span class="sd">the other methods (cuts, shifts, rotations, removal of sites) modify it in</span>
+<span class="sd">place.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span>
 
@@ -445,6 +489,7 @@
 <span class="n">PI</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span>
 <span class="c1">#: Longest sublattice tag, in characters.</span>
 <span class="n">TAG_LEN</span> <span class="o">=</span> <span class="n">error_handling</span><span class="o">.</span><span class="n">TAG_LEN</span>
+<span class="c1">#: Site dtype of a lattice in the plane (coordinates and sublattice tag).</span>
 <span class="n">COOR_DTYPE</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">&#39;x&#39;</span><span class="p">,</span> <span class="s1">&#39;f8&#39;</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;y&#39;</span><span class="p">,</span> <span class="s1">&#39;f8&#39;</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;tag&#39;</span><span class="p">,</span> <span class="s1">&#39;U</span><span class="si">{}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">TAG_LEN</span><span class="p">))]</span>
 <span class="c1">#: Site dtype of a lattice in 3D space (*unit_cell* and *prim_vec* given as 3-tuples).</span>
 <span class="n">COOR_DTYPE_3D</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">&#39;x&#39;</span><span class="p">,</span> <span class="s1">&#39;f8&#39;</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;y&#39;</span><span class="p">,</span> <span class="s1">&#39;f8&#39;</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;z&#39;</span><span class="p">,</span> <span class="s1">&#39;f8&#39;</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;tag&#39;</span><span class="p">,</span> <span class="s1">&#39;U</span><span class="si">{}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">TAG_LEN</span><span class="p">))]</span>
@@ -623,7 +668,7 @@
 
 
 <div class="viewcode-block" id="Lattice">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Lattice</span><span class="p">():</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">    Build up 1D, 2D or 3D lattice.</span>
@@ -666,7 +711,7 @@
 <span class="sd">        # Line-Centered Square lattice</span>
 <span class="sd">        unit_cell = [{&#39;tag&#39;: &#39;a&#39;, &#39;r0&#39;: (0., 0.)}, {&#39;tag&#39;: &#39;a&#39;, &#39;r0&#39;: (0., 1.)}]</span>
 <span class="sd">        prim_vec = [(0, 2), (2, 0)]</span>
-<span class="sd">        lat = lattice(unit_cell=unit_cell, prim_vec=prim_vec)</span>
+<span class="sd">        lat = Lattice(unit_cell=unit_cell, prim_vec=prim_vec)</span>
 <span class="sd">    &#39;&#39;&#39;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">unit_cell</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="n">prim_vec</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -689,7 +734,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">sites</span> <span class="o">=</span> <span class="mi">0</span>
 
 <div class="viewcode-block" id="Lattice.from_points">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.from_points">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.from_points">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_points</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">points</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">tags</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="n">box</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -757,7 +802,7 @@
         <span class="k">return</span> <span class="n">lat</span>
 
 <div class="viewcode-block" id="Lattice.get_lattice">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.get_lattice">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.get_lattice">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_lattice</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n1</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">n2</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n3</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Get the lattice positions, sorted by (y, x) -- by (z, y, x) in 3D space.</span>
@@ -778,7 +823,7 @@
 <span class="sd">            # Line-Centered Square lattice</span>
 <span class="sd">            unit_cell = [{&#39;tag&#39;: &#39;a&#39;, &#39;r0&#39;: (0., 0.)}, {&#39;tag&#39;: &#39;a&#39;, &#39;r0&#39;: (0., 1.)}]</span>
 <span class="sd">            prim_vec = [(0, 2), (2, 0)]</span>
-<span class="sd">            lat = lattice(unit_cell=unit_cell, prim_vec=prim_vec)</span>
+<span class="sd">            lat = Lattice(unit_cell=unit_cell, prim_vec=prim_vec)</span>
 <span class="sd">            lat.get_lattice(n1=4, n2=5)</span>
 <span class="sd">        &#39;&#39;&#39;</span>
         <span class="n">error_handling</span><span class="o">.</span><span class="n">get_lattice</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">prim_vec</span><span class="p">,</span> <span class="n">n1</span><span class="p">,</span> <span class="n">n2</span><span class="p">,</span> <span class="n">n3</span><span class="p">)</span>
@@ -831,7 +876,7 @@
 
 
 <div class="viewcode-block" id="Lattice.sort_order">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.sort_order">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.sort_order">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">sort_order</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Private method. Fields the sites are sorted by: (&#39;y&#39;, &#39;x&#39;), or</span>
@@ -841,7 +886,7 @@
 
 
 <div class="viewcode-block" id="Lattice.distances">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.distances">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.distances">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">distances</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">NDArray</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Private method. Pairwise coordinate differences, *d[i, j]* from site</span>
@@ -852,16 +897,15 @@
 
 
 <div class="viewcode-block" id="Lattice.add_sites">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.add_sites">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.add_sites">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">add_sites</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coor</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Add sites.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        coor</span>
-<span class="sd">            Structured array with keys: {&#39;x&#39;, &#39;y&#39;, &#39;tag&#39;}</span>
-<span class="sd">            ({&#39;x&#39;, &#39;y&#39;, &#39;z&#39;, &#39;tag&#39;} for a lattice in 3D space), with a tag</span>
+<span class="sd">        coor : Structured array</span>
+<span class="sd">            Fields &#39;x&#39;, &#39;y&#39;, &#39;tag&#39; (and &#39;z&#39; for a lattice in 3D space), with a tag</span>
 <span class="sd">            field from &#39;U1&#39; to &#39;U8&#39;.</span>
 
 <span class="sd">        Examples</span>
@@ -871,7 +915,7 @@
 <span class="sd">            # Square lattice</span>
 <span class="sd">            unit_cell = [{&#39;tag&#39;: &#39;a&#39;, &#39;r0&#39;: (0., 0.)}]</span>
 <span class="sd">            prim_vec = [(0, 1), (1, 0)]</span>
-<span class="sd">            lat = lattice(unit_cell=unit_cell, prim_vec=prim_vec)</span>
+<span class="sd">            lat = Lattice(unit_cell=unit_cell, prim_vec=prim_vec)</span>
 <span class="sd">            lat.get_lattice(n1=2, n2=2)</span>
 <span class="sd">            coor = np.array([(-1., -1, &#39;b&#39;), (-2., -2, &#39;c&#39;)],</span>
 <span class="sd">                                      dtype=[(&#39;x&#39;, &#39;f8&#39;), (&#39;y&#39;, &#39;f8&#39;), (&#39;tag&#39;, &#39;U1&#39;)])</span>
@@ -887,7 +931,7 @@
 
 
 <div class="viewcode-block" id="Lattice.remove_sites">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.remove_sites">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.remove_sites">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">remove_sites</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Remove sites defined by their indices</span>
@@ -906,7 +950,7 @@
 <span class="sd">            # Square lattice</span>
 <span class="sd">            unit_cell = [{&#39;tag&#39;: &#39;a&#39;, &#39;r0&#39;: (0., 0.)}]</span>
 <span class="sd">            prim_vec = [(0, 1), (1, 0)]</span>
-<span class="sd">            lat = lattice(unit_cell=unit_cell, prim_vec=prim_vec)</span>
+<span class="sd">            lat = Lattice(unit_cell=unit_cell, prim_vec=prim_vec)</span>
 <span class="sd">            lat.get_lattice(n1=2, n2=2)</span>
 <span class="sd">            lat.remove_sites([0, 2])</span>
 <span class="sd">        &#39;&#39;&#39;</span>
@@ -919,7 +963,7 @@
 
 
 <div class="viewcode-block" id="Lattice.remove_dangling">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.remove_dangling">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.remove_dangling">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">remove_dangling</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Remove dangling sites</span>
@@ -965,7 +1009,7 @@
         <span class="k">return</span> <span class="n">pairs</span><span class="p">[</span><span class="n">bond</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">pairs</span><span class="p">[</span><span class="n">bond</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
 
 <div class="viewcode-block" id="Lattice.shift_x">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.shift_x">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.shift_x">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">shift_x</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shift</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Shift the x coordinates.</span>
@@ -981,7 +1025,7 @@
 
 
 <div class="viewcode-block" id="Lattice.shift_y">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.shift_y">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.shift_y">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">shift_y</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shift</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Shift the y coordinates.</span>
@@ -997,27 +1041,27 @@
 
 
 <div class="viewcode-block" id="Lattice.change_sign_x">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.change_sign_x">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.change_sign_x">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">change_sign_x</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
-<span class="sd">        Change x coordinates sign.</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">        Mirror the lattice: :math:`x \to -x` for every site.</span>
 <span class="sd">        &#39;&#39;&#39;</span>
         <span class="n">error_handling</span><span class="o">.</span><span class="n">empty_coor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">coor</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">coor</span><span class="p">[</span><span class="s1">&#39;x&#39;</span><span class="p">]</span> <span class="o">*=</span> <span class="o">-</span><span class="mi">1</span></div>
 
 
 <div class="viewcode-block" id="Lattice.change_sign_y">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.change_sign_y">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.change_sign_y">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">change_sign_y</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
-<span class="sd">        Change y coordinates sign.</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">        Mirror the lattice: :math:`y \to -y` for every site.</span>
 <span class="sd">        &#39;&#39;&#39;</span>
         <span class="n">error_handling</span><span class="o">.</span><span class="n">empty_coor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">coor</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">coor</span><span class="p">[</span><span class="s1">&#39;y&#39;</span><span class="p">]</span> <span class="o">*=</span> <span class="o">-</span><span class="mi">1</span></div>
 
 
 <div class="viewcode-block" id="Lattice.shift_z">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.shift_z">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.shift_z">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">shift_z</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shift</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Shift the z coordinates (3D lattices only).</span>
@@ -1034,10 +1078,10 @@
 
 
 <div class="viewcode-block" id="Lattice.change_sign_z">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.change_sign_z">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.change_sign_z">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">change_sign_z</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
-<span class="sd">        Change z coordinates sign (3D lattices only).</span>
+<span class="w">        </span><span class="sa">r</span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">        Mirror the lattice: :math:`z \to -z` for every site (lattices in 3D space only).</span>
 <span class="sd">        &#39;&#39;&#39;</span>
         <span class="n">error_handling</span><span class="o">.</span><span class="n">empty_coor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">coor</span><span class="p">)</span>
         <span class="n">error_handling</span><span class="o">.</span><span class="n">space_3d</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">space_dim</span><span class="p">)</span>
@@ -1045,7 +1089,7 @@
 
 
 <div class="viewcode-block" id="Lattice.slab">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.slab">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.slab">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">slab</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">z_min</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">z_max</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Keep only the sites with :math:`z_{min} &lt; z &lt; z_{max}` (3D lattices only).</span>
@@ -1065,7 +1109,7 @@
 
 
 <div class="viewcode-block" id="Lattice.boundary_line">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.boundary_line">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.boundary_line">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">boundary_line</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cx</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">cy</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">co</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Keep only the sites with :math:`c_yy+c_xx &gt; c_0`.</span>
@@ -1088,7 +1132,7 @@
 
 
 <div class="viewcode-block" id="Lattice.ellipse_in">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.ellipse_in">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.ellipse_in">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">ellipse_in</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rx</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">ry</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">x0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">y0</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Select sites according to</span>
@@ -1119,7 +1163,7 @@
 
 
 <div class="viewcode-block" id="Lattice.ellipse_out">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.ellipse_out">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.ellipse_out">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">ellipse_out</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rx</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">ry</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">x0</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">y0</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Select sites according to</span>
@@ -1150,7 +1194,7 @@
 
 
 <div class="viewcode-block" id="Lattice.center">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.center">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.center">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">center</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Fix the center of mass of the lattice at (0, 0) -- (0, 0, 0) in 3D space.</span>
@@ -1161,7 +1205,7 @@
 
 
 <div class="viewcode-block" id="Lattice.rotation">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.rotation">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.rotation">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">rotation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sa">r</span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Rotate the lattice structure about the origin (about the z axis, in</span>
@@ -1169,8 +1213,8 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        theta</span>
-<span class="sd">            Rotation angle in degrees.</span>
+<span class="sd">        theta : Real number</span>
+<span class="sd">            Rotation angle in degrees, counterclockwise.</span>
 <span class="sd">        &#39;&#39;&#39;</span>
         <span class="n">error_handling</span><span class="o">.</span><span class="n">empty_coor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">coor</span><span class="p">)</span>
         <span class="n">error_handling</span><span class="o">.</span><span class="n">real_number</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="s1">&#39;theta&#39;</span><span class="p">)</span>
@@ -1182,10 +1226,14 @@
 
 
 <div class="viewcode-block" id="Lattice.clean_coor">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.clean_coor">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.clean_coor">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">clean_coor</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
-<span class="sd">        Keep only the sites with different coordinates.</span>
+<span class="sd">        Remove duplicate sites.</span>
+
+<span class="sd">        Sites whose coordinates agree to 4 decimals are the same site, whatever</span>
+<span class="sd">        their tags: only one of them is kept. Use it after joining lattices or</span>
+<span class="sd">        adding sites that may overlap.</span>
 <span class="sd">        &#39;&#39;&#39;</span>
         <span class="n">error_handling</span><span class="o">.</span><span class="n">empty_coor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">coor</span><span class="p">)</span>
         <span class="n">fields</span> <span class="o">=</span> <span class="p">(</span><span class="s1">&#39;x&#39;</span><span class="p">,</span> <span class="s1">&#39;y&#39;</span><span class="p">,</span> <span class="s1">&#39;z&#39;</span><span class="p">)[:</span><span class="bp">self</span><span class="o">.</span><span class="n">space_dim</span><span class="p">]</span>
@@ -1298,7 +1346,7 @@
         <span class="k">return</span> <span class="bp">self</span>
 
 <div class="viewcode-block" id="Lattice.overlaps">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.overlaps">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.overlaps">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">overlaps</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="s1">&#39;Lattice&#39;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
 <span class="sd">        Private method. Mask of the sites of *self* that coincide with a site</span>
@@ -1326,7 +1374,7 @@
 
 
 <div class="viewcode-block" id="Lattice.plot">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.plot">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.plot">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">ms</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">20</span><span class="p">,</span>
@@ -1390,11 +1438,14 @@
 
 
 <div class="viewcode-block" id="Lattice.show">
-<a class="viewcode-back" href="../../tbkit.html#tbkit.lattice.Lattice.show">[docs]</a>
+<a class="viewcode-back" href="../../reference/lattice.html#tbkit.lattice.Lattice.show">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Emulate Matplotlib method plt.show().</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">&#39;&#39;&#39;</span>
+<span class="sd">        Display the open figures.</span>
+
+<span class="sd">        Calls ``plt.show()``: in a script, the program waits until the windows are</span>
+<span class="sd">        closed.</span>
+<span class="sd">        &#39;&#39;&#39;</span>
         <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></div>
 </div>
 

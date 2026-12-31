@@ -643,7 +643,7 @@ hoppings reach at most the neighbouring cells.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, 1D*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, 1D)</p></li>
 <li><p><strong>direction</strong> (<em>+1 or -1, default 1</em>) – Direction, along the
 model’s primitive vector, in which the lead extends away from the
 device: <span class="math notranslate nohighlight">\(v\)</span> gathers the hoppings to the cell at
@@ -737,11 +737,11 @@ when modes of different blocks are degenerate.</p>
 <li><p><strong>v</strong> (<em>Square complex array, same shape</em>) – Coupling of a cell to the
 next one, away from the device.</p></li>
 <li><p><strong>energy</strong> (<em>Real number</em>) – Energy, not at a band edge of the lead.</p></li>
-<li><p><strong>conservation_law</strong> (<em>Hermitian complex array, shape of *h0</em>, or None, default None*)</p></li>
+<li><p><strong>conservation_law</strong> (Hermitian complex array, shape of <code class="docutils literal notranslate"><span class="pre">h0</span></code>, or None, default None)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>modes</strong> (<strong>*LeadModes</strong>: the wave functions, momenta, velocities and blocks*)</p>
+<dd class="field-even"><p><strong>modes</strong> (<a class="reference internal" href="#tbkit.transport.LeadModes" title="tbkit.transport.LeadModes"><code class="xref py py-class docutils literal notranslate"><span class="pre">LeadModes</span></code></a>: the wave functions, momenta, velocities and blocks)</p>
 </dd>
 </dl>
 </dd></dl>
@@ -788,7 +788,8 @@ a normal lead with <span class="math notranslate nohighlight">\(Q = \tau_z\)</sp
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.transport.SMatrix.data">
 <span class="sig-name descname"><span class="pre">data</span></span><a class="headerlink" href="#tbkit.transport.SMatrix.data" title="Link to this definition">#</a></dt>
-<dd><dl class="field-list simple">
+<dd><p>The amplitudes.</p>
+<dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Complex ndarray, shape (n_out, n_in)</p>
 </dd>
@@ -798,9 +799,10 @@ a normal lead with <span class="math notranslate nohighlight">\(Q = \tau_z\)</sp
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.transport.SMatrix.lead_info">
 <span class="sig-name descname"><span class="pre">lead_info</span></span><a class="headerlink" href="#tbkit.transport.SMatrix.lead_info" title="Link to this definition">#</a></dt>
-<dd><dl class="field-list simple">
+<dd><p>The modes of each lead, in the order of the rows and columns.</p>
+<dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>List of <strong>LeadModes</strong>, one per lead</p>
+<dd class="field-odd"><p>List of <a class="reference internal" href="#tbkit.transport.LeadModes" title="tbkit.transport.LeadModes"><code class="xref py py-class docutils literal notranslate"><span class="pre">LeadModes</span></code></a>, one per lead</p>
 </dd>
 </dl>
 </dd></dl>
@@ -897,17 +899,21 @@ with narrow leads, set MUMPS, on the class or on one object:</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.transport.Transport.solver">
 <span class="sig-name descname"><span class="pre">solver</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'auto'</span></span><a class="headerlink" href="#tbkit.transport.Transport.solver" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Sparse solver, <code class="docutils literal notranslate"><span class="pre">'auto'</span></code>, <code class="docutils literal notranslate"><span class="pre">'mumps'</span></code> or <code class="docutils literal notranslate"><span class="pre">'superlu'</span></code>.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.transport.Transport.leads">
 <span class="sig-name descname"><span class="pre">leads</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a></span><a class="headerlink" href="#tbkit.transport.Transport.leads" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>The leads added so far, a list of <code class="docutils literal notranslate"><span class="pre">(h0,</span> <span class="pre">v,</span> <span class="pre">coupling,</span> <span class="pre">sites)</span></code>.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="tbkit.transport.Transport.ham">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ham</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.transport.Transport.ham" title="Link to this definition">#</a></dt>
 <dd><p>The device Hamiltonian, as a dense complex ndarray.</p>
+<p>It is stored sparse: the dense matrix is built the first time it is read,
+then kept.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -965,14 +971,14 @@ indices, and a later <em>attach_lead</em> with the same <em>sys</em> knows of th
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>sys</strong> – <strong>System</strong> instance (one orbital per site) whose
-Hamiltonian, in the same site order, is the device of this
-<em>Transport</em> (followed by the sites added by earlier <em>extend</em> calls).</p></li>
-<li><p><strong>ks</strong> – <strong>KSpace</strong> instance, 1D and spinless, with hoppings
-between neighbouring cells only.</p></li>
+<li><p><strong>sys</strong> (<a class="reference internal" href="system.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a> instance) – One orbital per site. Its Hamiltonian, in the same site order, is the
+device of this <em>Transport</em> (followed by the sites added by earlier
+<em>extend</em> calls).</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance) – 1D and spinless, with hoppings between neighbouring cells only.</p></li>
 <li><p><strong>direction</strong> (<em>+1 or -1, default 1</em>) – Direction, along the
 lead’s primitive vector, in which the lead extends away from the device.</p></li>
-<li><p><strong>conservation_law</strong> (<em>Hermitian complex array, shape (norb, norb), or None, default None</em>) – See <em>add_lead</em>.</p></li>
+<li><p><strong>conservation_law</strong> (<em>Hermitian complex array, shape (norb, norb), default None</em>) – A quantity conserved in the lead, which splits its modes into blocks,
+numbered in increasing eigenvalue. See <em>add_lead</em>.</p></li>
 <li><p><strong>extend</strong> (<em>Boolean, default False</em>) – Add the missing lead
 sites to the device instead of refusing an incomplete interface.</p></li>
 </ul>
@@ -1013,7 +1019,7 @@ embedded in the device space.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>sigma</strong> (<em>Complex ndarray or sparse csr matrix, shape of *ham*</em>)</p>
+<dd class="field-even"><p><strong>sigma</strong> (Complex ndarray or sparse csr matrix, shape of <code class="docutils literal notranslate"><span class="pre">ham</span></code>)</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1035,7 +1041,7 @@ columns that you need on a large device.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>G</strong> (<em>Complex ndarray, shape (len(rows), len(cols)), of *ham</em> by default*)</p>
+<dd class="field-even"><p><strong>G</strong> (Complex ndarray, shape (len(rows), len(cols)), of <code class="docutils literal notranslate"><span class="pre">ham</span></code> by default)</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1062,7 +1068,7 @@ The two agree to <span class="math notranslate nohighlight">\(O(\eta)\)</span>.<
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>T</strong> (<em>Real ndarray, same length as *energies*</em>)</p>
+<dd class="field-even"><p><strong>T</strong> (Real ndarray, same length as <code class="docutils literal notranslate"><span class="pre">energies</span></code>)</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1082,7 +1088,7 @@ leads’ conservation laws (<em>add_lead</em>) are addressed as
 <dd class="field-odd"><p><strong>energy</strong> (<em>Real number</em>) – Energy, not at a band edge of a lead.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>S</strong> (<strong>*SMatrix</strong>: <em>data</em>, <em>lead_info</em>, <em>submatrix</em>, <em>transmission*</em>)</p>
+<dd class="field-even"><p><strong>S</strong> (<a class="reference internal" href="#tbkit.transport.SMatrix" title="tbkit.transport.SMatrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">SMatrix</span></code></a>: <code class="docutils literal notranslate"><span class="pre">data</span></code>, <code class="docutils literal notranslate"><span class="pre">lead_info</span></code>, <code class="docutils literal notranslate"><span class="pre">submatrix</span></code>, <code class="docutils literal notranslate"><span class="pre">transmission</span></code>)</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -1160,7 +1166,7 @@ factorizations, so keep to the gap when only its states matter.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>states</strong> (<strong>*BoundStates*</strong>) – Energies, and wave functions on the device.</p>
+<dd class="field-even"><p><strong>states</strong> (<a class="reference internal" href="#tbkit.transport.BoundStates" title="tbkit.transport.BoundStates"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoundStates</span></code></a>) – Energies, and wave functions on the device.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1271,7 +1277,8 @@ over the Fermi window, <span class="math notranslate nohighlight">\(\int dE\,(-\
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>energy</strong> (<em>Real number</em>) – Fermi energy (chemical potential).</p></li>
-<li><p><strong>eta</strong> (<em>Positive real or None, default None</em>) – See <em>transmission_matrix</em>.</p></li>
+<li><p><strong>eta</strong> (<em>Positive real number, default None</em>) – None: the exact modes of the leads. A number: Green’s functions of
+leads broadened by <em>eta</em>. See <em>transmission</em>.</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real or zero</em>) – Default value 0 (<span class="math notranslate nohighlight">\(k_B = 1\)</span>).</p></li>
 <li><p><strong>n_points</strong> (<em>Positive integer, default 101</em>) – Energies in the
 Fermi window, at a finite temperature.</p></li>
@@ -1301,7 +1308,8 @@ and <span class="math notranslate nohighlight">\(R_{xx} = 0\)</span> (Buttiker 1
 <li><p><strong>energy</strong> (<em>Real number</em>) – Fermi energy.</p></li>
 <li><p><strong>current</strong> (<em>Tuple of two distinct lead indices (source, drain)</em>)</p></li>
 <li><p><strong>voltage</strong> (<em>Tuple of two lead indices (a, b)</em>)</p></li>
-<li><p><strong>eta</strong> (<em>Positive real or None, default None</em>) – See <em>transmission_matrix</em>.</p></li>
+<li><p><strong>eta</strong> (<em>Positive real number, default None</em>) – None: the exact modes of the leads. A number: Green’s functions of
+leads broadened by <em>eta</em>. See <em>transmission</em>.</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real or zero</em>) – Default value 0 (see <em>conductance_matrix</em>).</p></li>
 <li><p><strong>n_points</strong> (<em>Positive integer, default 101</em>)</p></li>
 </ul>
@@ -1456,7 +1464,7 @@ reaction, the torque <em>on</em> a magnetization that is held fixed, is
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>tau</strong> (<em>Real ndarray, shape (n_sites,), in the units of *current*</em>)</p>
+<dd class="field-even"><p><strong>tau</strong> (Real ndarray, shape (n_sites,), in the units of <code class="docutils literal notranslate"><span class="pre">current</span></code>)</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1499,11 +1507,12 @@ min(len(sites_in), len(sites_out)).</p>
 <li><p><strong>energies</strong> (<em>Real array</em>) – Energies.</p></li>
 <li><p><strong>lead_in</strong> (<em>Integer, default 0</em>)</p></li>
 <li><p><strong>lead_out</strong> (<em>Integer, default 1</em>)</p></li>
-<li><p><strong>eta</strong> (<em>Positive real or None, default None</em>) – See <em>transmission_eigenvalues</em>.</p></li>
+<li><p><strong>eta</strong> (<em>Positive real number, default None</em>) – None: the exact modes of the leads. A number: Green’s functions of
+leads broadened by <em>eta</em>. See <em>transmission</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>noise</strong> (<em>Real ndarray, same length as *energies*</em>)</p>
+<dd class="field-even"><p><strong>noise</strong> (Real ndarray, same length as <code class="docutils literal notranslate"><span class="pre">energies</span></code>)</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1523,7 +1532,8 @@ tunnel barrier, 1/3 for a diffusive wire (Beenakker and Buttiker 1992).</p>
 <li><p><strong>energies</strong> (<em>Real array</em>) – Energies.</p></li>
 <li><p><strong>lead_in</strong> (<em>Integer, default 0</em>)</p></li>
 <li><p><strong>lead_out</strong> (<em>Integer, default 1</em>)</p></li>
-<li><p><strong>eta</strong> (<em>Positive real or None, default None</em>) – See <em>transmission_eigenvalues</em>.</p></li>
+<li><p><strong>eta</strong> (<em>Positive real number, default None</em>) – None: the exact modes of the leads. A number: Green’s functions of
+leads broadened by <em>eta</em>. See <em>transmission</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1577,12 +1587,11 @@ the dense device matrix).</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>ham</strong> (<em>Square matrix, sparse (preferred for long devices) or dense</em>) – Device Hamiltonian.</p></li>
-<li><p><strong>slices</strong> – List of lists of site indices: a partition of the device
-into slices, ordered from the left lead to the right one, with
-hoppings between neighbouring slices only (see <em>slices_from_positions</em>).</p></li>
-<li><p><strong>left</strong> – Tuple (h0, v, coupling): the left lead (see <em>Transport.add_lead</em>),
-with a coupling of shape (len(slices[0]), len(h0)), its rows in the
-order of <code class="docutils literal notranslate"><span class="pre">slices[0]</span></code>.</p></li>
+<li><p><strong>slices</strong> (<em>List of lists of site indices</em>) – A partition of the device into slices, ordered from the left lead to
+the right one, with hoppings between neighbouring slices only (see
+<em>slices_from_positions</em>).</p></li>
+<li><p><strong>left</strong> (<em>Tuple (h0, v, coupling)</em>) – The left lead (see <em>Transport.add_lead</em>), with a coupling of shape
+(len(slices[0]), len(h0)), its rows in the order of <code class="docutils literal notranslate"><span class="pre">slices[0]</span></code>.</p></li>
 <li><p><strong>right</strong> (Tuple (h0, v, coupling): the right lead, coupled to <code class="docutils literal notranslate"><span class="pre">slices[-1]</span></code>)</p></li>
 </ul>
 </dd>
@@ -1607,7 +1616,7 @@ as <em>Transport.transmission</em> for the same device and leads.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>T</strong> (<em>Real ndarray, same length as *energies*</em>)</p>
+<dd class="field-even"><p><strong>T</strong> (Real ndarray, same length as <code class="docutils literal notranslate"><span class="pre">energies</span></code>)</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1641,7 +1650,7 @@ as <em>Transport.transmission</em> for the same device and leads.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>F</strong> (<em>Real ndarray, same length as *energies*</em>)</p>
+<dd class="field-even"><p><strong>F</strong> (Real ndarray, same length as <code class="docutils literal notranslate"><span class="pre">energies</span></code>)</p>
 </dd>
 </dl>
 </dd></dl>

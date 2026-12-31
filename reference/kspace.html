@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://cpoli.github.io/tbkit/reference/kspace.html" />
 <meta property="og:site_name" content="tbkit" />
-<meta property="og:description" content="A KSpace is an infinite crystal, described by its unit cell. It gives the bands and what follows from them: density of states, Berry curvature, topological invariants, Hall responses, surface states." />
+<meta property="og:description" content="Periodic models: Bloch Hamiltonians, bands and their topology. A KSpace is an infinite crystal, described by its unit cell. It gives the bands and what follows from them: density of states, Berry c..." />
 <meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
 <meta property="og:image:alt" content="tbkit" />
-<meta name="description" content="A KSpace is an infinite crystal, described by its unit cell. It gives the bands and what follows from them: density of states, Berry curvature, topological invariants, Hall responses, surface states." />
+<meta name="description" content="Periodic models: Bloch Hamiltonians, bands and their topology. A KSpace is an infinite crystal, described by its unit cell. It gives the bands and what follows from them: density of states, Berry c..." />
 
     <title>tbkit.kspace: Bloch models in reciprocal space &#8212; tbkit</title>
   
@@ -560,17 +560,22 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="tbkit-kspace-bloch-models-in-reciprocal-space">
-<h1>tbkit.kspace: Bloch models in reciprocal space<a class="headerlink" href="#tbkit-kspace-bloch-models-in-reciprocal-space" title="Link to this heading">#</a></h1>
-<p>A <a class="reference internal" href="#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> is an infinite crystal, described by its unit cell.
-It gives the bands and what follows from them: density of states, Berry
-curvature, topological invariants, Hall responses, surface states.</p>
-<dl class="py data" id="module-tbkit.kspace">
+  <section id="module-tbkit.kspace">
+<span id="tbkit-kspace-bloch-models-in-reciprocal-space"></span><h1>tbkit.kspace: Bloch models in reciprocal space<a class="headerlink" href="#module-tbkit.kspace" title="Link to this heading">#</a></h1>
+<p>Periodic models: Bloch Hamiltonians, bands and their topology.</p>
+<p>A <a class="reference internal" href="#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> is an infinite crystal, described by its unit cell. It gives
+the bands and what follows from them: density of states, Berry curvature,
+topological invariants, Hall responses, surface states. The functions of the
+module build one from a lattice (<em>ribbon</em>, <em>magnetic_supercell</em>) or prepare its k-paths
+(<em>high_symmetry_path</em>, <em>cubic_path</em>).</p>
+<dl class="py data">
 <dt class="sig sig-object py" id="tbkit.kspace.PAULI">
-<span class="sig-prename descclassname"><span class="pre">tbkit.kspace.</span></span><span class="sig-name descname"><span class="pre">PAULI</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'0':</span> <span class="pre">array([[1.+0.j,</span> <span class="pre">0.+0.j],</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">[0.+0.j,</span> <span class="pre">1.+0.j]]),</span> <span class="pre">'x':</span> <span class="pre">array([[0.+0.j,</span> <span class="pre">1.+0.j],</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">[1.+0.j,</span> <span class="pre">0.+0.j]]),</span> <span class="pre">'y':</span> <span class="pre">array([[</span> <span class="pre">0.+0.j,</span> <span class="pre">-0.-1.j],</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">[</span> <span class="pre">0.+1.j,</span>&#160; <span class="pre">0.+0.j]]),</span> <span class="pre">'z':</span> <span class="pre">array([[</span> <span class="pre">1.+0.j,</span>&#160; <span class="pre">0.+0.j],</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">[</span> <span class="pre">0.+0.j,</span> <span class="pre">-1.+0.j]])}</span></span><a class="headerlink" href="#tbkit.kspace.PAULI" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">tbkit.kspace.</span></span><span class="sig-name descname"><span class="pre">PAULI</span></span><a class="headerlink" href="#tbkit.kspace.PAULI" title="Link to this definition">#</a></dt>
 <dd><p>Pauli matrices (plus the identity, key <code class="docutils literal notranslate"><span class="pre">'0'</span></code>), for building spinful
 hoppings/onsite terms (spin-orbit coupling, Zeeman splitting, …) when
 <a class="reference internal" href="#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> is constructed with <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>.</p>
+<dl class="field-list simple">
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -581,7 +586,7 @@ hoppings/onsite terms (spin-orbit coupling, Zeeman splitting, …) when
 span of the <span class="math notranslate nohighlight">\(\mathbf{a}_i\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>prim_vec</strong> (<em>List of one/two/three tuples</em>) – Primitive vectors (see class <strong>lattice</strong>).</p>
+<dd class="field-odd"><p><strong>prim_vec</strong> (<em>List of one/two/three tuples</em>) – Primitive vectors (see class <strong>Lattice</strong>).</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>rec_vec</strong> (<em>List of one/two/three tuples</em>) – Reciprocal vectors, with
@@ -595,7 +600,7 @@ as many components as the primitive vectors.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.kspace.</span></span><span class="sig-name descname"><span class="pre">KSpace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><span class="pre">Lattice</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">spin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/kspace.html#KSpace"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kspace.KSpace" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Build and solve the Tight-Binding Bloch Hamiltonian <span class="math notranslate nohighlight">\(H(\mathbf{k})\)</span>
-of a periodic lattice defined by the class <strong>lattice</strong>.</p>
+of a periodic lattice defined by the class <strong>Lattice</strong>.</p>
 <p>Hoppings are defined between orbitals of the unit cell, separated by a
 lattice vector <span class="math notranslate nohighlight">\(\mathbf{R} = n_1\mathbf{a}_1+n_2\mathbf{a}_2\)</span>:</p>
 <div class="math notranslate nohighlight">
@@ -604,7 +609,7 @@ e^{i\mathbf{k}\cdot\mathbf{R}}\]</div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>lat</strong> (<strong>*lattice</strong> class instance*) – Only <em>unit_cell</em> and <em>prim_vec</em>
+<li><p><strong>lat</strong> (<a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a> instance) – Only <em>unit_cell</em> and <em>prim_vec</em>
 are used (the instance need not call <em>get_lattice</em>).</p></li>
 <li><p><strong>spin</strong> (<em>Boolean, default False</em>) – If True, every site of
 <em>unit_cell</em> carries a spin-1/2 degree of freedom (<em>norb</em> doubles to
@@ -631,13 +636,21 @@ numbers, to build spin-orbit coupling or Zeeman terms – see
 </div>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.kspace.KSpace.workers">
-<span class="sig-name descname"><span class="pre">workers</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#tbkit.kspace.KSpace.workers" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<span class="sig-name descname"><span class="pre">workers</span></span><a class="headerlink" href="#tbkit.kspace.KSpace.workers" title="Link to this definition">#</a></dt>
+<dd><p>Number of threads diagonalizing over k (see <em>set_workers</em>), by default
+the number of processors, at most 8.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.kspace.KSpace.group_fill">
 <span class="sig-name descname"><span class="pre">group_fill</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.01</span></span><a class="headerlink" href="#tbkit.kspace.KSpace.group_fill" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>The Bloch sum groups the hoppings by lattice vector when they fill at
+least this fraction of the dense (n_R, norb, norb) blocks. Sparser
+models (large supercells) are summed hopping by hopping, with the same
+result.</p>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.kspace.KSpace.params">
@@ -708,7 +721,7 @@ is added automatically (unless <code class="docutils literal notranslate"><span 
 <dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul>
-<li><p><strong>list_hop</strong> – List of dictionaries with keys (‘i’, ‘j’, ‘R’, ‘t’):</p>
+<li><p><strong>list_hop</strong> (<em>List of dictionaries</em>) – Keys (‘i’, ‘j’, ‘R’, ‘t’):</p>
 <ul class="simple">
 <li><p>‘i’, ‘j’: Positive integers. Site indices within the unit cell
 (following the order of <em>unit_cell</em>).</p></li>
@@ -783,7 +796,7 @@ spin-dependent terms (<em>set_hopping</em>, <em>set_onsite</em>) or interactions
 <em>moire.supercell</em>, build the supercell of the spinful model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ks</strong> (<strong>KSpace</strong> instance, with <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>)</p>
+<dd class="field-odd"><p><strong>ks</strong> (<a class="reference internal" href="#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, with <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>)</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -808,9 +821,8 @@ no longer symmetric about <span class="math notranslate nohighlight">\(\epsilon\
 the Lowdin-orthonormalized states <span class="math notranslate nohighlight">\(S^{1/2}v\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>list_hop</strong> – List of dictionaries (‘i’, ‘j’, ‘R’, ‘t’), or by
-neighbour order (‘n’, ‘t’, optionally ‘ang’, ‘tag’), see
-<em>set_hopping</em> (numbers only, no value functions).</p>
+<dd class="field-odd"><p><strong>list_hop</strong> (<em>List of dictionaries</em>) – Keys (‘i’, ‘j’, ‘R’, ‘t’), or by neighbour order (‘n’, ‘t’, optionally
+‘ang’, ‘tag’). See <em>set_hopping</em> (numbers only, no value functions).</p>
 </dd>
 </dl>
 </dd></dl>
@@ -822,7 +834,7 @@ neighbour order (‘n’, ‘t’, optionally ‘ang’, ‘tag’), see
 orthogonal basis), see <em>set_overlap</em>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>k</strong> (<em>k point (see *get_ham</em>)*)</p>
+<dd class="field-odd"><p><strong>k</strong> (k point (see <code class="docutils literal notranslate"><span class="pre">get_ham</span></code>))</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>S</strong> (<em>Complex ndarray, shape (norb, norb)</em>)</p>
@@ -843,7 +855,7 @@ orthogonal basis), see <em>set_overlap</em>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>k</strong> (<em>Tuple/list/ndarray of *dim</em> real numbers*) – When the lattice
+<li><p><strong>k</strong> (Tuple/list/ndarray of <code class="docutils literal notranslate"><span class="pre">dim</span></code> real numbers) – When the lattice
 fills its space (2D in the plane, 3D in space), the
 <span class="math notranslate nohighlight">\(\mathbf{k}\)</span> point in the same Cartesian frame as <em>prim_vec</em>.
 In 1D, the crystal momentum <em>along</em> the primitive vector (so the
@@ -883,7 +895,7 @@ is a uniform electric field <span class="math notranslate nohighlight">\(-\parti
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>k</strong> (<em>k point (see *get_ham</em>)*)</p></li>
+<li><p><strong>k</strong> (k point (see <code class="docutils literal notranslate"><span class="pre">get_ham</span></code>))</p></li>
 <li><p><strong>A</strong> (<em>Tuple/ndarray of space_dim real numbers</em>) – Vector potential.</p></li>
 </ul>
 </dd>
@@ -912,7 +924,7 @@ the eigenvectors.</p></li>
 <li><p><strong>en</strong> (<em>Real ndarray, shape (nk, norb)</em>) – Band energies, sorted ascending.
 Complex, and sorted by real part, if <span class="math notranslate nohighlight">\(H(\mathbf{k})\)</span> is
 non-Hermitian (complex onsite energies, see <em>set_onsite</em>).</p></li>
-<li><p><strong>vn</strong> (<em>Complex ndarray, shape (nk, norb, norb), only if *eigenvec</em> is True*) – vn[k, :, n] is the nth (right) eigenvector at ks[k].</p></li>
+<li><p><strong>vn</strong> (Complex ndarray, shape (nk, norb, norb), only if <code class="docutils literal notranslate"><span class="pre">eigenvec</span></code> is True) – vn[k, :, n] is the nth (right) eigenvector at ks[k].</p></li>
 </ul>
 </p>
 </dd>
@@ -967,8 +979,8 @@ associated bands.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>points</strong> – List of at least two k-points (each a tuple/list of
-<em>dim</em> real numbers), e.g. from <em>high_symmetry_path</em>.</p></li>
+<li><p><strong>points</strong> (<em>List of k-points</em>) – At least two, each a tuple or list of <em>dim</em> real numbers, e.g. from
+<em>high_symmetry_path</em>.</p></li>
 <li><p><strong>nk</strong> (<em>Positive integer</em>) – Number of k-points per path segment.</p></li>
 </ul>
 </dd>
@@ -1000,7 +1012,7 @@ Fourier component <span class="math notranslate nohighlight">\(e^{i\mathbf{k}\cd
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers*) – Number of k-points along each reciprocal lattice vector.</p></li>
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers) – Number of k-points along each reciprocal lattice vector.</p></li>
 <li><p><strong>monkhorst_pack</strong> (<em>Boolean, default False</em>) – If True, the
 Monkhorst-Pack grid.</p></li>
 </ul>
@@ -1025,7 +1037,7 @@ for <em>plot_bands</em> untouched.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers*) – Number of k-points along each reciprocal lattice vector.</p></li>
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers) – Number of k-points along each reciprocal lattice vector.</p></li>
 <li><p><strong>monkhorst_pack</strong> (<em>Boolean, default False</em>) – If True, the
 Monkhorst-Pack grid (see <em>mesh_grid</em>).</p></li>
 </ul>
@@ -1144,7 +1156,7 @@ can change.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>bands</strong> (<em>Positive integer, or list of positive integers</em>) – Band
 indices in the order set by <em>gap</em>.</p></li>
-<li><p><strong>nk</strong> (<em>Positive integer, or tuple of 2 positive integers, default 30</em>) – See <em>berry_curvature</em>.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, or tuple of 2 positive integers, default 30</em>) – Number of k-points along each reciprocal vector of the plane.</p></li>
 <li><p><strong>kind</strong> (<em>‘LR’, ‘RL’, ‘RR’ or ‘LL’, default ‘LR’</em>) – <span class="math notranslate nohighlight">\(\alpha\beta\)</span> above.</p></li>
 <li><p><strong>gap</strong> (<em>‘real’ or ‘imaginary’, default ‘real’</em>) – Kind of line
 gap, and the order of the bands.</p></li>
@@ -1172,12 +1184,13 @@ open.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>bands</strong> – See <em>biorthogonal_berry_curvature</em>.</p></li>
-<li><p><strong>nk</strong> – See <em>biorthogonal_berry_curvature</em>.</p></li>
+<li><p><strong>bands</strong> (<em>Integer, or list of integers</em>) – Band index, or indices of a group of bands, in the order set by <em>gap</em>.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, or tuple of 2 positive integers, default 30</em>) – Number of k-points along each reciprocal vector of the plane.</p></li>
 <li><p><strong>kind</strong> (<em>‘LR’, ‘RL’, ‘RR’ or ‘LL’, default ‘LR’</em>)</p></li>
 <li><p><strong>gap</strong> (<em>‘real’ or ‘imaginary’, default ‘real’</em>)</p></li>
-<li><p><strong>plane</strong> – See <em>berry_curvature</em>.</p></li>
-<li><p><strong>k_fixed</strong> – See <em>berry_curvature</em>.</p></li>
+<li><p><strong>plane</strong> (<em>Tuple of two distinct integers, default (0, 1)</em>) – 3D only: the reciprocal vectors that span the plane.</p></li>
+<li><p><strong>k_fixed</strong> (<em>Real number, default 0</em>) – 3D only: fractional coordinate of the plane along the remaining
+reciprocal vector.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1236,8 +1249,7 @@ span the two sectors, whose Chern numbers <span class="math notranslate nohighli
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>op</strong> – Complex ndarray, shape (norb, norb), or callable of k
-returning one: the Hermitian operator <span class="math notranslate nohighlight">\(O\)</span>.</p></li>
+<li><p><strong>op</strong> (<em>Complex ndarray, shape (norb, norb), or callable</em>) – The Hermitian operator <span class="math notranslate nohighlight">\(O\)</span>, or a function of k returning it.</p></li>
 <li><p><strong>bands</strong> (<em>Band index, or list of band indices</em>)</p></li>
 <li><p><strong>nk</strong> (<em>Positive integer, or tuple of 2 positive integers, default 30</em>)</p></li>
 <li><p><strong>plane</strong> (<em>Tuple of two integers</em>) – Default value (0, 1). 3D only, see <em>berry_curvature</em>.</p></li>
@@ -1307,8 +1319,8 @@ insulator such as SnTe has <span class="math notranslate nohighlight">\(n_M = 2\
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>mirror</strong> – Complex ndarray, shape (norb, norb), or callable of k:
-the unitary mirror operator <span class="math notranslate nohighlight">\(M\)</span>, with <span class="math notranslate nohighlight">\(M^2 = \pm1\)</span>.</p></li>
+<li><p><strong>mirror</strong> (<em>Complex ndarray, shape (norb, norb), or callable</em>) – The unitary mirror operator <span class="math notranslate nohighlight">\(M\)</span>, with <span class="math notranslate nohighlight">\(M^2 = \pm1\)</span>, or a
+function of k returning it.</p></li>
 <li><p><strong>bands</strong> (<em>List of band indices (e.g. the occupied bands)</em>)</p></li>
 <li><p><strong>nk</strong> (<em>Positive integer, or tuple of 2 positive integers, default 30</em>)</p></li>
 <li><p><strong>plane</strong> (<em>Tuple of two integers</em>) – Default value (0, 1). 3D only, see <em>berry_curvature</em>.</p></li>
@@ -1425,8 +1437,7 @@ tools (exact derivatives of <span class="math notranslate nohighlight">\(S^{-1/2
 (all of them are computed from one diagonalization of the mesh).</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>) – In
 energy units (<span class="math notranslate nohighlight">\(k_B = 1\)</span>).</p></li>
-<li><p><strong>nk</strong> – Positive integer, or tuple (two integers for a plane,
-three for the full 3D conductivity). Default value 60. k-mesh.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, or tuple of positive integers, default 60</em>) – k-mesh: two integers for a plane, three for the full 3D response.</p></li>
 <li><p><strong>plane</strong> (<em>Tuple of two integers</em>) – Default value (0, 1). 3D only:
 the reciprocal vectors spanning the plane (see <em>berry_curvature</em>).</p></li>
 <li><p><strong>k_fixed</strong> (<em>Real number or None, default None</em>) – 3D only:
@@ -1485,17 +1496,18 @@ it is the orbital Hall conductivity.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>e_fermi</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>temperature</strong> – See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>e_fermi</strong> (<em>Real number, or array of real numbers</em>) – Fermi energies, all computed from one diagonalization of the mesh.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real number or zero, default 0</em>) – In units of energy (<span class="math notranslate nohighlight">\(k_B = 1\)</span>).</p></li>
 <li><p><strong>nk</strong> (<em>Positive integer, or tuple of 2 integers, default 60</em>)</p></li>
-<li><p><strong>plane</strong> – See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>plane</strong> (<em>Tuple of two distinct integers, default (0, 1)</em>) – 3D only: the reciprocal vectors that span the plane.</p></li>
 <li><p><strong>k_fixed</strong> (<em>Real number or None, default None</em>) – 3D only: the
 plane (required in 3D, where only planes are computed).</p></li>
-<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital positions in the bond vectors.</p></li>
 <li><p><strong>spin_axis</strong> (<em>‘x’, ‘y’, ‘z’ or Hermitian array of shape (norb, norb), default ‘z’</em>) – Spin component <span class="math notranslate nohighlight">\(a\)</span> carried by the current, or the matrix
 <span class="math notranslate nohighlight">\(s\)</span> of another quantity (in units of <span class="math notranslate nohighlight">\(\hbar\)</span>).</p></li>
-<li><p><strong>refine</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>refine_fraction</strong> – See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>refine</strong> (<em>Positive integer, default 1</em>) – Submesh points per direction in the refined cells (1: no refinement).
+See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>refine_fraction</strong> (<em>Real number in (0, 1], default 0.05</em>) – Fraction of the mesh cells that are refined. See <em>hall_conductivity</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1537,14 +1549,16 @@ the energy unit; with <code class="docutils literal notranslate"><span class="pr
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>e_fermi</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>temperature</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>nk</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>plane</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>k_fixed</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>positions</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>refine</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>refine_fraction</strong> – See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>e_fermi</strong> (<em>Real number, or array of real numbers</em>) – Fermi energies, all computed from one diagonalization of the mesh.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real number or zero, default 0</em>) – In units of energy (<span class="math notranslate nohighlight">\(k_B = 1\)</span>).</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, or tuple of positive integers, default 60</em>) – k-mesh: two integers for a plane, three for the full 3D response.</p></li>
+<li><p><strong>plane</strong> (<em>Tuple of two distinct integers, default (0, 1)</em>) – 3D only: the reciprocal vectors that span the plane.</p></li>
+<li><p><strong>k_fixed</strong> (<em>Real number, default None</em>) – 3D only: fractional coordinate of the plane along the remaining
+reciprocal vector. None: the full 3D response.</p></li>
+<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital positions in the bond vectors.</p></li>
+<li><p><strong>refine</strong> (<em>Positive integer, default 1</em>) – Submesh points per direction in the refined cells (1: no refinement).
+See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>refine_fraction</strong> (<em>Real number in (0, 1], default 0.05</em>) – Fraction of the mesh cells that are refined. See <em>hall_conductivity</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1582,18 +1596,20 @@ energy units), per length for the 3D vector (<code class="docutils literal notra
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>e_fermi</strong> – See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>e_fermi</strong> (<em>Real number, or array of real numbers</em>) – Fermi energies, all computed from one diagonalization of the mesh.</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real number</em>) – In energy units (<span class="math notranslate nohighlight">\(k_B = 1\)</span>).</p></li>
-<li><p><strong>nk</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>plane</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>k_fixed</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>positions</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>refine</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>refine_fraction</strong> – See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, or tuple of positive integers, default 60</em>) – k-mesh: two integers for a plane, three for the full 3D response.</p></li>
+<li><p><strong>plane</strong> (<em>Tuple of two distinct integers, default (0, 1)</em>) – 3D only: the reciprocal vectors that span the plane.</p></li>
+<li><p><strong>k_fixed</strong> (<em>Real number, default None</em>) – 3D only: fractional coordinate of the plane along the remaining
+reciprocal vector. None: the full 3D response.</p></li>
+<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital positions in the bond vectors.</p></li>
+<li><p><strong>refine</strong> (<em>Positive integer, default 1</em>) – Submesh points per direction in the refined cells (1: no refinement).
+See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>refine_fraction</strong> (<em>Real number in (0, 1], default 0.05</em>) – Fraction of the mesh cells that are refined. See <em>hall_conductivity</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>alpha</strong> (<em>Real number (or ndarray, as *hall_conductivity</em>)*)</p>
+<dd class="field-even"><p><strong>alpha</strong> (Real number (or ndarray, as <code class="docutils literal notranslate"><span class="pre">hall_conductivity</span></code>))</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -1627,18 +1643,20 @@ The sign is that of <em>hall_conductivity</em>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>e_fermi</strong> – See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>e_fermi</strong> (<em>Real number, or array of real numbers</em>) – Fermi energies, all computed from one diagonalization of the mesh.</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real number</em>) – In energy units (<span class="math notranslate nohighlight">\(k_B = 1\)</span>).</p></li>
-<li><p><strong>nk</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>plane</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>k_fixed</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>positions</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>refine</strong> – See <em>hall_conductivity</em>.</p></li>
-<li><p><strong>refine_fraction</strong> – See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, or tuple of positive integers, default 60</em>) – k-mesh: two integers for a plane, three for the full 3D response.</p></li>
+<li><p><strong>plane</strong> (<em>Tuple of two distinct integers, default (0, 1)</em>) – 3D only: the reciprocal vectors that span the plane.</p></li>
+<li><p><strong>k_fixed</strong> (<em>Real number, default None</em>) – 3D only: fractional coordinate of the plane along the remaining
+reciprocal vector. None: the full 3D response.</p></li>
+<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital positions in the bond vectors.</p></li>
+<li><p><strong>refine</strong> (<em>Positive integer, default 1</em>) – Submesh points per direction in the refined cells (1: no refinement).
+See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>refine_fraction</strong> (<em>Real number in (0, 1], default 0.05</em>) – Fraction of the mesh cells that are refined. See <em>hall_conductivity</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>kappa</strong> (<em>Real number (or ndarray, as *hall_conductivity</em>)*)</p>
+<dd class="field-even"><p><strong>kappa</strong> (Real number (or ndarray, as <code class="docutils literal notranslate"><span class="pre">hall_conductivity</span></code>))</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
@@ -1690,7 +1708,7 @@ their values in <em>params</em>).</p></li>
 <li><p><strong>values</strong> (<em>1D array of at least two real numbers, increasing or decreasing</em>) – The parameter values along the path.</p></li>
 <li><p><strong>nk</strong> (<em>Positive integer, or tuple of 3 positive integers, default 16</em>) – k-mesh.</p></li>
 <li><p><strong>theta0</strong> (<em>Real number, default 0</em>) – <span class="math notranslate nohighlight">\(\theta\)</span> at <code class="docutils literal notranslate"><span class="pre">values[0]</span></code>.</p></li>
-<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – See <em>hall_conductivity</em>.</p></li>
+<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital positions in the bond vectors.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1717,14 +1735,14 @@ Orbital <em>o</em> of cell <span class="math notranslate nohighlight">\((n_1, n_
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>n_cells</strong> (<em>Positive integer, or tuple of *dim</em> positive integers*)</p></li>
+<li><p><strong>n_cells</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers)</p></li>
 <li><p><strong>periodic</strong> (<em>Boolean, default False</em>) – Periodic boundary
 conditions (the spectrum is then that of <em>get_bands</em> on the
 <span class="math notranslate nohighlight">\(N_1\times N_2\times\dots\)</span> k-mesh), else open ones.</p></li>
 <li><p><strong>sparse</strong> (<em>Boolean, default False</em>) – Return a sparse CSR
 matrix (for large samples, e.g. with <em>tbkit.kpm</em>) instead of a
 dense array.</p></li>
-<li><p><strong>twist</strong> (<em>Real array of *dim</em> angles, or None, default None*) – Twisted boundary conditions (periodic only),
+<li><p><strong>twist</strong> (Real array of <code class="docutils literal notranslate"><span class="pre">dim</span></code> angles, or None, default None) – Twisted boundary conditions (periodic only),
 <span class="math notranslate nohighlight">\(\psi(\mathbf{n} + N_\alpha\mathbf{e}_\alpha) = e^{i\theta_\alpha}\psi(\mathbf{n})\)</span>:
 every bond that winds around the torus along
 <span class="math notranslate nohighlight">\(\mathbf{a}_\alpha\)</span> picks up the phase
@@ -1758,9 +1776,9 @@ keeps its short displacement. They are the real-space counterpart of
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>n_cells</strong> – See <em>finite_ham</em>.</p></li>
-<li><p><strong>periodic</strong> (<em>Boolean, default False</em>) – See <em>finite_ham</em>.</p></li>
-<li><p><strong>sparse</strong> (<em>Boolean, default False</em>) – See <em>finite_ham</em>.</p></li>
+<li><p><strong>n_cells</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers) – Number of unit cells along each primitive vector.</p></li>
+<li><p><strong>periodic</strong> (<em>Boolean, default False</em>) – Periodic boundary conditions instead of open ones.</p></li>
+<li><p><strong>sparse</strong> (<em>Boolean, default False</em>) – Return sparse CSR matrices instead of dense ones.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1790,10 +1808,10 @@ with <code class="docutils literal notranslate"><span class="pre">positions=True
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>n_cells</strong> – See <em>finite_ham</em>.</p></li>
+<li><p><strong>n_cells</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers) – Number of unit cells along each primitive vector.</p></li>
 <li><p><strong>component</strong> (<em>String</em>) – Cartesian axes, e.g. ‘xyy’ for <span class="math notranslate nohighlight">\(\sigma^{xyy}\)</span>.</p></li>
-<li><p><strong>periodic</strong> (<em>Boolean, default False</em>) – See <em>finite_ham</em>.</p></li>
-<li><p><strong>sparse</strong> (<em>Boolean, default False</em>) – See <em>finite_ham</em>.</p></li>
+<li><p><strong>periodic</strong> (<em>Boolean, default False</em>) – Periodic boundary conditions instead of open ones.</p></li>
+<li><p><strong>sparse</strong> (<em>Boolean, default False</em>) – Return sparse CSR matrices instead of dense ones.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1865,8 +1883,7 @@ non-Bloch bands <span class="math notranslate nohighlight">\(H(\beta)\)</span> (
 Bloch ones. For a Hermitian model it is the unit circle.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>energies</strong> – Complex array of energies (e.g. open-chain eigenvalues
-from <em>finite_ham</em>).</p>
+<dd class="field-odd"><p><strong>energies</strong> (<em>Complex array</em>) – Energies, e.g. the open-chain eigenvalues from <em>finite_ham</em>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>beta</strong> (Complex ndarray, shape (len(energies), 2): <span class="math notranslate nohighlight">\(\beta_p, \beta_{p+1}\)</span>)</p>
@@ -1940,8 +1957,10 @@ Bloch waves along the others, at <em>k_perp</em>). Their sum is
 <li><p><strong>bands</strong> (<em>Band index, or list of band indices</em>)</p></li>
 <li><p><strong>nk</strong> (<em>Positive integer, default 100</em>) – Number of k-points on the loop.</p></li>
 <li><p><strong>direction</strong> (<em>Integer, default 0</em>)</p></li>
-<li><p><strong>k_perp</strong> – See <em>berry_phase</em>.</p></li>
-<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – See <em>berry_phase</em>.</p></li>
+<li><p><strong>k_perp</strong> (<em>Real number (2D) or pair of real numbers (3D), default None</em>) – Fractional coordinates of the loop along the other reciprocal vectors.
+None: zero.</p></li>
+<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital positions in the Bloch functions, so that the
+phases locate the Wannier centres. See <em>berry_phase</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1970,7 +1989,8 @@ partners over half a period (see <em>z2_invariant</em>).</p>
 Reciprocal vector along which the loops are moved.</p></li>
 <li><p><strong>k_fixed</strong> (<em>Real number, default 0</em>) – 3D only: fractional
 coordinate along the remaining reciprocal vector.</p></li>
-<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – See <em>berry_phase</em>.</p></li>
+<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital positions in the Bloch functions, so that the
+phases locate the Wannier centres. See <em>berry_phase</em>.</p></li>
 <li><p><strong>k_range</strong> (<em>Pair of real numbers</em>) – Default value (0, 1). Range of
 the fractional coordinate along <em>flow</em> (both ends included).</p></li>
 </ul>
@@ -2007,8 +2027,9 @@ symmetry, so it also works with Rashba coupling.</p>
 <li><p><strong>nk_perp</strong> (<em>Positive integer, default 51</em>) – Number of loops
 over the half zone (the flow must be resolved finely enough that
 no two centres cross between neighbouring loops unnoticed).</p></li>
-<li><p><strong>direction</strong> (<em>Integer, default 0</em>) – See <em>wannier_flow</em>.</p></li>
-<li><p><strong>flow</strong> (<em>Integer, default None</em>) – See <em>wannier_flow</em>.</p></li>
+<li><p><strong>direction</strong> (<em>Integer, default 0</em>) – Reciprocal vector along which the loops run.</p></li>
+<li><p><strong>flow</strong> (<em>Integer, default None</em>) – Reciprocal vector along which the loops are moved. None: the first
+other direction.</p></li>
 <li><p><strong>k_fixed</strong> (<em>Real number, default 0</em>) – 3D only: a time-reversal
 invariant plane has <em>k_fixed</em> 0 or 0.5 (the weak and strong
 indices follow from the six such planes).</p></li>
@@ -2044,8 +2065,9 @@ No inversion symmetry is needed (compare <em>parity_z2</em>).</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>bands</strong> (<em>List of band indices (an even number of bands)</em>)</p></li>
-<li><p><strong>nk</strong> (<em>Positive integer, default 100</em>) – See <em>z2_invariant</em>.</p></li>
-<li><p><strong>nk_perp</strong> (<em>Positive integer, default 51</em>) – See <em>z2_invariant</em>.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, default 100</em>) – Number of k-points on each loop.</p></li>
+<li><p><strong>nk_perp</strong> (<em>Positive integer, default 51</em>) – Number of loops over the half zone: enough that no two Wannier centres
+cross unnoticed. See <em>z2_invariant</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -2104,10 +2126,9 @@ is the strong index.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>inversion</strong> – Complex ndarray, shape (norb, norb), or callable of
-k returning one: the inversion operator <span class="math notranslate nohighlight">\(P\)</span>, with
-<span class="math notranslate nohighlight">\(P H(\mathbf{k}) P^{-1} = H(-\mathbf{k})\)</span> (e.g. swapping the
-two sublattices of graphene, and the identity on spin).</p></li>
+<li><p><strong>inversion</strong> (<em>Complex ndarray, shape (norb, norb), or callable</em>) – The inversion operator <span class="math notranslate nohighlight">\(P\)</span>, or a function of k returning it,
+with <span class="math notranslate nohighlight">\(P H(\mathbf{k}) P^{-1} = H(-\mathbf{k})\)</span> (e.g. swapping
+the two sublattices of graphene, and the identity on spin).</p></li>
 <li><p><strong>bands</strong> (<em>List of band indices (the occupied Kramers pairs)</em>)</p></li>
 </ul>
 </dd>
@@ -2142,7 +2163,7 @@ U_g(\mathbf{k})\)</span> (<em>symmetry.representation</em>), and <em>k_map</em> 
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>op</strong> (Complex ndarray, shape (norb, norb), or callable of k: <span class="math notranslate nohighlight">\(U\)</span>; or an <strong>Operation</strong>)</p></li>
+<li><p><strong>op</strong> (Complex ndarray, shape (norb, norb), or callable of k: <span class="math notranslate nohighlight">\(U\)</span>; or an <a class="reference internal" href="symmetry.html#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>)</p></li>
 <li><p><strong>k_map</strong> (<em>‘minus’ or ‘identity’, default ‘minus’</em>)</p></li>
 <li><p><strong>antiunitary</strong> (<em>Boolean, default False</em>)</p></li>
 <li><p><strong>anti</strong> (<em>Boolean, default False</em>)</p></li>
@@ -2174,7 +2195,7 @@ three imply the third (<span class="math notranslate nohighlight">\(S = TC\)</sp
 <li><p><strong>time_reversal</strong> (Matrix <span class="math notranslate nohighlight">\(U_T\)</span>, or None (absent))</p></li>
 <li><p><strong>particle_hole</strong> (Matrix <span class="math notranslate nohighlight">\(U_C\)</span>, or None (absent))</p></li>
 <li><p><strong>chiral</strong> (Matrix <span class="math notranslate nohighlight">\(U_S\)</span>, or None (absent))</p></li>
-<li><p><strong>nk</strong> (<em>Positive integer, default 5</em>) – See <em>symmetry_error</em>.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, default 5</em>) – Points per direction of the (randomly shifted) test mesh.</p></li>
 <li><p><strong>tol</strong> (<em>Positive real, default 1e-8</em>) – Tolerance of the checks.</p></li>
 </ul>
 </dd>
@@ -2233,7 +2254,7 @@ partners, the name keeps the symmetries as given unless <em>canonical</em>.</p>
 <li><p><strong>canonical</strong> (<em>Boolean, default False</em>) – Return the representative of
 the 38 classes instead (AZ names before AZ† ones, η classes as
 their equivalents without η).</p></li>
-<li><p><strong>nk</strong> (<em>Positive integer, default 5</em>) – See <em>symmetry_error</em>.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, default 5</em>) – Points per direction of the (randomly shifted) test mesh.</p></li>
 <li><p><strong>tol</strong> (<em>Positive real, default 1e-8</em>) – Tolerance of the checks.</p></li>
 </ul>
 </dd>
@@ -2268,7 +2289,7 @@ part is the quantum metric <span class="math notranslate nohighlight">\(g_{\mu\n
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>bands</strong> (<em>Band index, or list of band indices</em>)</p></li>
-<li><p><strong>k</strong> (<em>k point (see *get_ham</em>), or real array of shape (nk, dim)*) – One or many k-points.</p></li>
+<li><p><strong>k</strong> (k point (see <code class="docutils literal notranslate"><span class="pre">get_ham</span></code>), or real array of shape (nk, dim)) – One or many k-points.</p></li>
 <li><p><strong>dk</strong> (<em>Positive real, default 1e-4</em>) – Finite-difference step.</p></li>
 <li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital
 positions in the Bloch functions. The local metric and curvature
@@ -2278,7 +2299,7 @@ do not.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>Q</strong> (<em>Complex ndarray, shape (dim, dim), in the k coordinates of *get_ham*</em>) – Shape (nk, dim, dim) for many k-points.</p>
+<dd class="field-even"><p><strong>Q</strong> (Complex ndarray, shape (dim, dim), in the k coordinates of <code class="docutils literal notranslate"><span class="pre">get_ham</span></code>) – Shape (nk, dim, dim) for many k-points.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -2375,9 +2396,8 @@ overlap (<em>set_overlap</em>), <span class="math notranslate nohighlight">\(v^\
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>projector</strong> – Orbital index, list of orbital indices, sublattice
-tag (all the orbitals, both spins, of the sites with that tag),
-or a (norb, norb) Hermitian matrix.</p></li>
+<li><p><strong>projector</strong> (<em>Integer, list of integers, string, or complex ndarray of shape (norb, norb)</em>) – An orbital index, a list of them, a sublattice tag (all the orbitals,
+both spins, of the sites with that tag), or a Hermitian matrix.</p></li>
 <li><p><strong>ks</strong> (<em>Real array, shape (nk, dim)</em>) – Default value None: the
 k-points of the last <em>get_bands</em> or <em>k_path</em>.</p></li>
 </ul>
@@ -2436,7 +2456,7 @@ of the energies is used.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>energy</strong> (<em>Real number, default 0</em>) – The energy <span class="math notranslate nohighlight">\(E\)</span>.</p></li>
-<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers, default None: 100 in 2D, 40 in 3D*) – Number of k-points along
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers, default None: 100 in 2D, 40 in 3D) – Number of k-points along
 each reciprocal lattice vector.</p></li>
 <li><p><strong>bands</strong> (<em>Band index, or list of band indices</em>) – Default value
 None: all bands.</p></li>
@@ -2468,8 +2488,8 @@ the first Brillouin zone (drawn in black) in 2D, surfaces in 3D.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>energy</strong> (<em>Real number, default 0</em>) – The energy.</p></li>
-<li><p><strong>nk</strong> – See <em>fermi_surface</em>.</p></li>
-<li><p><strong>bands</strong> – See <em>fermi_surface</em>.</p></li>
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers, default None) – k-mesh. None: 100 points per direction in 2D, 40 in 3D.</p></li>
+<li><p><strong>bands</strong> (<em>Band index, or list of band indices, default None</em>) – None: all the bands.</p></li>
 <li><p><strong>lw</strong> (<em>Positive number, default 2</em>) – Linewidth (2D).</p></li>
 <li><p><strong>alpha</strong> (<em>Real number in (0, 1], default 0.6</em>) – Opacity of
 the surfaces (3D).</p></li>
@@ -2502,7 +2522,7 @@ Rashba coupling, for instance, locks the spin perpendicular to
 <li><p><strong>n_arrows</strong> (<em>Positive integer, default 40</em>) – Approximate
 number of arrows, evenly spaced along the contour. A fully
 polarized in-plane spin is drawn 80% as long as their spacing.</p></li>
-<li><p><strong>cmap</strong> – Default value ‘RdBu_r’. Colormap of <span class="math notranslate nohighlight">\(\langle\sigma_z\rangle\)</span>.</p></li>
+<li><p><strong>cmap</strong> (<em>String, default ‘RdBu_r’</em>) – Colormap of <span class="math notranslate nohighlight">\(\langle\sigma_z\rangle\)</span>.</p></li>
 <li><p><strong>lw</strong> (<em>Positive number, default 1</em>) – Linewidth of the contour.</p></li>
 <li><p><strong>fs</strong> (<em>Positive number, default 20</em>) – Fontsize.</p></li>
 <li><p><strong>figsize</strong> (<em>Tuple, default None</em>) – Figure size.</p></li>
@@ -2528,11 +2548,13 @@ flux over <span class="math notranslate nohighlight">\(2\pi\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>bands</strong> – See <em>berry_curvature</em>.</p></li>
-<li><p><strong>nk</strong> – Default value 60. See <em>berry_curvature</em>.</p></li>
-<li><p><strong>plane</strong> – See <em>berry_curvature</em>.</p></li>
-<li><p><strong>k_fixed</strong> – See <em>berry_curvature</em>.</p></li>
-<li><p><strong>cmap</strong> – Default value ‘RdBu_r’. Colormap, centred on zero.</p></li>
+<li><p><strong>bands</strong> (<em>Integer, or list of integers</em>) – Band index, or indices of a group of bands (e.g. all the occupied
+ones).</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, or tuple of 2 positive integers, default 60</em>) – Number of k-points along each reciprocal vector of the plane.</p></li>
+<li><p><strong>plane</strong> (<em>Tuple of two distinct integers, default (0, 1)</em>) – 3D only: the reciprocal vectors that span the plane.</p></li>
+<li><p><strong>k_fixed</strong> (<em>Real number, default 0</em>) – 3D only: fractional coordinate of the plane along the remaining
+reciprocal vector.</p></li>
+<li><p><strong>cmap</strong> (<em>String, default ‘RdBu_r’</em>) – Colormap, centred on zero.</p></li>
 <li><p><strong>fs</strong> (<em>Positive number, default 20</em>) – Fontsize.</p></li>
 <li><p><strong>figsize</strong> (<em>Tuple, default None</em>) – Figure size.</p></li>
 </ul>
@@ -2555,16 +2577,19 @@ insulator, and the Kramers pairs swap partners in a
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>bands</strong> – See <em>wannier_flow</em>.</p></li>
-<li><p><strong>nk</strong> – See <em>wannier_flow</em>.</p></li>
-<li><p><strong>nk_perp</strong> – See <em>wannier_flow</em>.</p></li>
-<li><p><strong>direction</strong> – See <em>wannier_flow</em>.</p></li>
-<li><p><strong>flow</strong> – See <em>wannier_flow</em>.</p></li>
-<li><p><strong>k_fixed</strong> – See <em>wannier_flow</em>.</p></li>
-<li><p><strong>positions</strong> – See <em>wannier_flow</em>.</p></li>
-<li><p><strong>k_range</strong> – See <em>wannier_flow</em>.</p></li>
+<li><p><strong>bands</strong> (<em>Band index, or list of band indices</em>) – Bands of the flow. See <em>wannier_flow</em>, which takes the same
+parameters.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, default 100</em>) – Number of k-points on each loop.</p></li>
+<li><p><strong>nk_perp</strong> (<em>Positive integer, default 51</em>) – Number of loops.</p></li>
+<li><p><strong>direction</strong> (<em>Integer, default 0</em>) – Reciprocal vector along which the loops run.</p></li>
+<li><p><strong>flow</strong> (<em>Integer, default None</em>) – Reciprocal vector along which the loops are moved. None: the first
+other direction.</p></li>
+<li><p><strong>k_fixed</strong> (<em>Real number, default 0</em>) – 3D only: fractional coordinate along the remaining reciprocal vector.</p></li>
+<li><p><strong>positions</strong> (<em>Boolean, default True</em>) – Include the orbital positions in the Bloch functions, so that the
+phases locate the Wannier centres. See <em>berry_phase</em>.</p></li>
+<li><p><strong>k_range</strong> (<em>Pair of real numbers, default (0, 1)</em>) – Range of the fractional coordinate along <em>flow</em>, both ends included.</p></li>
 <li><p><strong>ms</strong> (<em>Positive number, default 4</em>) – Marker size.</p></li>
-<li><p><strong>c</strong> – Default value ‘b’. Marker color.</p></li>
+<li><p><strong>c</strong> (<em>String, default ‘b’</em>) – Marker color.</p></li>
 <li><p><strong>fs</strong> (<em>Positive number, default 20</em>) – Fontsize.</p></li>
 <li><p><strong>figsize</strong> (<em>Tuple, default None</em>) – Figure size.</p></li>
 </ul>
@@ -2586,18 +2611,19 @@ the bulk gaps.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>points</strong> (<em>List of at least two k-points, the nodes of the path (see *k_path</em>)*)</p></li>
+<li><p><strong>points</strong> (List of at least two k-points, the nodes of the path (see <code class="docutils literal notranslate"><span class="pre">k_path</span></code>))</p></li>
 <li><p><strong>energies</strong> (<em>Real array</em>) – Energies <span class="math notranslate nohighlight">\(E\)</span>.</p></li>
-<li><p><strong>direction</strong> – See <em>surface_spectral_function</em>.</p></li>
+<li><p><strong>direction</strong> (Integer, between 0 and <code class="docutils literal notranslate"><span class="pre">dim</span></code> - 1) – Primitive vector that crosses the surface.</p></li>
 <li><p><strong>nk</strong> (<em>Positive integer, default 60</em>) – Number of k-points per path segment.</p></li>
-<li><p><strong>side</strong> – See <em>surface_spectral_function</em>.</p></li>
-<li><p><strong>eta</strong> – See <em>surface_spectral_function</em>.</p></li>
-<li><p><strong>bulk</strong> – See <em>surface_spectral_function</em>.</p></li>
+<li><p><strong>side</strong> (<em>1 or -1, default 1</em>) – The crystal extends along <span class="math notranslate nohighlight">\(+\mathbf{a}_d\)</span> (1) or
+<span class="math notranslate nohighlight">\(-\mathbf{a}_d\)</span> (-1), with <em>d</em> the <em>direction</em>.</p></li>
+<li><p><strong>eta</strong> (<em>Positive real number, default 1e-2</em>) – Broadening.</p></li>
+<li><p><strong>bulk</strong> (<em>Boolean, default False</em>) – Spectral function of a bulk cell instead of the surface.</p></li>
 <li><p><strong>node_labels</strong> (<em>List of strings, default None</em>) – Labels of <em>points</em>.</p></li>
 <li><p><strong>log</strong> (<em>Boolean, default True</em>) – Logarithmic color scale, over
 four decades below the maximum (the surface states are much
 sharper than the bulk continuum).</p></li>
-<li><p><strong>cmap</strong> – Default value ‘magma’. Colormap.</p></li>
+<li><p><strong>cmap</strong> (<em>String, default ‘magma’</em>) – Colormap.</p></li>
 <li><p><strong>fs</strong> (<em>Positive number, default 20</em>) – Fontsize.</p></li>
 <li><p><strong>figsize</strong> (<em>Tuple, default None</em>) – Figure size.</p></li>
 </ul>
@@ -2620,7 +2646,7 @@ singularities sharp.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers, default 30*) – Number of k-points along each reciprocal
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers, default 30) – Number of k-points along each reciprocal
 lattice vector.</p></li>
 <li><p><strong>broadening</strong> (<em>Positive real number, default 0.05</em>) – Kernel
 width (unused by the tetrahedron method).</p></li>
@@ -2657,7 +2683,7 @@ high-symmetry points passed to <em>k_path</em>.</p></li>
 <li><p><strong>fs</strong> (<em>Positive number, default 20</em>) – Fontsize.</p></li>
 <li><p><strong>lw</strong> (<em>Positive number, default 2</em>) – Linewidth.</p></li>
 <li><p><strong>ms</strong> (<em>Positive number, default 0</em>) – Marker size.</p></li>
-<li><p><strong>c</strong> – Default value ‘b’. Line color.</p></li>
+<li><p><strong>c</strong> (<em>String, default ‘b’</em>) – Line color.</p></li>
 <li><p><strong>lims</strong> (<em>List, default None</em>) – Energy plot limits.</p></li>
 <li><p><strong>figsize</strong> (<em>Tuple, default None</em>) – Figure size.</p></li>
 <li><p><strong>weights</strong> (<em>Real array, shape (nk, norb), default None</em>) – One weight per k-point and band, e.g. from <em>band_weights</em>.</p></li>
@@ -2665,9 +2691,9 @@ high-symmetry points passed to <em>k_path</em>.</p></li>
 colored by <em>weights</em>; ‘size’: dots of size proportional to
 <span class="math notranslate nohighlight">\(|w|\)</span> (<em>ms</em>, or 8 if <em>ms</em> is 0, for the largest) on thin
 lines of color <em>c</em>.</p></li>
-<li><p><strong>cmap</strong> – Default value None (‘viridis’, or ‘RdBu_r’, centred on
-zero, if some weights are negative). Colormap of <em>style</em> ‘color’.</p></li>
-<li><p><strong>irreps</strong> (<em>List of **Operation*</em>, or True, default None*) – Write, at each node of
+<li><p><strong>cmap</strong> (<em>String, default None</em>) – Colormap of <em>style</em> ‘color’. None: ‘viridis’, or ‘RdBu_r’, centred on
+zero, if some weights are negative.</p></li>
+<li><p><strong>irreps</strong> (List of <a class="reference internal" href="symmetry.html#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>, or True, default None) – Write, at each node of
 the <em>k_path</em>, the irreducible representation of each level (see
 <em>symmetry.irreps</em>), for these operations (True: those of
 <em>symmetry.find_symmetries</em>). Nodes without labels there
@@ -2684,7 +2710,9 @@ unlabelled.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.kspace.KSpace.show">
 <span class="sig-name descname"><span class="pre">show</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/kspace.html#KSpace.show"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kspace.KSpace.show" title="Link to this definition">#</a></dt>
-<dd><p>Emulate Matplotlib method plt.show().</p>
+<dd><p>Display the open figures.</p>
+<p>Calls <code class="docutils literal notranslate"><span class="pre">plt.show()</span></code>: in a script, the program waits until the windows are
+closed.</p>
 </dd></dl>
 
 </dd></dl>
@@ -2702,11 +2730,10 @@ surface states (e.g. the Fermi arcs of a Weyl semimetal).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>lat</strong> – <strong>Lattice</strong> class instance (2D or 3D, i.e. two or three primitive
-vectors). Only <em>unit_cell</em> and <em>prim_vec</em> are used.</p></li>
-<li><p><strong>list_hop</strong> – List of dictionaries, in the same format passed to
-<em>KSpace.set_hopping</em> – the hoppings of the periodic (2D) model
-that the ribbon is cut from.</p></li>
+<li><p><strong>lat</strong> (<a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a> instance) – 2D or 3D (two or three primitive vectors). Only <em>unit_cell</em> and
+<em>prim_vec</em> are used.</p></li>
+<li><p><strong>list_hop</strong> (<em>List of dictionaries</em>) – Hoppings of the periodic model that the ribbon is cut from, in the
+format of <em>KSpace.set_hopping</em>.</p></li>
 <li><p><strong>width</strong> (<em>Positive integer</em>) – Number of unit cells across the ribbon.</p></li>
 <li><p><strong>direction</strong> (<em>0 or 1 (or 2, in 3D), default 1</em>) – Which primitive
 vector (<code class="docutils literal notranslate"><span class="pre">lat.prim_vec[direction]</span></code>) becomes finite; the others stay
@@ -2714,7 +2741,7 @@ periodic.</p></li>
 <li><p><strong>onsite</strong> (<em>Dictionary, default None</em>) – Onsite energies, in the
 same format passed to <em>KSpace.set_onsite</em> – applied identically
 on every row of the ribbon.</p></li>
-<li><p><strong>spin</strong> (<em>Boolean, default False</em>) – See <em>KSpace</em>.</p></li>
+<li><p><strong>spin</strong> (<em>Boolean, default False</em>) – Spinful model, two orbitals per site. See <em>KSpace</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -2756,15 +2783,15 @@ the Hofstadter subbands, and their <em>chern_number</em> the TKNN integers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>lat</strong> (<strong>*Lattice</strong> class instance, 2D (two primitive vectors in the plane)*)</p></li>
-<li><p><strong>list_hop</strong> – List of dictionaries, the hoppings of the field-free
-model, in the format of <em>KSpace.set_hopping</em>.</p></li>
+<li><p><strong>lat</strong> (<a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a> class instance, 2D (two primitive vectors in the plane))</p></li>
+<li><p><strong>list_hop</strong> (<em>List of dictionaries</em>) – Hoppings of the field-free model, in the format of
+<em>KSpace.set_hopping</em>.</p></li>
 <li><p><strong>p</strong> (<em>Integer</em>) – Numerator of the flux per unit cell.</p></li>
 <li><p><strong>q</strong> (<em>Positive integer</em>) – Denominator of the flux per unit cell: the
 magnetic cell has <em>q</em> unit cells.</p></li>
 <li><p><strong>onsite</strong> (<em>Dictionary, default None</em>) – Onsite energies, in the
 format of <em>KSpace.set_onsite</em>, applied to every copy.</p></li>
-<li><p><strong>spin</strong> (<em>Boolean, default False</em>) – See <em>KSpace</em>.</p></li>
+<li><p><strong>spin</strong> (<em>Boolean, default False</em>) – Spinful model, two orbitals per site. See <em>KSpace</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -2797,8 +2824,8 @@ for another path, or other points, of the same lattices.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>points</strong> (<em>Dictionary</em>) – key: label, val: tuple of 3 real numbers,
 the point in units of <span class="math notranslate nohighlight">\(2\pi/a\)</span>.</p></li>
-<li><p><strong>names</strong> – List of at least two labels (keys of <em>points</em>), the
-nodes of the path in order.</p></li>
+<li><p><strong>names</strong> (<em>List of strings</em>) – At least two labels (keys of <em>points</em>): the nodes of the path, in
+order.</p></li>
 <li><p><strong>a</strong> (<em>Positive real, default 1</em>) – Side of the conventional cube.</p></li>
 <li><p><strong>axes</strong> (<em>Real array, shape (3, 3)</em>) – Default value None: the
 Cartesian axes. Rows: the three orthonormal cubic axes, in the
@@ -2807,8 +2834,8 @@ coordinates of <em>KSpace.get_ham</em> (for a crystal whose cube is rotated).</p
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
-<li><p><strong>points</strong> (<em>List of real ndarrays, the k-points, for *KSpace.k_path*</em>)</p></li>
-<li><p><strong>labels</strong> (<em>List of strings, *names</em>, for <em>node_labels*</em>)</p></li>
+<li><p><strong>points</strong> (List of real ndarrays, the k-points, for <code class="docutils literal notranslate"><span class="pre">KSpace.k_path</span></code>)</p></li>
+<li><p><strong>labels</strong> (List of strings, <code class="docutils literal notranslate"><span class="pre">names</span></code>, for <code class="docutils literal notranslate"><span class="pre">node_labels</span></code>)</p></li>
 </ul>
 </p>
 </dd>
@@ -2854,13 +2881,13 @@ tetragonal, rhombohedral, …) raise a ValueError: give their points
 to <em>k_path</em> directly.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>lat</strong> (<strong>*lattice</strong> class instance (only <em>prim_vec</em> is used)*)</p>
+<dd class="field-odd"><p><strong>lat</strong> (<a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a> instance (only <code class="docutils literal notranslate"><span class="pre">prim_vec</span></code> is used))</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
 <li><p><em>points</em> – List of real ndarrays, the k-points, in the
 coordinates of <em>KSpace.get_ham</em>.</p></li>
-<li><p><strong>labels</strong> (<em>List of strings (LaTeX), for *node_labels*</em>)</p></li>
+<li><p><strong>labels</strong> (List of strings (LaTeX), for <code class="docutils literal notranslate"><span class="pre">node_labels</span></code>)</p></li>
 </ul>
 </p>
 </dd>

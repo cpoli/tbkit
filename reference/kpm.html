@@ -659,7 +659,7 @@ number of states).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix (e.g. *System.ham</em>)*)</p></li>
+<li><p><strong>ham</strong> (Square sparse Hermitian matrix (e.g. <code class="docutils literal notranslate"><span class="pre">System.ham</span></code>))</p></li>
 <li><p><strong>n_moments</strong> (<em>Positive integer, default 256</em>) – Number of
 Chebyshev moments (the energy resolution is about
 <span class="math notranslate nohighlight">\(\pi a/M\)</span>, <span class="math notranslate nohighlight">\(2a\)</span> the spectral width).</p></li>
@@ -669,7 +669,7 @@ small systems only).</p></li>
 <li><p><strong>e_grid</strong> (<em>Real array</em>) – Default value None: 1001 Chebyshev nodes over
 the spectrum. Energies, inside the spectral bounds.</p></li>
 <li><p><strong>kernel</strong> (<em>String, default ‘jackson’</em>) – ‘jackson’ or ‘lorentz’.</p></li>
-<li><p><strong>seed</strong> – Default value None. Seed of the random vectors.</p></li>
+<li><p><strong>seed</strong> (<em>Integer, default None</em>) – Seed of the random vectors.</p></li>
 <li><p><strong>bounds</strong> (<em>Pair of reals</em>) – Default value None (Gershgorin bounds, see
 <em>spectral_bounds</em>). Bounds enclosing the whole spectrum.</p></li>
 </ul>
@@ -719,9 +719,11 @@ trace), e.g. for the bands of a periodic model on a k-mesh.</p>
 <li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix</em>)</p></li>
 <li><p><strong>site</strong> (<em>Integer</em>) – Site (row) index.</p></li>
 <li><p><strong>n_moments</strong> (<em>Positive integer, default 256</em>)</p></li>
-<li><p><strong>e_grid</strong> – See <em>dos</em>.</p></li>
-<li><p><strong>kernel</strong> – See <em>dos</em>.</p></li>
-<li><p><strong>bounds</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>e_grid</strong> (<em>Real array, default None</em>) – Energies, inside the spectral bounds. None: 1001 Chebyshev nodes over
+the spectrum.</p></li>
+<li><p><strong>kernel</strong> (<em>String, default ‘jackson’</em>) – ‘jackson’ or ‘lorentz’. See <em>dos</em>.</p></li>
+<li><p><strong>bounds</strong> (<em>Pair of real numbers, default None</em>) – Energies enclosing the whole spectrum. None: the Gershgorin bounds
+(see <em>spectral_bounds</em>).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -751,13 +753,16 @@ two-dimensional Chebyshev expansion of Weisse et al. (the moments
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix</em>)</p></li>
-<li><p><strong>x</strong> (<em>Real array, one coordinate per site (e.g. *lat.coor[‘x’]</em>)*)</p></li>
+<li><p><strong>x</strong> (Real array, one coordinate per site (e.g. <code class="docutils literal notranslate"><span class="pre">lat.coor['x']</span></code>))</p></li>
 <li><p><strong>n_moments</strong> (<em>Positive integer, default 128</em>)</p></li>
-<li><p><strong>n_random</strong> (<em>Positive integer, or None, default 10</em>) – See <em>dos</em>.</p></li>
-<li><p><strong>e_grid</strong> – See <em>dos</em>.</p></li>
-<li><p><strong>kernel</strong> – See <em>dos</em>.</p></li>
-<li><p><strong>seed</strong> – See <em>dos</em>.</p></li>
-<li><p><strong>bounds</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>n_random</strong> (<em>Positive integer, or None, default 10</em>) – Number of random vectors for the trace. None: the exact trace (small
+systems only).</p></li>
+<li><p><strong>e_grid</strong> (<em>Real array, default None</em>) – Energies, inside the spectral bounds. None: 1001 Chebyshev nodes over
+the spectrum.</p></li>
+<li><p><strong>kernel</strong> (<em>String, default ‘jackson’</em>) – ‘jackson’ or ‘lorentz’. See <em>dos</em>.</p></li>
+<li><p><strong>seed</strong> (<em>Integer, default None</em>) – Seed of the random vectors.</p></li>
+<li><p><strong>bounds</strong> (<em>Pair of real numbers, default None</em>) – Energies enclosing the whole spectrum. None: the Gershgorin bounds
+(see <em>spectral_bounds</em>).</p></li>
 <li><p><strong>area</strong> (<em>Positive real</em>) – Default value None (the number of sites):
 the area (volume) <span class="math notranslate nohighlight">\(\Omega\)</span> of the sample.</p></li>
 </ul>
@@ -830,19 +835,21 @@ the bulk and the trace vanishes in a gap.</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix</em>)</p></li>
-<li><p><strong>vx</strong> (<em>Square sparse (or dense) Hermitian matrix, like *ham*</em>) – Velocity
+<li><p><strong>vx</strong> (Square sparse (or dense) Hermitian matrix, like <code class="docutils literal notranslate"><span class="pre">ham</span></code>) – Velocity
 <span class="math notranslate nohighlight">\(v_x = i[H, x]\)</span> (see <em>KSpace.finite_velocity</em>). For a spin
 Hall conductivity, pass the spin current <span class="math notranslate nohighlight">\(\{s, v_x\}/2\)</span>
 instead (units <span class="math notranslate nohighlight">\(e/2\pi\)</span>, see <em>KSpace.spin_hall_conductivity</em>).</p></li>
 <li><p><strong>vy</strong> (<em>Square sparse (or dense) Hermitian matrix</em>) – Velocity <span class="math notranslate nohighlight">\(v_y\)</span>.</p></li>
 <li><p><strong>n_moments</strong> (<em>Positive integer, default 256</em>) – Number of
 Chebyshev moments <span class="math notranslate nohighlight">\(M\)</span> (energy resolution about <span class="math notranslate nohighlight">\(\pi a/M\)</span>).</p></li>
-<li><p><strong>n_random</strong> (<em>Positive integer, or None, default 10</em>) – See <em>dos</em>.</p></li>
+<li><p><strong>n_random</strong> (<em>Positive integer, or None, default 10</em>) – Number of random vectors for the trace. None: the exact trace (small
+systems only).</p></li>
 <li><p><strong>e_grid</strong> (<em>Real array</em>) – Default value None: 1001 Chebyshev nodes over
 the spectrum. Fermi energies <span class="math notranslate nohighlight">\(\mu\)</span>.</p></li>
-<li><p><strong>kernel</strong> (<em>String, default ‘jackson’</em>) – See <em>dos</em>.</p></li>
-<li><p><strong>seed</strong> – See <em>dos</em>.</p></li>
-<li><p><strong>bounds</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>kernel</strong> (<em>String, default ‘jackson’</em>) – ‘jackson’ or ‘lorentz’. See <em>dos</em>.</p></li>
+<li><p><strong>seed</strong> (<em>Integer, default None</em>) – Seed of the random vectors.</p></li>
+<li><p><strong>bounds</strong> (<em>Pair of real numbers, default None</em>) – Energies enclosing the whole spectrum. None: the Gershgorin bounds
+(see <em>spectral_bounds</em>).</p></li>
 <li><p><strong>area</strong> (<em>Positive real</em>) – Default value None (the number of orbitals).
 Area <span class="math notranslate nohighlight">\(\Omega\)</span> of the sample (e.g. number of cells times the
 cell area).</p></li>
@@ -881,7 +888,7 @@ error), it reaches millions of sites at machine precision.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix (e.g. *System.ham</em>)*)</p></li>
+<li><p><strong>ham</strong> (Square sparse Hermitian matrix (e.g. <code class="docutils literal notranslate"><span class="pre">System.ham</span></code>))</p></li>
 <li><p><strong>psi_init</strong> (<em>Complex ndarray, shape (N,)</em>) – Initial state.</p></li>
 <li><p><strong>times</strong> (<em>Real array, non-decreasing</em>) – Times at which the state is returned, counted from the initial
 state (at <span class="math notranslate nohighlight">\(t = 0\)</span>). Each interval between two of them is one
@@ -927,10 +934,13 @@ give the same result.</p></li>
 <li><p><strong>k</strong> (<em>Real array, shape (nk, dim) (or (nk,) in 1D)</em>) – Cartesian wavevectors.</p></li>
 <li><p><strong>orbitals</strong> (<em>Array of N labels, default None</em>) – The sublattice (orbital) of each row, e.g. <code class="docutils literal notranslate"><span class="pre">lat.coor['tag']</span></code>;
 None: a single one (one orbital per cell).</p></li>
-<li><p><strong>n_moments</strong> (<em>Positive integer, default 256</em>) – See <em>dos</em>.</p></li>
-<li><p><strong>e_grid</strong> – See <em>dos</em>.</p></li>
-<li><p><strong>kernel</strong> – See <em>dos</em>.</p></li>
-<li><p><strong>bounds</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>n_moments</strong> (<em>Positive integer, default 256</em>) – Number of Chebyshev moments: the energy resolution is about <span class="math notranslate nohighlight">\(\pi
+a/M\)</span>, with <span class="math notranslate nohighlight">\(a\)</span> the half-width of the spectrum.</p></li>
+<li><p><strong>e_grid</strong> (<em>Real array, default None</em>) – Energies, inside the spectral bounds. None: 1001 Chebyshev nodes over
+the spectrum.</p></li>
+<li><p><strong>kernel</strong> (<em>String, default ‘jackson’</em>) – ‘jackson’ or ‘lorentz’. See <em>dos</em>.</p></li>
+<li><p><strong>bounds</strong> (<em>Pair of real numbers, default None</em>) – Energies enclosing the whole spectrum. None: the Gershgorin bounds
+(see <em>spectral_bounds</em>).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -999,20 +1009,22 @@ falls as <span class="math notranslate nohighlight">\(1/\sqrt{RN}\)</span> but f
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix</em>)</p></li>
-<li><p><strong>vel</strong> (<em>Square sparse (or dense) Hermitian matrix, like *ham*</em>) – Velocity <span class="math notranslate nohighlight">\(v_a = i[H, r_a]\)</span> (<em>KSpace.finite_velocity</em>), or any
+<li><p><strong>vel</strong> (Square sparse (or dense) Hermitian matrix, like <code class="docutils literal notranslate"><span class="pre">ham</span></code>) – Velocity <span class="math notranslate nohighlight">\(v_a = i[H, r_a]\)</span> (<em>KSpace.finite_velocity</em>), or any
 current operator.</p></li>
 <li><p><strong>omega</strong> (<em>Positive real, or array of positive reals</em>) – Photon energies <span class="math notranslate nohighlight">\(\hbar\omega\)</span>.</p></li>
 <li><p><strong>e_fermi</strong> (<em>Real number, default 0</em>) – Fermi energy, inside the spectral bounds.</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>) – In energy units.</p></li>
 <li><p><strong>n_moments</strong> (<em>Positive integer, default 256</em>) – Number of Chebyshev moments <span class="math notranslate nohighlight">\(M\)</span> (energy resolution about
 <span class="math notranslate nohighlight">\(\pi a/M\)</span>).</p></li>
-<li><p><strong>n_random</strong> (<em>Positive integer, or None, default 10</em>) – See <em>dos</em>.</p></li>
-<li><p><strong>kernel</strong> – See <em>dos</em>.</p></li>
-<li><p><strong>seed</strong> – See <em>dos</em>.</p></li>
-<li><p><strong>bounds</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>n_random</strong> (<em>Positive integer, or None, default 10</em>) – Number of random vectors for the trace. None: the exact trace (small
+systems only).</p></li>
+<li><p><strong>kernel</strong> (<em>String, default ‘jackson’</em>) – ‘jackson’ or ‘lorentz’. See <em>dos</em>.</p></li>
+<li><p><strong>seed</strong> (<em>Integer, default None</em>) – Seed of the random vectors.</p></li>
+<li><p><strong>bounds</strong> (<em>Pair of real numbers, default None</em>) – Energies enclosing the whole spectrum. None: the Gershgorin bounds
+(see <em>spectral_bounds</em>).</p></li>
 <li><p><strong>area</strong> (<em>Positive real</em>) – Default value None (the number of orbitals). Area (volume)
 <span class="math notranslate nohighlight">\(\Omega\)</span> of the sample.</p></li>
-<li><p><strong>vel_b</strong> (<em>Square sparse (or dense) Hermitian matrix, like *ham*</em>) – Default value None (<em>vel</em>: <span class="math notranslate nohighlight">\(\sigma_{aa}\)</span>). Velocity
+<li><p><strong>vel_b</strong> (Square sparse (or dense) Hermitian matrix, like <code class="docutils literal notranslate"><span class="pre">ham</span></code>) – Default value None (<em>vel</em>: <span class="math notranslate nohighlight">\(\sigma_{aa}\)</span>). Velocity
 <span class="math notranslate nohighlight">\(v_b\)</span>, for an off-diagonal (Hall) component <span class="math notranslate nohighlight">\(\sigma_{ab}\)</span>.</p></li>
 <li><p><strong>part</strong> (<em>String, default ‘real’</em>) – ‘real’ (<span class="math notranslate nohighlight">\(\mathrm{Re}\,\sigma_{ab}\)</span>), ‘imag’
 (<span class="math notranslate nohighlight">\(\mathrm{Im}\,\sigma_{ab}\)</span>) or ‘complex’ (both).</p></li>
@@ -1109,10 +1121,12 @@ for the conjugate field).</p></li>
 <li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>) – In energy units.</p></li>
 <li><p><strong>eta</strong> (<em>Positive real, default 0.05</em>) – Broadening of the Green’s functions.</p></li>
 <li><p><strong>n_moments</strong> (<em>Positive integer, default 128</em>) – Number of Chebyshev moments <span class="math notranslate nohighlight">\(M\)</span>.</p></li>
-<li><p><strong>n_random</strong> (<em>Positive integer, or None, default 10</em>) – See <em>dos</em>.</p></li>
-<li><p><strong>kernel</strong> – See <em>dos</em>.</p></li>
-<li><p><strong>seed</strong> – See <em>dos</em>.</p></li>
-<li><p><strong>bounds</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>n_random</strong> (<em>Positive integer, or None, default 10</em>) – Number of random vectors for the trace. None: the exact trace (small
+systems only).</p></li>
+<li><p><strong>kernel</strong> (<em>String, default ‘jackson’</em>) – ‘jackson’ or ‘lorentz’. See <em>dos</em>.</p></li>
+<li><p><strong>seed</strong> (<em>Integer, default None</em>) – Seed of the random vectors.</p></li>
+<li><p><strong>bounds</strong> (<em>Pair of real numbers, default None</em>) – Energies enclosing the whole spectrum. None: the Gershgorin bounds
+(see <em>spectral_bounds</em>).</p></li>
 <li><p><strong>area</strong> (<em>Positive real</em>) – Default value None (the number of orbitals). Area (volume)
 <span class="math notranslate nohighlight">\(\Omega\)</span> of the sample.</p></li>
 <li><p><strong>probing</strong> (<em>Boolean, default True</em>) – Vectors orthogonal between nearby orbitals; False for independent

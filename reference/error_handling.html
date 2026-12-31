@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://cpoli.github.io/tbkit/reference/error_handling.html" />
 <meta property="og:site_name" content="tbkit" />
-<meta property="og:description" content="The argument checks that every public method calls first. You do not need to call them yourself. See Troubleshooting for the common messages." />
+<meta property="og:description" content="Every public method calls these checks first: you do not need to call them yourself. See Troubleshooting for the common messages. Checks of the arguments of the public methods. Each function return..." />
 <meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
 <meta property="og:image:alt" content="tbkit" />
-<meta name="description" content="The argument checks that every public method calls first. You do not need to call them yourself. See Troubleshooting for the common messages." />
+<meta name="description" content="Every public method calls these checks first: you do not need to call them yourself. See Troubleshooting for the common messages. Checks of the arguments of the public methods. Each function return..." />
 
     <title>tbkit.error_handling: The checks behind the error messages &#8212; tbkit</title>
   
@@ -562,10 +562,13 @@
                   
   <section id="tbkit-error-handling-the-checks-behind-the-error-messages">
 <h1>tbkit.error_handling: The checks behind the error messages<a class="headerlink" href="#tbkit-error-handling-the-checks-behind-the-error-messages" title="Link to this heading">#</a></h1>
-<p>The argument checks that every public method calls first. You do not need to
-call them yourself. See <a class="reference internal" href="../getting_started/troubleshooting.html"><span class="doc">Troubleshooting</span></a> for the common
+<p>Every public method calls these checks first: you do not need to call them
+yourself. See <a class="reference internal" href="../getting_started/troubleshooting.html"><span class="doc">Troubleshooting</span></a> for the common
 messages.</p>
-<dl class="py function" id="module-tbkit.error_handling">
+<p id="module-tbkit.error_handling">Checks of the arguments of the public methods.</p>
+<p>Each function returns nothing if its argument is valid. Otherwise it raises a
+TypeError, ValueError or RuntimeError whose message says what is expected.</p>
+<dl class="py function">
 <dt class="sig sig-object py" id="tbkit.error_handling.boolean">
 <span class="sig-prename descclassname"><span class="pre">tbkit.error_handling.</span></span><span class="sig-name descname"><span class="pre">boolean</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">var</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">var_name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/error_handling.html#boolean"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.error_handling.boolean" title="Link to this definition">#</a></dt>
 <dd><p>Check if <em>var</em> is a boolean.</p>
@@ -1464,7 +1467,16 @@ is True, keys <span class="math notranslate nohighlight">\((i, i)\)</span> are a
 <dl class="py function">
 <dt class="sig sig-object py" id="tbkit.error_handling.prop_type">
 <span class="sig-prename descclassname"><span class="pre">tbkit.error_handling.</span></span><span class="sig-name descname"><span class="pre">prop_type</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">prop_type</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/error_handling.html#prop_type"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.error_handling.prop_type" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Check the plotted quantity of the methods of <em>Propagation</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – Parameter prop_type must be a string.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Parameter prop_type must be “real”, “imag” or “norm”.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="tbkit.error_handling.prop_method">

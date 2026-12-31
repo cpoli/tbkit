@@ -610,7 +610,7 @@ densely: a sparse <span class="math notranslate nohighlight">\(H(\mathbf{k})\)</
 <dd><p>The primitive model.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>KSpace</strong> instance</p>
+<dd class="field-odd"><p><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance</p>
 </dd>
 </dl>
 </dd></dl>
@@ -718,9 +718,9 @@ translation symmetry afterwards by changing the supercell’s
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance (any dimension; spinful or not)*)</p></li>
-<li><p><strong>matrix</strong> – Integer array, shape (dim, dim), nonzero determinant
-(an integer <em>n</em> in 1D is also accepted).</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance (any dimension; spinful or not))</p></li>
+<li><p><strong>matrix</strong> (<em>Integer array, shape (dim, dim)</em>) – Supercell vectors in units of the primitive vectors, with a nonzero
+determinant. In 1D, an integer is also accepted.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -869,7 +869,7 @@ moves the magic angle to larger angles and smaller cells.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>m</strong> (<em>Positive integer</em>) – See <em>commensurate_angle</em>.</p></li>
+<li><p><strong>m</strong> (<em>Positive integer</em>) – Index of the commensurate angle. See <em>commensurate_angle</em>.</p></li>
 <li><p><strong>lattice</strong> (<em>‘honeycomb’ or ‘square’, default ‘honeycomb’</em>)</p></li>
 <li><p><strong>a</strong> (<em>Positive real</em>) – Default value 0.142 (graphene, nm). Nearest-neighbour distance.</p></li>
 <li><p><strong>d</strong> (<em>Positive real</em>) – Default value 0.335 (nm). Interlayer distance.</p></li>
@@ -913,7 +913,7 @@ and the renormalized velocity at the Dirac points of the moiré bands
 <li><p><strong>d</strong> (<em>Positive real, default 0.335</em>) – Interlayer distance.</p></li>
 <li><p><strong>t</strong> (<em>Real number, default -2.7</em>) – Nearest-neighbour hopping.</p></li>
 <li><p><strong>interlayer</strong> (<em>Callable</em>) – Default value None (<em>pz_hopping</em>). Interlayer hopping.</p></li>
-<li><p><strong>interlayer_scale</strong> (<em>Positive real, default 1</em>) – See <em>twisted_bilayer</em>.</p></li>
+<li><p><strong>interlayer_scale</strong> (<em>Real number, default 1</em>) – Factor on the interlayer hoppings. See <em>twisted_bilayer</em>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -942,7 +942,7 @@ thousand orbitals. The k-points are spread over the threads of
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>model</strong> (<strong>*KSpace</strong> instance (Hermitian, without overlap)*) – Any periodic model, a <a class="reference internal" href="#tbkit.moire.MoireKSpace" title="tbkit.moire.MoireKSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">MoireKSpace</span></code></a> in particular.</p></li>
+<li><p><strong>model</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance (Hermitian, without overlap)) – Any periodic model, a <a class="reference internal" href="#tbkit.moire.MoireKSpace" title="tbkit.moire.MoireKSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">MoireKSpace</span></code></a> in particular.</p></li>
 <li><p><strong>ks</strong> (<em>Real array, shape (nk, dim)</em>) – k-points, in the coordinates of <em>get_ham</em>.</p></li>
 <li><p><strong>n_bands</strong> (<em>Positive integer</em>) – Number of bands, at most <code class="docutils literal notranslate"><span class="pre">model.norb</span> <span class="pre">-</span> <span class="pre">2</span></code>.</p></li>
 <li><p><strong>energy</strong> (<em>Real number, default 0</em>) – Energy the bands are nearest to.</p></li>
@@ -952,7 +952,7 @@ thousand orbitals. The k-points are spread over the threads of
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
 <li><p><strong>en</strong> (<em>Real ndarray, shape (nk, n_bands)</em>) – Energies, sorted ascending at each k.</p></li>
-<li><p><strong>vn</strong> (<em>Complex ndarray, shape (nk, norb, n_bands), only if *eigenvec</em> is True*) – vn[k, :, n] is the eigenvector of en[k, n].</p></li>
+<li><p><strong>vn</strong> (Complex ndarray, shape (nk, norb, n_bands), only if <code class="docutils literal notranslate"><span class="pre">eigenvec</span></code> is True) – vn[k, :, n] is the eigenvector of en[k, n].</p></li>
 </ul>
 </p>
 </dd>

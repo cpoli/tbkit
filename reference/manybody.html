@@ -645,8 +645,8 @@ and spin-down pattern <code class="docutils literal notranslate"><span class="pr
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>n_sites</strong> (<em>Positive integer, at most 62</em>)</p></li>
-<li><p><strong>n_up</strong> (<em>Integer from 0 to *n_sites*</em>) – Spin-up fermions (or spinless ones).</p></li>
-<li><p><strong>n_dn</strong> (<em>Integer from 0 to *n_sites</em>, or None, default None*) – Spin-down fermions; None for spinless fermions.</p></li>
+<li><p><strong>n_up</strong> (Integer from 0 to <code class="docutils literal notranslate"><span class="pre">n_sites</span></code>) – Spin-up fermions (or spinless ones).</p></li>
+<li><p><strong>n_dn</strong> (Integer from 0 to <code class="docutils literal notranslate"><span class="pre">n_sites</span></code>, or None, default None) – Spin-down fermions; None for spinless fermions.</p></li>
 <li><p><strong>momentum</strong> (<em>Tuple (labels, n_cells, total), or None, default None</em>) – Spinless fermions only: keep the states of one total crystal
 momentum. <em>labels</em> (integers, shape (n_sites, d)) is the momentum
 <span class="math notranslate nohighlight">\((m_1, \dots)\)</span> of each orbital, in units of
@@ -704,7 +704,8 @@ in increasing order.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="tbkit.manybody.FockSector.n_dn">
 <span class="sig-name descname"><span class="pre">n_dn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#tbkit.manybody.FockSector.n_dn" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p>Number of spin-down fermions, None for spinless ones.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="tbkit.manybody.FockSector.sz">
@@ -730,9 +731,8 @@ in increasing order.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ham</strong> – Hermitian (N, N) matrix, sparse or dense: the hoppings
-<span class="math notranslate nohighlight">\(t_{ij}\)</span> and onsite energies <span class="math notranslate nohighlight">\(t_{ii}\)</span>, the same
-for both spins.</p></li>
+<li><p><strong>ham</strong> (<em>Hermitian matrix, shape (N, N), sparse or dense</em>) – The hoppings <span class="math notranslate nohighlight">\(t_{ij}\)</span> and onsite energies <span class="math notranslate nohighlight">\(t_{ii}\)</span>, the
+same for both spins.</p></li>
 <li><p><strong>U</strong> (<em>Real number, or array of one per site, default 0</em>) – Onsite repulsion <span class="math notranslate nohighlight">\(U_i n_{i\uparrow}n_{i\downarrow}\)</span>
 (must be 0 for spinless fermions).</p></li>
 <li><p><strong>V</strong> (<em>Real symmetric (N, N) matrix with zero diagonal, or None, default None</em>) – Density-density interaction <span class="math notranslate nohighlight">\(\sum_{i&lt;j}V_{ij}n_in_j\)</span>
@@ -885,7 +885,7 @@ are reproducible, with sparse products in the threads of
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ham</strong> – Hermitian (N, N) matrix, sparse or dense, e.g. <em>System.ham</em>.</p></li>
+<li><p><strong>ham</strong> (<em>Hermitian matrix, shape (N, N), sparse or dense</em>) – Single-particle Hamiltonian, e.g. <em>System.ham</em>.</p></li>
 <li><p><strong>n_up</strong> (<em>Integer from 0 to N</em>) – Spin-up electrons (or spinless fermions, with <code class="docutils literal notranslate"><span class="pre">n_dn=None</span></code>).</p></li>
 <li><p><strong>n_dn</strong> (<em>Integer from 0 to N, or None, default None</em>) – Spin-down electrons; None for spinless fermions.</p></li>
 <li><p><strong>U</strong> (<em>Real number, or array of one per site, default 0</em>) – Onsite repulsion (0 for spinless fermions).</p></li>

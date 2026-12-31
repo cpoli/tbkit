@@ -11,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://cpoli.github.io/tbkit/reference/save.html" />
 <meta property="og:site_name" content="tbkit" />
-<meta property="og:description" content="Writes figures and animations to a folder." />
+<meta property="og:description" content="Save figures and animations to files. The files go to figs/&lt;dir_name&gt; by default, with names that can carry the parameters of the calculation." />
 <meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
 <meta property="og:image:alt" content="tbkit" />
-<meta name="description" content="Writes figures and animations to a folder." />
+<meta name="description" content="Save figures and animations to files. The files go to figs/&lt;dir_name&gt; by default, with names that can carry the parameters of the calculation." />
 
     <title>tbkit.save: Write figures and animations to files &#8212; tbkit</title>
   
@@ -559,15 +559,17 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="tbkit-save-write-figures-and-animations-to-files">
-<h1>tbkit.save: Write figures and animations to files<a class="headerlink" href="#tbkit-save-write-figures-and-animations-to-files" title="Link to this heading">#</a></h1>
-<p>Writes figures and animations to a folder.</p>
-<dl class="py class" id="module-tbkit.save">
+  <section id="module-tbkit.save">
+<span id="tbkit-save-write-figures-and-animations-to-files"></span><h1>tbkit.save: Write figures and animations to files<a class="headerlink" href="#module-tbkit.save" title="Link to this heading">#</a></h1>
+<p>Save figures and animations to files.</p>
+<p>The files go to <code class="docutils literal notranslate"><span class="pre">figs/&lt;dir_name&gt;</span></code> by default, with names that can carry the
+parameters of the calculation.</p>
+<dl class="py class">
 <dt class="sig sig-object py" id="tbkit.save.Save">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.save.</span></span><span class="sig-name descname"><span class="pre">Save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dir_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">dir_main</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_format</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'png'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/save.html#Save"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.save.Save" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Create folder and save figures / animations obtained via
-<strong>plot</strong> or <strong>propagation</strong>.</p>
+<strong>Plot</strong> or <strong>Propagation</strong>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -575,23 +577,25 @@
 <li><p><strong>dir_main</strong> (<em>String, default None</em>) – Path of the main directory.
 If None, figures are stored under <code class="docutils literal notranslate"><span class="pre">'figs/'</span></code>.</p></li>
 <li><p><strong>params</strong> (<em>Dictionary, default None</em>) – Parameters appended to file names.</p></li>
-<li><p><strong>file_format</strong> – Default value ‘png’. Figure format.</p></li>
+<li><p><strong>file_format</strong> (<em>String, default ‘png’</em>) – Extension of the figure files.</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.save.Save.create_dir">
 <span class="sig-name descname"><span class="pre">create_dir</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/save.html#Save.create_dir"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.save.Save.create_dir" title="Link to this definition">#</a></dt>
-<dd><p>Create the directory the figures are stored in, if it does not exist.</p>
+<dd><p>Create the directory <em>dir_name</em> (and <em>dir_main</em>) if it does not exist.</p>
+<p>Called when the instance is created.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="tbkit.save.Save.file_name">
 <span class="sig-name descname"><span class="pre">file_name</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../_modules/tbkit/save.html#Save.file_name"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.save.Save.file_name" title="Link to this definition">#</a></dt>
-<dd><p>Create the file name.</p>
+<dd><p>Suffix built from <em>params</em>, which <em>fig</em> appends to the names of the files.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>file_name</em> – File name.</p>
+<dd class="field-odd"><p><strong>file_name</strong> (<em>String</em>) – <code class="docutils literal notranslate"><span class="pre">_key</span></code> followed by the value, for each parameter. Values are written
+as complex numbers, with commas for decimal points.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -600,6 +604,7 @@ If None, figures are stored under <code class="docutils literal notranslate"><sp
 <dt class="sig sig-object py" id="tbkit.save.Save.fig">
 <span class="sig-name descname"><span class="pre">fig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fig</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.html#matplotlib.figure.Figure" title="(in Matplotlib v3.11.2)"><span class="pre">Figure</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/save.html#Save.fig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.save.Save.fig" title="Link to this definition">#</a></dt>
 <dd><p>Save the figure in the directory <em>dir_name</em>.</p>
+<p><em>params</em> is added to the file name (see <em>file_name</em>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -614,11 +619,12 @@ If None, figures are stored under <code class="docutils literal notranslate"><sp
 <dt class="sig sig-object py" id="tbkit.save.Save.fig_lat">
 <span class="sig-name descname"><span class="pre">fig_lat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fig</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.html#matplotlib.figure.Figure" title="(in Matplotlib v3.11.2)"><span class="pre">Figure</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/save.html#Save.fig_lat"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.save.Save.fig_lat" title="Link to this definition">#</a></dt>
 <dd><p>Save the figure in the directory <em>dir_name</em>.</p>
+<p>Same as <em>fig</em>, without <em>params</em> in the file name.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>fig</strong> (<em>Matplotlib fig</em>)</p></li>
-<li><p><strong>name</strong> (<em>String</em>) – First part of the file name.</p></li>
+<li><p><strong>name</strong> (<em>String</em>) – File name, without extension.</p></li>
 </ul>
 </dd>
 </dl>

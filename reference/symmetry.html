@@ -646,6 +646,20 @@ Given, it must include the spin part.</p></li>
 <dd><p>The operation <span class="math notranslate nohighlight">\(R\)</span> about the point <em>center</em> <span class="math notranslate nohighlight">\(\mathbf{c}\)</span>:
 <span class="math notranslate nohighlight">\(\boldsymbol\tau = \mathbf{c} - R\mathbf{c}\)</span>. Other
 parameters: see <a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rotation</strong> (<em>Array, shape (dim, dim)</em>) – The orthogonal matrix <span class="math notranslate nohighlight">\(R\)</span>.</p></li>
+<li><p><strong>center</strong> (<em>Array, shape (dim,)</em>) – The fixed point <span class="math notranslate nohighlight">\(\mathbf{c}\)</span>.</p></li>
+<li><p><strong>orbitals</strong> (<em>Array, default None</em>) – Action on the orbitals.</p></li>
+<li><p><strong>antiunitary</strong> (<em>Boolean, default False</em>) – Combine the operation with time reversal.</p></li>
+<li><p><strong>name</strong> (<em>String, default None</em>) – Label of the operation.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>op</strong> (<a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a> instance)</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -692,9 +706,9 @@ basis of <em>ks</em> (periodic gauge), which sends <span class="math notranslate
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance)</p></li>
 <li><p><strong>op</strong> (<a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>)</p></li>
-<li><p><strong>k</strong> (<em>k-point (coordinates of *KSpace.get_ham</em>)*)</p></li>
+<li><p><strong>k</strong> (k-point (coordinates of <code class="docutils literal notranslate"><span class="pre">KSpace.get_ham</span></code>))</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -718,7 +732,7 @@ element of the point group (times time reversal).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, whose lattice fills its space (dim = space_dim)*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, whose lattice fills its space (dim = space_dim))</p></li>
 <li><p><strong>orbitals</strong> (<em>Callable, default None</em>) – <code class="docutils literal notranslate"><span class="pre">orbitals(R)</span></code> returns the matrix
 on the orbitals at one position (without spin) for the rotation
 <span class="math notranslate nohighlight">\(R\)</span>, e.g. <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">R:</span> <span class="pre">scipy.linalg.block_diag(1.,</span> <span class="pre">R)</span></code> for an s
@@ -866,9 +880,9 @@ together there): not covered, a ValueError.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, Hermitian, 2D or 3D (dim = space_dim)*)</p></li>
-<li><p><strong>k</strong> (<em>k-point (coordinates of *get_ham</em>)*)</p></li>
-<li><p><strong>ops</strong> (List of <a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>, default None (<em>find_symmetries</em>))</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, Hermitian, 2D or 3D (dim = space_dim))</p></li>
+<li><p><strong>k</strong> (k-point (coordinates of <code class="docutils literal notranslate"><span class="pre">get_ham</span></code>))</p></li>
+<li><p><strong>ops</strong> (List of <a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>, default None (<code class="docutils literal notranslate"><span class="pre">find_symmetries</span></code>))</p></li>
 <li><p><strong>deg_tol</strong> (<em>Positive real, default 1e-6</em>) – Energies closer than this are one level.</p></li>
 </ul>
 </dd>
@@ -907,7 +921,7 @@ eigenvalues at a few points.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, 2D (dim = space_dim)*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, 2D (dim = space_dim))</p></li>
 <li><p><strong>op</strong> (<a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>) – A rotation <span class="math notranslate nohighlight">\(C_n\)</span> (n = 2, 3, 4 or 6),
 unitary, a symmetry of the model, about its centre (see <em>Operation</em>).
 Its sense sets the sign: <span class="math notranslate nohighlight">\(C\)</span> is that of <em>chern_number</em> for a
@@ -941,7 +955,7 @@ doubled strong topological insulator, with hinge states.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, 3D*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, 3D)</p></li>
 <li><p><strong>op</strong> (<a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>) – The inversion (rotation <span class="math notranslate nohighlight">\(-1\)</span>), unitary, a
 symmetry of the model, about its centre.</p></li>
 <li><p><strong>bands</strong> (<em>List of band indices (an even number: Kramers pairs)</em>)</p></li>
@@ -984,7 +998,7 @@ edges (a ValueError).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, 2D, spinless*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, 2D, spinless)</p></li>
 <li><p><strong>op</strong> (<a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>) – A rotation <span class="math notranslate nohighlight">\(C_2\)</span>, <span class="math notranslate nohighlight">\(C_3\)</span>, <span class="math notranslate nohighlight">\(C_4\)</span> or <span class="math notranslate nohighlight">\(C_6\)</span>
 about the centre of the
 unit cell, unitary, a symmetry of the model.</p></li>
@@ -1012,11 +1026,11 @@ over the group first.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, whose lattice fills its space (dim = space_dim)*)</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, whose lattice fills its space (dim = space_dim))</p></li>
 <li><p><strong>ops</strong> (List of <a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>) – Symmetries of the model (<em>find_symmetries</em>). Antiunitary ones
 count: time reversal joins <span class="math notranslate nohighlight">\(\mathbf{k}\)</span> and
 <span class="math notranslate nohighlight">\(-\mathbf{k}\)</span>.</p></li>
-<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers*) – Points along each reciprocal lattice vector. Every operation must
+<li><p><strong>nk</strong> (Positive integer, or tuple of <code class="docutils literal notranslate"><span class="pre">dim</span></code> positive integers) – Points along each reciprocal lattice vector. Every operation must
 map the mesh onto itself (a ValueError otherwise).</p></li>
 </ul>
 </dd>
@@ -1053,12 +1067,12 @@ symmetric ones (closest in the Frobenius norm).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, without overlap*) – Value functions are evaluated with <em>params</em>.</p></li>
+<li><p><strong>ks</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, without overlap) – Value functions are evaluated with <em>params</em>.</p></li>
 <li><p><strong>ops</strong> (List of <a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>, the generators)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ks_sym</strong> (<strong>*KSpace</strong> instance, on the same lattice*)</p>
+<dd class="field-even"><p><strong>ks_sym</strong> (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> instance, on the same lattice)</p>
 </dd>
 </dl>
 </dd></dl>
