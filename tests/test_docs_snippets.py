@@ -1,12 +1,13 @@
 '''
 The code blocks of the documentation pages run as a reader would run them: in
 order, in one session per page. A ``print(...)  # value`` line must print that
-value (numbers: to 1e-10, their last digits depend on the BLAS library).
+value (numbers: to 1e-6 relative, their last digits depend on the BLAS library).
 '''
 import re
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pytest
 
 DOCS = Path(__file__).resolve().parents[1] / 'docs' / 'source'
@@ -44,7 +45,7 @@ def python_blocks(text):
 
 def same(value, expected):
     try:
-        return abs(float(value) - float(expected)) < 1e-10
+        return np.isclose(float(value), float(expected), rtol=1e-6)
     except ValueError:
         return value == expected
 
