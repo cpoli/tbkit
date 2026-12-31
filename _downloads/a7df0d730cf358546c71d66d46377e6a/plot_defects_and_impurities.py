@@ -61,7 +61,7 @@ sys.set_hopping([{'n': 1, 't': -1.}])
 sys.get_ham()
 en, vec = np.linalg.eigh(sys.ham.toarray())
 n_a, n_b = np.sum(lat.coor['tag'] == 'a'), np.sum(lat.coor['tag'] == 'b')
-zero = np.abs(en) < 1e-9
+zero = np.isclose(en, 0., atol=1e-9)
 assert np.allclose(en, -en[::-1], atol=1e-10)  # chiral symmetry
 assert zero.sum() >= abs(n_a - n_b) == 1
 zm = (np.abs(vec[:, zero]) ** 2).sum(axis=1)
@@ -84,7 +84,7 @@ sys2.get_ham()
 en2, vec2 = np.linalg.eigh(sys2.ham.toarray())
 bound = np.abs(vec2[:, 0]) ** 2
 assert en2[0] < -3. and en2[1] > -3.
-assert abs(en2[0] - (eps + 3. / eps)) < 0.1 and bound[imp] > 0.8
+assert np.isclose(en2[0], eps + 3. / eps, rtol=1e-6, atol=0.1) and bound[imp] > 0.8
 print('bound state at E = {:.3f} (estimate {:.3f}), weight {:.2f} on the impurity'.format(
     en2[0], eps + 3. / eps, bound[imp]))
 

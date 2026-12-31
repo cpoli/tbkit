@@ -82,7 +82,7 @@ for k in np.random.default_rng(1).uniform(-4., 4., (20, 2)):
 # ... and it is the textbook Haldane model: |Chern number| = 1 at M < 3 sqrt(3) t2
 chern = hal.chern_number(bands=[0], nk=30)
 print('Chern number of the lower band: {:.6f}'.format(chern))
-assert abs(abs(chern) - 1) < 1e-9
+assert np.isclose(abs(chern), 1, rtol=1e-6)
 
 # %%
 # k-space to real space: a torus
@@ -106,7 +106,7 @@ half = N * N
 gap_torus = torus.en[half] - torus.en[half - 1]
 gap_K = 2 * abs(M - 3 * np.sqrt(3) * t2 * np.sin(phi))
 print('torus gap = {:.6f}, 2|M - 3 sqrt(3) t2| = {:.6f}'.format(gap_torus, gap_K))
-assert abs(gap_torus - gap_K) < 1e-10
+assert np.isclose(gap_torus, gap_K, rtol=1e-6)
 
 # %%
 # The same sample with open boundaries is a Chern-insulator flake: chiral

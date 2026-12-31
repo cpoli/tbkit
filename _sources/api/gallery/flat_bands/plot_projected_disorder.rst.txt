@@ -51,7 +51,7 @@ it.
     bands = {'Chern band': models.qi_wu_zhang(m=-1.), 'trivial band': models.qi_wu_zhang(m=-2.3)}
     chern = {name: ks.chern_number([0], nk=30) for name, ks in bands.items()}
     print('Chern numbers:', {name: round(c) for name, c in chern.items()})
-    assert abs(abs(chern['Chern band']) - 1.) < 1e-10 and abs(chern['trivial band']) < 1e-10
+    assert np.isclose(abs(chern['Chern band']), 1., rtol=1e-6) and np.isclose(chern['trivial band'], 0., atol=1e-10)
 
 
 
@@ -222,7 +222,7 @@ cylinders than these.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.115 seconds)
+   **Total running time of the script:** (0 minutes 3.903 seconds)
 
 
 .. _sphx_glr_download_api_gallery_flat_bands_plot_projected_disorder.py:

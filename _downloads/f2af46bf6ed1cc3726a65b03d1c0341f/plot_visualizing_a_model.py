@@ -73,7 +73,7 @@ fig3 = plot.dos(broadening=0.1)
 e_grid, rho = density_of_states(sys.en, broadening=0.1)
 integral = trapezoid(rho, e_grid)
 print('DOS integrates to {:.3f} states (flake has {}).'.format(integral, glat.sites))
-assert abs(integral - glat.sites) < 0.5
+assert np.isclose(integral, glat.sites, rtol=1e-6, atol=0.5)
 
 # %%
 # An eigenstate's spatial intensity

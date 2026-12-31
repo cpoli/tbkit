@@ -56,7 +56,7 @@ solution = hartree_fock(crystal(delta).with_spin(), n_electrons=2, U=U, nk=24,
                         magnetization=[[0, 0, 0.1], [0, 0, -0.1]])
 moments = solution.magnetization[:, 2]
 print('moments: a {:+.3f}, b {:+.3f}'.format(*moments))
-assert moments[0] > 0.2 and abs(moments.sum()) < 1e-6
+assert moments[0] > 0.2 and np.isclose(moments.sum(), 0., atol=1e-6)
 
 # %%
 # Spin-split bands
@@ -70,7 +70,7 @@ up, down = crystal(delta, -field), crystal(delta, field)
 k_grid = up.mesh_grid(24)[1]
 both = np.sort(np.hstack([up.get_bands(k_grid), down.get_bands(k_grid)]), axis=1)
 shift = solution.kspace.get_bands(k_grid) - both
-assert np.ptp(shift) < 1e-5
+assert np.allclose(shift, np.mean(shift), rtol=1e-6, atol=1e-5)
 
 rotated = k_grid[:, ::-1] * [-1, 1]             # (kx, ky) -> (-ky, kx)
 split = up.get_bands(k_grid) - down.get_bands(k_grid)

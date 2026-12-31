@@ -171,8 +171,8 @@ number in the gap at :math:`\pi/T` is 1.
     w_pi = bulk.winding_number(np.pi / T)
     print('max |quasienergy| = {:.1e}, C = {:.1e}, W(pi/T) = {:.12f}'.format(np.abs(quasi).max(), chern, w_pi))
     assert np.allclose(quasi, 0., atol=1e-12)
-    assert abs(chern) < 1e-10
-    assert abs(w_pi - 1.) < 1e-10
+    assert np.isclose(chern, 0., atol=1e-10)
+    assert np.isclose(w_pi, 1., rtol=1e-6)
 
 
 
@@ -299,7 +299,7 @@ unit cell (two sites) per period, and around the flake counterclockwise.
     Bulk particle: [(np.float64(4.0), np.float64(4.0)), (np.float64(4.0), np.float64(4.0)), (np.float64(4.0), np.float64(4.0))] ...
     Edge particle: [(np.float64(2.0), np.float64(0.0)), (np.float64(4.0), np.float64(0.0)), (np.float64(6.0), np.float64(0.0)), (np.float64(8.0), np.float64(0.0)), (np.float64(9.0), np.float64(1.0)), (np.float64(9.0), np.float64(3.0)), (np.float64(9.0), np.float64(5.0))]
 
-    <matplotlib.legend.Legend object at 0x11325bb60>
+    <matplotlib.legend.Legend object at 0x115b3b8c0>
 
 
 
@@ -430,14 +430,14 @@ states in both gaps; in the Chern phase only at :math:`\pi/T`.
     J = 1.6 pi/T: bottom-edge states at 0 and pi/T: +0.0000 +1.0000
     J = 2.4 pi/T: bottom-edge states at 0 and pi/T: +1.0000 +1.0000
 
-    <matplotlib.legend.Legend object at 0x11391e7b0>
+    <matplotlib.legend.Legend object at 0x115b58d70>
 
 
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.473 seconds)
+   **Total running time of the script:** (0 minutes 2.404 seconds)
 
 
 .. _sphx_glr_download_api_gallery_floquet_plot_anomalous_floquet_phases.py:

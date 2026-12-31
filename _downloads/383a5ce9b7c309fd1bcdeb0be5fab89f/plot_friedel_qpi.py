@@ -88,7 +88,7 @@ for e, k, line in zip(energies, k_x, qpi[:, :, 0]):
     peak = min(peak, 2 * np.pi - peak)
     expected = min(2 * k, 2 * np.pi - 2 * k)
     print('E = {}: peak at q = {:.3f}, 2k = {:.3f}'.format(e, peak, expected))
-    assert abs(peak - expected) < 0.08
+    assert np.isclose(peak, expected, rtol=1e-6, atol=0.08)
 
 # %%
 # From the ripples to the contour

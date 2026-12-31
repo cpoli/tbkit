@@ -80,7 +80,7 @@ fig_lat = Plot(vis).lattice(plt_hop=True, ms=9, figsize=(6, 4.5))
 gap = np.abs(graphene_torus().en).min()
 sys = graphene_torus([centre])
 lat = sys.lat
-zero = np.abs(sys.en) < 1e-9
+zero = np.isclose(sys.en, 0., atol=1e-9)
 assert gap > 0.1 and zero.sum() == 1
 psi2 = sys.intensity[:, zero][:, 0]
 assert np.isclose(psi2[lat.coor['tag'] == other].sum(), 1.)
@@ -102,7 +102,7 @@ shells = np.arange(1., 14.)
 r_shell = np.array([r[on & (r >= s) & (r < s + 1)].mean() for s in shells])
 w_shell = np.array([psi2[on & (r >= s) & (r < s + 1)].mean() for s in shells])
 slope = np.polyfit(np.log(r_shell), np.log(w_shell), 1)[0]
-assert abs(slope + 2.) < 0.15
+assert np.isclose(slope, -2., rtol=1e-6, atol=0.15)
 print('|psi|^2 ~ r^{:.2f} around the vacancy (expected r^-2): OK'.format(slope))
 
 # %%
@@ -135,8 +135,8 @@ print('|E| of the resonant state: {} -> 0 as U grows: OK'.format(np.round(e_res,
 dist = np.hypot(coor['x'] - coor['x'][centre] - 8., coor['y'] - coor['y'][centre])
 same = int(np.argmin(np.where(coor['tag'] == vac_tag, dist, np.inf)))
 opposite = int(np.argmin(np.where(coor['tag'] == other, dist, np.inf)))
-n_same = np.sum(np.abs(graphene_torus([centre, same]).en) < 1e-9)
-n_opp = np.sum(np.abs(graphene_torus([centre, opposite]).en) < 1e-9)
+n_same = np.sum(np.isclose(graphene_torus([centre, same]).en, 0., atol=1e-9))
+n_opp = np.sum(np.isclose(graphene_torus([centre, opposite]).en, 0., atol=1e-9))
 assert n_same == 2 and n_opp == 0
 print('two vacancies: {} zero modes on the same sublattice, {} on opposite ones: OK'.format(n_same, n_opp))
 

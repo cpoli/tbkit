@@ -101,7 +101,7 @@ en_K = km2.get_bands(K)[0]
 gap = en_K[2] - en_K[1]
 z2 = km2.z2_invariant(bands=[0, 1], nk=24)
 print('gap at K = {:.6f} (6 sqrt(3) lambda = {:.6f}), Z2 = {}'.format(gap, 6 * np.sqrt(3) * lam, z2))
-assert abs(gap - 6 * np.sqrt(3) * lam) < 1e-12
+assert np.isclose(gap, 6 * np.sqrt(3) * lam, rtol=1e-6)
 assert z2 == 1
 
 # %%

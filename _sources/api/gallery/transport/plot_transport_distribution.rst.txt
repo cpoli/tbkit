@@ -147,7 +147,7 @@ the same Drude conductivity.
     drude = optics.optical_conductivity(ks, 0., 1.5, 0.05, eta=eta, nk=150).real
     boltz = boltzmann.thermoelectric(ks, 1.5, 0.05, tau=1 / eta, nk=150)[0][0, 0]
     print('sigma(mu = 1.5): Boltzmann {:.3f}, Kubo {:.3f} e^2/h'.format(boltz, drude))
-    assert abs(boltz - drude) < 0.01 * drude
+    assert np.isclose(boltz, drude, rtol=1e-6, atol=0.01 * drude)
 
 
 
@@ -203,7 +203,7 @@ the same Drude conductivity.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.564 seconds)
+   **Total running time of the script:** (0 minutes 0.602 seconds)
 
 
 .. _sphx_glr_download_api_gallery_transport_plot_transport_distribution.py:

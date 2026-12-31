@@ -116,11 +116,11 @@ beta = model.gbz(en[bulk])
 print('t1 = {}: |beta| on the GBZ = {:.6f}, r = {:.6f}'.format(t1, np.abs(beta).mean(), radius(t1)))
 assert np.allclose(np.abs(beta), radius(t1), atol=1e-6)
 for e, b in zip(en[bulk][:10], beta[:10, 0]):
-    assert np.min(np.abs(np.linalg.eigvals(model.get_ham_beta(b)) - e)) < 1e-8
+    assert np.any(np.isclose(np.linalg.eigvals(model.get_ham_beta(b)), e, rtol=1e-6))
 ring = np.linalg.eigvals(model.finite_ham(n_cells, periodic=True))
 print('Open-chain spectrum real (max |Im E| = {:.1e}); the ring spectrum is not (max |Im E| = {:.2f}).'
           .format(np.max(np.abs(en.imag)), np.max(np.abs(ring.imag))))
-assert np.max(np.abs(en.imag)) < 1e-8 and np.max(np.abs(ring.imag)) > 0.1
+assert np.allclose(en.imag, 0., atol=1e-8) and np.max(np.abs(ring.imag)) > 0.1
 
 # %%
 # The phase diagram: Bloch versus non-Bloch

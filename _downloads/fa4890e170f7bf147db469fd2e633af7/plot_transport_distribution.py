@@ -73,7 +73,7 @@ eta = 0.02
 drude = optics.optical_conductivity(ks, 0., 1.5, 0.05, eta=eta, nk=150).real
 boltz = boltzmann.thermoelectric(ks, 1.5, 0.05, tau=1 / eta, nk=150)[0][0, 0]
 print('sigma(mu = 1.5): Boltzmann {:.3f}, Kubo {:.3f} e^2/h'.format(boltz, drude))
-assert abs(boltz - drude) < 0.01 * drude
+assert np.isclose(boltz, drude, rtol=1e-6, atol=0.01 * drude)
 
 # %%
 fig, axes = plt.subplots(1, 3, figsize=(13, 3.8))

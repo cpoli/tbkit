@@ -211,7 +211,7 @@ errors, estimated from the scatter of the residuals.
     scatter = np.sqrt(fit_n.chi2 / fit_n.dof)
     print('scatter: {:.3f} eV, noise: {} eV'.format(scatter, SIGMA))
     assert np.all(np.abs(values - exact) < 3 * errors)
-    assert abs(scatter - SIGMA) < 0.2 * SIGMA
+    assert np.isclose(scatter, SIGMA, rtol=1e-6, atol=0.2 * SIGMA)
 
 
 
@@ -271,7 +271,7 @@ The bands along :math:`\Gamma M K\Gamma`, away from the mesh of the fit, and the
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.210 seconds)
+   **Total running time of the script:** (0 minutes 0.156 seconds)
 
 
 .. _sphx_glr_download_api_gallery_models_plot_fitting_bands.py:

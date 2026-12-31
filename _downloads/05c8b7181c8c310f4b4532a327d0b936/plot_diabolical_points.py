@@ -153,7 +153,7 @@ assert np.isclose(abs(around.phase), np.pi, atol=1e-8)
 assert np.isclose(abs(upper.phase), np.pi, atol=1e-8)
 assert np.isclose(missing.phase, 0., atol=1e-8)
 # the vorticity of the pair is 0 (unlike an exceptional point's 1/2)
-assert abs(ex.vorticity(flake, ex.circle(dp, 0.05), (N, N + 1))) < 1e-10
+assert np.isclose(ex.vorticity(flake, ex.circle(dp, 0.05), (N, N + 1)), 0., atol=1e-10)
 
 # %%
 # Not pinned by symmetry: the point moves with the potential

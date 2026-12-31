@@ -101,7 +101,7 @@ print('Largest deviation from 2t|J0(A/omega)|: {:.4f}'.format(np.max(np.abs(spli
 assert np.allclose(splitting, 2 * t * np.abs(j0(scan)), atol=1e-2)
 h_f = effective_hamiltonian(double_well(1.), period, 400)
 print('Effective tunnelling at A/omega = 1: {:.4f} (-t J0(1) = {:.4f})'.format(h_f[0, 1].real, -t * j0(1.)))
-assert abs(h_f[0, 1] + t * j0(1.)) < 1e-2
+assert np.isclose(h_f[0, 1], -t * j0(1.), rtol=1e-6, atol=1e-2)
 
 # Stroboscopic evolution from the left well: undriven, the particle tunnels
 # back and forth; at the zero of J0, it stays.

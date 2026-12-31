@@ -55,7 +55,7 @@ en, vec = np.linalg.eig(hn.finite_ham(n))
 # the sign of a roundoff imaginary part
 expected = [t_right*np.exp(1j*k) + t_left*np.exp(-1j*k) for k in 2*np.pi*np.arange(n)/n]
 assert np.allclose(np.sort_complex(np.round(ring, 8)), np.sort_complex(np.round(expected, 8)))
-assert np.max(np.abs(en.imag)) < 1e-8 and np.max(np.abs(en.real)) < 2*np.sqrt(t_right*t_left)
+assert np.allclose(en.imag, 0., atol=1e-8) and np.max(np.abs(en.real)) < 2*np.sqrt(t_right*t_left)
 winding = hn.spectral_winding(0.)
 print('Spectral winding about E = 0: {:.3f}; open-chain spectrum real, within +-{:.3f}.'
           .format(winding, 2*np.sqrt(t_right*t_left)))

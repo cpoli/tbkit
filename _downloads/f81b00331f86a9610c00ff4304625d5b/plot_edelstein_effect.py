@@ -45,7 +45,7 @@ slope = -0.5 / (4 * np.pi)  # the electrons drift against the field
 print('chi_yx / alpha:', (chi[1:, 1, 0] / alphas[1:]).round(4), ' -m/4pi = {:.4f}'.format(slope))
 assert np.allclose(chi[1:, 1, 0], slope * alphas[1:], rtol=0.06)
 assert np.allclose(chi[:, 0, 1], -chi[:, 1, 0], atol=1e-6)          # rotation symmetry
-assert np.all(np.abs(chi[:, 2]) < 1e-8) and np.all(np.abs(chi[:, 0, 0]) < 1e-5)
+assert np.allclose(chi[:, 2], 0., atol=1e-8) and np.allclose(chi[:, 0, 0], 0., atol=1e-5)
 
 strong = rashba(0.8)
 mu = np.linspace(-0.12, 0.6, 25)

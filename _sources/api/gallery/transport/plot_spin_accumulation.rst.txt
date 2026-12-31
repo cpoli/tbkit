@@ -82,7 +82,7 @@ The device: Rashba coupling in the strip, none in the leads
     print('largest s_z density: {:.4f} (from the left lead), {:.1e} (both leads)'.format(
         np.abs(from_left).max(), np.abs(both).max()))
     # in equilibrium time reversal forbids any polarization
-    assert np.abs(both).max() < 1e-9 * np.abs(from_left).max() + 1e-12
+    assert np.allclose(both, 0., atol=1e-9 * np.abs(from_left).max() + 1e-12)
     # opposite at the two edges, and reversed with the current
     assert np.allclose(from_left, -from_left[:, ::-1], atol=1e-10)
     assert np.allclose(from_left, -from_right, atol=1e-10)
@@ -172,7 +172,7 @@ the Rashba field turns the spins: its divergence is the torque
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.345 seconds)
+   **Total running time of the script:** (0 minutes 0.276 seconds)
 
 
 .. _sphx_glr_download_api_gallery_transport_plot_spin_accumulation.py:

@@ -94,7 +94,7 @@ back to zero.
     mean_bott = np.array([bott(m, W, n, n_samples).mean() for W in strengths])
     print('clean Chern number: {:.3f}'.format(abs(clean)))
     print('mean Bott index:', dict(zip(strengths.tolist(), mean_bott.round(2).tolist())))
-    assert abs(clean) < 1e-6
+    assert np.isclose(clean, 0., atol=1e-6)
     assert np.all(mean_bott[strengths <= 2] == 0)
     assert np.all(mean_bott[(strengths >= 3) & (strengths <= 4)] == 1)
     assert np.all(np.abs(mean_bott[strengths >= 10]) < 0.1)
@@ -150,7 +150,7 @@ topological side. The transition is where :math:`\tilde m = -2`.
     print('onset of the topological phase at m = {}: W = {:.2f} (samples), {:.2f} (Born)'.format(
         m, measured, predicted))
     assert mass_integral(-2.) < 0
-    assert abs(measured - predicted) < 0.4
+    assert np.isclose(measured, predicted, rtol=1e-6, atol=0.4)
 
 
 
@@ -216,7 +216,7 @@ the side where the clean crystal is trivial, along the Born line.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 13.058 seconds)
+   **Total running time of the script:** (0 minutes 13.775 seconds)
 
 
 .. _sphx_glr_download_api_gallery_topology_plot_topological_anderson_insulator.py:

@@ -171,7 +171,7 @@ Density of states
     e_grid, rho = density_of_states(sys.en, broadening=0.1)
     integral = trapezoid(rho, e_grid)
     print('DOS integrates to {:.3f} states (flake has {}).'.format(integral, glat.sites))
-    assert abs(integral - glat.sites) < 0.5
+    assert np.isclose(integral, glat.sites, rtol=1e-6, atol=0.5)
 
 
 
@@ -229,7 +229,7 @@ closest to zero energy.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.451 seconds)
+   **Total running time of the script:** (0 minutes 0.413 seconds)
 
 
 .. _sphx_glr_download_api_gallery_tight_binding_plot_visualizing_a_model.py:

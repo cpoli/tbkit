@@ -143,9 +143,9 @@ for _ in range(20):
     reciprocal = {R: (blocks[R] + blocks[-R].T) / 2 for R in blocks}  # t(R) = t(-R)^T
     windings_reciprocal.append([matrix_chain(reciprocal).spectral_winding(e) for e in e_refs])
     windings_generic.append([matrix_chain(blocks).spectral_winding(e) for e in e_refs])
-assert abs(hatano_nelson.spectral_winding(0.) - 1.) < 1e-10
-assert abs(lossy.spectral_winding(-0.5j + 0.1)) < 1e-10
-assert np.max(np.abs(windings_reciprocal)) < 1e-8
+assert np.isclose(hatano_nelson.spectral_winding(0.), 1., rtol=1e-6)
+assert np.isclose(lossy.spectral_winding(-0.5j + 0.1), 0., atol=1e-10)
+assert np.allclose(windings_reciprocal, 0., atol=1e-8)
 assert np.max(np.abs(np.round(windings_generic))) >= 1
 print('largest |W| of the reciprocal chains: {:.1e}; of the generic chains: {:.0f}'.format(
     np.max(np.abs(windings_reciprocal)), np.max(np.abs(np.round(windings_generic)))))

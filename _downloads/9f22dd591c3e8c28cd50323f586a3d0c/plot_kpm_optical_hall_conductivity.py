@@ -44,7 +44,7 @@ hal.set_onsite({'a': m, 'b': -m})
 chern = hal.chern_number([0])
 gap = 2 * (3 * np.sqrt(3) * t2 - m)  # at the Dirac point where M and the Haldane mass compete
 print('Chern number of the lower band: {:.3f}, gap {:.3f}t'.format(chern, gap))
-assert abs(chern - 1.) < 1e-6
+assert np.isclose(chern, 1., rtol=1e-6)
 
 n = 60
 area = n * n * optics.cell_area(hal)
@@ -80,7 +80,7 @@ yx, xx = tensor(torus(0.))
 bz_yx = optics.optical_conductivity(hal, omega, eta=0.04, nk=300, component='yx')
 bz_xx = optics.optical_conductivity(hal, omega, eta=0.04, nk=300)
 print('Re sigma_yx(w = {:.2f}) = {:.4f} e^2/h'.format(omega[0], yx[0].real))
-assert abs(yx[0].real - chern) < 0.02
+assert np.isclose(yx[0].real, chern, rtol=1e-6, atol=0.02)
 below = omega < 0.8 * gap
 print('below the gap: largest deviation from the Brillouin zone {:.1%} (Re sigma_yx), {:.1%} (Im sigma_xx)'
       .format(np.max(np.abs(yx[below].real / bz_yx[below].real - 1.)),
@@ -88,7 +88,7 @@ print('below the gap: largest deviation from the Brillouin zone {:.1%} (Re sigma
 assert np.allclose(yx[below].real, bz_yx[below].real, rtol=0.03)
 assert np.allclose(xx[below & (omega > 0.2)].imag, bz_xx[below & (omega > 0.2)].imag, rtol=0.05)
 assert np.all(xx[below].imag < 0)
-assert np.all(np.abs(xx[below].real) < 0.01) and np.all(np.abs(yx[below].imag) < 0.01)
+assert np.allclose(xx[below].real, 0., atol=0.01) and np.allclose(yx[below].imag, 0., atol=0.01)
 # above the gap: absorption, and dichroism (the two circular polarizations
 # are absorbed differently, Im sigma_yx != 0)
 above = omega > 1.2 * gap
@@ -104,7 +104,7 @@ assert np.max(xx[above].real) > 1. and np.max(np.abs(yx[above].imag)) > 1.
 
 yx_d, xx_d = tensor(torus(1.5))
 print('disordered: Re sigma_yx(w = {:.2f}) = {:.4f} e^2/h'.format(omega[0], yx_d[0].real))
-assert abs(yx_d[0].real - chern) < 0.02
+assert np.isclose(yx_d[0].real, chern, rtol=1e-6, atol=0.02)
 # (the kernel itself rounds the clean edge over the last ~15% below the gap)
 edge = (omega > 0.7 * gap) & (omega < 0.85 * gap)
 print('absorption at 0.7-0.85 of the clean gap: {:.3f} (clean), {:.3f} (disordered)'.format(

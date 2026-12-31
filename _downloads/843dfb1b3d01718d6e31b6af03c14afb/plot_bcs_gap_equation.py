@@ -73,11 +73,11 @@ gaps = []
 for T in temps:
     res = s_wave_gap(h, V, mu, temperature=float(T), delta0=d0)
     assert np.allclose(np.abs(res.delta), res.mean_gap, atol=1e-7)
-    assert abs(res.mean_gap - bcs(T)) < 1e-6
+    assert np.isclose(res.mean_gap, bcs(T), rtol=1e-6)
     gaps.append(res.mean_gap)
 gaps = np.array(gaps)
 tc_fit = temps[-2] - gaps[-2]**2 * (temps[-1] - temps[-2]) / (gaps[-1]**2 - gaps[-2]**2)
-assert abs(tc_fit / tc - 1) < 0.01 and abs(d0 / tc_fit - 1.764) < 0.02 * 1.764
+assert np.isclose(tc_fit / tc, 1, rtol=1e-6, atol=0.01) and np.isclose(d0 / tc_fit, 1.764, rtol=1e-6, atol=0.02 * 1.764)
 print('Delta(0) = {:.4f}, T_c = {:.4f} (linearized: {:.4f}), Delta(0)/T_c = {:.3f}'
       .format(d0, tc_fit, tc, d0 / tc_fit))
 

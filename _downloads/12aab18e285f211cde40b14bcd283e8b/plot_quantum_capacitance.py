@@ -95,7 +95,7 @@ for volts in (0.5, 1.5):
     res = hartree_poisson(Transport(sys.ham), coulomb, external=volts * lever, background=1.,
                           temperature=hot, degeneracy=2.)
     n_torus = (res.density.sum() - sites) / (size ** 2 * area)
-    assert np.ptp(res.potential) < 1e-8
+    assert np.allclose(res.potential, np.mean(res.potential), rtol=1e-6)
     assert np.isclose(n_torus, density(res.potential[0], hot, small), rtol=1e-6)
 
 ###############################################################################

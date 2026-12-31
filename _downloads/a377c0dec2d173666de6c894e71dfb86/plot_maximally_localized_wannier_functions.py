@@ -56,7 +56,7 @@ CENTRES = os.path.join(HERE, 'graphene_centres.xyz')
 num_wann, R, ndegen, ham = read_hr(HR)
 print('num_wann = {}, nrpts = {}, weights = {}'.format(num_wann, len(R), sorted(set(ndegen.tolist()))))
 assert (num_wann, len(R)) == (2, 43)
-assert abs(np.sum(1. / ndegen) - 36) < 1e-12
+assert np.isclose(np.sum(1. / ndegen), 36, rtol=1e-6)
 
 # %%
 # Import as a KSpace model

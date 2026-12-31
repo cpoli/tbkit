@@ -66,7 +66,7 @@ for U in (12., 40.):
     assert best.energy < uud.energy
     print('U = {:4.0f}: |m| = {:.3f}, E U/t^2 per bond: 120 deg {:.3f}, up-up-down {:.3f}'.format(
         U, np.linalg.norm(best.magnetization[0]), best.energy * U / bonds, uud.energy * U / bonds))
-assert abs(best.energy * U / bonds + 1.5) < 0.03 and abs(uud.energy * U / bonds + 4 / 3) < 0.03
+assert np.isclose(best.energy * U / bonds, -1.5, rtol=1e-6, atol=0.03) and np.isclose(uud.energy * U / bonds, -4 / 3, rtol=1e-6, atol=0.03)
 
 # %%
 # The moments on a 6 x 6 torus

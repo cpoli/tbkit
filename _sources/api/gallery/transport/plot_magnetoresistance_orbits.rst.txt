@@ -99,11 +99,11 @@ quanta per cell.
     print('largest omega_c tau = {:.2f}'.format(wc_tau[-1]))
     print('magnetoresistance: one pocket {:.4f}, compensated {:.2f} (Drude {:.2f})'.format(
         mr_1[-1], mr_2[-1], wc_tau[-1] ** 2))
-    assert np.all(np.abs(mr_1) < 0.01)
+    assert np.allclose(mr_1, 0., atol=0.01)
     assert np.allclose(mr_2, wc_tau ** 2, rtol=0.08)
     # the Hall resistivity of the pocket is linear, that of the compensated metal vanishes
     assert np.allclose(rho_1[1:, 1, 0] / b[1:], hall, rtol=0.02)
-    assert np.all(np.abs(rho_2[:, 1, 0]) < 1e-3 * rho_2[:, 0, 0])
+    assert np.allclose(rho_2[:, 1, 0], 0., atol=1e-3 * rho_2[:, 0, 0])
 
 
 
@@ -195,7 +195,7 @@ plane does not, and the resistivity across the layers grows without limit.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.107 seconds)
+   **Total running time of the script:** (0 minutes 0.646 seconds)
 
 
 .. _sphx_glr_download_api_gallery_transport_plot_magnetoresistance_orbits.py:

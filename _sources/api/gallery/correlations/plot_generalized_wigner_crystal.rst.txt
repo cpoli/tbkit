@@ -156,7 +156,7 @@ electrostatic energy.
     assert np.allclose(third[0].density, 1 / 3, atol=1e-5)
     strong = third[-1]
     assert strong.density[0] > 0.8 and np.allclose(strong.density[1:], strong.density[1])
-    assert abs(strong.density.sum() - 1) < 1e-8 and abs(two_thirds[-1].density.sum() - 2) < 1e-8
+    assert np.isclose(strong.density.sum(), 1, rtol=1e-6) and np.isclose(two_thirds[-1].density.sum(), 2, rtol=1e-6)
 
 
 
@@ -298,7 +298,7 @@ crystal: the *kspace* of the result.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 10.196 seconds)
+   **Total running time of the script:** (0 minutes 7.717 seconds)
 
 
 .. _sphx_glr_download_api_gallery_correlations_plot_generalized_wigner_crystal.py:

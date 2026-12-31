@@ -176,8 +176,8 @@ carry no current: the plateau survives in a *mobility* gap. At
             W, sigma[W][np.argmin(np.abs(e_f))], dos0[W]))
 
     centre = np.argmin(np.abs(e_f))
-    assert abs(sigma[2.][centre] - chern) < 0.03  # the plateau survives W = 2
-    assert abs(sigma[4.][centre] - chern) < 0.05  # and W = 4...
+    assert np.isclose(sigma[2.][centre], chern, rtol=1e-6, atol=0.03)  # the plateau survives W = 2
+    assert np.isclose(sigma[4.][centre], chern, rtol=1e-6, atol=0.05)  # and W = 4...
     assert dos0[4.] > 0.01 and dos0[4.] > 100 * dos0[0.]  # ...although states now fill the gap
     assert sigma[8.][centre] < 0.5  # strong disorder destroys it
 
@@ -208,14 +208,14 @@ carry no current: the plateau survives in a *mobility* gap. At
     W = 4: sigma_xy(0) = 0.989 e^2/h, DOS(0) = 0.0366 per orbital
     W = 8: sigma_xy(0) = 0.107 e^2/h, DOS(0) = 0.0973 per orbital
 
-    <matplotlib.legend.Legend object at 0x113197a10>
+    <matplotlib.legend.Legend object at 0x113178d70>
 
 
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 7.295 seconds)
+   **Total running time of the script:** (0 minutes 6.616 seconds)
 
 
 .. _sphx_glr_download_api_gallery_hall_effects_plot_anomalous_hall_disorder.py:

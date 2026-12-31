@@ -99,7 +99,7 @@ nu_dp = ex.vorticity(graphene, big_loop)
 print('graphene: vorticity {:.1e}, discriminant winding {:.1e}, EPs found: {}'
       .format(nu_dp, ex.discriminant_winding(graphene, big_loop),
               len(ex.find_exceptional_points(graphene, nk=30).k)))
-assert abs(nu_dp) < 1e-10
+assert np.isclose(nu_dp, 0., atol=1e-10)
 assert len(ex.find_exceptional_points(graphene, nk=30).k) == 0
 
 # %%
@@ -124,8 +124,8 @@ for gamma in gammas:
     print('gamma = {:.1f}: EP vorticities {:+.3f} {:+.3f}, total around both {:+.1e}, '
           'splitting {:.4f} (4 gamma / 3 = {:.4f})'.format(gamma, *nus, total, split, 4 * gamma / 3))
     assert np.allclose(sorted(nus), [-0.5, 0.5], atol=1e-10)
-    assert abs(total) < 1e-10
-    assert abs(ex.discriminant_winding(m, big_loop)) < 1e-10
+    assert np.isclose(total, 0., atol=1e-10)
+    assert np.isclose(ex.discriminant_winding(m, big_loop), 0., atol=1e-10)
     assert np.isclose(split, 2 * gamma / V_F, rtol=0.06)
 assert np.isclose(np.linalg.norm(np.subtract(*pairs[0.1])), 4 * 0.1 / 3, rtol=0.005)
 

@@ -68,7 +68,7 @@ for name, hal in phases.items():
     # the plateau is the Chern number
     assert np.allclose(plateau, chern, atol=1e-6)
     # an empty and a full model carry no Hall current
-    assert sigma[name][0] == 0. and abs(sigma[name][-1]) < 1e-10
+    assert sigma[name][0] == 0. and np.isclose(sigma[name][-1], 0., atol=1e-10)
 
 # Inside the bands the value is not quantized: at E_F = -1.2, in the
 # upper part of the lower band, it is far from any integer in both phases
@@ -122,7 +122,7 @@ e_band = np.array([-2.2, -1.4, 1.2])
 coarse = hal.hall_conductivity(e_band, temperature=0.05, nk=60)
 fine = hal.hall_conductivity(e_band, temperature=0.05, nk=240)
 print('T = 0.05, nk = 60 vs 240: max difference {:.2e}'.format(np.max(np.abs(coarse - fine))))
-assert np.max(np.abs(coarse - fine)) < 1e-4
+assert np.allclose(coarse, fine, rtol=1e-6, atol=1e-4)
 
 warm = hal.hall_conductivity(e_f, temperature=0.1, nk=150)
 fig2, ax2 = plt.subplots(figsize=(7, 4.5))

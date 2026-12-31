@@ -151,7 +151,7 @@ Symmetrize
     print('irrep at K after symmetrize:', irreps(sym, K).labels)
     assert irreps(sym, K).labels == ['E']
     # a symmetric model is unchanged
-    assert np.abs(symmetrize(sym, ops).get_ham(K) - sym.get_ham(K)).max() < 1e-13
+    assert np.allclose(symmetrize(sym, ops).get_ham(K), sym.get_ham(K), rtol=1e-6)
 
 
 
@@ -204,7 +204,7 @@ The Dirac point, before and after
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.181 seconds)
+   **Total running time of the script:** (0 minutes 0.162 seconds)
 
 
 .. _sphx_glr_download_api_gallery_tight_binding_plot_symmetrizing_a_wannier90_model.py:

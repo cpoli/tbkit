@@ -77,7 +77,7 @@ for alpha in (0.1, 1 / 3):
     assert np.allclose(sys.en, ref.en)
 sys.get_ham(alpha=0.1, V=1.)
 sys.get_eig()
-assert abs(sys.en.real.mean()) < 1e-12
+assert np.isclose(sys.en.real.mean(), 0., atol=1e-12)
 assert not np.allclose(sys.en.real, ref.en.real)  # the gate does change the levels
 
 # %%

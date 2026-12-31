@@ -55,7 +55,7 @@ rigid = model(0., sps=0.).spin_hall_conductivity(e_f, temperature=0.02, nk=80, s
 print('largest orbital Hall conductivity: {:.3f} e/2pi; spin: {:.1e}; without hybridization: {:.1e}'.format(
     np.abs(orbital).max(), np.abs(spin).max(), np.abs(rigid).max()))
 assert np.abs(orbital).max() > 0.3
-assert np.abs(spin).max() < 1e-9 and np.abs(rigid).max() < 1e-9
+assert np.allclose(spin, 0., atol=1e-9) and np.allclose(rigid, 0., atol=1e-9)
 
 # %%
 # Spin-orbit coupling converts it

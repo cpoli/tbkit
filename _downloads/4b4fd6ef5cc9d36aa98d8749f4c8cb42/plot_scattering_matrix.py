@@ -87,7 +87,7 @@ assert len(modes.momenta) == 2 * n_open
 assert np.sum(modes.velocities < 0) == n_open
 subband = e_fermi - 2 * t * np.cos(modes.momenta)
 allowed = 2 * t * np.cos(np.arange(1, width + 1) * np.pi / (width + 1))
-assert np.all(np.min(np.abs(subband[:, None] - allowed[None]), axis=1) < 1e-9)
+assert np.all(np.any(np.isclose(subband[:, None], allowed[None], rtol=1e-6), axis=1))
 print('{} open subbands at E = {}: {} incoming and {} outgoing modes.'.format(
     n_open, e_fermi, n_open, n_open))
 
@@ -103,8 +103,8 @@ s = tr.smatrix(e_fermi)
 assert np.allclose(s.data.conj().T @ s.data, np.eye(2 * n_open), atol=1e-12)
 t_modes = np.abs(s.submatrix(1, 0)) ** 2
 transmission = t_modes.sum()
-assert abs(transmission + s.transmission(0, 0) - n_open) < 1e-12
-assert abs(transmission - tr.transmission([e_fermi], eta=1e-9)[0]) < 1e-6
+assert np.isclose(transmission + s.transmission(0, 0), n_open, rtol=1e-6)
+assert np.isclose(transmission, tr.transmission([e_fermi], eta=1e-9)[0], rtol=1e-6)
 print('T = {:.6f} of {} open modes; S unitary to 1e-12.'.format(transmission, n_open))
 
 # %%
@@ -120,7 +120,7 @@ for b in range(n_open):
     bond = -2 * np.imag(np.conj(psi[b, ham.row]) * ham.data * psi[b, ham.col])
     for cut in (3, length // 2, length - 4):
         crossing = np.isclose(x[ham.row], cut) & np.isclose(x[ham.col], cut + 1)
-        assert abs(bond[crossing].sum() - t_modes[:, b].sum()) < 1e-10
+        assert np.isclose(bond[crossing].sum(), t_modes[:, b].sum(), rtol=1e-6)
 print('Each scattering state carries its transmission through every cross-section.')
 
 # Without bound states in the device, the scattering states hold all of

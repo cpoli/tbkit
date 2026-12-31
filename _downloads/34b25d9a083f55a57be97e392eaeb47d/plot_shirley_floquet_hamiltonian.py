@@ -102,7 +102,7 @@ checks = np.array([0.4, 0.84, 1.6, 2.6])
 direct = np.array([measured(w0, b) for w0 in checks])
 for w0, p in zip(checks, direct):
     print('w0 = {}: P = {:.4f} in time, {:.4f} from the quasienergies'.format(w0, p, probability(w0, b)))
-    assert abs(p - probability(w0, b)) < 5e-3
+    assert np.isclose(p, probability(w0, b), rtol=1e-6, atol=5e-3)
 
 # %%
 # Resonances
@@ -128,8 +128,8 @@ for strength in strengths:
 shifts = np.array(shifts)
 print('shift / (b^2 / omega):', np.round(shifts * omega / strengths ** 2, 3))
 ratio = shifts * omega / strengths ** 2
-assert abs(ratio[0] - 1) < 0.01  # the leading order in b
-assert np.abs(ratio - 1).max() < 0.1  # higher orders, still small at b = omega / 4
+assert np.isclose(ratio[0], 1, rtol=1e-6, atol=0.01)  # the leading order in b
+assert np.allclose(ratio, 1, rtol=1e-6, atol=0.1)  # higher orders, still small at b = omega / 4
 
 # %%
 # Figure

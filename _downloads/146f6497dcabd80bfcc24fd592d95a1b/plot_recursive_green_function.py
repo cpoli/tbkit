@@ -99,7 +99,7 @@ slope = np.polyfit(lengths, log_t.mean(axis=1), 1)[0]
 xi = -2 / slope
 xi_thouless = 24 * (4 * t ** 2 - energy ** 2) / W ** 2
 print('localization length {:.1f} sites (Thouless: {:.1f})'.format(xi, xi_thouless))
-assert abs(xi / xi_thouless - 1) < 0.1
+assert np.isclose(xi / xi_thouless, 1, rtol=1e-6, atol=0.1)
 
 # %%
 # A wire of 100 000 sites

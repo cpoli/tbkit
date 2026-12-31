@@ -69,7 +69,7 @@ for name, hal in phases.items():
     print('{}: dM/dmu in the gap from {:.6f} to {:.6f}, sigma_xy = {:.6f}'.format(
         name, slope.min(), slope.max(), chern))
     assert np.allclose(slope, chern, atol=1e-6)
-    assert mag[name][0] == 0. and abs(mag[name][-1]) < 1e-10
+    assert mag[name][0] == 0. and np.isclose(mag[name][-1], 0., atol=1e-10)
 
 # sphinx_gallery_thumbnail_number = 2
 fig, ax = plt.subplots(figsize=(7, 4.5))
@@ -107,7 +107,7 @@ area = inside.sum() / 2 * abs(np.linalg.det(np.array(hal.lat.prim_vec)))
 density = (np.array(counts) - counts[2]) / area
 dn_dalpha = np.polyfit(alphas, density, 1)[0]
 print('dM/dmu (k-space) = {:.6f}, dn/dalpha (flake) = {:.6f}'.format(slope, dn_dalpha))
-assert abs(dn_dalpha - slope) < 1e-4
+assert np.isclose(dn_dalpha, slope, rtol=1e-6, atol=1e-4)
 
 fig2, ax2 = plt.subplots(figsize=(6, 4))
 ax2.plot(alphas, density, 'o', label='flake, bulk region')

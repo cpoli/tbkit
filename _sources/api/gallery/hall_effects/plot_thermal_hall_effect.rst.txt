@@ -125,7 +125,7 @@ on the plateau they are equal, :math:`\pi^2/3` for :math:`C = 1`.
     print('T = 0.02: kappa/T in the gap from {:.8f} to {:.8f} (pi^2/3 = {:.8f})'.format(
         plateau.min(), plateau.max(), np.pi ** 2 / 3))
     assert np.allclose(plateau, np.pi ** 2 / 3, atol=1e-6)
-    assert abs(hal.thermal_hall_conductivity(12., 0.2, nk=60)) < 1e-10  # full bands
+    assert np.isclose(hal.thermal_hall_conductivity(12., 0.2, nk=60), 0., atol=1e-10)  # full bands
 
 
 
@@ -193,14 +193,14 @@ conductivity confirms.
     T = 0.2: max |kappa - integral of sigma_xy(E)| = 4.5e-06
     T = 0.2: kappa / (pi^2/3 T sigma) at mu = 0: 0.874
 
-    <matplotlib.legend.Legend object at 0x111aa8050>
+    <matplotlib.legend.Legend object at 0x10ca60ad0>
 
 
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.615 seconds)
+   **Total running time of the script:** (0 minutes 2.444 seconds)
 
 
 .. _sphx_glr_download_api_gallery_hall_effects_plot_thermal_hall_effect.py:

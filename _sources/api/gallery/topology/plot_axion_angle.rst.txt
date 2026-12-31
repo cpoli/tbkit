@@ -150,9 +150,9 @@ A model deep in the trivial phase (:math:`m = 6`) pumps nothing: its
 
     half = theta[3.][20] / np.pi
     print('m = 3: theta(pi) = {:.5f} pi, theta(2 pi) = {:.5f} pi'.format(half, theta[3.][-1] / np.pi))
-    assert abs(half - 1.) < 1e-3 and abs(theta[3.][-1] / np.pi - 2.) < 1e-3
+    assert np.isclose(half, 1., rtol=1e-6, atol=1e-3) and np.isclose(theta[3.][-1] / np.pi, 2., rtol=1e-6, atol=1e-3)
     print('m = 6: theta(pi) = {:.1e}, theta(2 pi) = {:.1e}'.format(theta[6.][20], theta[6.][-1]))
-    assert np.max(np.abs(theta[6.])) < 1e-3 * np.pi
+    assert np.allclose(theta[6.], 0., atol=1e-3 * np.pi)
 
 
 
@@ -185,7 +185,7 @@ independently from Wilson loops at the time-reversal symmetric points.
             nu0 = ks.z2_indices_3d([0, 1], nk=10)[0]
             k = int(round(p / (phi[1] - phi[0])))
             print('m = {}, phi = {:.2f}: nu_0 = {}, theta = {:.4f} pi'.format(m, p, nu0, theta[m][k] / np.pi))
-            assert abs(theta[m][k] / np.pi - nu0) < 1e-3
+            assert np.isclose(theta[m][k] / np.pi, nu0, rtol=1e-6, atol=1e-3)
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
     for m, color in ((3., 'C0'), (6., 'C3')):
@@ -214,14 +214,14 @@ independently from Wilson loops at the time-reversal symmetric points.
     m = 6.0, phi = 0.00: nu_0 = 0, theta = 0.0000 pi
     m = 6.0, phi = 3.14: nu_0 = 0, theta = -0.0000 pi
 
-    <matplotlib.legend.Legend object at 0x115581e80>
+    <matplotlib.legend.Legend object at 0x1105de270>
 
 
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.959 seconds)
+   **Total running time of the script:** (0 minutes 1.276 seconds)
 
 
 .. _sphx_glr_download_api_gallery_topology_plot_axion_angle.py:

@@ -71,7 +71,7 @@ plateau = kappa[0.02][gap] / 0.02
 print('T = 0.02: kappa/T in the gap from {:.8f} to {:.8f} (pi^2/3 = {:.8f})'.format(
     plateau.min(), plateau.max(), np.pi ** 2 / 3))
 assert np.allclose(plateau, np.pi ** 2 / 3, atol=1e-6)
-assert abs(hal.thermal_hall_conductivity(12., 0.2, nk=60)) < 1e-10  # full bands
+assert np.isclose(hal.thermal_hall_conductivity(12., 0.2, nk=60), 0., atol=1e-10)  # full bands
 
 # %%
 # The law needs :math:`\sigma_{xy}(E)` to vary slowly within

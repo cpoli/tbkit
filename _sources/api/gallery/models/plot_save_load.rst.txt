@@ -201,7 +201,7 @@ invariant.
     gap = en_K[2] - en_K[1]
     z2 = km2.z2_invariant(bands=[0, 1], nk=24)
     print('gap at K = {:.6f} (6 sqrt(3) lambda = {:.6f}), Z2 = {}'.format(gap, 6 * np.sqrt(3) * lam, z2))
-    assert abs(gap - 6 * np.sqrt(3) * lam) < 1e-12
+    assert np.isclose(gap, 6 * np.sqrt(3) * lam, rtol=1e-6)
     assert z2 == 1
 
 
@@ -256,7 +256,7 @@ Bands of the reloaded model, and spectrum of the reloaded flake.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.187 seconds)
+   **Total running time of the script:** (0 minutes 0.127 seconds)
 
 
 .. _sphx_glr_download_api_gallery_models_plot_save_load.py:

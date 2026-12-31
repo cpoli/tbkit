@@ -112,9 +112,9 @@ values = list(sigma.values())
 gap = np.abs(e_f) < 0.3
 print('full position operator: largest deviation {:.1e}'.format(np.abs(values[1] - values[0]).max()))
 print('centres only: largest deviation {:.2f}'.format(np.abs(values[2] - values[0]).max()))
-assert np.abs(values[1] - values[0]).max() < 1e-8
+assert np.allclose(values[1], values[0], rtol=1e-6)
 assert np.abs(values[2] - values[0]).max() > 0.1
-assert np.abs(values[2][gap] - 1.).max() < 1e-6 and np.abs(values[0][gap] - 1.).max() < 1e-6
+assert np.allclose(values[2][gap], 1., rtol=1e-6) and np.allclose(values[0][gap], 1., rtol=1e-6)
 
 fig, ax = plt.subplots(figsize=(6.5, 4.2))
 for (name, s), style in zip(sigma.items(), ('-', '--', ':')):

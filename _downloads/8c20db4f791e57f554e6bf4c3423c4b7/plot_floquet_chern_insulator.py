@@ -101,7 +101,7 @@ def gap_at(w, a=0.4):
 
 ratio = gap_at(12.) / gap_at(24.)
 print('gap(omega = 12) / gap(omega = 24) = {:.3f}'.format(ratio))
-assert abs(ratio - 2.) < 0.2
+assert np.isclose(ratio, 2., rtol=1e-6, atol=0.2)
 
 driven.k_path([np.zeros(2), K, b1 / 2, np.zeros(2)], nk=60)
 # sphinx_gallery_thumbnail_number = 2

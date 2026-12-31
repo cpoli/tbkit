@@ -85,7 +85,7 @@ centre = (x == length // 2) & (y == width // 2)
 assert screened[centre] < 0.8 * bare[centre]
 charge = res.density - background
 total = pois.potential({'split': volts[-1]}, pos, charge)
-assert abs(sum(pois.gate_charge(total).values()) + charge.sum()) < 1e-10
+assert np.isclose(sum(pois.gate_charge(total).values()), -charge.sum(), rtol=1e-6)
 
 ###############################################################################
 # Figure

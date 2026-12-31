@@ -119,7 +119,7 @@ nu_dp = ex.vorticity(graphene, dp_loop)
 both = ex.encircle(model, ex.circle(K, 0.35), band=0, nk=300)
 print('vorticity: EP {:+.3f}, Dirac point {:+.1e}; around both EPs the state ends on band {}'
       .format(nu_ep, nu_dp, both.final_band))
-assert np.isclose(abs(nu_ep), 0.5, atol=1e-10) and abs(nu_dp) < 1e-10
+assert np.isclose(abs(nu_ep), 0.5, atol=1e-10) and np.isclose(nu_dp, 0., atol=1e-10)
 assert both.final_band == 0
 
 # %%

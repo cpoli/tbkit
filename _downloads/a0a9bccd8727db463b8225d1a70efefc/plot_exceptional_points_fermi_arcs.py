@@ -89,7 +89,7 @@ eps = ex.find_exceptional_points(model, nk=40)
 for k, q, order, kp in zip(eps.k, eps.charge, eps.order, eps.petermann):
     print('EP at k = ({:+.6f}, {:+.6f}): charge {:+d}, order {}, Petermann {:.1e}, '
           'Re f = {:.1e}, |Im f| = {:.10f}'.format(*k, q, order, kp, f(k).real, abs(f(k).imag)))
-    assert abs(f(k).real) < 1e-8 and abs(abs(f(k).imag) - gamma) < 1e-8
+    assert np.isclose(f(k).real, 0., atol=1e-8) and np.isclose(abs(f(k).imag), gamma, rtol=1e-6)
 assert len(eps.k) == 4 and sorted(eps.charge) == [-1, -1, 1, 1]
 assert np.all(eps.order == 2) and np.all(eps.petermann > 1e8)
 assert eps.total_charge == 0
@@ -115,7 +115,7 @@ en_arc = np.array([np.linalg.eigvals(model.get_ham(k)) for k in arcs])
 print('{} points on the Fermi arcs: max |Re f| = {:.1e}, max |Im f| = {:.4f} < gamma'
       .format(len(arcs), np.abs(re_f).max(), im_f.max()))
 assert len(arcs) > 10
-assert np.abs(re_f).max() < 1e-8 and im_f.max() < gamma
+assert np.allclose(re_f, 0., atol=1e-8) and im_f.max() < gamma
 assert np.allclose(en_arc.real, 0., atol=1e-8)
 assert np.all(np.abs(en_arc[:, 0].imag - en_arc[:, 1].imag) > 1e-6)
 

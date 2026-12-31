@@ -89,7 +89,7 @@ for name in runs:
     print('{:8s} Omega = {}, Omega_I = {}, min |A| = {}'.format(
         name, omega[name].round(3), omega_i[name].round(3), s_min[name].round(4)))
 assert all(wf.converged for wfs in runs.values() for wf in wfs)
-assert abs(omega['trivial'][-1] - omega['trivial'][-2]) < 0.005
+assert np.isclose(omega['trivial'][-1], omega['trivial'][-2], rtol=1e-6, atol=0.005)
 assert np.all(np.diff(omega['Chern']) > 0.25)
 assert np.all(np.abs(np.diff(omega_i['Chern'])) < 0.03)  # the gauge-invariant part converges
 assert np.allclose(s_min['trivial'], s_min['trivial'][0])

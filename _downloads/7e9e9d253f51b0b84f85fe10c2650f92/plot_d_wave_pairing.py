@@ -69,7 +69,7 @@ res = bond_gap(ks, V=V, n_electrons=0.9, mu=-0.3, nk=96, temperature=T, delta0=d
 delta = abs(res.delta[0])
 k_node = np.arccos(-res.mu / 4)
 node = np.array([[k_node, k_node]])
-assert abs(res.kspace.get_bands(node)).max() < 1e-7
+assert np.allclose(res.kspace.get_bands(node), 0., atol=1e-7)
 
 v_f = 2 * np.sqrt(2) * np.sin(k_node)
 v_delta = delta * v_f

@@ -161,7 +161,7 @@ the wave vector :math:`2k_x`, with :math:`-2\cos k_x - 2 = E`.
         peak = min(peak, 2 * np.pi - peak)
         expected = min(2 * k, 2 * np.pi - 2 * k)
         print('E = {}: peak at q = {:.3f}, 2k = {:.3f}'.format(e, peak, expected))
-        assert abs(peak - expected) < 0.08
+        assert np.isclose(peak, expected, rtol=1e-6, atol=0.08)
 
 
 
@@ -231,7 +231,7 @@ the zone.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.200 seconds)
+   **Total running time of the script:** (0 minutes 0.955 seconds)
 
 
 .. _sphx_glr_download_api_gallery_screening_plot_friedel_qpi.py:

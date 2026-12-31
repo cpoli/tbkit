@@ -111,7 +111,7 @@ print('E(Gamma) = {} eV (closed form {})'.format(np.round(en_gamma, 4), np.round
 print('E(K)     = {} eV (closed form {:.4f})'.format(np.round(en_K, 4), E_K))
 assert np.allclose(en_gamma, E_gamma, atol=1e-12)
 assert np.allclose(en_K, E_K, atol=1e-12)
-assert abs(E_K - (-0.0645)) < 1e-4
+assert np.isclose(E_K, -0.0645, rtol=1e-6, atol=1e-4)
 
 # %%
 # Band structures

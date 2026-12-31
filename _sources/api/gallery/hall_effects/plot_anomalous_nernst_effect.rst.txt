@@ -118,9 +118,9 @@ entropy there), and in empty or full bands.
 
     gap = (np.abs(mu) < 0.2)
     print('T = 0.02: |alpha| in the gap below {:.1e}'.format(np.max(np.abs(alpha[0.02][gap]))))
-    assert np.max(np.abs(alpha[0.02][gap])) < 1e-6
+    assert np.allclose(alpha[0.02][gap], 0., atol=1e-6)
     # empty and full bands carry no entropy
-    assert np.max(np.abs(hal.anomalous_nernst_conductivity(np.array([-6., 6.]), 0.1, nk=60))) < 1e-10
+    assert np.allclose(hal.anomalous_nernst_conductivity(np.array([-6., 6.]), 0.1, nk=60), 0., atol=1e-10)
 
 
 
@@ -196,14 +196,14 @@ temperature, the Sommerfeld expansion leaves
     T = 0.1: max |alpha - Mott| = 4.0e-05
     T = 0.02: max |alpha - pi^2/3 T dsigma/dmu| in the band = 3.3e-03
 
-    <matplotlib.legend.Legend object at 0x112ab3230>
+    <matplotlib.legend.Legend object at 0x10ac51010>
 
 
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.696 seconds)
+   **Total running time of the script:** (0 minutes 2.530 seconds)
 
 
 .. _sphx_glr_download_api_gallery_hall_effects_plot_anomalous_nernst_effect.py:

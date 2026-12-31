@@ -125,7 +125,7 @@ of the two sectors' Hall conductivities (each spin carries
     assert np.allclose(sigma_s[in_gap], (c_up - c_dn) / 2, atol=1e-6)
     assert np.allclose(sigma_s, sectors, atol=1e-10)
     # time reversal: no charge Hall current at any filling
-    assert np.max(np.abs(km.hall_conductivity(e_f, nk=60))) < 1e-12
+    assert np.allclose(km.hall_conductivity(e_f, nk=60), 0., atol=1e-12)
 
 
 
@@ -168,7 +168,7 @@ The values are converged in the mesh (150 x 150 against 300 x 300) to
         print('lambda_R = {:.2f}: gap {:.3f}, sigma_s(E_F = 0) = {:.4f} e/2pi, Z2 = {}'.format(
             lam_r, en[:, 2].min() - en[:, 1].max(), plateau[-1], nu))
         assert nu == 1 and en[:, 2].min() - en[:, 1].max() > 0.3
-        assert abs(plateau[-1] - model.spin_hall_conductivity(0., nk=300)) < 1e-5
+        assert np.isclose(plateau[-1], model.spin_hall_conductivity(0., nk=300), rtol=1e-6, atol=1e-5)
 
     deviation = np.abs(np.array(plateau) - plateau[0])
     assert deviation[0] == 0. and np.all(np.diff(deviation) > 0) and deviation[-1] > 0.05
@@ -198,14 +198,14 @@ The values are converged in the mesh (150 x 150 against 300 x 300) to
     lambda_R = 0.05: gap 0.474, sigma_s(E_F = 0) = 1.0220 e/2pi, Z2 = 1
     lambda_R = 0.10: gap 0.322, sigma_s(E_F = 0) = 1.0994 e/2pi, Z2 = 1
 
-    <matplotlib.legend.Legend object at 0x10a558d70>
+    <matplotlib.legend.Legend object at 0x110dd0d70>
 
 
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.825 seconds)
+   **Total running time of the script:** (0 minutes 2.643 seconds)
 
 
 .. _sphx_glr_download_api_gallery_hall_effects_plot_intrinsic_spin_hall_effect.py:

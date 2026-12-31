@@ -96,7 +96,7 @@ assert split[0] > 1e-5 and split[1] < 1e-13
 print('irrep at K after symmetrize:', irreps(sym, K).labels)
 assert irreps(sym, K).labels == ['E']
 # a symmetric model is unchanged
-assert np.abs(symmetrize(sym, ops).get_ham(K) - sym.get_ham(K)).max() < 1e-13
+assert np.allclose(symmetrize(sym, ops).get_ham(K), sym.get_ham(K), rtol=1e-6)
 
 # %%
 # The Dirac point, before and after

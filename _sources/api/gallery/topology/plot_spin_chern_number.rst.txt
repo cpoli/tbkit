@@ -213,7 +213,7 @@ number of zero.
         km_b = models.kane_mele(lambda_so=lam, lambda_v=0.1, lambda_r=0.1)
         km_b.set_onsite({'a': 0.1*PAULI['0'] + B*PAULI['x'], 'b': -0.1*PAULI['0'] + B*PAULI['x']})
         assert km_b.symmetry_error(time_reversal, antiunitary=True) > 0.01
-        assert np.isclose(km_b.spin_chern_number([0, 1]), 1.) and abs(km_b.chern_number([0, 1])) < 1e-8
+        assert np.isclose(km_b.spin_chern_number([0, 1]), 1.) and np.isclose(km_b.chern_number([0, 1]), 0., atol=1e-8)
         print('Zeeman B = {}: time reversal broken, C_s = {:.3f}.'.format(B, km_b.spin_chern_number([0, 1])))
 
 
@@ -274,7 +274,7 @@ The spectrum of P s_z P along a path
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.575 seconds)
+   **Total running time of the script:** (0 minutes 0.455 seconds)
 
 
 .. _sphx_glr_download_api_gallery_topology_plot_spin_chern_number.py:

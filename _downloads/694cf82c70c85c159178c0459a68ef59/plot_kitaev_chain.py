@@ -104,7 +104,7 @@ for mu in (0.5, 3.):
 zero = np.argsort(np.abs(spectra[0.5]))[:2]
 print('mu = 0.5: two states at |E| = {:.1e}; next at {:.3f}.'
           .format(np.max(np.abs(spectra[0.5][zero])), np.sort(np.abs(spectra[0.5]))[2]))
-assert np.max(np.abs(spectra[0.5][zero])) < 1e-8 and np.min(np.abs(spectra[3.])) > 0.5
+assert np.allclose(spectra[0.5][zero], 0., atol=1e-8) and np.min(np.abs(spectra[3.])) > 0.5
 # the zero modes live at the ends (particle and hole components summed)
 en, vec = np.linalg.eigh(bdg_ham(sys.ham, pairing_bonds(sys, delta), mu=0.5).toarray())
 weight = np.abs(vec[:n, zero]) ** 2 + np.abs(vec[n:, zero]) ** 2

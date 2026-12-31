@@ -89,7 +89,7 @@ e_grid, rho = kpm.dos(large.ham, n_moments=2048, n_random=20, e_grid=energies, s
 inside = (e_grid >= e_min) & (e_grid <= e_max)
 kpm_count = trapezoid(rho[inside], e_grid[inside])
 print('KPM estimate: {:.0f} states'.format(kpm_count))
-assert abs(kpm_count / len(large.en) - 1) < 0.05
+assert np.isclose(kpm_count / len(large.en), 1, rtol=1e-6, atol=0.05)
 
 # the states near E = 0 live on the zigzag edges
 coor = large.lat.coor

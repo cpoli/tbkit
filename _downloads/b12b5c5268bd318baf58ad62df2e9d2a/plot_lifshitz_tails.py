@@ -66,7 +66,7 @@ e_ell = -2. * np.cos(np.pi / (ells + 1))
 n_int = np.array([np.mean(en < e + 1e-9) for e in e_ell])  # N(E) just above E_ell
 slope = np.polyfit(ells, np.log(n_int), 1)[0]
 print('ln N(E_l) = {:.3f} l + const (expected ln p = {:.3f})'.format(slope, np.log(p)))
-assert abs(slope / np.log(p) - 1.) < 0.05  # ... but an exponentially thin tail just above it
+assert np.isclose(slope / np.log(p), 1., rtol=1e-6, atol=0.05)  # ... but an exponentially thin tail just above it
 
 
 def square(n, p=1., w=0.):

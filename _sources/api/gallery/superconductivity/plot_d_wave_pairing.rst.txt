@@ -106,7 +106,7 @@ states follows the slope given by the two velocities at the nodes.
     delta = abs(res.delta[0])
     k_node = np.arccos(-res.mu / 4)
     node = np.array([[k_node, k_node]])
-    assert abs(res.kspace.get_bands(node)).max() < 1e-7
+    assert np.allclose(res.kspace.get_bands(node), 0., atol=1e-7)
 
     v_f = 2 * np.sqrt(2) * np.sin(k_node)
     v_delta = delta * v_f
@@ -164,7 +164,7 @@ Figure
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.711 seconds)
+   **Total running time of the script:** (0 minutes 0.576 seconds)
 
 
 .. _sphx_glr_download_api_gallery_superconductivity_plot_d_wave_pairing.py:

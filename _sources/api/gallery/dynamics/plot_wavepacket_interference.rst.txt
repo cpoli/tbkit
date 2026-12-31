@@ -120,7 +120,7 @@ through the ring:
         far[flux] = weight
         t = np.arange(prop.steps) * prop.dz
         axes[0].plot(t, weight, label=r'$\pi$ flux' if flux else 'no flux')
-    assert far[False].max() > 0.3 and far[True].max() < 1e-12
+    assert far[False].max() > 0.3 and np.allclose(far[True], 0., atol=1e-12)
     print('largest weight on the opposite site: {:.3f} (no flux), {:.1e} (pi flux)'.format(
         far[False].max(), far[True].max()))
     axes[0].set_xlabel('time')
@@ -143,7 +143,7 @@ through the ring:
 
     largest weight on the opposite site: 0.756 (no flux), 2.3e-28 (pi flux)
 
-    <matplotlib.legend.Legend object at 0x113dc9d30>
+    <matplotlib.legend.Legend object at 0x113150c20>
 
 
 
@@ -227,9 +227,9 @@ The return probability of a walker started on site 20:
         en, vec = np.linalg.eigh(sys.ham.toarray())
         expected = np.sum(np.abs(vec[site]) ** 4)
         late = ret[1000:].mean()
-        assert abs(late - expected) < 0.05
+        assert np.isclose(late, expected, rtol=1e-6, atol=0.05)
         if wall:
-            assert np.min(np.abs(en)) < 1e-6 and late > 0.3
+            assert np.any(np.isclose(en, 0., atol=1e-6)) and late > 0.3
         else:
             assert late < 0.1
         print('{}: long-time return probability {:.3f} (eigenstate sum {:.3f})'.format(
@@ -257,7 +257,7 @@ The return probability of a walker started on site 20:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.136 seconds)
+   **Total running time of the script:** (0 minutes 0.087 seconds)
 
 
 .. _sphx_glr_download_api_gallery_dynamics_plot_wavepacket_interference.py:

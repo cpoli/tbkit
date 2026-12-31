@@ -54,7 +54,7 @@ flux = gapped.berry_curvature(0, nk=nk)
 valley = {'K': flux[in_K].sum() / (2 * np.pi), "K'": flux[~in_K].sum() / (2 * np.pi)}
 total = gapped.chern_number(0, nk=60)
 print("Berry flux / 2 pi: K {:+.3f}, K' {:+.3f}, total {:+.1e}".format(valley['K'], valley["K'"], total))
-assert abs(total) < 1e-8
+assert np.isclose(total, 0., atol=1e-8)
 assert np.isclose(valley['K'], -valley["K'"], atol=1e-2)
 
 # %%
@@ -71,7 +71,7 @@ for mass in masses:
     halves.append(abs(curvature[in_K].sum()) / (2 * np.pi))
 halves = np.array(halves)
 print('valley Chern number:', ', '.join('{:.3f} (M = {})'.format(c, m) for c, m in zip(halves, masses)))
-assert np.all(np.diff(halves) > 0) and abs(halves[-1] - 0.5) < 0.03
+assert np.all(np.diff(halves) > 0) and np.isclose(halves[-1], 0.5, rtol=1e-6, atol=0.03)
 
 # %%
 # The valley Hall conductivity
@@ -90,7 +90,7 @@ dirac = 0.5 * np.minimum(1., M / np.maximum(mus, 1e-12))
 deviation = np.abs(np.abs(sigma['K']) - dirac).max()
 print('largest deviation from the Dirac formula: {:.3f}'.format(deviation))
 assert deviation < 0.05
-assert np.abs(sigma['K'] + sigma["K'"]).max() < 0.02
+assert np.allclose(sigma['K'], -sigma["K'"], rtol=1e-6, atol=0.02)
 
 fig, axs = plt.subplots(1, 3, figsize=(13, 4))
 area = abs(np.cross(np.append(b1, 0), np.append(b2, 0))[2]) / nk ** 2

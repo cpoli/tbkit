@@ -123,7 +123,7 @@ is flat there. Empty and full bands carry none.
         print('{}: dM/dmu in the gap from {:.6f} to {:.6f}, sigma_xy = {:.6f}'.format(
             name, slope.min(), slope.max(), chern))
         assert np.allclose(slope, chern, atol=1e-6)
-        assert mag[name][0] == 0. and abs(mag[name][-1]) < 1e-10
+        assert mag[name][0] == 0. and np.isclose(mag[name][-1], 0., atol=1e-10)
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
     for (name, m), color in zip(mag.items(), ('C0', 'C3')):
@@ -150,7 +150,7 @@ is flat there. Empty and full bands carry none.
     topological, M = 0.3: dM/dmu in the gap from 1.000000 to 1.000000, sigma_xy = 1.000000
     trivial, M = 1.5: dM/dmu in the gap from -0.000000 to 0.000000, sigma_xy = 0.000000
 
-    <matplotlib.legend.Legend object at 0x11090aa50>
+    <matplotlib.legend.Legend object at 0x1155ce3c0>
 
 
 
@@ -186,7 +186,7 @@ the slope of :math:`M(\mu)` above to :math:`10^{-4}`.
     density = (np.array(counts) - counts[2]) / area
     dn_dalpha = np.polyfit(alphas, density, 1)[0]
     print('dM/dmu (k-space) = {:.6f}, dn/dalpha (flake) = {:.6f}'.format(slope, dn_dalpha))
-    assert abs(dn_dalpha - slope) < 1e-4
+    assert np.isclose(dn_dalpha, slope, rtol=1e-6, atol=1e-4)
 
     fig2, ax2 = plt.subplots(figsize=(6, 4))
     ax2.plot(alphas, density, 'o', label='flake, bulk region')
@@ -210,14 +210,14 @@ the slope of :math:`M(\mu)` above to :math:`10^{-4}`.
 
     dM/dmu (k-space) = 1.000000, dn/dalpha (flake) = 0.999990
 
-    <matplotlib.legend.Legend object at 0x11124ef90>
+    <matplotlib.legend.Legend object at 0x10cbef380>
 
 
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.333 seconds)
+   **Total running time of the script:** (0 minutes 1.172 seconds)
 
 
 .. _sphx_glr_download_api_gallery_magnetic_field_plot_orbital_magnetization.py:

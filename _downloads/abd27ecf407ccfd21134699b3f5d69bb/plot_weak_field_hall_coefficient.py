@@ -38,9 +38,9 @@ filling = (ks.mesh_bands(600).ravel()[:, None] < mu).mean(axis=0)
 r_h = np.array([boltzmann.hall_coefficient(ks, m, nk=80) for m in mu])
 print('R_H n at the bottom: {:.4f}; R_H n_h at the top: {:.4f}'.format(
     r_h[0] * filling[0], r_h[-1] * (1 - filling[-1])))
-assert abs(r_h[0] * filling[0] + 1) < 0.02 and abs(r_h[-1] * (1 - filling[-1]) - 1) < 0.02
+assert np.isclose(r_h[0] * filling[0], -1, rtol=1e-6, atol=0.02) and np.isclose(r_h[-1] * (1 - filling[-1]), 1, rtol=1e-6, atol=0.02)
 assert np.allclose(r_h, -r_h[::-1], atol=1e-6)      # particle-hole symmetry
-assert np.all(r_h[:19] < 0) and abs(r_h[19]) < 1e-8  # one change of sign, at half filling
+assert np.all(r_h[:19] < 0) and np.isclose(r_h[19], 0., atol=1e-8)  # one change of sign, at half filling
 
 # %%
 # Ong's area, drawn
@@ -73,7 +73,7 @@ for level, (vx, vy) in zip(levels, curves):
     s_xx = boltzmann.transport_distribution(ks, level, nk=200)[0, 0]
     kubo = -boltzmann.hall_coefficient(ks, level, nk=200) * s_xx ** 2
     print('E_F = {}: area {:.4f}, from the Hall coefficient {:.4f}'.format(level, area, kubo))
-    assert abs(kubo - area) < 0.01 * abs(area)
+    assert np.isclose(kubo, area, rtol=1e-6, atol=0.01 * abs(area))
 
 # %%
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))

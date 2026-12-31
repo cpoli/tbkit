@@ -126,7 +126,7 @@ assert np.all(lowest[vz_scan < delta - 0.05] > 0.04)
 assert np.all(lowest[vz_scan > delta + 0.15] < 1e-6)
 en, vec = np.linalg.eigh(wire(n, 0.6, mu))
 zero = np.argsort(np.abs(en))[:2]
-assert np.max(np.abs(en[zero])) < 1e-10 and np.sort(np.abs(en))[2] > 0.2
+assert np.allclose(en[zero], 0., atol=1e-10) and np.sort(np.abs(en))[2] > 0.2
 # weight per site: particle and hole, both spins, both zero modes
 weight = (np.abs(vec[:, zero]) ** 2).reshape(2, n, 2, 2).sum(axis=(0, 2, 3))
 ends = (weight[:20].sum() + weight[-20:].sum()) / 2

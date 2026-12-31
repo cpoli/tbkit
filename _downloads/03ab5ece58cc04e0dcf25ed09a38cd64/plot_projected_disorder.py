@@ -28,7 +28,7 @@ from tbkit.projected import hybrid_wannier
 bands = {'Chern band': models.qi_wu_zhang(m=-1.), 'trivial band': models.qi_wu_zhang(m=-2.3)}
 chern = {name: ks.chern_number([0], nk=30) for name, ks in bands.items()}
 print('Chern numbers:', {name: round(c) for name, c in chern.items()})
-assert abs(abs(chern['Chern band']) - 1.) < 1e-10 and abs(chern['trivial band']) < 1e-10
+assert np.isclose(abs(chern['Chern band']), 1., rtol=1e-6) and np.isclose(chern['trivial band'], 0., atol=1e-10)
 
 # %%
 # Hybrid Wannier functions

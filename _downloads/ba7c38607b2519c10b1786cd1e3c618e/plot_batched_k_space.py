@@ -74,7 +74,7 @@ curv_threads = hal.berry_curvature(0, nk=nk)
 t_threads = (time.perf_counter() - t0) / nk ** 2
 assert np.allclose(curv_threads, curv)
 chern = curv.sum() / (2 * np.pi)
-assert abs(chern - round(chern)) < 1e-6 and abs(round(chern)) == 1
+assert np.isclose(chern, round(chern), rtol=1e-6) and abs(round(chern)) == 1
 print(f'C = {chern:.6f}')
 
 # sphinx_gallery_thumbnail_number = 2

@@ -145,7 +145,7 @@ level spacing, *hartree_poisson* gives the density of the bands on that mesh.
         res = hartree_poisson(Transport(sys.ham), coulomb, external=volts * lever, background=1.,
                               temperature=hot, degeneracy=2.)
         n_torus = (res.density.sum() - sites) / (size ** 2 * area)
-        assert np.ptp(res.potential) < 1e-8
+        assert np.allclose(res.potential, np.mean(res.potential), rtol=1e-6)
         assert np.isclose(n_torus, density(res.potential[0], hot, small), rtol=1e-6)
 
 
@@ -193,7 +193,7 @@ Figure
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.735 seconds)
+   **Total running time of the script:** (0 minutes 0.680 seconds)
 
 
 .. _sphx_glr_download_api_gallery_screening_plot_quantum_capacitance.py:

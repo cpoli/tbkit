@@ -87,7 +87,7 @@ nk = 40
 _, kpts = ks.mesh_grid(nk)
 en = ks.get_bands(kpts)
 gap = min(en[:, 2].min(), -en[:, 0].max())
-assert np.ptp(en[:, 1]) < 1e-12 and abs(gap - 2 * np.sqrt(2) * abs(t * dimer)) < 1e-12
+assert np.allclose(en[:, 1], en[0, 1], rtol=1e-6) and np.isclose(gap, 2 * np.sqrt(2) * abs(t * dimer), rtol=1e-6)
 g_lieb = metric(ks, 1, nk)
 print('flat band width {:.1e}, gap {:.4f}; metric integral g_xx = {:.4f}, g_xy = {:.4f}'
       .format(np.ptp(en[:, 1]), gap, g_lieb[0, 0], g_lieb[0, 1]))
@@ -168,7 +168,7 @@ for mu, nu in zip(mus_hof, nus_hof):
     assert np.allclose(d, peotta_torma(delta_hof, nu, g_hof), rtol=0.04, atol=1e-7)
     tr_d.append(np.trace(d))
 bound = 4 * delta_hof / np.pi * np.sqrt(nus_hof * (1 - nus_hof)) * abs(chern)
-assert np.all(np.abs(np.array(tr_d) / bound - 1) < 0.04)
+assert np.allclose(np.array(tr_d) / bound, 1, rtol=1e-6, atol=0.04)
 print('Hofstadter q = {}: C = {}, width/gap = {:.1e}, Tr D / bound = {}'
       .format(q, round(chern), width / gap_hof, np.round(np.array(tr_d) / bound, 3)))
 

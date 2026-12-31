@@ -55,7 +55,7 @@ for K in springs:
 gaps = np.array(gaps)
 weak = 16 / np.e * np.exp(-inverse_coupling)
 # the weak-coupling law, approached from above
-assert np.all(np.diff(gaps / weak) < 0) and abs(gaps[-1] / weak[-1] - 1) < 0.02
+assert np.all(np.diff(gaps / weak) < 0) and np.isclose(gaps[-1] / weak[-1], 1, rtol=1e-6, atol=0.02)
 
 ##############################################################################
 # Melting
@@ -100,12 +100,12 @@ order *= np.sign(order[-1])
 delta = order[-10:].mean()
 centre = -np.interp(0., order[n_sites // 2 - 4:n_sites // 2 + 5], -bonds[n_sites // 2 - 4:n_sites // 2 + 5])
 profile = delta * np.tanh((bonds - centre) * delta)
-assert np.abs(order - profile).max() < 0.1 * delta
+assert np.allclose(order, profile, rtol=1e-6, atol=0.1 * delta)
 
 levels = np.sort(res.electrons.energies.ravel())
 middle = np.abs(levels) < 0.25 * 4 * delta / 2
 assert middle.sum() == 2                              # one level, spin up and down
-assert np.abs(levels[middle]).max() < 1e-2 * delta
+assert np.allclose(levels[middle], 0., atol=1e-2 * delta)
 
 # the state of the soliton sits on every other atom
 states = np.linalg.eigh(res.kspace.finite_ham((1,), periodic=True)[::2, ::2])[1]

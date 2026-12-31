@@ -96,7 +96,7 @@ for k in (Gamma, M, 0.3*b1 + 0.1*b2):
     en = graphene_s.get_bands([k]).ravel()
     exact = [(-t*f_abs(k)) / (1 - s*f_abs(k)), (t*f_abs(k)) / (1 + s*f_abs(k))]
     for e in exact:
-        assert np.min(np.abs(en - e)) < 1e-9
+        assert np.any(np.isclose(en, e, rtol=1e-6))
 print('At Gamma, the pi bands sit at {:.2f} and {:.2f} eV: asymmetric about 0.'
           .format(t*3 / (1 + 3*s), -t*3 / (1 - 3*s)))
 

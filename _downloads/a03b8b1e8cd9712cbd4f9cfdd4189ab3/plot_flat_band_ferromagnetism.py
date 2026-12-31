@@ -80,7 +80,7 @@ for n1, n2 in ((2, 2), (3, 2), (3, 3)):
     n_el = len(h) - 1
     e_ferro = np.linalg.eigvalsh(h)[:n_el].sum()
     gaps = [hubbard_ground_energy(h, U, n_el) - e_ferro for U in (5., 1000.)]
-    assert gaps[0] < -1e-3 and abs(gaps[1]) < 1e-8  # low spin at U = 5, S = N_e/2 at U = 1000
+    assert gaps[0] < -1e-3 and np.isclose(gaps[1], 0., atol=1e-8)  # low spin at U = 5, S = N_e/2 at U = 1000
     if len(h) < 9:  # the total spin itself: 1/2 at U = 5, N_e/2 at U = 1000
         spins = [exact_diagonalization(h, (n_el + 1) // 2, n_el // 2, U=U).total_spin() for U in (5., 1000.)]
         assert np.allclose(spins, [0.5, n_el / 2])
@@ -92,7 +92,7 @@ for n1, n2 in ((2, 2), (3, 2), (3, 3)):
         nagaoka[len(h)] = hi
 print('Nagaoka threshold: U_c = {:.2f}|t| (2x2), {:.1f}|t| (3x2); 3x3 saturated at U = 1000|t|.'
           .format(nagaoka[4], nagaoka[6]))
-assert abs(nagaoka[4] - 18.58) < 0.01  # the known 4-site value
+assert np.isclose(nagaoka[4], 18.58, rtol=1e-6, atol=0.01)  # the known 4-site value
 
 # %%
 # Mielke: the flat band of the kagome lattice

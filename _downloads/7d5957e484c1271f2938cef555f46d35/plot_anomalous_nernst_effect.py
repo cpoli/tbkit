@@ -64,9 +64,9 @@ alpha = {T: hal.anomalous_nernst_conductivity(mu, T, nk=120) for T in temps}
 
 gap = (np.abs(mu) < 0.2)
 print('T = 0.02: |alpha| in the gap below {:.1e}'.format(np.max(np.abs(alpha[0.02][gap]))))
-assert np.max(np.abs(alpha[0.02][gap])) < 1e-6
+assert np.allclose(alpha[0.02][gap], 0., atol=1e-6)
 # empty and full bands carry no entropy
-assert np.max(np.abs(hal.anomalous_nernst_conductivity(np.array([-6., 6.]), 0.1, nk=60))) < 1e-10
+assert np.allclose(hal.anomalous_nernst_conductivity(np.array([-6., 6.]), 0.1, nk=60), 0., atol=1e-10)
 
 # %%
 # The Mott relation

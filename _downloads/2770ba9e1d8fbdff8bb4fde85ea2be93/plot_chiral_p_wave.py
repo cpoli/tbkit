@@ -119,7 +119,7 @@ _, _, strong, _ = disk(15, -5., vortex=True)
 print('lowest level: {:.4f} without vortex, {:.1e} with one (radius 15), {:.1e} (radius 9)'.format(
     abs(plain[0]), abs(wound[0]), abs(small[0])))
 print('strong pairing, with a vortex: {:.3f}'.format(abs(strong[0])))
-assert abs(wound[0]) < 1e-3 and abs(wound[2]) > 100 * abs(wound[0])
+assert np.isclose(wound[0], 0., atol=1e-3) and abs(wound[2]) > 100 * abs(wound[0])
 assert abs(plain[0]) > 100 * abs(wound[0]) and abs(wound[0]) < abs(small[0]) / 10
 assert np.isclose(abs(plain[2]) / abs(plain[0]), 3., rtol=0.05)          # levels at 1/2, 3/2, ...
 assert np.isclose(abs(wound[4]) / abs(wound[2]), 2., rtol=0.05)          # levels at 0, 1, 2, ...
@@ -130,7 +130,7 @@ weight = (np.abs(states[:, :2]) ** 2).sum(axis=1).reshape(2, -1).sum(axis=0) / 2
 radius = np.hypot(x, y)
 core, rim = weight[radius < 6].sum(), weight[radius > 9].sum()
 print('zero-mode weight: {:.2f} in the core, {:.2f} at the edge'.format(core, rim))
-assert abs(core - 0.5) < 0.05 and abs(rim - 0.5) < 0.05
+assert np.isclose(core, 0.5, rtol=1e-6, atol=0.05) and np.isclose(rim, 0.5, rtol=1e-6, atol=0.05)
 
 fig, axs = plt.subplots(2, 2, figsize=(10, 8.5))
 ax = axs[0, 0]

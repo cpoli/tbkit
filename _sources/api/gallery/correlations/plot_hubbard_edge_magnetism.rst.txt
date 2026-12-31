@@ -125,7 +125,7 @@ Edge moments, opposite on opposite sublattices
     m = res.magnetization
     print('{} sites; U = 2|t|: S_z = {:.1e}; edge moments {:.3f} (A) and {:.3f} (B); bulk |m| {:.3f}.'
               .format(lat.sites, res.total_spin, m[edge & A].mean(), m[edge & ~A].mean(), np.abs(m[~edge]).mean()))
-    assert abs(res.total_spin) < 1e-8
+    assert np.isclose(res.total_spin, 0., atol=1e-8)
     assert np.all(m[edge & A] > 0) and np.all(m[edge & ~A] < 0)
     assert np.abs(m[edge]).mean() > 2 * np.abs(m[~edge]).mean()
 
@@ -191,7 +191,7 @@ zigzag edge, whose band is exactly flat).
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.233 seconds)
+   **Total running time of the script:** (0 minutes 1.705 seconds)
 
 
 .. _sphx_glr_download_api_gallery_correlations_plot_hubbard_edge_magnetism.py:

@@ -175,7 +175,7 @@ toward the factor of two of a good metal.
         short_stats[0, 0], short_stats[0, 2], short_stats[1, 2]))
     assert short_stats[0, 0] > 1.7 * stats[0, 0]
     for table in (stats, short_stats):
-        assert abs(table[0, 2] - 2 / 15) < 0.03
+        assert np.isclose(table[0, 2], 2 / 15, rtol=1e-6, atol=0.03)
         assert 0.4 < table[-1, 2] / table[0, 2] < 0.8
 
 
@@ -248,7 +248,7 @@ a fixed, reproducible curve, set by the positions of its impurities.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 46.593 seconds)
+   **Total running time of the script:** (1 minutes 1.274 seconds)
 
 
 .. _sphx_glr_download_api_gallery_disorder_plot_weak_localization.py:

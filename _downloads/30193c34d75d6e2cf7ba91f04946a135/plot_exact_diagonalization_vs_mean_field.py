@@ -43,7 +43,7 @@ for U in us_dimer:
     assert np.isclose(triplet, 0.) and np.isclose(res.energies[1], triplet)
 J = -exact_diagonalization(dimer, 1, 1, U=40.).energies[0]
 print('Dimer, U = 40t: J = {:.5f}t, 4t^2/U = {:.5f}t.'.format(J, 4 * t ** 2 / 40.))
-assert abs(J / (4 * t ** 2 / 40.) - 1) < 0.01
+assert np.isclose(J / (4 * t ** 2 / 40.), 1, rtol=1e-6, atol=0.01)
 
 # %%
 # A ring of eight sites
@@ -93,7 +93,7 @@ print('Mean-field Neel order from U = {:.1f}t; exact ground state a singlet at e
 heisenberg = 4 * t ** 2 / us * L * (s_nn - 0.25)
 print('U = 40t: E0 = {:.4f}t (exact), {:.4f}t (Heisenberg), {:.4f}t (mean field).'
       .format(e_exact[-1], heisenberg[-1], e_mf[-1]))
-assert abs(e_exact[-1] / heisenberg[-1] - 1) < 2e-3
+assert np.isclose(e_exact[-1] / heisenberg[-1], 1, rtol=1e-6, atol=2e-3)
 assert np.isclose(e_mf[-1], 4 * t ** 2 / us[-1] * L * (-0.5), rtol=0.02)   # J sum(-1/4 - 1/4)
 assert e_mf[-1] / e_exact[-1] < 0.75
 

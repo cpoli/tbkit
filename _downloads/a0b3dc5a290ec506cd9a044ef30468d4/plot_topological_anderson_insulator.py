@@ -58,7 +58,7 @@ strengths = np.array([0., 1., 2., 2.5, 3., 4., 5., 6., 7., 8., 9., 10., 12.])
 mean_bott = np.array([bott(m, W, n, n_samples).mean() for W in strengths])
 print('clean Chern number: {:.3f}'.format(abs(clean)))
 print('mean Bott index:', dict(zip(strengths.tolist(), mean_bott.round(2).tolist())))
-assert abs(clean) < 1e-6
+assert np.isclose(clean, 0., atol=1e-6)
 assert np.all(mean_bott[strengths <= 2] == 0)
 assert np.all(mean_bott[(strengths >= 3) & (strengths <= 4)] == 1)
 assert np.all(np.abs(mean_bott[strengths >= 10]) < 0.1)
@@ -94,7 +94,7 @@ measured = np.interp(0.5, mean_bott[:5], strengths[:5])
 print('onset of the topological phase at m = {}: W = {:.2f} (samples), {:.2f} (Born)'.format(
     m, measured, predicted))
 assert mass_integral(-2.) < 0
-assert abs(measured - predicted) < 0.4
+assert np.isclose(measured, predicted, rtol=1e-6, atol=0.4)
 
 # %%
 # The phase diagram

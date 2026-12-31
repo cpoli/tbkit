@@ -96,9 +96,9 @@ theta = {m: axion_model(m).axion_angle([0, 1], 'phi', phi, nk=16) for m in (3., 
 
 half = theta[3.][20] / np.pi
 print('m = 3: theta(pi) = {:.5f} pi, theta(2 pi) = {:.5f} pi'.format(half, theta[3.][-1] / np.pi))
-assert abs(half - 1.) < 1e-3 and abs(theta[3.][-1] / np.pi - 2.) < 1e-3
+assert np.isclose(half, 1., rtol=1e-6, atol=1e-3) and np.isclose(theta[3.][-1] / np.pi, 2., rtol=1e-6, atol=1e-3)
 print('m = 6: theta(pi) = {:.1e}, theta(2 pi) = {:.1e}'.format(theta[6.][20], theta[6.][-1]))
-assert np.max(np.abs(theta[6.])) < 1e-3 * np.pi
+assert np.allclose(theta[6.], 0., atol=1e-3 * np.pi)
 
 # %%
 # The end points agree with the strong Z2 index (Fu-Kane-Mele), computed
@@ -111,7 +111,7 @@ for m in (3., 6.):
         nu0 = ks.z2_indices_3d([0, 1], nk=10)[0]
         k = int(round(p / (phi[1] - phi[0])))
         print('m = {}, phi = {:.2f}: nu_0 = {}, theta = {:.4f} pi'.format(m, p, nu0, theta[m][k] / np.pi))
-        assert abs(theta[m][k] / np.pi - nu0) < 1e-3
+        assert np.isclose(theta[m][k] / np.pi, nu0, rtol=1e-6, atol=1e-3)
 
 # sphinx_gallery_thumbnail_number = 2
 fig, ax = plt.subplots(figsize=(7, 4.5))

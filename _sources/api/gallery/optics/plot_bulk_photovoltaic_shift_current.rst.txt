@@ -130,7 +130,7 @@ transitions.
     assert np.allclose(sigma['xxy'], -sigma['yyy'], atol=1e-8)
     assert np.allclose(sigma['xxx'], 0., atol=1e-10)
     below = omega < 2 * m - 0.25
-    assert np.abs(sigma['yyy'][below]).max() < 1e-8
+    assert np.allclose(sigma['yyy'][below], 0., atol=1e-8)
     absorption = optical_conductivity(hbn, omega, eta=0.05, nk=150).real
     assert absorption[below].max() < 0.05 * absorption.max()
     print('max |sigma^yyy| = {:.4f} at hbar omega = {:.2f}'.format(
@@ -166,7 +166,7 @@ current at all.
     flipped = shift_current(gapped_graphene(-m), omega, eta=0.05, nk=150, component='yyy')
     assert np.allclose(flipped, -sigma['yyy'], atol=1e-8)
     centrosymmetric = shift_current(gapped_graphene(0.), omega, eta=0.05, nk=60, component='yyy')
-    assert np.abs(centrosymmetric).max() < 1e-10
+    assert np.allclose(centrosymmetric, 0., atol=1e-10)
 
     fig, axes = plt.subplots(2, 1, figsize=(6, 6), sharex=True)
     axes[0].plot(omega, absorption, '-k')

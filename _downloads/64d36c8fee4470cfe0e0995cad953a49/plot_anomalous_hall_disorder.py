@@ -103,8 +103,8 @@ for W in strengths:
         W, sigma[W][np.argmin(np.abs(e_f))], dos0[W]))
 
 centre = np.argmin(np.abs(e_f))
-assert abs(sigma[2.][centre] - chern) < 0.03  # the plateau survives W = 2
-assert abs(sigma[4.][centre] - chern) < 0.05  # and W = 4...
+assert np.isclose(sigma[2.][centre], chern, rtol=1e-6, atol=0.03)  # the plateau survives W = 2
+assert np.isclose(sigma[4.][centre], chern, rtol=1e-6, atol=0.05)  # and W = 4...
 assert dos0[4.] > 0.01 and dos0[4.] > 100 * dos0[0.]  # ...although states now fill the gap
 assert sigma[8.][centre] < 0.5  # strong disorder destroys it
 
