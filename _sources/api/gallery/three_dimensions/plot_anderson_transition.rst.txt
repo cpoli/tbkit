@@ -40,7 +40,7 @@ The mean ratio of consecutive spacings
 and towards the second in the insulator: the curves for two sizes cross
 at the transition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-59
+.. GENERATED FROM PYTHON SOURCE LINES 24-57
 
 .. code-block:: Python
 
@@ -49,6 +49,7 @@ at the transition.
     from mpl_toolkits.mplot3d.art3d import Line3DCollection
 
     from tbkit.lattice import Lattice
+    from tbkit.localization import level_spacing_ratio
     from tbkit.system import System
 
     R_GOE, R_POISSON = 0.5307, 0.3863
@@ -72,10 +73,7 @@ at the transition.
             sys.set_onsite_dis(W / 2)  # uniform in [-W/2, W/2]
             sys.get_ham()
             sys.get_eig()
-            en = np.sort(sys.en)
-            mid = en[int(0.3 * len(en)):int(0.7 * len(en))]
-            s = np.diff(mid)
-            ratios.append(np.mean(np.minimum(s[1:], s[:-1]) / np.maximum(s[1:], s[:-1])))
+            ratios.append(level_spacing_ratio(sys.en, window=0.4))
         return np.mean(ratios), np.std(ratios) / np.sqrt(samples)
 
 
@@ -86,7 +84,7 @@ at the transition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-65
+.. GENERATED FROM PYTHON SOURCE LINES 58-63
 
 The lattice
 -----------
@@ -94,7 +92,7 @@ The simple cubic lattice, one site per cell and six nearest neighbours,
 here :math:`4\times4\times4` sites of it. Each site gets a random onsite
 energy in :math:`[-W/2, W/2]`.
 
-.. GENERATED FROM PYTHON SOURCE LINES 65-79
+.. GENERATED FROM PYTHON SOURCE LINES 63-77
 
 .. code-block:: Python
 
@@ -124,12 +122,12 @@ energy in :math:`[-W/2, W/2]`.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 80-82
+.. GENERATED FROM PYTHON SOURCE LINES 78-80
 
 Level statistics across the transition
 -------------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 82-120
+.. GENERATED FROM PYTHON SOURCE LINES 80-118
 
 .. code-block:: Python
 
@@ -194,7 +192,7 @@ Level statistics across the transition
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 13.173 seconds)
+   **Total running time of the script:** (0 minutes 5.415 seconds)
 
 
 .. _sphx_glr_download_api_gallery_three_dimensions_plot_anderson_transition.py:

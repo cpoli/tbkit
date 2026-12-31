@@ -1,0 +1,806 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="tbkit.neighbours: Hoppings by neighbour order" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/reference/neighbours.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="Neighbour shells of a periodic lattice, and the neighbour-order hoppings of KSpace.set_hopping. System.set_hopping addresses the bonds of a finite lattice by neighbour order&#x27;n&#x27;(1st, 2nd, ..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="Neighbour shells of a periodic lattice, and the neighbour-order hoppings of KSpace.set_hopping. System.set_hopping addresses the bonds of a finite lattice by neighbour order&#x27;n&#x27;(1st, 2nd, ..." />
+
+    <title>tbkit.neighbours: Hoppings by neighbour order &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/neighbours';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/reference/neighbours.html" />
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="tbkit.values: Hoppings given as functions of positions and parameters" href="values.html" />
+    <link rel="prev" title="tbkit.graphene: Shaped and strained graphene flakes" href="graphene.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="../_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Build a model</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="lattice.html">tbkit.lattice</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lattices.html">tbkit.lattices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="system.html">tbkit.system</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kspace.html">tbkit.kspace</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">tbkit.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbital.html">tbkit.orbital</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slater_koster.html">tbkit.slater_koster</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphene.html">tbkit.graphene</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">tbkit.neighbours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="values.html">tbkit.values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="continuum.html">tbkit.continuum</a></li>
+<li class="toctree-l1"><a class="reference internal" href="moire.html">tbkit.moire</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bridges.html">tbkit.bridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fitting.html">tbkit.fitting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Plot and save</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="plot.html">tbkit.plot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="save.html">tbkit.save</a></li>
+<li class="toctree-l1"><a class="reference internal" href="io.html">tbkit.io</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interop.html">tbkit.interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">tbkit.units</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Spectra and occupations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dos.html">tbkit.dos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="occupation.html">tbkit.occupation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kpm.html">tbkit.kpm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">tbkit.localization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="projected.html">tbkit.projected</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topology and symmetry</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topology.html">tbkit.topology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="higher_order.html">tbkit.higher_order</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symmetry.html">tbkit.symmetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wannier.html">tbkit.wannier</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceptional.html">tbkit.exceptional</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Transport and response</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="transport.html">tbkit.transport</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transient.html">tbkit.transient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electrostatics.html">tbkit.electrostatics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="boltzmann.html">tbkit.boltzmann</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optics.html">tbkit.optics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="screening.html">tbkit.screening</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Interactions and superconductivity</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="meanfield.html">tbkit.meanfield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="manybody.html">tbkit.manybody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bdg.html">tbkit.bdg</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Time and driving</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="propagation.html">tbkit.propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="floquet.html">tbkit.floquet</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="error_handling.html">tbkit.error_handling</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tbkit.html" class="nav-link">API reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">tbkit.neighbours: Hoppings by neighbour order</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-tbkit.neighbours">
+<span id="tbkit-neighbours-hoppings-by-neighbour-order"></span><h1>tbkit.neighbours: Hoppings by neighbour order<a class="headerlink" href="#module-tbkit.neighbours" title="Link to this heading">#</a></h1>
+<p>Neighbour shells of a periodic lattice, and the neighbour-order hoppings of
+<em>KSpace.set_hopping</em>.</p>
+<p><em>System.set_hopping</em> addresses the bonds of a finite lattice by neighbour
+order <code class="docutils literal notranslate"><span class="pre">'n'</span></code> (1st, 2nd, … shortest distance), optionally narrowed by
+bond angle <code class="docutils literal notranslate"><span class="pre">'ang'</span></code> and sublattice-pair tag <code class="docutils literal notranslate"><span class="pre">'tag'</span></code>. This module finds
+the same bonds in a <em>periodic</em> lattice, from <em>unit_cell</em> and <em>prim_vec</em>
+only: each bond is an intra-cell orbital pair <span class="math notranslate nohighlight">\((i, j)\)</span> plus a lattice
+vector <span class="math notranslate nohighlight">\(\mathbf{R} = n_1\mathbf{a}_1+\dots\)</span>, with bond vector
+<span class="math notranslate nohighlight">\(\mathbf{d} = \mathbf{R} + \boldsymbol\tau_j - \boldsymbol\tau_i\)</span>,
+and turns a neighbour-order hopping list into the explicit
+<code class="docutils literal notranslate"><span class="pre">{'i',</span> <span class="pre">'j',</span> <span class="pre">'R',</span> <span class="pre">'t'}</span></code> list of <em>KSpace.set_hopping</em>.</p>
+<p>The conventions are those of <em>System</em>: distances are grouped after rounding
+to 4 decimals and matched within <code class="docutils literal notranslate"><span class="pre">ATOL</span> <span class="pre">=</span> <span class="pre">1e-3</span></code>; every bond is kept once,
+oriented from <em>i</em> to <em>j</em> so that its angle (that of the projection of
+<span class="math notranslate nohighlight">\(\mathbf{d}\)</span> on the <span class="math notranslate nohighlight">\((x, y)\)</span> plane, in degrees; a vertical bond
+has angle 0 pointing up, -180 pointing down) lies in <span class="math notranslate nohighlight">\([0, 180)\)</span>; its
+tag is <code class="docutils literal notranslate"><span class="pre">tag_i</span> <span class="pre">+</span> <span class="pre">tag_j</span></code>.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.neighbours.neighbour_shells">
+<span class="sig-prename descclassname"><span class="pre">tbkit.neighbours.</span></span><span class="sig-name descname"><span class="pre">neighbour_shells</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><span class="pre">Lattice</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/neighbours.html#neighbour_shells"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.neighbours.neighbour_shells" title="Link to this definition">#</a></dt>
+<dd><p>Get the distances of the first <em>n_max</em> neighbour shells of the infinite
+periodic lattice (the <code class="docutils literal notranslate"><span class="pre">dist_uni[1:]</span></code> of <em>System</em>, without its edges).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>lat</strong> (<strong>*Lattice</strong> instance*) – Only <em>unit_cell</em> and <em>prim_vec</em> are used.</p></li>
+<li><p><strong>n_max</strong> (<em>Positive integer</em>) – Number of shells.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>shells</strong> (<em>Real ndarray, shape (n_max,)</em>) – Distances, ascending
+(rounded to 4 decimals, as in <em>System</em>).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.neighbours.shell_index">
+<span class="sig-prename descclassname"><span class="pre">tbkit.neighbours.</span></span><span class="sig-name descname"><span class="pre">shell_index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><span class="pre">Lattice</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">dist</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">int64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/neighbours.html#shell_index"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.neighbours.shell_index" title="Link to this definition">#</a></dt>
+<dd><p>Private function. Neighbour order of bond lengths <em>dist</em> (0 for a
+length below ATOL, as <em>System</em>’s <code class="docutils literal notranslate"><span class="pre">dist_uni[0]</span></code>).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.neighbours.neighbour_bonds">
+<span class="sig-prename descclassname"><span class="pre">tbkit.neighbours.</span></span><span class="sig-name descname"><span class="pre">neighbour_bonds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><span class="pre">Lattice</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span></span></span><a class="reference internal" href="../_modules/tbkit/neighbours.html#neighbour_bonds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.neighbours.neighbour_bonds" title="Link to this definition">#</a></dt>
+<dd><p>Get every bond of the first <em>n_max</em> neighbour shells of the infinite
+periodic lattice, once each, oriented so that its angle lies in
+<span class="math notranslate nohighlight">\([0, 180)\)</span> (see the module docstring).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>lat</strong> (<strong>*Lattice</strong> instance*) – Only <em>unit_cell</em> and <em>prim_vec</em> are used.</p></li>
+<li><p><strong>n_max</strong> (<em>Positive integer</em>) – Number of shells.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>bonds</em> – Structured ndarray with fields ‘n’ (shell), ‘i’, ‘j’
+(orbitals), ‘R’ (lattice vector, <em>dim</em> integers), ‘ang’ (degrees,
+in [0, 180)), ‘tag’ (<code class="docutils literal notranslate"><span class="pre">tag_i</span> <span class="pre">+</span> <span class="pre">tag_j</span></code>) and ‘dis’ (length),
+sorted by (n, i, j, R).</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">bonds</span> <span class="o">=</span> <span class="n">neighbour_bonds</span><span class="p">(</span><span class="n">lattices</span><span class="o">.</span><span class="n">honeycomb</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>
+<span class="c1"># three &#39;ab&#39;/&#39;ba&#39; bonds of length 1, at angles 30, 90 and 150</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.neighbours.neighbour_hoppings">
+<span class="sig-prename descclassname"><span class="pre">tbkit.neighbours.</span></span><span class="sig-name descname"><span class="pre">neighbour_hoppings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><span class="pre">Lattice</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">list_hop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hermitian</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/neighbours.html#neighbour_hoppings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.neighbours.neighbour_hoppings" title="Link to this definition">#</a></dt>
+<dd><p>Turn hoppings given by neighbour order, as in <em>System.set_hopping</em>,
+into the explicit <code class="docutils literal notranslate"><span class="pre">{'i',</span> <span class="pre">'j',</span> <span class="pre">'R',</span> <span class="pre">'t'}</span></code> list of <em>KSpace.set_hopping</em>.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul>
+<li><p><strong>lat</strong> (<strong>*Lattice</strong> instance*) – Only <em>unit_cell</em> and <em>prim_vec</em> are used.</p></li>
+<li><p><strong>list_hop</strong> – List of dictionaries with keys (‘n’, ‘t’) and
+optionally ‘ang’ and/or ‘tag’ (see <em>System.set_hopping</em>):</p>
+<ul class="simple">
+<li><p>‘n’: Positive integer. Neighbour order (1 for nearest neighbours).</p></li>
+<li><p>‘ang’: Real number, in degrees. Only the bonds along this angle.
+An angle in <span class="math notranslate nohighlight">\([0, 180)\)</span> selects the bonds oriented as they
+are stored (see <em>neighbour_bonds</em>), an angle in <span class="math notranslate nohighlight">\([-180, 0)\)</span>
+the same bonds oriented the other way (from <em>j</em> to <em>i</em>).</p></li>
+<li><p>‘tag’: String of two one-character tags (<code class="docutils literal notranslate"><span class="pre">'ab'</span></code>), or a pair of
+tags (<code class="docutils literal notranslate"><span class="pre">('Mo',</span> <span class="pre">'S')</span></code>). Only the bonds from a site of the first
+sublattice to one of the second, in the orientation above.</p></li>
+<li><p>‘t’: Complex number (or, if <em>spin</em>, a 2x2 matrix): the matrix
+element <span class="math notranslate nohighlight">\(\langle i|H|j\rangle\)</span> along the oriented bond. Or a
+value function (see <em>KSpace.set_hopping</em>), passed on as it is (as
+<code class="docutils literal notranslate"><span class="pre">t(j,</span> <span class="pre">i)^\dagger</span></code> for a reversed bond of a Hermitian model).</p></li>
+</ul>
+<p>When several dictionaries select the same bond, the last one wins,
+as in <em>System.set_hopping</em>.</p>
+</li>
+<li><p><strong>spin</strong> (<em>Boolean, default False</em>) – See <em>KSpace</em>.</p></li>
+<li><p><strong>hermitian</strong> (<em>Boolean, default True</em>) – If True, each bond is
+returned once, in its stored orientation (a hopping given along a
+negative angle becomes its conjugate transpose); if False, the two
+orientations are independent hoppings (non-reciprocal models).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>list_hop</strong> (<em>List of dictionaries (‘i’, ‘j’, ‘R’, ‘t’)</em>)</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># graphene: nearest (t) and next-nearest (t2) neighbours</span>
+<span class="n">explicit</span> <span class="o">=</span> <span class="n">neighbour_hoppings</span><span class="p">(</span><span class="n">lattices</span><span class="o">.</span><span class="n">honeycomb</span><span class="p">(),</span>
+                                        <span class="p">[{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.</span><span class="p">},</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">}])</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="graphene.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">tbkit.graphene: Shaped and strained graphene flakes</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="values.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">tbkit.values: Hoppings given as functions of positions and parameters</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.neighbours.neighbour_shells"><code class="docutils literal notranslate"><span class="pre">neighbour_shells()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.neighbours.shell_index"><code class="docutils literal notranslate"><span class="pre">shell_index()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.neighbours.neighbour_bonds"><code class="docutils literal notranslate"><span class="pre">neighbour_bonds()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.neighbours.neighbour_hoppings"><code class="docutils literal notranslate"><span class="pre">neighbour_hoppings()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/neighbours.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

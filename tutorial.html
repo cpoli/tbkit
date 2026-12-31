@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 
 
@@ -10,10 +11,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://cpoli.github.io/tbkit/tutorial.html" />
 <meta property="og:site_name" content="tbkit" />
-<meta property="og:description" content="This walks through tbkit ’s pieces in the order you would normally use them: define a lattice, build a real-space Tight-Binding model and diagonalize it, build the same model’s Bloch Hamiltonian in..." />
+<meta property="og:description" content="This page goes through tbkit in the order you would normally use it: define a lattice, build a real-space Tight-Binding model and diagonalize it, build the same model’s Bloch Hamiltonian in recipro..." />
 <meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
 <meta property="og:image:alt" content="tbkit" />
-<meta name="description" content="This walks through tbkit ’s pieces in the order you would normally use them: define a lattice, build a real-space Tight-Binding model and diagonalize it, build the same model’s Bloch Hamiltonian in..." />
+<meta name="description" content="This page goes through tbkit in the order you would normally use it: define a lattice, build a real-space Tight-Binding model and diagonalize it, build the same model’s Bloch Hamiltonian in recipro..." />
 
     <title>Tutorial &#8212; tbkit</title>
   
@@ -33,39 +34,45 @@
     </style>
   </noscript>
   
-  
-  <link href="_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
-<link href="_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="_static/plot_directive.css?v=7f9a90b1" />
-    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=fd6457a4" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=7df084bf" />
   
-  
-  <script defer src="_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
-  
-  <link rel=preload as=script href="_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
-<link rel=preload as=script href="_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
 
     <script src="_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="_static/design-tabs.js?v=f930bc37"></script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'tutorial';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <script src="_static/js/force_light.js?v=8e7666d6"></script>
     <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
     <link rel="canonical" href="https://cpoli.github.io/tbkit/tutorial.html" />
+    <link rel="author" title="About these documents" href="about.html" />
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Coming from Kwant" href="coming_from_kwant.html" />
-    <link rel="prev" title="tbkit: Tight-Binding Models in Python" href="index.html" />
+    <link rel="next" title="Course" href="course/index.html" />
+    <link rel="prev" title="Learn" href="learn/index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.10" />
   
@@ -89,8 +96,7 @@
   
   
   
-  
-  <dialog id="pst-search-dialog" tabindex="-1">
+  <dialog id="pst-search-dialog">
     
 <form class="bd-search d-flex align-items-center"
       action="search.html"
@@ -105,7 +111,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -116,7 +122,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -154,30 +160,23 @@
 <nav>
   <ul class="bd-navbar-elements navbar-nav">
     
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
 <li class="nav-item current active">
-  <a class="nav-link nav-internal" href="#" aria-current="page">
-    Tutorial
+  <a class="nav-link nav-internal" href="learn/index.html">
+    Learn
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="coming_from_kwant.html">
-    Coming from Kwant
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="coming_from_pythtb.html">
-    Coming from PythTB
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="history/index.html">
-    History
+  <a class="nav-link nav-internal" href="how_to.html">
+    Find a function
   </a>
 </li>
 
@@ -190,8 +189,29 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="tbkit.html">
     API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="about.html">
+    About
   </a>
 </li>
 
@@ -206,10 +226,10 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -258,16 +278,16 @@
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
 
   
-    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -281,7 +301,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <dialog id="pst-primary-sidebar-modal"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -297,30 +317,23 @@
 <nav>
   <ul class="bd-navbar-elements navbar-nav">
     
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
 <li class="nav-item current active">
-  <a class="nav-link nav-internal" href="#" aria-current="page">
-    Tutorial
+  <a class="nav-link nav-internal" href="learn/index.html">
+    Learn
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="coming_from_kwant.html">
-    Coming from Kwant
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="coming_from_pythtb.html">
-    Coming from PythTB
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="history/index.html">
-    History
+  <a class="nav-link nav-internal" href="how_to.html">
+    Find a function
   </a>
 </li>
 
@@ -333,8 +346,29 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="tbkit.html">
     API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="about.html">
+    About
   </a>
 </li>
 
@@ -390,7 +424,7 @@
   </div>
   
     <div class="sidebar-primary-items__start sidebar-primary__section">
-        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
   <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
     <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
   </svg>
@@ -402,7 +436,14 @@
 <nav class="bd-docs-nav bd-links"
      aria-label="Section Navigation">
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
-  <div class="bd-toc-item navbar-nav"></div>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Tutorial</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="course/index.html">Course</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="course/ssh.html">The SSH chain: a first topological insulator</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
 </nav></div>
     </div>
   
@@ -438,9 +479,12 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-house"></i>
+        <i class="fa-solid fa-home"></i>
       </a>
     </li>
+    
+    <li class="breadcrumb-item"><a href="learn/index.html" class="nav-link">Learn</a></li>
+    
     <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Tutorial</span></li>
   </ul>
 </nav>
@@ -460,14 +504,20 @@
                   
   <section id="tutorial">
 <h1>Tutorial<a class="headerlink" href="#tutorial" title="Link to this heading">#</a></h1>
-<p>This walks through <strong>tbkit</strong>’s pieces in the order you would normally use
-them: define a lattice, build a real-space Tight-Binding model and
+<p>This page goes through <strong>tbkit</strong> in the order you would normally use it: define a lattice, build a real-space Tight-Binding model and
 diagonalize it, build the same model’s Bloch Hamiltonian in reciprocal
 space, then layer on more physics (disorder, strain, a magnetic field,
 spin-orbit coupling, topology, edge states), and on to three dimensions,
 several orbitals per site, large lattices, transport, interactions,
-superconductivity, and non-Hermitian and driven systems. Runnable versions of most of
-this live in the <code class="docutils literal notranslate"><span class="pre">examples/</span></code> directory, referenced throughout.</p>
+superconductivity, and non-Hermitian and driven systems.</p>
+<p>New to tbkit? Do the <a class="reference internal" href="getting_started/quickstart.html"><span class="doc">Quickstart</span></a> first: it takes five
+minutes. You don’t have to read this page in one go: each section names the
+examples that go further. The code blocks run in order, in one session, and
+the test suite runs them that way. They start with:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+</pre></div>
+</div>
 <p>A Tight-Binding Hamiltonian describes electrons hopping between localized
 orbitals:</p>
 <div class="math notranslate nohighlight">
@@ -479,12 +529,12 @@ is about building this matrix (or, in reciprocal space, its Bloch analog
 it, plotting it, evolving a wavepacket under it.</p>
 <section id="building-a-lattice">
 <h2>Building a lattice<a class="headerlink" href="#building-a-lattice" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="tbkit.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.lattice.Lattice</span></code></a> defines the geometry: a unit cell (a list of
-orbitals, each with a sublattice <em>tag</em> and a position) and one or two
-primitive vectors:</p>
+<p><a class="reference internal" href="reference/lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.lattice.Lattice</span></code></a> defines the geometry: a unit cell (a list of
+orbitals, each with a sublattice <em>tag</em> and a position) and one to
+three primitive vectors:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.lattice</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lattice</span>
 
-<span class="n">unit_cell</span> <span class="o">=</span> <span class="p">[{</span><span class="s1">'tag'</span><span class="p">:</span> <span class="s1">'a'</span><span class="p">,</span> <span class="s1">'r0'</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)}]</span>
+<span class="n">unit_cell</span> <span class="o">=</span> <span class="p">[{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)}]</span>
 <span class="n">prim_vec</span> <span class="o">=</span> <span class="p">[(</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">)]</span>
 <span class="n">lat</span> <span class="o">=</span> <span class="n">Lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="n">unit_cell</span><span class="p">,</span> <span class="n">prim_vec</span><span class="o">=</span><span class="n">prim_vec</span><span class="p">)</span>
 <span class="n">lat</span><span class="o">.</span><span class="n">get_lattice</span><span class="p">(</span><span class="n">n1</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">n2</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>   <span class="c1"># 6x6 unit cells -&gt; 36 sites</span>
@@ -503,24 +553,26 @@ is a copy of one of them, translated by some
 <p><code class="docutils literal notranslate"><span class="pre">lat.coor</span></code> now holds every site’s position and tag. Sculpt the shape
 with methods like <code class="docutils literal notranslate"><span class="pre">remove_sites</span></code>, <code class="docutils literal notranslate"><span class="pre">ellipse_in</span></code>/<code class="docutils literal notranslate"><span class="pre">ellipse_out</span></code>,
 <code class="docutils literal notranslate"><span class="pre">boundary_line</span></code>, or by adding/subtracting two lattices (<code class="docutils literal notranslate"><span class="pre">lat1</span> <span class="pre">+</span> <span class="pre">lat2</span></code>).
-<a class="reference internal" href="tbkit.html#module-tbkit.lattices" title="tbkit.lattices"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.lattices</span></code></a> has a handful of common lattices (chain, square,
-triangular, honeycomb, kagome, Lieb) ready to use instead of writing out
-<em>unit_cell</em>/<em>prim_vec</em> by hand. Their unit cells are what distinguishes
-them – one site for the square and triangular lattices, two for the
+<a class="reference internal" href="reference/lattices.html#module-tbkit.lattices" title="tbkit.lattices"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.lattices</span></code></a> has the common lattices (chain, square, triangular,
+honeycomb, kagome, Lieb) ready to use, along with quasicrystals, fractals and
+random points. The unit cell is what distinguishes the periodic
+ones: one site for the square and triangular lattices, two for the
 honeycomb, three for the kagome and Lieb:</p>
 <figure class="align-default">
 <img alt="_images/tutorial-2.png" class="plot-directive" src="_images/tutorial-2.png" />
 </figure>
 <p>See <code class="docutils literal notranslate"><span class="pre">lat.plot()</span></code> to look at what you built, and
-<code class="docutils literal notranslate"><span class="pre">examples/tight_binding/plot_building_finite_lattices.py</span></code> for many more shapes.</p>
-<p><a class="reference internal" href="tbkit.html#module-tbkit.models" title="tbkit.models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.models</span></code></a> goes one step further, to the hoppings: the named
+<a class="reference internal" href="api/gallery/tight_binding/plot_building_finite_lattices.html"><span class="doc">Building Finite Lattices: Unit Cells, Cuts, and Lattice Arithmetic</span></a> for many more shapes.</p>
+<p><a class="reference internal" href="reference/models.html#module-tbkit.models" title="tbkit.models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.models</span></code></a> goes one step further, to the hoppings: the named
 models of the literature (SSH, Rice-Mele, Kitaev chain, Haldane,
 Qi-Wu-Zhang, Kane-Mele, BHZ, the three-band TMD model, a 3D topological
-insulator, a Weyl semimetal), each in one call with the parameters of
+insulator, a Weyl semimetal, kagome, Lieb, the 2D SSH and
+Benalcazar-Bernevig-Hughes models, graphene), each in one call with the parameters of
 its paper, e.g. <code class="docutils literal notranslate"><span class="pre">models.haldane(t2=0.1,</span> <span class="pre">M=0.2)</span></code>. They are
-<a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> models (see below);
-<a class="reference internal" href="tbkit.html#tbkit.bridges.finite_system" title="tbkit.bridges.finite_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">finite_system()</span></code></a> cuts one into a finite
-<a class="reference internal" href="tbkit.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a>.</p>
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a> models (see below);
+<a class="reference internal" href="reference/bridges.html#tbkit.bridges.finite_system" title="tbkit.bridges.finite_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">finite_system()</span></code></a> cuts one into a finite
+<a class="reference internal" href="reference/system.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a> (an <a class="reference internal" href="reference/orbital.html#tbkit.orbital.OrbitalSystem" title="tbkit.orbital.OrbitalSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">OrbitalSystem</span></code></a> for a
+model with spin).</p>
 <p>Sculpting works on the finite patch. Cutting a disc out of a honeycomb
 sheet, for instance:</p>
 <figure class="align-default">
@@ -529,22 +581,22 @@ sheet, for instance:</p>
 </section>
 <section id="real-space-build-and-solve-a-finite-system">
 <h2>Real space: build and solve a finite system<a class="headerlink" href="#real-space-build-and-solve-a-finite-system" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="tbkit.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.system.System</span></code></a> takes a <em>Lattice</em> and builds the Hamiltonian
+<p><a class="reference internal" href="reference/system.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.system.System</span></code></a> takes a <em>Lattice</em> and builds the Hamiltonian
 from a list of hoppings:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.system</span><span class="w"> </span><span class="kn">import</span> <span class="n">System</span>
 
-<span class="n">sys</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span><span class="n">lat</span><span class="p">)</span>
-<span class="n">sys</span><span class="o">.</span><span class="n">set_onsite</span><span class="p">({</span><span class="s1">'a'</span><span class="p">:</span> <span class="mf">0.</span><span class="p">})</span>
-<span class="n">sys</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">'n'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}])</span>   <span class="c1"># nearest-neighbor hopping t=1</span>
-<span class="n">sys</span><span class="o">.</span><span class="n">get_ham</span><span class="p">()</span>
-<span class="n">sys</span><span class="o">.</span><span class="n">get_eig</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">en</span><span class="p">)</span>   <span class="c1"># eigenenergies, sorted</span>
+<span class="n">flake</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span><span class="n">lat</span><span class="p">)</span>
+<span class="n">flake</span><span class="o">.</span><span class="n">set_onsite</span><span class="p">({</span><span class="s1">&#39;a&#39;</span><span class="p">:</span> <span class="mf">0.</span><span class="p">})</span>
+<span class="n">flake</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}])</span>   <span class="c1"># nearest-neighbor hopping t=1</span>
+<span class="n">flake</span><span class="o">.</span><span class="n">get_ham</span><span class="p">()</span>
+<span class="n">flake</span><span class="o">.</span><span class="n">get_eig</span><span class="p">()</span>
+<span class="n">energies</span> <span class="o">=</span> <span class="n">flake</span><span class="o">.</span><span class="n">en</span>                      <span class="c1"># eigenenergies, sorted</span>
 </pre></div>
 </div>
 <p>Hoppings are addressed by neighbor order (<code class="docutils literal notranslate"><span class="pre">'n':</span> <span class="pre">1</span></code> is nearest-neighbor,
-<code class="docutils literal notranslate"><span class="pre">'n':</span> <span class="pre">2</span></code> next-nearest, …; <code class="docutils literal notranslate"><span class="pre">sys.print_distances()</span></code> lists them), and
+<code class="docutils literal notranslate"><span class="pre">'n':</span> <span class="pre">2</span></code> next-nearest, …; <code class="docutils literal notranslate"><span class="pre">flake.print_distances()</span></code> lists them), and
 optionally further filtered by bond angle or by sublattice-pair tag –
-see <a class="reference internal" href="tbkit.html#tbkit.system.System.set_hopping" title="tbkit.system.System.set_hopping"><code class="xref py py-meth docutils literal notranslate"><span class="pre">tbkit.system.System.set_hopping()</span></code></a>’s docstring for the full
+see <a class="reference internal" href="reference/system.html#tbkit.system.System.set_hopping" title="tbkit.system.System.set_hopping"><code class="xref py py-meth docutils literal notranslate"><span class="pre">tbkit.system.System.set_hopping()</span></code></a>’s docstring for the full
 mini-language. For anything that doesn’t fit that pattern, <code class="docutils literal notranslate"><span class="pre">i,j</span></code>-indexed
 hoppings work directly on the actual real-space site indices printed by
 <code class="docutils literal notranslate"><span class="pre">lat.plot(plt_index=True)</span></code>. Hamiltonians can be Hermitian or, if you fill
@@ -552,9 +604,9 @@ in both the upper and the lower parts independently (<code class="docutils liter
 and <code class="docutils literal notranslate"><span class="pre">upper_part=False</span></code>), non-Hermitian.</p>
 <p><code class="docutils literal notranslate"><span class="pre">tbkit.plot.Plot</span></code> plots the lattice, the spectrum, sublattice
 polarization, eigenstate intensities, and the density of states
-(<a class="reference internal" href="tbkit.html#tbkit.plot.Plot.dos" title="tbkit.plot.Plot.dos"><code class="xref py py-meth docutils literal notranslate"><span class="pre">dos()</span></code></a>):</p>
+(<a class="reference internal" href="reference/plot.html#tbkit.plot.Plot.dos" title="tbkit.plot.Plot.dos"><code class="xref py py-meth docutils literal notranslate"><span class="pre">dos()</span></code></a>):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.plot</span><span class="w"> </span><span class="kn">import</span> <span class="n">Plot</span>
-<span class="n">p</span> <span class="o">=</span> <span class="n">Plot</span><span class="p">(</span><span class="n">sys</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">Plot</span><span class="p">(</span><span class="n">flake</span><span class="p">)</span>
 <span class="n">p</span><span class="o">.</span><span class="n">spectrum</span><span class="p">()</span>
 <span class="n">p</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="n">broadening</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
 </pre></div>
@@ -567,21 +619,22 @@ polarization, eigenstate intensities, and the density of states
 <h2>Reciprocal space: Bloch Hamiltonians and band structures<a class="headerlink" href="#reciprocal-space-bloch-hamiltonians-and-band-structures" title="Link to this heading">#</a></h2>
 <p>A finite flake is one way to look at a lattice; the other is to keep it
 infinite and periodic, and work with its Bloch Hamiltonian
-<span class="math notranslate nohighlight">\(H(\mathbf{k})\)</span>. <a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.kspace.KSpace</span></code></a> builds it from a small
+<span class="math notranslate nohighlight">\(H(\mathbf{k})\)</span>. <a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.kspace.KSpace</span></code></a> builds it from a small
 set of <em>intra-unit-cell</em> hoppings, each tagged by which neighboring cell
 (<span class="math notranslate nohighlight">\(\mathbf{R} = n_1\mathbf{a}_1+n_2\mathbf{a}_2\)</span>) it connects to:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.kspace</span><span class="w"> </span><span class="kn">import</span> <span class="n">KSpace</span><span class="p">,</span> <span class="n">reciprocal_vectors</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">tbkit.lattices</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">lattices</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">lattices</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.kspace</span><span class="w"> </span><span class="kn">import</span> <span class="n">KSpace</span><span class="p">,</span> <span class="n">reciprocal_vectors</span>
 
-<span class="n">lat</span> <span class="o">=</span> <span class="n">lattices</span><span class="o">.</span><span class="n">honeycomb</span><span class="p">()</span>
-<span class="n">gra</span> <span class="o">=</span> <span class="n">KSpace</span><span class="p">(</span><span class="n">lat</span><span class="p">)</span>
-<span class="n">gra</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span>
-                        <span class="p">{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span>
-                        <span class="p">{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}])</span>
+<span class="n">honeycomb</span> <span class="o">=</span> <span class="n">lattices</span><span class="o">.</span><span class="n">honeycomb</span><span class="p">()</span>
+<span class="n">bonds</span> <span class="o">=</span> <span class="p">[{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span>
+         <span class="p">{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span>
+         <span class="p">{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}]</span>
+<span class="n">gra</span> <span class="o">=</span> <span class="n">KSpace</span><span class="p">(</span><span class="n">honeycomb</span><span class="p">)</span>
+<span class="n">gra</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">(</span><span class="n">bonds</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Those three dictionaries are exactly the three bonds leaving the cell’s
+<p>(<code class="docutils literal notranslate"><span class="pre">gra.set_hopping([{'n':</span> <span class="pre">1,</span> <span class="pre">'t':</span> <span class="pre">1.}])</span></code>, by neighbor order as in a <em>System</em>,
+gives the same bonds.) Those three dictionaries are exactly the three bonds leaving the cell’s
 <code class="docutils literal notranslate"><span class="pre">'a'</span></code> site: one to the <code class="docutils literal notranslate"><span class="pre">'b'</span></code> in the same cell
 (<span class="math notranslate nohighlight">\(\mathbf{R}=(0,0)\)</span>), and one each to the <code class="docutils literal notranslate"><span class="pre">'b'</span></code> of the cells at
 <span class="math notranslate nohighlight">\(\mathbf{R}=(-1,0)\)</span> and <span class="math notranslate nohighlight">\(\mathbf{R}=(0,-1)\)</span>.</p>
@@ -593,25 +646,27 @@ set of <em>intra-unit-cell</em> hoppings, each tagged by which neighboring cell
 as its Hermitian conjugate. Diagonalize at a single k-point with
 <code class="docutils literal notranslate"><span class="pre">get_ham</span></code>/<code class="docutils literal notranslate"><span class="pre">LA.eigh</span></code>, over an explicit set of k-points with
 <code class="docutils literal notranslate"><span class="pre">get_bands</span></code>, or along a path through high-symmetry points with
-<code class="docutils literal notranslate"><span class="pre">k_path</span></code> (<a class="reference internal" href="tbkit.html#tbkit.kspace.reciprocal_vectors" title="tbkit.kspace.reciprocal_vectors"><code class="xref py py-func docutils literal notranslate"><span class="pre">reciprocal_vectors()</span></code></a> gives the reciprocal
+<code class="docutils literal notranslate"><span class="pre">k_path</span></code> (<a class="reference internal" href="reference/kspace.html#tbkit.kspace.reciprocal_vectors" title="tbkit.kspace.reciprocal_vectors"><code class="xref py py-func docutils literal notranslate"><span class="pre">reciprocal_vectors()</span></code></a> gives the reciprocal
 lattice vectors to build that path from):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">b1</span><span class="p">,</span> <span class="n">b2</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">reciprocal_vectors</span><span class="p">(</span><span class="n">lat</span><span class="o">.</span><span class="n">prim_vec</span><span class="p">))</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">b1</span><span class="p">,</span> <span class="n">b2</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">reciprocal_vectors</span><span class="p">(</span><span class="n">honeycomb</span><span class="o">.</span><span class="n">prim_vec</span><span class="p">))</span>
 <span class="n">Gamma</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">M</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="n">b1</span> <span class="o">-</span> <span class="n">b2</span><span class="p">)</span><span class="o">/</span><span class="mi">3</span><span class="p">,</span> <span class="n">b1</span><span class="o">/</span><span class="mi">2</span>
 <span class="n">gra</span><span class="o">.</span><span class="n">k_path</span><span class="p">([</span><span class="n">Gamma</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">M</span><span class="p">,</span> <span class="n">Gamma</span><span class="p">],</span> <span class="n">nk</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
-<span class="n">fig</span> <span class="o">=</span> <span class="n">gra</span><span class="o">.</span><span class="n">plot_bands</span><span class="p">(</span><span class="n">node_labels</span><span class="o">=</span><span class="p">[</span><span class="sa">r</span><span class="s1">'$\Gamma$'</span><span class="p">,</span> <span class="s1">'K'</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'$\Gamma$'</span><span class="p">])</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="n">gra</span><span class="o">.</span><span class="n">plot_bands</span><span class="p">(</span><span class="n">node_labels</span><span class="o">=</span><span class="p">[</span><span class="sa">r</span><span class="s1">&#39;$\Gamma$&#39;</span><span class="p">,</span> <span class="s1">&#39;K&#39;</span><span class="p">,</span> <span class="s1">&#39;M&#39;</span><span class="p">,</span> <span class="sa">r</span><span class="s1">&#39;$\Gamma$&#39;</span><span class="p">])</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="tbkit.html#tbkit.kspace.high_symmetry_path" title="tbkit.kspace.high_symmetry_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">high_symmetry_path()</span></code></a> recognizes the Bravais lattice
+<p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.high_symmetry_path" title="tbkit.kspace.high_symmetry_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">high_symmetry_path()</span></code></a> recognizes the Bravais lattice
 and returns a standard path with its labels (here
 <span class="math notranslate nohighlight">\(\Gamma\)</span>-M-K-<span class="math notranslate nohighlight">\(\Gamma\)</span>):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">points</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">high_symmetry_path</span><span class="p">(</span><span class="n">lat</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.kspace</span><span class="w"> </span><span class="kn">import</span> <span class="n">high_symmetry_path</span>
+
+<span class="n">points</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">high_symmetry_path</span><span class="p">(</span><span class="n">honeycomb</span><span class="p">)</span>
 <span class="n">gra</span><span class="o">.</span><span class="n">k_path</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
 <span class="n">fig</span> <span class="o">=</span> <span class="n">gra</span><span class="o">.</span><span class="n">plot_bands</span><span class="p">(</span><span class="n">node_labels</span><span class="o">=</span><span class="n">labels</span><span class="p">)</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">gra.mesh_bands(nk)</span></code> samples a uniform mesh over the whole Brillouin
 zone instead (used internally by <code class="docutils literal notranslate"><span class="pre">plot_dos</span></code>, and for the topology tools
-below). See <code class="docutils literal notranslate"><span class="pre">examples/tight_binding/plot_graphene_bands.py</span></code>. On top of
+below). See <a class="reference internal" href="api/gallery/tight_binding/plot_graphene_bands.html"><span class="doc">Graphene: Real-Space Flake and Reciprocal-Space Bands</span></a>. On top of
 the bands: <code class="docutils literal notranslate"><span class="pre">plot_bands(weights=gra.band_weights('a'))</span></code> colors them by
 their weight on a sublattice (fat bands), <code class="docutils literal notranslate"><span class="pre">plot_fermi_surface(E)</span></code>
 draws the constant-energy contours, and <code class="docutils literal notranslate"><span class="pre">plot_dos(kernel='tetrahedron')</span></code>
@@ -623,18 +678,21 @@ gives the density of states without broadening.</p>
 <section id="disorder-strain-and-a-magnetic-field">
 <h2>Disorder, strain, and a magnetic field<a class="headerlink" href="#disorder-strain-and-a-magnetic-field" title="Link to this heading">#</a></h2>
 <p>On a <em>System</em>, <code class="docutils literal notranslate"><span class="pre">set_onsite_dis</span></code>/<code class="docutils literal notranslate"><span class="pre">set_hopping_dis</span></code> add uniform random
-disorder; <code class="docutils literal notranslate"><span class="pre">GrapheneSystem.set_hop_linear_strain</span></code> (in <a class="reference internal" href="tbkit.html#module-tbkit.graphene" title="tbkit.graphene"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.graphene</span></code></a>)
+disorder; <code class="docutils literal notranslate"><span class="pre">GrapheneSystem.set_hop_linear_strain</span></code> (in <a class="reference internal" href="reference/graphene.html#module-tbkit.graphene" title="tbkit.graphene"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.graphene</span></code></a>)
 applies triaxial strain. An orbital magnetic field is added via the
 Peierls substitution – each hopping amplitude gets multiplied by a phase
 equal to the line integral of the vector potential along the bond:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sys</span><span class="o">.</span><span class="n">set_hopping_manual</span><span class="p">(</span><span class="n">hop_dict</span><span class="p">)</span>
-<span class="n">sys</span><span class="o">.</span><span class="n">set_magnetic_field</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>   <span class="c1"># alpha = B/Phi_0, flux quanta per unit area</span>
-<span class="n">sys</span><span class="o">.</span><span class="n">get_ham</span><span class="p">()</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">in_field</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span><span class="n">lat</span><span class="p">)</span>
+<span class="n">in_field</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}])</span>
+<span class="n">in_field</span><span class="o">.</span><span class="n">set_magnetic_field</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>   <span class="c1"># alpha = B/Phi_0, flux quanta per unit area</span>
+<span class="n">in_field</span><span class="o">.</span><span class="n">get_ham</span><span class="p">()</span>
 </pre></div>
 </div>
+<p>Set the hoppings first: the field, like disorder and strain, modifies the
+bonds that exist when you call it.</p>
 <p><code class="docutils literal notranslate"><span class="pre">set_peierls_phase</span></code> takes an arbitrary phase function for a
 non-uniform field or a different gauge. See
-<code class="docutils literal notranslate"><span class="pre">examples/magnetic_field/plot_magnetic_field.py</span></code> for an Aharonov-Bohm ring, where the
+<a class="reference internal" href="api/gallery/magnetic_field/plot_magnetic_field.html"><span class="doc">Aharonov-Bohm Ring: A Magnetic Field on a Lattice</span></a> for an Aharonov-Bohm ring, where the
 spectrum is checked to be exactly periodic in the enclosed flux.</p>
 <div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="tbkit applies a magnetic field via the Peierls substitution (~tbkit.system.System.set_peierls_phase / set_magnetic_field): each hopping amplitude gets multiplied by a phase equal to the line integral of the vector potential along the bond. This script builds a simple N-site ring threaded by a perpendicular field and reproduces the textbook Aharonov-Bohm result: the energy spectrum is periodic in the flux threading the ring, with period exactly one flux quantum."><img alt="" src="_images/sphx_glr_plot_magnetic_field_thumb.png" />
 <p><a class="reference internal" href="api/gallery/magnetic_field/plot_magnetic_field.html"><span class="doc">Aharonov-Bohm Ring: A Magnetic Field on a Lattice</span></a></p>
@@ -645,37 +703,42 @@ spectrum is checked to be exactly periodic in the enclosed flux.</p>
 <p><code class="docutils literal notranslate"><span class="pre">KSpace(lat,</span> <span class="pre">spin=True)</span></code> gives every site a spin-1/2 degree of freedom
 (orbitals double: <code class="docutils literal notranslate"><span class="pre">2*i,</span> <span class="pre">2*i+1</span></code> are the up/down components of site <em>i</em>).
 <code class="docutils literal notranslate"><span class="pre">set_onsite</span></code>/<code class="docutils literal notranslate"><span class="pre">set_hopping</span></code> then also accept 2x2 matrices – built from
-<a class="reference internal" href="tbkit.html#tbkit.kspace.PAULI" title="tbkit.kspace.PAULI"><code class="xref py py-data docutils literal notranslate"><span class="pre">tbkit.kspace.PAULI</span></code></a>’s Pauli matrices – for spin-dependent terms:</p>
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.PAULI" title="tbkit.kspace.PAULI"><code class="xref py py-data docutils literal notranslate"><span class="pre">tbkit.kspace.PAULI</span></code></a>’s Pauli matrices – for spin-dependent terms:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.kspace</span><span class="w"> </span><span class="kn">import</span> <span class="n">PAULI</span>
 
-<span class="n">kmele</span> <span class="o">=</span> <span class="n">KSpace</span><span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">kmele</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span>
-                          <span class="p">{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span>
-                          <span class="p">{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}])</span>
+<span class="n">lam</span> <span class="o">=</span> <span class="mf">0.06</span>                   <span class="c1"># spin-orbit coupling</span>
+<span class="n">kmele</span> <span class="o">=</span> <span class="n">KSpace</span><span class="p">(</span><span class="n">honeycomb</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">kmele</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">(</span><span class="n">bonds</span><span class="p">)</span>
 <span class="c1"># intrinsic SOC, along the three second-neighbor vectors a2, -a1, a1-a2</span>
-<span class="c1"># (120 degrees apart, as the lattice's C3 symmetry requires)</span>
+<span class="c1"># (120 degrees apart, as the lattice&#39;s C3 symmetry requires)</span>
 <span class="k">for</span> <span class="n">R</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)]:</span>
-    <span class="n">kmele</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="n">R</span><span class="p">,</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mi">1</span><span class="n">j</span><span class="o">*</span><span class="n">lam</span><span class="o">*</span><span class="n">PAULI</span><span class="p">[</span><span class="s1">'z'</span><span class="p">]}])</span>
-    <span class="n">kmele</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="n">R</span><span class="p">,</span> <span class="s1">'t'</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="n">j</span><span class="o">*</span><span class="n">lam</span><span class="o">*</span><span class="n">PAULI</span><span class="p">[</span><span class="s1">'z'</span><span class="p">]}])</span>
+    <span class="n">kmele</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="n">R</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="n">j</span><span class="o">*</span><span class="n">lam</span><span class="o">*</span><span class="n">PAULI</span><span class="p">[</span><span class="s1">&#39;z&#39;</span><span class="p">]}])</span>
+    <span class="n">kmele</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="n">R</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="n">j</span><span class="o">*</span><span class="n">lam</span><span class="o">*</span><span class="n">PAULI</span><span class="p">[</span><span class="s1">&#39;z&#39;</span><span class="p">]}])</span>
 </pre></div>
 </div>
 <p>A plain number is still accepted for a spin-independent hopping (expanded
 to <code class="docutils literal notranslate"><span class="pre">t*PAULI['0']</span></code>), and onsite values accept a pair <code class="docutils literal notranslate"><span class="pre">(E_up,</span> <span class="pre">E_down)</span></code>
-for a Zeeman-like splitting.</p>
+for a Zeeman-like splitting. <code class="docutils literal notranslate"><span class="pre">models.kane_mele()</span></code> gives this model in one
+call.</p>
 </section>
 <section id="topology-berry-curvature-and-chern-numbers">
 <h2>Topology: Berry curvature and Chern numbers<a class="headerlink" href="#topology-berry-curvature-and-chern-numbers" title="Link to this heading">#</a></h2>
-<p>For a periodic (<em>KSpace</em>) model, <a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.chern_number" title="tbkit.kspace.KSpace.chern_number"><code class="xref py py-meth docutils literal notranslate"><span class="pre">chern_number()</span></code></a>
+<p>For a periodic (<em>KSpace</em>) model, <a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.chern_number" title="tbkit.kspace.KSpace.chern_number"><code class="xref py py-meth docutils literal notranslate"><span class="pre">chern_number()</span></code></a>
 gives the Chern number of a group of bands (an isolated band, or several
 occupied bands below a gap), computed by the gauge-invariant
 Fukui-Hatsugai-Suzuki lattice method – an integer, for a group of bands
 with a gap above and below it everywhere in the Brillouin zone:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">chern</span> <span class="o">=</span> <span class="n">gra</span><span class="o">.</span><span class="n">chern_number</span><span class="p">(</span><span class="n">bands</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">nk</span><span class="o">=</span><span class="mi">40</span><span class="p">)</span>    <span class="c1"># ~0 for plain graphene (gapless!)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">models</span>
+
+<span class="n">hal</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">haldane</span><span class="p">(</span><span class="n">t1</span><span class="o">=</span><span class="mf">1.</span><span class="p">,</span> <span class="n">t2</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">M</span><span class="o">=</span><span class="mf">0.</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">hal</span><span class="o">.</span><span class="n">chern_number</span><span class="p">(</span><span class="n">bands</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">nk</span><span class="o">=</span><span class="mi">40</span><span class="p">))</span>     <span class="c1"># 1.0</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.berry_curvature" title="tbkit.kspace.KSpace.berry_curvature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">berry_curvature()</span></code></a> gives the underlying
+<p>Check the gap first. The bands of plain graphene touch, so its lower band has
+no Chern number, whatever integer the method returns.</p>
+<p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.berry_curvature" title="tbkit.kspace.KSpace.berry_curvature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">berry_curvature()</span></code></a> gives the underlying
 <span class="math notranslate nohighlight">\(\mathbf{k}\)</span>-resolved curvature (<code class="docutils literal notranslate"><span class="pre">chern_number</span></code> is just its sum,
-divided by <span class="math notranslate nohighlight">\(2\pi\)</span>). See <code class="docutils literal notranslate"><span class="pre">examples/topology/plot_haldane_topology.py</span></code> for the
+divided by <span class="math notranslate nohighlight">\(2\pi\)</span>). See <a class="reference internal" href="api/gallery/topology/plot_haldane_topology.html"><span class="doc">The Haldane Model: Berry Curvature and a Topological Phase Transition</span></a> for the
 Haldane model – the original Chern insulator – reproducing its
 topological phase transition (Chern number 1 in one phase, 0 in the
 other) as a sublattice mass term is tuned.</p>
@@ -685,25 +748,22 @@ other) as a sublattice mass term is tuned.</p>
 </div></div></section>
 <section id="edge-states-cutting-a-ribbon">
 <h2>Edge states: cutting a ribbon<a class="headerlink" href="#edge-states-cutting-a-ribbon" title="Link to this heading">#</a></h2>
-<p>Bulk topology has a physical consequence at an edge. <a class="reference internal" href="tbkit.html#tbkit.kspace.ribbon" title="tbkit.kspace.ribbon"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.kspace.ribbon()</span></code></a>
+<p>Bulk topology has a physical consequence at an edge. <a class="reference internal" href="reference/kspace.html#tbkit.kspace.ribbon" title="tbkit.kspace.ribbon"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.kspace.ribbon()</span></code></a>
 cuts a ribbon – periodic along one primitive vector, finite (open
 boundary, a chosen number of unit cells) along the other – out of any
 periodic model, keeping its hoppings intact:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.kspace</span><span class="w"> </span><span class="kn">import</span> <span class="n">ribbon</span>
 
-<span class="n">list_hop</span> <span class="o">=</span> <span class="p">[{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span>
-                  <span class="p">{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span>
-                  <span class="p">{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}]</span>
-<span class="n">rib</span> <span class="o">=</span> <span class="n">ribbon</span><span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="n">list_hop</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">rib</span> <span class="o">=</span> <span class="n">ribbon</span><span class="p">(</span><span class="n">honeycomb</span><span class="p">,</span> <span class="n">bonds</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">rib</span><span class="o">.</span><span class="n">k_path</span><span class="p">([(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,),</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,)],</span> <span class="n">nk</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
 <span class="n">fig</span> <span class="o">=</span> <span class="n">rib</span><span class="o">.</span><span class="n">plot_bands</span><span class="p">()</span>
 </pre></div>
 </div>
 <p>For a zigzag graphene ribbon this reproduces the famous zero-energy edge
-flat band (<code class="docutils literal notranslate"><span class="pre">examples/tight_binding/plot_zigzag_edge_states.py</span></code>);
+flat band (<a class="reference internal" href="api/gallery/tight_binding/plot_zigzag_edge_states.html"><span class="doc">Zigzag Edge States of Graphene Ribbons</span></a>);
 cutting a ribbon from the Kane-Mele model above instead shows helical
 edge states crossing the bulk gap, protected by Kramers’ theorem
-(<code class="docutils literal notranslate"><span class="pre">examples/topology/plot_edge_states.py</span></code>). Both are checked numerically.</p>
+(<a class="reference internal" href="api/gallery/topology/plot_edge_states.html"><span class="doc">Helical Edge States of the Kane-Mele Ribbon</span></a>). Both are checked numerically.</p>
 <div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="M. Fujita, K. Wakabayashi, K. Nakada and K. Kusakabe (1996) cut graphene into ribbons and found that the shape of the edge decides the low-energy physics. A ribbon with zigzag edges has a band of states at exactly E = 0, localized at the edges, over a third of its Brillouin zone, 2\pi/3 \le |ka| \le \pi. Each such state lives on one sublattice only, with amplitude (-2\cos\tfrac{ka}{2})^n on the n-th zigzag chain from its edge: localized when |2\cos\tfrac{ka}{2}| &lt; 1, most strongly at the zone boundary. The flat band piles up states at the Fermi level, a peak in the density of states that makes the edges magnetic once electrons interact. A ribbon with armchair edges has no edge states. Nakada et al. showed that it is metallic only when its number N of dimer lines is N = 3m + 2, and gapped otherwise."><img alt="" src="_images/sphx_glr_plot_zigzag_edge_states_thumb.png" />
 <p><a class="reference internal" href="api/gallery/tight_binding/plot_zigzag_edge_states.html"><span class="doc">Zigzag Edge States of Graphene Ribbons</span></a></p>
   <div class="sphx-glr-thumbnail-title">Zigzag Edge States of Graphene Ribbons</div>
@@ -711,34 +771,35 @@ edge states crossing the bulk gap, protected by Kramers’ theorem
 <p><a class="reference internal" href="api/gallery/topology/plot_edge_states.html"><span class="doc">Helical Edge States of the Kane-Mele Ribbon</span></a></p>
   <div class="sphx-glr-thumbnail-title">Helical Edge States of the Kane-Mele Ribbon</div>
 </div></div><p>A ribbon or slab has two surfaces, and its width must beat the decay
-length of the surface states. <a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.surface_spectral_function" title="tbkit.kspace.KSpace.surface_spectral_function"><code class="xref py py-meth docutils literal notranslate"><span class="pre">surface_spectral_function()</span></code></a>
+length of the surface states. <a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.surface_spectral_function" title="tbkit.kspace.KSpace.surface_spectral_function"><code class="xref py py-meth docutils literal notranslate"><span class="pre">surface_spectral_function()</span></code></a>
 avoids both: it gives the spectral function of the outermost cell of a
 <em>semi-infinite</em> crystal (the iterative surface Green’s function), the
 tight-binding picture of a photoemission map:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># (001) surface of a 3D model, along a path of k-points of the surface zone</span>
-<span class="n">A</span> <span class="o">=</span> <span class="n">ks</span><span class="o">.</span><span class="n">surface_spectral_function</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">201</span><span class="p">),</span> <span class="n">direction</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">A_bulk</span> <span class="o">=</span> <span class="n">ks</span><span class="o">.</span><span class="n">surface_spectral_function</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">201</span><span class="p">),</span> <span class="n">direction</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">bulk</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">ti</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">topological_insulator_3d</span><span class="p">()</span>
+<span class="n">path</span> <span class="o">=</span> <span class="p">[(</span><span class="n">k</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="mi">41</span><span class="p">)]</span>
+<span class="n">omega</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">101</span><span class="p">)</span>
+<span class="n">A</span> <span class="o">=</span> <span class="n">ti</span><span class="o">.</span><span class="n">surface_spectral_function</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">omega</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">A_bulk</span> <span class="o">=</span> <span class="n">ti</span><span class="o">.</span><span class="n">surface_spectral_function</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">omega</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">bulk</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>See <code class="docutils literal notranslate"><span class="pre">examples/topology/plot_3d_topological_insulator.py</span></code> for the
+<p>See <a class="reference internal" href="api/gallery/topology/plot_3d_topological_insulator.html"><span class="doc">Three-Dimensional Topological Insulators: the Surface Dirac Cone</span></a> for the
 surface Dirac cone of a 3D topological insulator.</p>
 </section>
 <section id="more-topology-berry-phases-wannier-centres-and-z2">
 <h2>More topology: Berry phases, Wannier centres, and Z2<a class="headerlink" href="#more-topology-berry-phases-wannier-centres-and-z2" title="Link to this heading">#</a></h2>
 <p>In one dimension (or along one direction of a 2D/3D model),
-<a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.berry_phase" title="tbkit.kspace.KSpace.berry_phase"><code class="xref py py-meth docutils literal notranslate"><span class="pre">berry_phase()</span></code></a> gives the Zak phase of a group
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.berry_phase" title="tbkit.kspace.KSpace.berry_phase"><code class="xref py py-meth docutils literal notranslate"><span class="pre">berry_phase()</span></code></a> gives the Zak phase of a group
 of bands – a Wilson loop across the Brillouin zone – and
-<a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.wannier_centers" title="tbkit.kspace.KSpace.wannier_centers"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wannier_centers()</span></code></a> the positions, in units of
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.wannier_centers" title="tbkit.kspace.KSpace.wannier_centers"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wannier_centers()</span></code></a> the positions, in units of
 the lattice constant, of the corresponding hybrid Wannier functions. For
 the SSH chain the Wannier centre sits at the middle of the strong bond,
 inside the cell (0.25 here) or between two cells (0.75):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.lattice</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lattice</span>
-
-<span class="n">lat_ssh</span> <span class="o">=</span> <span class="n">Lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="p">[{</span><span class="s1">'tag'</span><span class="p">:</span> <span class="s1">'a'</span><span class="p">,</span> <span class="s1">'r0'</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)},</span> <span class="p">{</span><span class="s1">'tag'</span><span class="p">:</span> <span class="s1">'b'</span><span class="p">,</span> <span class="s1">'r0'</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)}],</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">lat_ssh</span> <span class="o">=</span> <span class="n">Lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="p">[{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)},</span> <span class="p">{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;b&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)}],</span>
                   <span class="n">prim_vec</span><span class="o">=</span><span class="p">[(</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)])</span>
 <span class="n">ssh</span> <span class="o">=</span> <span class="n">KSpace</span><span class="p">(</span><span class="n">lat_ssh</span><span class="p">)</span>
-<span class="n">ssh</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,),</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">},</span>
-                        <span class="p">{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,),</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}])</span>
+<span class="n">ssh</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,),</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">},</span>
+                        <span class="p">{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,),</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}])</span>
 <span class="n">zak</span> <span class="o">=</span> <span class="n">ssh</span><span class="o">.</span><span class="n">berry_phase</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>       <span class="c1"># -pi/2: Wannier centre at 0.75</span>
 <span class="n">centre</span> <span class="o">=</span> <span class="n">ssh</span><span class="o">.</span><span class="n">wannier_centers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
 </pre></div>
@@ -747,27 +808,27 @@ inside the cell (0.25 here) or between two cells (0.75):</p>
 (<code class="docutils literal notranslate"><span class="pre">positions=True</span></code>), so the result is a physical polarization; pass
 <code class="docutils literal notranslate"><span class="pre">positions=False</span></code> for the periodic-gauge value, which inversion
 symmetry quantizes to 0 or <span class="math notranslate nohighlight">\(\pi\)</span> (here <span class="math notranslate nohighlight">\(\pi\)</span>). With time-reversal
-symmetry, <a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.wannier_flow" title="tbkit.kspace.KSpace.wannier_flow"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wannier_flow()</span></code></a> follows the Wannier
+symmetry, <a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.wannier_flow" title="tbkit.kspace.KSpace.wannier_flow"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wannier_flow()</span></code></a> follows the Wannier
 centres across half the Brillouin zone and
-<a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.z2_invariant" title="tbkit.kspace.KSpace.z2_invariant"><code class="xref py py-meth docutils literal notranslate"><span class="pre">z2_invariant()</span></code></a> counts how often they wind –
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.z2_invariant" title="tbkit.kspace.KSpace.z2_invariant"><code class="xref py py-meth docutils literal notranslate"><span class="pre">z2_invariant()</span></code></a> counts how often they wind –
 the Kane-Mele <span class="math notranslate nohighlight">\(\mathbb{Z}_2\)</span> invariant – while, for an
-inversion-symmetric model, <a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.parity_z2" title="tbkit.kspace.KSpace.parity_z2"><code class="xref py py-meth docutils literal notranslate"><span class="pre">parity_z2()</span></code></a> gets
+inversion-symmetric model, <a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.parity_z2" title="tbkit.kspace.KSpace.parity_z2"><code class="xref py py-meth docutils literal notranslate"><span class="pre">parity_z2()</span></code></a> gets
 the same number from the Fu-Kane parities at the time-reversal-invariant
 momenta:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nu</span> <span class="o">=</span> <span class="n">kmele</span><span class="o">.</span><span class="n">z2_invariant</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">nk</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">nk_perp</span><span class="o">=</span><span class="mi">41</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.symmetry_error" title="tbkit.kspace.KSpace.symmetry_error"><code class="xref py py-meth docutils literal notranslate"><span class="pre">symmetry_error()</span></code></a> checks whether a unitary or
+<p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.symmetry_error" title="tbkit.kspace.KSpace.symmetry_error"><code class="xref py py-meth docutils literal notranslate"><span class="pre">symmetry_error()</span></code></a> checks whether a unitary or
 antiunitary operator is a symmetry of the Bloch Hamiltonian, and
-<a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.tenfold_class" title="tbkit.kspace.KSpace.tenfold_class"><code class="xref py py-meth docutils literal notranslate"><span class="pre">tenfold_class()</span></code></a> names the Altland-Zirnbauer
-class; <a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.quantum_geometric_tensor" title="tbkit.kspace.KSpace.quantum_geometric_tensor"><code class="xref py py-meth docutils literal notranslate"><span class="pre">quantum_geometric_tensor()</span></code></a> gives the
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.tenfold_class" title="tbkit.kspace.KSpace.tenfold_class"><code class="xref py py-meth docutils literal notranslate"><span class="pre">tenfold_class()</span></code></a> names the Altland-Zirnbauer
+class; <a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.quantum_geometric_tensor" title="tbkit.kspace.KSpace.quantum_geometric_tensor"><code class="xref py py-meth docutils literal notranslate"><span class="pre">quantum_geometric_tensor()</span></code></a> gives the
 quantum metric (its real part) and Berry curvature (its imaginary part)
-at one k-point. <a class="reference internal" href="tbkit.html#tbkit.kspace.magnetic_supercell" title="tbkit.kspace.magnetic_supercell"><code class="xref py py-func docutils literal notranslate"><span class="pre">magnetic_supercell()</span></code></a> builds the
+at one k-point. <a class="reference internal" href="reference/kspace.html#tbkit.kspace.magnetic_supercell" title="tbkit.kspace.magnetic_supercell"><code class="xref py py-func docutils literal notranslate"><span class="pre">magnetic_supercell()</span></code></a> builds the
 magnetic Bloch Hamiltonian of a rational flux <span class="math notranslate nohighlight">\(p/q\)</span> per unit cell,
 whose Chern numbers are the TKNN Hall conductances. Topology survives
 without translation invariance: on a finite, even disordered, flake
-<a class="reference internal" href="tbkit.html#tbkit.system.System.get_local_chern_marker" title="tbkit.system.System.get_local_chern_marker"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_local_chern_marker()</span></code></a> is the Chern number
-site by site. See <code class="docutils literal notranslate"><span class="pre">examples/topology/</span></code>.</p>
+<a class="reference internal" href="reference/system.html#tbkit.system.System.get_local_chern_marker" title="tbkit.system.System.get_local_chern_marker"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_local_chern_marker()</span></code></a> is the Chern number
+site by site. See <a class="reference internal" href="api/gallery/topology/index.html"><span class="doc">the topology examples</span></a>.</p>
 <div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="J. Zak showed in 1989 that the Berry phase acquired by a Bloch state carried once across the Brillouin zone,"><img alt="" src="_images/sphx_glr_plot_zak_phase_thumb.png" />
 <p><a class="reference internal" href="api/gallery/topology/plot_zak_phase.html"><span class="doc">The Zak Phase: Where the SSH Chain’s Electrons Sit</span></a></p>
   <div class="sphx-glr-thumbnail-title">The Zak Phase: Where the SSH Chain's Electrons Sit</div>
@@ -776,32 +837,29 @@ site by site. See <code class="docutils literal notranslate"><span class="pre">e
 <h2>Hall conductivities at any Fermi level<a class="headerlink" href="#hall-conductivities-at-any-fermi-level" title="Link to this heading">#</a></h2>
 <p>The Chern number is the Hall conductance of a filled group of bands. At
 any Fermi level – in a gap, inside a band, at finite temperature –
-<a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.hall_conductivity" title="tbkit.kspace.KSpace.hall_conductivity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">hall_conductivity()</span></code></a> sums the Berry curvature
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.hall_conductivity" title="tbkit.kspace.KSpace.hall_conductivity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">hall_conductivity()</span></code></a> sums the Berry curvature
 of the occupied states with the Kubo formula, in units of <span class="math notranslate nohighlight">\(e^2/h\)</span>
 in 2D (for a 3D model, on a plane, or as the full Hall vector in
 <span class="math notranslate nohighlight">\(e^2/(h\cdot\mathrm{length})\)</span>). One mesh diagonalization serves a
-whole array of Fermi energies; for the Haldane model <code class="docutils literal notranslate"><span class="pre">hal</span></code> of
-<code class="docutils literal notranslate"><span class="pre">examples/topology/plot_haldane_topology.py</span></code>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-
-<span class="n">e_f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">3.</span><span class="p">,</span> <span class="mf">3.</span><span class="p">,</span> <span class="mi">301</span><span class="p">)</span>
+whole array of Fermi energies; for the Haldane model <code class="docutils literal notranslate"><span class="pre">hal</span></code> above:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">e_f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">3.</span><span class="p">,</span> <span class="mf">3.</span><span class="p">,</span> <span class="mi">301</span><span class="p">)</span>
 <span class="n">sigma</span> <span class="o">=</span> <span class="n">hal</span><span class="o">.</span><span class="n">hall_conductivity</span><span class="p">(</span><span class="n">e_f</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>   <span class="c1"># = chern_number in the gap</span>
 <span class="n">sigma_t</span> <span class="o">=</span> <span class="n">hal</span><span class="o">.</span><span class="n">hall_conductivity</span><span class="p">(</span><span class="n">e_f</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">refine</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>In a gap it equals <a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.chern_number" title="tbkit.kspace.KSpace.chern_number"><code class="xref py py-meth docutils literal notranslate"><span class="pre">chern_number()</span></code></a> (the sign of
+<p>In a gap it equals <a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.chern_number" title="tbkit.kspace.KSpace.chern_number"><code class="xref py py-meth docutils literal notranslate"><span class="pre">chern_number()</span></code></a> (the sign of
 TKNN; the docstring relates it to the Ohm’s-law tensor). <code class="docutils literal notranslate"><span class="pre">refine</span></code>
 resamples the hot spots of the curvature on a finer submesh.
-<a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.spin_hall_conductivity" title="tbkit.kspace.KSpace.spin_hall_conductivity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">spin_hall_conductivity()</span></code></a> does the same for the
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.spin_hall_conductivity" title="tbkit.kspace.KSpace.spin_hall_conductivity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">spin_hall_conductivity()</span></code></a> does the same for the
 spin current <span class="math notranslate nohighlight">\(\{s_z, v_x\}/2\)</span> of a spinful model, in units of
 <span class="math notranslate nohighlight">\(e/2\pi\)</span> – 1 in the gap of the Kane-Mele model:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sigma_s</span> <span class="o">=</span> <span class="n">kmele</span><span class="o">.</span><span class="n">spin_hall_conductivity</span><span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>For large, disordered samples, <a class="reference internal" href="tbkit.html#tbkit.kpm.hall_conductivity" title="tbkit.kpm.hall_conductivity"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.kpm.hall_conductivity()</span></code></a>
+<p>For large, disordered samples, <a class="reference internal" href="reference/kpm.html#tbkit.kpm.hall_conductivity" title="tbkit.kpm.hall_conductivity"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.kpm.hall_conductivity()</span></code></a>
 computes the Kubo-Bastin Hall conductivity in real space, on a torus
-built by <a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.finite_ham" title="tbkit.kspace.KSpace.finite_ham"><code class="xref py py-meth docutils literal notranslate"><span class="pre">finite_ham()</span></code></a> with the velocities of
-<a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.finite_velocity" title="tbkit.kspace.KSpace.finite_velocity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">finite_velocity()</span></code></a>:</p>
+built by <a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.finite_ham" title="tbkit.kspace.KSpace.finite_ham"><code class="xref py py-meth docutils literal notranslate"><span class="pre">finite_ham()</span></code></a> with the velocities of
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.finite_velocity" title="tbkit.kspace.KSpace.finite_velocity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">finite_velocity()</span></code></a>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">tbkit.kpm</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">kpm</span>
 
 <span class="n">ham</span> <span class="o">=</span> <span class="n">hal</span><span class="o">.</span><span class="n">finite_ham</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">periodic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sparse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -813,15 +871,15 @@ built by <a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.fini
 <p>The same Berry curvature, with other energy weights, gives the orbital
 magnetization (whose slope in a gap is <span class="math notranslate nohighlight">\(\sigma_{xy}\)</span>, the Streda
 formula), the anomalous Nernst conductivity and the thermal Hall
-conductivity; <a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.axion_angle" title="tbkit.kspace.KSpace.axion_angle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">axion_angle()</span></code></a> follows
+conductivity; <a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.axion_angle" title="tbkit.kspace.KSpace.axion_angle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">axion_angle()</span></code></a> follows
 <span class="math notranslate nohighlight">\(\theta\)</span> of a 3D insulator along a parameter path:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">M</span> <span class="o">=</span> <span class="n">hal</span><span class="o">.</span><span class="n">orbital_magnetization</span><span class="p">(</span><span class="n">e_f</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">magnetization</span> <span class="o">=</span> <span class="n">hal</span><span class="o">.</span><span class="n">orbital_magnetization</span><span class="p">(</span><span class="n">e_f</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
 <span class="n">alpha</span> <span class="o">=</span> <span class="n">hal</span><span class="o">.</span><span class="n">anomalous_nernst_conductivity</span><span class="p">(</span><span class="n">e_f</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
 <span class="n">kappa</span> <span class="o">=</span> <span class="n">hal</span><span class="o">.</span><span class="n">thermal_hall_conductivity</span><span class="p">(</span><span class="n">e_f</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>See <code class="docutils literal notranslate"><span class="pre">examples/hall_effects/</span></code>, <code class="docutils literal notranslate"><span class="pre">examples/magnetic_field/plot_orbital_magnetization.py</span></code>
-and <code class="docutils literal notranslate"><span class="pre">examples/topology/plot_axion_angle.py</span></code>.</p>
+<p>See <a class="reference internal" href="api/gallery/hall_effects/index.html"><span class="doc">the hall effects examples</span></a>, <a class="reference internal" href="api/gallery/magnetic_field/plot_orbital_magnetization.html"><span class="doc">The Modern Theory of Orbital Magnetization</span></a>
+and <a class="reference internal" href="api/gallery/topology/plot_axion_angle.html"><span class="doc">The Axion Angle and the Topological Magnetoelectric Effect</span></a>.</p>
 <div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="In 1954 Karplus and Luttinger found that the electrons of a ferromagnet acquire an anomalous velocity transverse to an applied electric field, a Hall current with no magnetic field. Half a century later it was recognized as a Berry-phase effect (Jungwirth, Niu and MacDonald 2002; Haldane 2004): a band&#x27;s velocity picks up -\dot{\mathbf{k}}\times \boldsymbol\Omega_n(\mathbf{k}), and the intrinsic Hall conductivity is the Berry curvature summed over the occupied states,"><img alt="" src="_images/sphx_glr_plot_anomalous_hall_effect_thumb.png" />
 <p><a class="reference internal" href="api/gallery/hall_effects/plot_anomalous_hall_effect.html"><span class="doc">The Anomalous Hall Effect: from the Anomalous Velocity to the Berry Phase</span></a></p>
   <div class="sphx-glr-thumbnail-title">The Anomalous Hall Effect: from the Anomalous Velocity to the Berry Phase</div>
@@ -831,39 +889,46 @@ and <code class="docutils literal notranslate"><span class="pre">examples/topolo
 <p>Give the unit cell 3D positions and three primitive vectors and every
 tool above works in 3D: <code class="docutils literal notranslate"><span class="pre">get_lattice(n1,</span> <span class="pre">n2,</span> <span class="pre">n3)</span></code> and
 <code class="docutils literal notranslate"><span class="pre">Lattice.slab</span></code> in real space, three-component <code class="docutils literal notranslate"><span class="pre">'R'</span></code> in <em>KSpace</em>,
-and <code class="docutils literal notranslate"><span class="pre">chern_number(...,</span> <span class="pre">plane=(0,</span> <span class="pre">1),</span> <span class="pre">k_fixed=kz)</span></code> on a plane of the
-Brillouin zone – the way to find Weyl points, where it jumps:</p>
+and <code class="docutils literal notranslate"><span class="pre">chern_number(...,</span> <span class="pre">plane=(0,</span> <span class="pre">1),</span> <span class="pre">k_fixed=f)</span></code> on a plane of the
+Brillouin zone (<em>f</em> is a fraction of the third reciprocal vector) – the way
+to find Weyl points, where it jumps:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cubic</span> <span class="o">=</span> <span class="p">[(</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">)]</span>
-<span class="n">lat</span> <span class="o">=</span> <span class="n">Lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="p">[{</span><span class="s1">'tag'</span><span class="p">:</span> <span class="s1">'a'</span><span class="p">,</span> <span class="s1">'r0'</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)}],</span> <span class="n">prim_vec</span><span class="o">=</span><span class="n">cubic</span><span class="p">)</span>
-<span class="n">lat</span><span class="o">.</span><span class="n">get_lattice</span><span class="p">(</span><span class="n">n1</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">n2</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">n3</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">cube</span> <span class="o">=</span> <span class="n">Lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="p">[{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)}],</span> <span class="n">prim_vec</span><span class="o">=</span><span class="n">cubic</span><span class="p">)</span>
+<span class="n">cube</span><span class="o">.</span><span class="n">get_lattice</span><span class="p">(</span><span class="n">n1</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">n2</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">n3</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="n">weyl</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">weyl_semimetal</span><span class="p">(</span><span class="n">k0</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span>      <span class="c1"># Weyl points at kz = +-pi/2</span>
+<span class="n">inside</span> <span class="o">=</span> <span class="n">weyl</span><span class="o">.</span><span class="n">chern_number</span><span class="p">(</span><span class="n">bands</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">plane</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">k_fixed</span><span class="o">=</span><span class="mf">0.</span><span class="p">)</span>
+<span class="n">outside</span> <span class="o">=</span> <span class="n">weyl</span><span class="o">.</span><span class="n">chern_number</span><span class="p">(</span><span class="n">bands</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">plane</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">k_fixed</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">inside</span><span class="p">)))</span>      <span class="c1"># 1</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">outside</span><span class="p">)))</span>     <span class="c1"># 0</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="tbkit.html#tbkit.kspace.ribbon" title="tbkit.kspace.ribbon"><code class="xref py py-func docutils literal notranslate"><span class="pre">ribbon()</span></code></a> then cuts a slab (finite along one
+<p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.ribbon" title="tbkit.kspace.ribbon"><code class="xref py py-func docutils literal notranslate"><span class="pre">ribbon()</span></code></a> then cuts a slab (finite along one
 direction, periodic along the other two). See
-<code class="docutils literal notranslate"><span class="pre">examples/three_dimensions/</span></code>.</p>
+<a class="reference internal" href="api/gallery/three_dimensions/index.html"><span class="doc">the three dimensions examples</span></a>.</p>
 <div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A 3D band touching where two bands meet linearly in every direction, H \approx \mathbf{v}\cdot\mathbf{q}\,\boldsymbol\sigma, is a Weyl point: a source or sink of Berry curvature, of charge \pm1. Wan, Turner, Vishwanath and Savrasov (2011) predicted Weyl semimetals in real materials, and in 2015 Xu et al. and Lv et al. observed them in TaAs by photoemission -- through their unmistakable surface signature, open Fermi arcs."><img alt="" src="_images/sphx_glr_plot_weyl_semimetal_thumb.png" />
 <p><a class="reference internal" href="api/gallery/three_dimensions/plot_weyl_semimetal.html"><span class="doc">Weyl Semimetals: Monopoles of Berry Curvature and Fermi Arcs</span></a></p>
   <div class="sphx-glr-thumbnail-title">Weyl Semimetals: Monopoles of Berry Curvature and Fermi Arcs</div>
 </div></div></section>
 <section id="several-orbitals-per-site-and-slater-koster-integrals">
 <h2>Several orbitals per site, and Slater-Koster integrals<a class="headerlink" href="#several-orbitals-per-site-and-slater-koster-integrals" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="tbkit.html#tbkit.slater_koster.sk_kspace" title="tbkit.slater_koster.sk_kspace"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.slater_koster.sk_kspace()</span></code></a> builds a <em>KSpace</em> with several
+<p><a class="reference internal" href="reference/slater_koster.html#tbkit.slater_koster.sk_kspace" title="tbkit.slater_koster.sk_kspace"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.slater_koster.sk_kspace()</span></code></a> builds a <em>KSpace</em> with several
 orbitals per site (s, p, d) from Slater-Koster bond integrals, keyed by
 neighbour order; an optional <code class="docutils literal notranslate"><span class="pre">overlap</span></code> gives a non-orthogonal basis,
 and the bands then solve the generalized eigenproblem
 <span class="math notranslate nohighlight">\(H\psi = ES\psi\)</span>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.slater_koster</span><span class="w"> </span><span class="kn">import</span> <span class="n">sk_kspace</span>
 
-<span class="n">orbitals</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'a'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'s'</span><span class="p">,</span> <span class="s1">'px'</span><span class="p">,</span> <span class="s1">'py'</span><span class="p">,</span> <span class="s1">'pz'</span><span class="p">],</span> <span class="s1">'b'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'s'</span><span class="p">,</span> <span class="s1">'px'</span><span class="p">,</span> <span class="s1">'py'</span><span class="p">,</span> <span class="s1">'pz'</span><span class="p">]}</span>
+<span class="n">orbitals</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;a&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;s&#39;</span><span class="p">,</span> <span class="s1">&#39;px&#39;</span><span class="p">,</span> <span class="s1">&#39;py&#39;</span><span class="p">,</span> <span class="s1">&#39;pz&#39;</span><span class="p">],</span> <span class="s1">&#39;b&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;s&#39;</span><span class="p">,</span> <span class="s1">&#39;px&#39;</span><span class="p">,</span> <span class="s1">&#39;py&#39;</span><span class="p">,</span> <span class="s1">&#39;pz&#39;</span><span class="p">]}</span>
 <span class="n">graphene</span> <span class="o">=</span> <span class="n">sk_kspace</span><span class="p">(</span><span class="n">lattices</span><span class="o">.</span><span class="n">honeycomb</span><span class="p">(),</span> <span class="n">orbitals</span><span class="p">,</span>
-                     <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="p">{</span><span class="s1">'ss_sigma'</span><span class="p">:</span> <span class="o">-</span><span class="mf">6.77</span><span class="p">,</span> <span class="s1">'sp_sigma'</span><span class="p">:</span> <span class="mf">5.58</span><span class="p">,</span>
-                          <span class="s1">'pp_sigma'</span><span class="p">:</span> <span class="mf">5.04</span><span class="p">,</span> <span class="s1">'pp_pi'</span><span class="p">:</span> <span class="o">-</span><span class="mf">3.03</span><span class="p">}},</span>
-                     <span class="n">onsite</span><span class="o">=</span><span class="p">{</span><span class="s1">'a'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'s'</span><span class="p">:</span> <span class="o">-</span><span class="mf">8.87</span><span class="p">},</span> <span class="s1">'b'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'s'</span><span class="p">:</span> <span class="o">-</span><span class="mf">8.87</span><span class="p">}})</span>
+                     <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;ss_sigma&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">6.77</span><span class="p">,</span> <span class="s1">&#39;sp_sigma&#39;</span><span class="p">:</span> <span class="mf">5.58</span><span class="p">,</span>
+                          <span class="s1">&#39;pp_sigma&#39;</span><span class="p">:</span> <span class="mf">5.04</span><span class="p">,</span> <span class="s1">&#39;pp_pi&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">3.03</span><span class="p">}},</span>
+                     <span class="n">onsite</span><span class="o">=</span><span class="p">{</span><span class="s1">&#39;a&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;s&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">8.87</span><span class="p">},</span> <span class="s1">&#39;b&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;s&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">8.87</span><span class="p">}})</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="tbkit.html#tbkit.orbital.OrbitalSystem" title="tbkit.orbital.OrbitalSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.orbital.OrbitalSystem</span></code></a> is the real-space counterpart, with
+<p><a class="reference internal" href="reference/orbital.html#tbkit.orbital.OrbitalSystem" title="tbkit.orbital.OrbitalSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.orbital.OrbitalSystem</span></code></a> is the real-space counterpart, with
 spin: Zeeman, atomic and Kane-Mele spin-orbit coupling, Rashba coupling
-and Peierls phases on multi-orbital flakes. See <code class="docutils literal notranslate"><span class="pre">examples/orbitals/</span></code>.</p>
+and Peierls phases on multi-orbital flakes. See <a class="reference internal" href="api/gallery/orbitals/index.html"><span class="doc">the orbitals examples</span></a>.</p>
 <div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="J. Slater and G. Koster (1954) turned the linear combination of atomic orbitals into a practical band-structure method: the hopping between orbital \alpha on one atom and \beta on a neighbour along \hat{\mathbf{d}} = (l, m, n) follows from a few bond integrals V_{ss\sigma}, V_{sp\sigma}, V_{pp\sigma}, V_{pp\pi}, \dots through the geometry alone, e.g."><img alt="" src="_images/sphx_glr_plot_slater_koster_thumb.png" />
 <p><a class="reference internal" href="api/gallery/orbitals/plot_slater_koster.html"><span class="doc">The Slater-Koster Method: Graphene’s sigma and pi Bands</span></a></p>
   <div class="sphx-glr-thumbnail-title">The Slater-Koster Method: Graphene's sigma and pi Bands</div>
@@ -872,26 +937,35 @@ and Peierls phases on multi-orbital flakes. See <code class="docutils literal no
 <h2>Large lattices: sparse solvers and the kernel polynomial method<a class="headerlink" href="#large-lattices-sparse-solvers-and-the-kernel-polynomial-method" title="Link to this heading">#</a></h2>
 <p>Above <code class="docutils literal notranslate"><span class="pre">System.dense_max</span></code> sites, <em>System</em> finds neighbours with a
 k-d tree instead of a dense distance matrix,
-<a class="reference internal" href="tbkit.html#tbkit.system.System.get_eig_sparse" title="tbkit.system.System.get_eig_sparse"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_eig_sparse()</span></code></a> finds a few eigenstates near
-an energy by shift-invert, and <a class="reference internal" href="tbkit.html#tbkit.system.System.get_eig_window" title="tbkit.system.System.get_eig_window"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_eig_window()</span></code></a>
+<a class="reference internal" href="reference/system.html#tbkit.system.System.get_eig_sparse" title="tbkit.system.System.get_eig_sparse"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_eig_sparse()</span></code></a> finds a few eigenstates near
+an energy by shift-invert, and <a class="reference internal" href="reference/system.html#tbkit.system.System.get_eig_window" title="tbkit.system.System.get_eig_window"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_eig_window()</span></code></a>
 finds all those in an energy window (spectrum slicing, each slice counted
-exactly by Sylvester inertia). For spectral quantities of hundreds of
-thousands of sites, <a class="reference internal" href="tbkit.html#module-tbkit.kpm" title="tbkit.kpm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.kpm</span></code></a> expands them in Chebyshev
+exactly by Sylvester inertia); <a class="reference internal" href="reference/system.html#tbkit.system.System.get_eig_region" title="tbkit.system.System.get_eig_region"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_eig_region()</span></code></a> does
+the same in a rectangle of the complex plane for non-Hermitian Hamiltonians.</p>
+<p>For spectral quantities of hundreds of thousands of sites, <a class="reference internal" href="reference/kpm.html#module-tbkit.kpm" title="tbkit.kpm"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.kpm</span></code></a> expands them in Chebyshev
 polynomials – density of states, local density of states, the
 Kubo-Greenwood conductivity, the spectral function <span class="math notranslate nohighlight">\(A(\mathbf{k}, E)\)</span>
 of a disordered sample, its optical conductivity and its second-order
 (nonlinear) conductivity – at the cost of a few hundred sparse
 matrix-vector products. The same recursion, with
 Bessel coefficients, evolves a state in time exactly
-(<a class="reference internal" href="tbkit.html#tbkit.kpm.time_evolution" title="tbkit.kpm.time_evolution"><code class="xref py py-func docutils literal notranslate"><span class="pre">time_evolution()</span></code></a>, or
+(<a class="reference internal" href="reference/kpm.html#tbkit.kpm.time_evolution" title="tbkit.kpm.time_evolution"><code class="xref py py-func docutils literal notranslate"><span class="pre">time_evolution()</span></code></a>, or
 <code class="docutils literal notranslate"><span class="pre">Propagation.get_propagation(...,</span> <span class="pre">method='chebyshev')</span></code>):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">tbkit.kpm</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">kpm</span>
 
-<span class="n">energies</span><span class="p">,</span> <span class="n">rho</span> <span class="o">=</span> <span class="n">kpm</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">ham</span><span class="p">,</span> <span class="n">n_moments</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">n_random</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
-<span class="n">psi</span> <span class="o">=</span> <span class="n">kpm</span><span class="o">.</span><span class="n">time_evolution</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">ham</span><span class="p">,</span> <span class="n">psi0</span><span class="p">,</span> <span class="n">times</span><span class="o">=</span><span class="p">[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">,</span> <span class="mf">5.</span><span class="p">])</span>
+<span class="n">sheet</span> <span class="o">=</span> <span class="n">lattices</span><span class="o">.</span><span class="n">square</span><span class="p">()</span>
+<span class="n">sheet</span><span class="o">.</span><span class="n">get_lattice</span><span class="p">(</span><span class="n">n1</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">n2</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>               <span class="c1"># 10,000 sites</span>
+<span class="n">big</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span><span class="n">sheet</span><span class="p">)</span>
+<span class="n">big</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}])</span>
+<span class="n">big</span><span class="o">.</span><span class="n">get_ham</span><span class="p">()</span>
+<span class="n">energies</span><span class="p">,</span> <span class="n">rho</span> <span class="o">=</span> <span class="n">kpm</span><span class="o">.</span><span class="n">dos</span><span class="p">(</span><span class="n">big</span><span class="o">.</span><span class="n">ham</span><span class="p">,</span> <span class="n">n_moments</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">n_random</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
+
+<span class="n">psi0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">sheet</span><span class="o">.</span><span class="n">sites</span><span class="p">,</span> <span class="nb">complex</span><span class="p">)</span>
+<span class="n">psi0</span><span class="p">[</span><span class="n">sheet</span><span class="o">.</span><span class="n">sites</span> <span class="o">//</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.</span>                     <span class="c1"># start on one site</span>
+<span class="n">psi</span> <span class="o">=</span> <span class="n">kpm</span><span class="o">.</span><span class="n">time_evolution</span><span class="p">(</span><span class="n">big</span><span class="o">.</span><span class="n">ham</span><span class="p">,</span> <span class="n">psi0</span><span class="p">,</span> <span class="n">times</span><span class="o">=</span><span class="p">[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">,</span> <span class="mf">5.</span><span class="p">])</span>
 </pre></div>
 </div>
-<p>See <code class="docutils literal notranslate"><span class="pre">examples/large_scale/</span></code>.</p>
+<p>See <a class="reference internal" href="api/gallery/large_scale/index.html"><span class="doc">the large scale examples</span></a>.</p>
 <div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Diagonalizing N sites costs N^3 operations and N^2 memory: a few thousand sites at most. The kernel polynomial method (Silver and Roder, 1994; reviewed by Weisse, Wellein, Alvermann and Fehske, Rev. Mod. Phys. 78, 275 (2006)) never diagonalizes. It expands the spectral density in Chebyshev polynomials of the rescaled Hamiltonian,"><img alt="" src="_images/sphx_glr_plot_kernel_polynomial_method_thumb.png" />
 <p><a class="reference internal" href="api/gallery/large_scale/plot_kernel_polynomial_method.html"><span class="doc">The Kernel Polynomial Method: Graphene With Vacancies, 45,000 Sites</span></a></p>
   <div class="sphx-glr-thumbnail-title">The Kernel Polynomial Method: Graphene With Vacancies, 45,000 Sites</div>
@@ -907,40 +981,45 @@ Bessel coefficients, evolves a state in time exactly
 </div></div></section>
 <section id="green-s-functions-occupations-and-transport">
 <h2>Green’s functions, occupations, and transport<a class="headerlink" href="#green-s-functions-occupations-and-transport" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="tbkit.html#tbkit.system.System.get_green" title="tbkit.system.System.get_green"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_green()</span></code></a> and
-<a class="reference internal" href="tbkit.html#tbkit.system.System.get_ldos" title="tbkit.system.System.get_ldos"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_ldos()</span></code></a> give the retarded Green’s function
-and local density of states; <a class="reference internal" href="tbkit.html#tbkit.system.System.get_fermi_level" title="tbkit.system.System.get_fermi_level"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_fermi_level()</span></code></a>,
+<p><a class="reference internal" href="reference/system.html#tbkit.system.System.get_green" title="tbkit.system.System.get_green"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_green()</span></code></a> and
+<a class="reference internal" href="reference/system.html#tbkit.system.System.get_ldos" title="tbkit.system.System.get_ldos"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_ldos()</span></code></a> give the retarded Green’s function
+and local density of states; <a class="reference internal" href="reference/system.html#tbkit.system.System.get_fermi_level" title="tbkit.system.System.get_fermi_level"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_fermi_level()</span></code></a>,
 <code class="docutils literal notranslate"><span class="pre">get_occupations</span></code> and <code class="docutils literal notranslate"><span class="pre">get_charge_density</span></code> fill the levels with a
 given number of electrons, at zero or finite temperature
-(<a class="reference internal" href="tbkit.html#module-tbkit.occupation" title="tbkit.occupation"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.occupation</span></code></a>). <a class="reference internal" href="tbkit.html#tbkit.transport.Transport" title="tbkit.transport.Transport"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.transport.Transport</span></code></a> attaches
+(<a class="reference internal" href="reference/occupation.html#module-tbkit.occupation" title="tbkit.occupation"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.occupation</span></code></a>). <a class="reference internal" href="reference/transport.html#tbkit.transport.Transport" title="tbkit.transport.Transport"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.transport.Transport</span></code></a> attaches
 semi-infinite leads to a finite device and returns the Landauer
 transmission, from the scattering matrix of the exact lead modes
-(<a class="reference internal" href="tbkit.html#tbkit.transport.Transport.smatrix" title="tbkit.transport.Transport.smatrix"><code class="xref py py-meth docutils literal notranslate"><span class="pre">smatrix()</span></code></a>). The scattering states and
+(<a class="reference internal" href="reference/transport.html#tbkit.transport.Transport.smatrix" title="tbkit.transport.Transport.smatrix"><code class="xref py py-meth docutils literal notranslate"><span class="pre">smatrix()</span></code></a>). The scattering states and
 their local density of states come from
-<a class="reference internal" href="tbkit.html#tbkit.transport.Transport.wave_function" title="tbkit.transport.Transport.wave_function"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wave_function()</span></code></a> and
-<a class="reference internal" href="tbkit.html#tbkit.transport.Transport.ldos" title="tbkit.transport.Transport.ldos"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ldos()</span></code></a>.</p>
+<a class="reference internal" href="reference/transport.html#tbkit.transport.Transport.wave_function" title="tbkit.transport.Transport.wave_function"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wave_function()</span></code></a> and
+<a class="reference internal" href="reference/transport.html#tbkit.transport.Transport.ldos" title="tbkit.transport.Transport.ldos"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ldos()</span></code></a>.</p>
 <p>A lead is any 1D <em>KSpace</em> model, for example a strip cut with
-<a class="reference internal" href="tbkit.html#tbkit.kspace.ribbon" title="tbkit.kspace.ribbon"><code class="xref py py-func docutils literal notranslate"><span class="pre">ribbon()</span></code></a>, its orbitals placed in the device’s
-coordinates. <a class="reference internal" href="tbkit.html#tbkit.transport.Transport.attach_lead" title="tbkit.transport.Transport.attach_lead"><code class="xref py py-meth docutils literal notranslate"><span class="pre">attach_lead()</span></code></a> finds the
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.ribbon" title="tbkit.kspace.ribbon"><code class="xref py py-func docutils literal notranslate"><span class="pre">ribbon()</span></code></a>, its orbitals placed in the device’s
+coordinates. <a class="reference internal" href="reference/transport.html#tbkit.transport.Transport.attach_lead" title="tbkit.transport.Transport.attach_lead"><code class="xref py py-meth docutils literal notranslate"><span class="pre">attach_lead()</span></code></a> finds the
 device sites under the lead and couples them with the lead’s own
 hoppings:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.transport</span><span class="w"> </span><span class="kn">import</span> <span class="n">Transport</span>
 
-<span class="c1"># strip: a KSpace ribbon, the cross-section of the leads</span>
-<span class="n">tr</span> <span class="o">=</span> <span class="n">Transport</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">ham</span><span class="p">)</span>
-<span class="n">tr</span><span class="o">.</span><span class="n">attach_lead</span><span class="p">(</span><span class="n">sys</span><span class="p">,</span> <span class="n">strip</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>            <span class="c1"># continued to -x</span>
-<span class="n">tr</span><span class="o">.</span><span class="n">attach_lead</span><span class="p">(</span><span class="n">sys</span><span class="p">,</span> <span class="n">strip</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>             <span class="c1"># continued to +x</span>
+<span class="c1"># the leads: a strip 6 sites wide, like the 6 x 6 flake, periodic along x</span>
+<span class="n">square_bonds</span> <span class="o">=</span> <span class="p">[{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span>
+                <span class="p">{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}]</span>
+<span class="n">strip</span> <span class="o">=</span> <span class="n">ribbon</span><span class="p">(</span><span class="n">lattices</span><span class="o">.</span><span class="n">square</span><span class="p">(),</span> <span class="n">square_bonds</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">tr</span> <span class="o">=</span> <span class="n">Transport</span><span class="p">(</span><span class="n">flake</span><span class="o">.</span><span class="n">ham</span><span class="p">)</span>
+<span class="n">tr</span><span class="o">.</span><span class="n">attach_lead</span><span class="p">(</span><span class="n">flake</span><span class="p">,</span> <span class="n">strip</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>          <span class="c1"># continued to -x</span>
+<span class="n">tr</span><span class="o">.</span><span class="n">attach_lead</span><span class="p">(</span><span class="n">flake</span><span class="p">,</span> <span class="n">strip</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>           <span class="c1"># continued to +x</span>
+<span class="n">energies</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">3.9</span><span class="p">,</span> <span class="mf">3.9</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
 <span class="n">conductance</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">transmission</span><span class="p">(</span><span class="n">energies</span><span class="p">)</span>   <span class="c1"># in units of e^2/h</span>
-<span class="n">s</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">smatrix</span><span class="p">(</span><span class="n">energies</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>               <span class="c1"># mode-resolved: s.submatrix(1, 0)</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">tr</span><span class="o">.</span><span class="n">smatrix</span><span class="p">(</span><span class="mf">0.</span><span class="p">)</span>                        <span class="c1"># mode-resolved: s.submatrix(1, 0)</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="tbkit.html#tbkit.transport.Transport.add_lead" title="tbkit.transport.Transport.add_lead"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_lead()</span></code></a> attaches a lead by hand: its
-cell Hamiltonian and coupling (<a class="reference internal" href="tbkit.html#tbkit.transport.lead_from_kspace" title="tbkit.transport.lead_from_kspace"><code class="xref py py-func docutils literal notranslate"><span class="pre">lead_from_kspace()</span></code></a>
+<p><a class="reference internal" href="reference/transport.html#tbkit.transport.Transport.add_lead" title="tbkit.transport.Transport.add_lead"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_lead()</span></code></a> attaches a lead by hand: its
+cell Hamiltonian and coupling (<a class="reference internal" href="reference/transport.html#tbkit.transport.lead_from_kspace" title="tbkit.transport.lead_from_kspace"><code class="xref py py-func docutils literal notranslate"><span class="pre">lead_from_kspace()</span></code></a>
 cuts them from a <em>KSpace</em> model), a coupling matrix and the device sites
 it touches. A device whose edge is ragged relative to the lead (a disc
-under a strip) is completed with <code class="docutils literal notranslate"><span class="pre">attach_lead(sys,</span> <span class="pre">strip,</span> <span class="pre">1,</span>
+under a strip) is completed with <code class="docutils literal notranslate"><span class="pre">attach_lead(flake,</span> <span class="pre">strip,</span> <span class="pre">1,</span>
 <span class="pre">extend=True)</span></code>, which adds the missing lead sites and returns the
-enlarged Hamiltonian and site positions. See <code class="docutils literal notranslate"><span class="pre">examples/transport/</span></code>.</p>
+enlarged Hamiltonian and site positions. See <a class="reference internal" href="api/gallery/transport/index.html"><span class="doc">the transport examples</span></a>.</p>
 <div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A lead is a semi-infinite repetition of a unit cell. To attach it, one needs the device sites it touches and the hoppings \tau between them and the lead&#x27;s first cell. For a straight strip, these are the edge column and the identity times t; for anything else, writing them by hand is error-prone."><img alt="" src="_images/sphx_glr_plot_automatic_lead_attachment_thumb.png" />
 <p><a class="reference internal" href="api/gallery/transport/plot_automatic_lead_attachment.html"><span class="doc">Automatic Lead Attachment: Narrow Contacts on a Wide Cavity</span></a></p>
   <div class="sphx-glr-thumbnail-title">Automatic Lead Attachment: Narrow Contacts on a Wide Cavity</div>
@@ -950,20 +1029,44 @@ enlarged Hamiltonian and site positions. See <code class="docutils literal notra
 </div></div></section>
 <section id="interactions-and-superconductivity">
 <h2>Interactions and superconductivity<a class="headerlink" href="#interactions-and-superconductivity" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="tbkit.html#tbkit.meanfield.hubbard_mean_field" title="tbkit.meanfield.hubbard_mean_field"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.meanfield.hubbard_mean_field()</span></code></a> solves the Hubbard model in
+<p><a class="reference internal" href="reference/meanfield.html#tbkit.meanfield.hubbard_mean_field" title="tbkit.meanfield.hubbard_mean_field"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.meanfield.hubbard_mean_field()</span></code></a> solves the Hubbard model in
 the unrestricted Hartree-Fock approximation, self-consistently, from
 any single-particle Hamiltonian:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.meanfield</span><span class="w"> </span><span class="kn">import</span> <span class="n">hubbard_mean_field</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">hubbard_mean_field</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">ham</span><span class="p">,</span> <span class="n">U</span><span class="o">=</span><span class="mf">2.</span><span class="p">,</span> <span class="n">n_electrons</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">lat</span><span class="o">.</span><span class="n">sites</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">hubbard_mean_field</span><span class="p">(</span><span class="n">flake</span><span class="o">.</span><span class="n">ham</span><span class="p">,</span> <span class="n">U</span><span class="o">=</span><span class="mf">2.</span><span class="p">,</span> <span class="n">n_electrons</span><span class="o">=</span><span class="n">flake</span><span class="o">.</span><span class="n">lat</span><span class="o">.</span><span class="n">sites</span><span class="p">)</span>
 <span class="n">result</span><span class="o">.</span><span class="n">magnetization</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">total_spin</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">energy</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="tbkit.html#module-tbkit.bdg" title="tbkit.bdg"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.bdg</span></code></a> builds Bogoliubov-de Gennes Hamiltonians, in real space
+<p><a class="reference internal" href="reference/meanfield.html#tbkit.meanfield.hartree_fock" title="tbkit.meanfield.hartree_fock"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.meanfield.hartree_fock()</span></code></a> does the same for an infinite
+crystal, on a k-mesh of a <em>KSpace</em>, with interactions between sites as
+well (<code class="docutils literal notranslate"><span class="pre">V</span></code>, a number for the nearest neighbours or a list of bonds such as
+that of <a class="reference internal" href="reference/meanfield.html#tbkit.meanfield.screened_coulomb" title="tbkit.meanfield.screened_coulomb"><code class="xref py py-func docutils literal notranslate"><span class="pre">screened_coulomb()</span></code></a>). An order that
+enlarges the cell needs the enlarged cell, here the two sites of an
+antiferromagnet on the square lattice:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.meanfield</span><span class="w"> </span><span class="kn">import</span> <span class="n">hartree_fock</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.moire</span><span class="w"> </span><span class="kn">import</span> <span class="n">supercell</span>
+
+<span class="n">square</span> <span class="o">=</span> <span class="n">KSpace</span><span class="p">(</span><span class="n">lattices</span><span class="o">.</span><span class="n">square</span><span class="p">())</span>
+<span class="n">square</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.</span><span class="p">}])</span>
+<span class="n">cell</span> <span class="o">=</span> <span class="n">supercell</span><span class="p">(</span><span class="n">square</span><span class="o">.</span><span class="n">with_spin</span><span class="p">(),</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">hartree_fock</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">n_electrons</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">U</span><span class="o">=</span><span class="mf">4.</span><span class="p">,</span> <span class="n">V</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+                      <span class="n">magnetization</span><span class="o">=</span><span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.3</span><span class="p">)])</span>
+<span class="n">result</span><span class="o">.</span><span class="n">gap</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">energy</span>
+<span class="n">result</span><span class="o">.</span><span class="n">kspace</span><span class="o">.</span><span class="n">get_bands</span><span class="p">([(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)])</span>   <span class="c1"># a KSpace, with all its tools</span>
+</pre></div>
+</div>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="E. Wigner (1934) predicted that electrons repelling each other strongly enough crystallize. In a moire superlattice their kinetic energy is small and the sites are given: at a filling of one electron for three sites, the Coulomb repulsion places them on every third site, a \sqrt3\times\sqrt3 crystal, and the material is an insulator although its band is partly filled. Such generalized Wigner crystals were observed in WSe\ 2/WS\ 2 at the fillings 1/3 and 2/3 by E. C. Regan et al. (2020), and Y. Xu et al. (2020) found nearly two dozen insulating fractions."><img alt="" src="_images/sphx_glr_plot_generalized_wigner_crystal_thumb.png" />
+<p><a class="reference internal" href="api/gallery/correlations/plot_generalized_wigner_crystal.html"><span class="doc">Generalized Wigner Crystals of a Moire Lattice</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Generalized Wigner Crystals of a Moire Lattice</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A. W. Overhauser (1960, 1962) showed that, in the Hartree-Fock approximation, the uniform paramagnet is never the ground state of an electron gas: a modulation of the spin density of wave vector near 2k_F, a spin-density wave, always lowers the energy. On a lattice whose Fermi surface is nested, as in the square lattice at half filling, the same happens for any repulsion U, at the wave vector (\pi, \pi): a bulk antiferromagnet. A repulsion V between neighbours favours instead a charge-density wave of the same period,"><img alt="" src="_images/sphx_glr_plot_spin_and_charge_density_waves_thumb.png" />
+<p><a class="reference internal" href="api/gallery/correlations/plot_spin_and_charge_density_waves.html"><span class="doc">Spin- and Charge-Density Waves of the Extended Hubbard Model</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Spin- and Charge-Density Waves of the Extended Hubbard Model</div>
+</div></div><p><a class="reference internal" href="reference/bdg.html#module-tbkit.bdg" title="tbkit.bdg"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.bdg</span></code></a> builds Bogoliubov-de Gennes Hamiltonians, in real space
 (<code class="docutils literal notranslate"><span class="pre">bdg_ham</span></code> with the pairings <code class="docutils literal notranslate"><span class="pre">pairing_bonds</span></code>/<code class="docutils literal notranslate"><span class="pre">pairing_s_wave</span></code>) and
 in reciprocal space (<code class="docutils literal notranslate"><span class="pre">bdg_kspace</span></code>, a <em>KSpace</em> whose extra orbitals are
 the holes, so all the topology tools above apply to it). See
-<code class="docutils literal notranslate"><span class="pre">examples/correlations/</span></code> and <code class="docutils literal notranslate"><span class="pre">examples/superconductivity/</span></code>.</p>
+<a class="reference internal" href="api/gallery/correlations/index.html"><span class="doc">the correlations examples</span></a> and <a class="reference internal" href="api/gallery/superconductivity/index.html"><span class="doc">the superconductivity examples</span></a>.</p>
 <div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A. Kitaev (2001) wrote down the simplest topological superconductor: a chain of spinless fermions with nearest-neighbour hopping t and p-wave pairing \Delta,"><img alt="" src="_images/sphx_glr_plot_kitaev_chain_thumb.png" />
 <p><a class="reference internal" href="api/gallery/superconductivity/plot_kitaev_chain.html"><span class="doc">The Kitaev Chain: Majorana Zero Modes</span></a></p>
   <div class="sphx-glr-thumbnail-title">The Kitaev Chain: Majorana Zero Modes</div>
@@ -972,40 +1075,42 @@ the holes, so all the topology tools above apply to it). See
 <h2>Non-Hermitian bands and Floquet driving<a class="headerlink" href="#non-hermitian-bands-and-floquet-driving" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">KSpace.set_hopping(...,</span> <span class="pre">hermitian=False)</span></code> stores a hopping without
 its conjugate, for non-reciprocal models (the Hatano-Nelson chain);
-<a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.spectral_winding" title="tbkit.kspace.KSpace.spectral_winding"><code class="xref py py-meth docutils literal notranslate"><span class="pre">spectral_winding()</span></code></a> gives the point-gap
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.spectral_winding" title="tbkit.kspace.KSpace.spectral_winding"><code class="xref py py-meth docutils literal notranslate"><span class="pre">spectral_winding()</span></code></a> gives the point-gap
 winding number that predicts the skin effect,
-<a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.finite_ham" title="tbkit.kspace.KSpace.finite_ham"><code class="xref py py-meth docutils literal notranslate"><span class="pre">finite_ham()</span></code></a> an open or closed finite chain,
-and <a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.gbz" title="tbkit.kspace.KSpace.gbz"><code class="xref py py-meth docutils literal notranslate"><span class="pre">gbz()</span></code></a> the generalized Brillouin zone.</p>
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.finite_ham" title="tbkit.kspace.KSpace.finite_ham"><code class="xref py py-meth docutils literal notranslate"><span class="pre">finite_ham()</span></code></a> an open or closed finite chain,
+and <a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.gbz" title="tbkit.kspace.KSpace.gbz"><code class="xref py py-meth docutils literal notranslate"><span class="pre">gbz()</span></code></a> the generalized Brillouin zone.</p>
 <p>In two dimensions, bands touch at <strong>diabolical points</strong> (Hermitian
 degeneracies, such as graphene’s Dirac points) or at <strong>exceptional
-points</strong>, where the eigenvectors coalesce as well. <a class="reference internal" href="tbkit.html#module-tbkit.exceptional" title="tbkit.exceptional"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.exceptional</span></code></a>
+points</strong>, where the eigenvectors coalesce as well. <a class="reference internal" href="reference/exceptional.html#module-tbkit.exceptional" title="tbkit.exceptional"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.exceptional</span></code></a>
 tells them apart. Its functions take a 2D <em>KSpace</em>, or any callable
 returning a matrix for a point of a parameter plane, and a closed loop
-(<a class="reference internal" href="tbkit.html#tbkit.exceptional.circle" title="tbkit.exceptional.circle"><code class="xref py py-func docutils literal notranslate"><span class="pre">circle()</span></code></a>, or polygon vertices):</p>
+(<a class="reference internal" href="reference/exceptional.html#tbkit.exceptional.circle" title="tbkit.exceptional.circle"><code class="xref py py-func docutils literal notranslate"><span class="pre">circle()</span></code></a>, or polygon vertices):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">tbkit.exceptional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ex</span>
 
 <span class="c1"># graphene with a non-Hermitian coupling i*gamma between the sublattices</span>
-<span class="n">gra</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">0.3</span><span class="n">j</span><span class="p">},</span>
-                 <span class="p">{</span><span class="s1">'i'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'j'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'R'</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">'t'</span><span class="p">:</span> <span class="mf">0.3</span><span class="n">j</span><span class="p">}],</span> <span class="n">hermitian</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">eps</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">find_exceptional_points</span><span class="p">(</span><span class="n">gra</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">40</span><span class="p">)</span>   <span class="c1"># positions, charges, orders</span>
+<span class="n">lossy</span> <span class="o">=</span> <span class="n">KSpace</span><span class="p">(</span><span class="n">honeycomb</span><span class="p">)</span>
+<span class="n">lossy</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">(</span><span class="n">bonds</span><span class="p">)</span>
+<span class="n">lossy</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">0.3</span><span class="n">j</span><span class="p">},</span>
+                   <span class="p">{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">0.3</span><span class="n">j</span><span class="p">}],</span> <span class="n">hermitian</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">eps</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">find_exceptional_points</span><span class="p">(</span><span class="n">lossy</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">40</span><span class="p">)</span>   <span class="c1"># positions, charges, orders</span>
 <span class="n">eps</span><span class="o">.</span><span class="n">total_charge</span>                                <span class="c1"># 0: EPs come in pairs</span>
 <span class="n">loop</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="n">eps</span><span class="o">.</span><span class="n">k</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mf">0.05</span><span class="p">)</span>
-<span class="n">ex</span><span class="o">.</span><span class="n">vorticity</span><span class="p">(</span><span class="n">gra</span><span class="p">,</span> <span class="n">loop</span><span class="p">)</span>                         <span class="c1"># +-1/2 (0 around a Dirac point)</span>
-<span class="n">ex</span><span class="o">.</span><span class="n">discriminant_winding</span><span class="p">(</span><span class="n">gra</span><span class="p">,</span> <span class="n">loop</span><span class="p">)</span>              <span class="c1"># -+1, no band tracking needed</span>
-<span class="n">ex</span><span class="o">.</span><span class="n">encircle</span><span class="p">(</span><span class="n">gra</span><span class="p">,</span> <span class="n">loop</span><span class="p">,</span> <span class="n">n_loops</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">phase</span>         <span class="c1"># pi: back after 2 loops, sign flipped</span>
-<span class="n">arcs</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">fermi_arcs</span><span class="p">(</span><span class="n">gra</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>                <span class="c1"># Re E_+ = Re E_- between the EPs</span>
+<span class="n">ex</span><span class="o">.</span><span class="n">vorticity</span><span class="p">(</span><span class="n">lossy</span><span class="p">,</span> <span class="n">loop</span><span class="p">)</span>                         <span class="c1"># +-1/2 (0 around a Dirac point)</span>
+<span class="n">ex</span><span class="o">.</span><span class="n">discriminant_winding</span><span class="p">(</span><span class="n">lossy</span><span class="p">,</span> <span class="n">loop</span><span class="p">)</span>              <span class="c1"># -+1, no band tracking needed</span>
+<span class="n">ex</span><span class="o">.</span><span class="n">encircle</span><span class="p">(</span><span class="n">lossy</span><span class="p">,</span> <span class="n">loop</span><span class="p">,</span> <span class="n">n_loops</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">phase</span>         <span class="c1"># pi: back after 2 loops, sign flipped</span>
+<span class="n">arcs</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">fermi_arcs</span><span class="p">(</span><span class="n">lossy</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>                <span class="c1"># Re E_+ = Re E_- between the EPs</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.biorthogonal_chern_number" title="tbkit.kspace.KSpace.biorthogonal_chern_number"><code class="xref py py-meth docutils literal notranslate"><span class="pre">biorthogonal_chern_number()</span></code></a> gives the Chern
+<p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.biorthogonal_chern_number" title="tbkit.kspace.KSpace.biorthogonal_chern_number"><code class="xref py py-meth docutils literal notranslate"><span class="pre">biorthogonal_chern_number()</span></code></a> gives the Chern
 number of a non-Hermitian band from its left and right eigenvectors (the
 LR, RL, RR and LL definitions agree) when a real or imaginary line gap
-isolates it. <a class="reference internal" href="tbkit.html#tbkit.kspace.KSpace.chern_number" title="tbkit.kspace.KSpace.chern_number"><code class="xref py py-meth docutils literal notranslate"><span class="pre">chern_number()</span></code></a> raises a
+isolates it. <a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.chern_number" title="tbkit.kspace.KSpace.chern_number"><code class="xref py py-meth docutils literal notranslate"><span class="pre">chern_number()</span></code></a> raises a
 ValueError for a non-Hermitian band without a real line gap. See
-<code class="docutils literal notranslate"><span class="pre">examples/non_hermitian/plot_exceptional_point*.py</span></code> and
-<code class="docutils literal notranslate"><span class="pre">examples/topology/plot_diabolical_points.py</span></code>.</p>
-<p><a class="reference internal" href="tbkit.html#module-tbkit.floquet" title="tbkit.floquet"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.floquet</span></code></a> handles time-periodic Hamiltonians: the evolution
+<a class="reference internal" href="api/gallery/non_hermitian/index.html"><span class="doc">the non-Hermitian examples</span></a> and
+<a class="reference internal" href="api/gallery/topology/plot_diabolical_points.html"><span class="doc">Diabolical Points: Conical Intersections in a Two-Parameter Family</span></a>.</p>
+<p><a class="reference internal" href="reference/floquet.html#module-tbkit.floquet" title="tbkit.floquet"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.floquet</span></code></a> handles time-periodic Hamiltonians: the evolution
 operator over a period, quasienergies, the Floquet Hamiltonian and the
-Sambe (extended-space) Hamiltonian. <a class="reference internal" href="tbkit.html#tbkit.floquet.FloquetKSpace" title="tbkit.floquet.FloquetKSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.floquet.FloquetKSpace</span></code></a>
+Sambe (extended-space) Hamiltonian. <a class="reference internal" href="reference/floquet.html#tbkit.floquet.FloquetKSpace" title="tbkit.floquet.FloquetKSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.floquet.FloquetKSpace</span></code></a>
 drives a <em>KSpace</em> with a vector potential <span class="math notranslate nohighlight">\(\mathbf{A}(t)\)</span> and
 behaves as the static <em>KSpace</em> of its Floquet Hamiltonian – bands,
 Chern numbers and all:</p>
@@ -1019,21 +1124,30 @@ Chern numbers and all:</p>
 </div>
 <p>The Chern numbers of <span class="math notranslate nohighlight">\(H_F\)</span> do not always count a driven system’s
 edge states: in <em>anomalous</em> Floquet phases every band has <span class="math notranslate nohighlight">\(C = 0\)</span>
-while chiral edge states cross every gap. <a class="reference internal" href="tbkit.html#tbkit.floquet.step_drive" title="tbkit.floquet.step_drive"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.floquet.step_drive()</span></code></a>
+while chiral edge states cross every gap. <a class="reference internal" href="reference/floquet.html#tbkit.floquet.step_drive" title="tbkit.floquet.step_drive"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.floquet.step_drive()</span></code></a>
 builds a piecewise-constant drive from a list of models (<strong>KSpace</strong>
 models, ribbons, or <strong>System</strong> flakes), evolved exactly;
-<a class="reference internal" href="tbkit.html#tbkit.floquet.DrivenKSpace.winding_number" title="tbkit.floquet.DrivenKSpace.winding_number"><code class="xref py py-meth docutils literal notranslate"><span class="pre">winding_number()</span></code></a> gives the winding
+<a class="reference internal" href="reference/floquet.html#tbkit.floquet.DrivenKSpace.winding_number" title="tbkit.floquet.DrivenKSpace.winding_number"><code class="xref py py-meth docutils literal notranslate"><span class="pre">winding_number()</span></code></a> gives the winding
 number of Rudner et al. in the gap at <em>epsilon</em>, and
-<a class="reference internal" href="tbkit.html#tbkit.floquet.DrivenKSpace.edge_state_count" title="tbkit.floquet.DrivenKSpace.edge_state_count"><code class="xref py py-meth docutils literal notranslate"><span class="pre">edge_state_count()</span></code></a> counts the edge
+<a class="reference internal" href="reference/floquet.html#tbkit.floquet.DrivenKSpace.edge_state_count" title="tbkit.floquet.DrivenKSpace.edge_state_count"><code class="xref py py-meth docutils literal notranslate"><span class="pre">edge_state_count()</span></code></a> counts the edge
 states of a driven ribbon:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.floquet</span><span class="w"> </span><span class="kn">import</span> <span class="n">step_drive</span>
 
-<span class="c1"># models[s]: the KSpace of step s (hopping along one bond direction)</span>
-<span class="n">drive</span> <span class="o">=</span> <span class="n">step_drive</span><span class="p">(</span><span class="n">models</span><span class="p">,</span> <span class="p">[</span><span class="n">T</span> <span class="o">/</span> <span class="mi">5</span><span class="p">]</span> <span class="o">*</span> <span class="mi">5</span><span class="p">)</span>
+<span class="c1"># a square lattice with two sublattices: one bond at a time, then a pause</span>
+<span class="n">pair</span> <span class="o">=</span> <span class="n">Lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="p">[{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)},</span> <span class="p">{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;b&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)}],</span>
+               <span class="n">prim_vec</span><span class="o">=</span><span class="p">[(</span><span class="mf">2.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">)])</span>
+<span class="n">T</span> <span class="o">=</span> <span class="mf">1.</span>
+<span class="n">steps</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">R</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="kc">None</span><span class="p">]:</span>
+    <span class="n">step</span> <span class="o">=</span> <span class="n">KSpace</span><span class="p">(</span><span class="n">pair</span><span class="p">)</span>
+    <span class="n">step</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="n">R</span> <span class="ow">or</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+                       <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">0.</span> <span class="k">if</span> <span class="n">R</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="mf">2.5</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="n">T</span><span class="p">}])</span>
+    <span class="n">steps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+<span class="n">drive</span> <span class="o">=</span> <span class="n">step_drive</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="p">[</span><span class="n">T</span> <span class="o">/</span> <span class="mi">5</span><span class="p">]</span> <span class="o">*</span> <span class="mi">5</span><span class="p">)</span>
 <span class="n">w</span> <span class="o">=</span> <span class="n">drive</span><span class="o">.</span><span class="n">winding_number</span><span class="p">(</span><span class="n">epsilon</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="n">T</span><span class="p">)</span>      <span class="c1"># 1 at perfect transfer</span>
 </pre></div>
 </div>
-<p>See <code class="docutils literal notranslate"><span class="pre">examples/non_hermitian/plot_skin_effect.py</span></code> and <code class="docutils literal notranslate"><span class="pre">examples/floquet/</span></code>.</p>
+<p>See <a class="reference internal" href="api/gallery/non_hermitian/plot_skin_effect.html"><span class="doc">The Non-Hermitian Skin Effect</span></a> and <a class="reference internal" href="api/gallery/floquet/index.html"><span class="doc">the floquet examples</span></a>.</p>
 <div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="T. Oka and H. Aoki (2009) predicted that graphene illuminated by circularly polarized light becomes a Hall insulator; Kitagawa, Oka, Brataas, Fu and Demler (2011) showed it is a Floquet realization of Haldane&#x27;s model. A time-periodic drive H(t+T) = H(t) acts, stroboscopically, as the static Floquet Hamiltonian H_F, e^{-iH_FT} = \mathcal{T}e^{-i\int_0^TH(t)dt}. Light enters the hoppings through the Peierls phase of its vector potential, t_{ij} \to t_{ij}e^{i\mathbf{A}(t)\cdot\mathbf{d}_{ij}} with \mathbf{A}(t) = A_0(\cos\omega t, \sin\omega t). At high frequency,"><img alt="" src="_images/sphx_glr_plot_floquet_chern_insulator_thumb.png" />
 <p><a class="reference internal" href="api/gallery/floquet/plot_floquet_chern_insulator.html"><span class="doc">Floquet Engineering: A Chern Insulator From Circularly Polarized Light</span></a></p>
   <div class="sphx-glr-thumbnail-title">Floquet Engineering: A Chern Insulator From Circularly Polarized Light</div>
@@ -1041,11 +1155,12 @@ states of a driven ribbon:</p>
 <section id="where-next">
 <h2>Where next<a class="headerlink" href="#where-next" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="tbkit.html"><span class="doc">API</span></a> – the full API reference, generated from the source
+<li><p><a class="reference internal" href="tbkit.html"><span class="doc">API reference</span></a> – the full API reference, generated from the source
 docstrings.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">examples/</span></code> in the repository – runnable scripts for
-everything above, plus more (kagome, Lieb, propagation, …).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">tests/</span></code> – every claim above (flat bands, Chern numbers, Kramers
+<li><p><a class="reference internal" href="how_to.html"><span class="doc">Find a function</span></a> – a task, the function for it, and an example.</p></li>
+<li><p><a class="reference internal" href="api/gallery/index.html"><span class="doc">Examples</span></a> – complete scripts for everything above, and more.</p></li>
+<li><p><a class="reference internal" href="history/index.html"><span class="doc">History</span></a> – the breakthroughs behind these methods.</p></li>
+<li><p><a class="reference external" href="https://github.com/cpoli/tbkit/tree/master/tests">The test suite</a> – every claim above (flat bands, Chern numbers, Kramers
 degeneracy, flux periodicity, …) is checked against an analytic or
 independently-computed result somewhere in the test suite; reading them
 alongside the code they test is a good way to see the underlying physics
@@ -1065,20 +1180,20 @@ made concrete.</p></li>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="index.html"
+       href="learn/index.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">tbkit: Tight-Binding Models in Python</p>
+        <p class="prev-next-title">Learn</p>
       </div>
     </a>
     <a class="right-next"
-       href="coming_from_kwant.html"
+       href="course/index.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Coming from Kwant</p>
+        <p class="prev-next-title">Course</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -1089,7 +1204,7 @@ made concrete.</p></li>
             
             
               
-                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -1141,9 +1256,9 @@ made concrete.</p></li>
     </div>
   </div>
   
-  
-  <script defer src="_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1163,7 +1278,8 @@ made concrete.</p></li>
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
   </p>
 </div>
       
@@ -1176,7 +1292,7 @@ made concrete.</p></li>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
 </p></div>
       
     </div>

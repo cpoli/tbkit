@@ -158,7 +158,7 @@ fig.tight_layout()
 # a few meV of each other, so "the four levels nearest :math:`E_0`" is not
 # the four central bands there. Their band index is: Sylvester's law of
 # inertia counts the eigenvalues below the bottom of each k-point's window
-# from one sparse factorization (what :meth:`tbkit.System.get_eig_window`
+# from one sparse factorization (what :meth:`tbkit.system.System.get_eig_window`
 # uses), and the central bands are :math:`N/2-2` to :math:`N/2+1`.
 #
 # They (red) span 35 meV, while the uncoupled layers' Dirac cones (dashed,

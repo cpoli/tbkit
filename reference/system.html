@@ -1,0 +1,1727 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="tbkit.system: Finite samples in real space" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/reference/system.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="A System is a finite lattice with its onsite energies and hoppings. It builds the sparse Hamiltonian and gives the energy levels, the states and what follows from them: Green’s functions, occupatio..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="A System is a finite lattice with its onsite energies and hoppings. It builds the sparse Hamiltonian and gives the energy levels, the states and what follows from them: Green’s functions, occupatio..." />
+
+    <title>tbkit.system: Finite samples in real space &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/system';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/reference/system.html" />
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="tbkit.kspace: Bloch models in reciprocal space" href="kspace.html" />
+    <link rel="prev" title="tbkit.lattices: Honeycomb, kagome, Lieb, quasicrystals, fractals" href="lattices.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="../_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Build a model</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="lattice.html">tbkit.lattice</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lattices.html">tbkit.lattices</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">tbkit.system</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kspace.html">tbkit.kspace</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">tbkit.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbital.html">tbkit.orbital</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slater_koster.html">tbkit.slater_koster</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphene.html">tbkit.graphene</a></li>
+<li class="toctree-l1"><a class="reference internal" href="neighbours.html">tbkit.neighbours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="values.html">tbkit.values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="continuum.html">tbkit.continuum</a></li>
+<li class="toctree-l1"><a class="reference internal" href="moire.html">tbkit.moire</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bridges.html">tbkit.bridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fitting.html">tbkit.fitting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Plot and save</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="plot.html">tbkit.plot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="save.html">tbkit.save</a></li>
+<li class="toctree-l1"><a class="reference internal" href="io.html">tbkit.io</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interop.html">tbkit.interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">tbkit.units</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Spectra and occupations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dos.html">tbkit.dos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="occupation.html">tbkit.occupation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kpm.html">tbkit.kpm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">tbkit.localization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="projected.html">tbkit.projected</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topology and symmetry</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topology.html">tbkit.topology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="higher_order.html">tbkit.higher_order</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symmetry.html">tbkit.symmetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wannier.html">tbkit.wannier</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceptional.html">tbkit.exceptional</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Transport and response</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="transport.html">tbkit.transport</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transient.html">tbkit.transient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electrostatics.html">tbkit.electrostatics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="boltzmann.html">tbkit.boltzmann</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optics.html">tbkit.optics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="screening.html">tbkit.screening</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Interactions and superconductivity</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="meanfield.html">tbkit.meanfield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="manybody.html">tbkit.manybody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bdg.html">tbkit.bdg</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Time and driving</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="propagation.html">tbkit.propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="floquet.html">tbkit.floquet</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="error_handling.html">tbkit.error_handling</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tbkit.html" class="nav-link">API reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">tbkit.system: Finite samples in real space</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="tbkit-system-finite-samples-in-real-space">
+<h1>tbkit.system: Finite samples in real space<a class="headerlink" href="#tbkit-system-finite-samples-in-real-space" title="Link to this heading">#</a></h1>
+<p>A <a class="reference internal" href="#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a> is a finite lattice with its onsite energies and
+hoppings. It builds the sparse Hamiltonian and gives the energy levels, the
+states and what follows from them: Green’s functions, occupations, local Chern
+marker. Call <code class="docutils literal notranslate"><span class="pre">set_hopping</span></code>, then the modifiers, then <code class="docutils literal notranslate"><span class="pre">get_ham</span></code>, then
+<code class="docutils literal notranslate"><span class="pre">get_eig</span></code>.</p>
+<dl class="py class" id="module-tbkit.system">
+<dt class="sig sig-object py" id="tbkit.system.System">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.system.</span></span><span class="sig-name descname"><span class="pre">System</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><span class="pre">Lattice</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">periodic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/system.html#System"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Solve the Tight-Binding eigenvalue problem of a lattice defined
+by the class <strong>lattice</strong>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>lat</strong> (<strong>*lattice</strong> class instance*)</p></li>
+<li><p><strong>periodic</strong> (<em>Boolean, or tuple of booleans (one per primitive vector), default False</em>) – Periodic boundary conditions along the
+primitive vectors <span class="math notranslate nohighlight">\(\mathbf{a}_i\)</span>: the sample is then the
+<span class="math notranslate nohighlight">\(n_1\mathbf{a}_1\times n_2\mathbf{a}_2\,(\times n_3\mathbf{a}_3)\)</span>
+box of <em>lat.get_lattice</em> wrapped into a torus (True), or a cylinder
+(e.g. <code class="docutils literal notranslate"><span class="pre">(True,</span> <span class="pre">False)</span></code>, periodic along <span class="math notranslate nohighlight">\(\mathbf{a}_1\)</span> only).
+<em>lat.get_lattice</em> must have been called; sites may be removed
+afterwards (vacancies), but not moved. Every distance and bond
+angle is then that of the shortest image, so the neighbour orders of
+<em>set_hopping</em> include the bonds that wrap around, with their short
+bond vector; a bond order reaching half-way around the torus is
+refused (it would be ambiguous). A uniform magnetic field
+(<em>set_magnetic_field</em>) and the local Chern marker need open
+boundaries; <em>get_bott_index</em> is the Chern number of a torus.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>Up to <em>dense_max</em> sites (default 200), the distances between all pairs
+of sites are computed (and kept in <em>vec_hop</em>). Larger lattices only look
+for the neighbours they need, with a k-d tree, up to the largest
+neighbour order a call asks for: memory and time then grow linearly
+with the number of sites (<em>vec_hop</em> stays empty). Both give the same
+bonds; the k-d tree is already faster from a few hundred sites (20-90x
+at 1000-5000 sites). On a torus the k-d tree takes over from
+<em>dense_max_periodic</em> sites (default 64), where it is already faster.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.dense_max">
+<span class="sig-name descname"><span class="pre">dense_max</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">200</span></span><a class="headerlink" href="#tbkit.system.System.dense_max" title="Link to this definition">#</a></dt>
+<dd><p>Largest lattice (number of sites) whose pairwise distances are all computed.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.dense_max_periodic">
+<span class="sig-name descname"><span class="pre">dense_max_periodic</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">64</span></span><a class="headerlink" href="#tbkit.system.System.dense_max_periodic" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.store_hop">
+<span class="sig-name descname"><span class="pre">store_hop</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span><a class="headerlink" href="#tbkit.system.System.store_hop" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.rn">
+<span class="sig-name descname"><span class="pre">rn</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.system.System.rn" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.ln">
+<span class="sig-name descname"><span class="pre">ln</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.system.System.ln" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.intensity">
+<span class="sig-name descname"><span class="pre">intensity</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.system.System.intensity" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.System.pola">
+<span class="sig-name descname"><span class="pre">pola</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.system.System.pola" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.clear_hopping">
+<span class="sig-name descname"><span class="pre">clear_hopping</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.clear_hopping"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.clear_hopping" title="Link to this definition">#</a></dt>
+<dd><p>Clear structured array <em>hop</em>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_distances">
+<span class="sig-name descname"><span class="pre">get_distances</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_orders</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_distances"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_distances" title="Link to this definition">#</a></dt>
+<dd><p>Private method.
+Get distances and angles of the edges. The angle is that of the
+bond’s projection on the (x, y) plane; in 3D space, a vertical bond
+gets angle 0 pointing up (+z) and -180 pointing down.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>n_orders</strong> (<em>Positive integer, default 1</em>) – Beyond <em>dense_max</em> (<em>dense_max_periodic</em> on a torus)
+sites, the number of neighbour orders (distinct distances) needed.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.print_distances">
+<span class="sig-name descname"><span class="pre">print_distances</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.print_distances"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.print_distances" title="Link to this definition">#</a></dt>
+<dd><p>Print distances and positive angles (in degrees) <span class="math notranslate nohighlight">\(\phi_+\in[0, 180)\)</span>
+of the nth shortest edges. Negative angles are given by:
+<span class="math notranslate nohighlight">\(\phi_-= \phi_+-180\)</span> and <span class="math notranslate nohighlight">\(\phi_-\in[-180, 0)\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>n</strong> (<em>Positive integer</em>) – Number of shortest edges.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.set_onsite">
+<span class="sig-name descname"><span class="pre">set_onsite</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dict_onsite</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.set_onsite"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.set_onsite" title="Link to this definition">#</a></dt>
+<dd><p>Set onsite energies.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dict_onsite</strong> (<em>Dictionary</em>) – key: sublattice tag, val: onsite
+energy, or a value function <code class="docutils literal notranslate"><span class="pre">onsite(site,</span> <span class="pre">**params)</span></code>, evaluated
+by <code class="docutils literal notranslate"><span class="pre">get_ham(**params)</span></code>. <em>site</em> is a structured array of the
+sites of that tag (fields ‘x’, ‘y’, (‘z’), ‘tag’, ‘index’); the
+function returns one energy, or one per site. <em>set_onsite_dis</em>
+adds to it.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Line-Centered Square lattice</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_onsite</span><span class="p">({</span><span class="s1">&#39;a&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="n">j</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mi">2</span><span class="n">j</span><span class="p">})</span>
+<span class="c1"># a gate voltage V across the sample, set by get_ham(V=...)</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_onsite</span><span class="p">({</span><span class="s1">&#39;a&#39;</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">site</span><span class="p">,</span> <span class="n">V</span><span class="p">:</span> <span class="n">V</span> <span class="o">*</span> <span class="n">site</span><span class="p">[</span><span class="s1">&#39;x&#39;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">10</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">:</span> <span class="mf">0.</span><span class="p">})</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">get_ham</span><span class="p">(</span><span class="n">V</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_bonds">
+<span class="sig-name descname"><span class="pre">get_bonds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_bonds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_bonds" title="Link to this definition">#</a></dt>
+<dd><p>Private method.
+Get every bond of the nth shortest length once, oriented from <em>i</em> to <em>j</em>
+so that its angle lies in <span class="math notranslate nohighlight">\([0, 180)\)</span>.</p>
+<p>The sign of <em>hop[‘ang’]</em> is what marks a hopping as belonging to the
+upper or the lower part of the Hamiltonian (see <em>get_ham</em>). Sites sorted
+by (y, x), as <em>get_lattice</em> leaves them, give that orientation for
+<span class="math notranslate nohighlight">\(i &lt; j\)</span>, but <em>rotation</em>, <em>clean_coor</em>, <em>+=</em>, … reorder the
+sites, so the orientation is taken from the angle itself.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><ul class="simple">
+<li><p><strong>i, j</strong> (<em>Integer ndarrays</em>) – Bond end points.</p></li>
+<li><p><strong>ang</strong> (<em>Real ndarray</em>) – Bond angles, in degrees, in <span class="math notranslate nohighlight">\([0, 180)\)</span>.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.fill_store_hop">
+<span class="sig-name descname"><span class="pre">fill_store_hop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.fill_store_hop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.fill_store_hop" title="Link to this definition">#</a></dt>
+<dd><p>Private method.</p>
+<p>Store in <em>store_hop</em> indices, positive angles, and tags
+of a given type of hopping (see <em>get_bonds</em>).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.set_hopping">
+<span class="sig-name descname"><span class="pre">set_hopping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">list_hop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">upper_part</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.set_hopping"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.set_hopping" title="Link to this definition">#</a></dt>
+<dd><p>Set lattice hoppings.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul>
+<li><p><strong>list_hop</strong> (<em>List of Dictionaries</em>) –</p>
+<p>Dictionary with keys (‘n’, ‘ang’, ‘tag’, ‘t’) where:</p>
+<blockquote>
+<div><ul>
+<li><p>‘n’ Positive integer, type of hoppings:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>‘n’: 1 for nearest neighbours.</p></li>
+<li><p>‘n’: 2 for next-nearest neighbours.</p></li>
+<li><p>‘n’: 3 for next-next-nearest neighbours.</p></li>
+<li><p>etc…</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p>‘ang’ value, float, angle, in deg, of the hoppings. (optional).</p>
+<blockquote>
+<div><p>Hopping angles are given by the method <em>print_distances</em>.</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>If <span class="math notranslate nohighlight">\(ang \in[0, 180)\)</span>, fill the Hamiltonian upper part.</p></li>
+<li><p>If <span class="math notranslate nohighlight">\(ang \in[-180, 0)\)</span>, fill the Hamiltonian lower part.</p></li>
+</ul>
+</div></blockquote>
+</div></blockquote>
+</li>
+<li><p>‘tag’ string of two one-character tags (<code class="docutils literal notranslate"><span class="pre">'ab'</span></code>), or a
+pair of tags (<code class="docutils literal notranslate"><span class="pre">('Mo',</span> <span class="pre">'S')</span></code>) (optional).</p>
+<blockquote>
+<div><p>Hopping tags: bonds from a site of the first sublattice
+to one of the second (stored as <code class="docutils literal notranslate"><span class="pre">tag_i</span> <span class="pre">+</span> <span class="pre">tag_j</span></code>).</p>
+</div></blockquote>
+</li>
+<li><p>‘t’ Complex number, or value function.</p>
+<blockquote>
+<div><p>Hopping value. A value function <code class="docutils literal notranslate"><span class="pre">t(site_i,</span> <span class="pre">site_j,</span> <span class="pre">**params)</span></code>
+is evaluated by <code class="docutils literal notranslate"><span class="pre">get_ham(**params)</span></code>: <em>site_i</em> and <em>site_j</em>
+are structured arrays of the bonds’ end points (fields ‘x’,
+‘y’, (‘z’), ‘tag’, ‘index’), and it returns one value, or
+one per bond (see the example below). Modifiers applied
+afterwards (<em>set_peierls_phase</em>, <em>set_hopping_dis</em>, …)
+multiply it.</p>
+</div></blockquote>
+</li>
+</ul>
+</div></blockquote>
+</li>
+<li><p><strong>upper_part</strong> (<em>Boolean, default True</em>) –</p>
+<ul class="simple">
+<li><p>True, get the hoppings with angles in <span class="math notranslate nohighlight">\([0, 180)\)</span>, <em>i.e.</em> fill
+the Hamiltonian upper part.</p></li>
+<li><p>False, get the reversed hoppings, with angles in <span class="math notranslate nohighlight">\([-180, 0)\)</span>,
+<em>i.e.</em> fill the Hamiltonian lower part.</p></li>
+</ul>
+</li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># fill upper part:</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}])</span>
+<span class="c1"># fill lower part:</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}],</span> <span class="n">upper_part</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="c1"># fill upper part: specifying the angles:</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;ang&#39;</span><span class="p">:</span> <span class="mf">0.</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;ang&#39;</span><span class="p">:</span> <span class="mf">90.</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">2.</span><span class="p">}])</span>
+<span class="c1"># fill lower part:</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;ang&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">180.</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;ang&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">90.</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">2.</span><span class="p">}],</span>
+                           <span class="n">upper_part</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="c1"># fill upper part: specifying the tags:</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;ab&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;ba&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">2.</span><span class="p">}])</span>
+<span class="c1"># fill lower part:</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;ab&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;ba&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">2.</span><span class="p">}],</span>
+                           <span class="n">upper_part</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="c1"># fill upper part: specifying the angles and tags:</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;ang&#39;</span><span class="p">:</span> <span class="mf">0.</span><span class="p">,</span> <span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;ab&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span>
+                            <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;ang&#39;</span><span class="p">:</span> <span class="mf">0.</span><span class="p">,</span> <span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;ba&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">2.</span><span class="p">},</span>
+                            <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;ang&#39;</span><span class="p">:</span> <span class="mf">90.</span><span class="p">,</span> <span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;ab&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">3.</span><span class="p">},</span>
+                            <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;ang&#39;</span><span class="p">:</span> <span class="mf">90.</span><span class="p">,</span> <span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;ba&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">4.</span><span class="p">}])</span>
+<span class="c1"># fill lower part:</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;ang&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">180.</span><span class="p">,</span> <span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;ab&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">},</span>
+                            <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;ang&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">180.</span><span class="p">,</span> <span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;ba&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">2.</span><span class="p">},</span>
+                            <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;ang&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">90.</span><span class="p">,</span> <span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;ab&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">3.</span><span class="p">},</span>
+                            <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;ang&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">90.</span><span class="p">,</span> <span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;ba&#39;</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">4.</span><span class="p">}],</span>
+                           <span class="n">upper_part</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="c1"># value function: a hopping that decays along x, swept without</span>
+<span class="c1"># rebuilding the model</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">si</span><span class="p">,</span> <span class="n">sj</span><span class="p">,</span> <span class="n">t0</span><span class="p">,</span> <span class="n">xi</span><span class="p">:</span> <span class="n">t0</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">si</span><span class="p">[</span><span class="s1">&#39;x&#39;</span><span class="p">]</span> <span class="o">/</span> <span class="n">xi</span><span class="p">)}])</span>
+<span class="k">for</span> <span class="n">xi</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">5.</span><span class="p">,</span> <span class="mf">10.</span><span class="p">,</span> <span class="mf">20.</span><span class="p">):</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">get_ham</span><span class="p">(</span><span class="n">t0</span><span class="o">=</span><span class="mf">1.</span><span class="p">,</span> <span class="n">xi</span><span class="o">=</span><span class="n">xi</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A Hermitian hopping matrix can be built using only
+its upper part OR only its lower part. The full matrix is then
+built automatically by Hermitian conjugation.</p>
+<p>If both the upper AND the lower parts are used to build the hopping
+matrix, no Hermitian conjugation is performed, <em>i.e.</em> a non-Hermitian
+hopping matrix can be built.</p>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.check_sites">
+<span class="sig-name descname"><span class="pre">check_sites</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.check_sites"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.check_sites" title="Link to this definition">#</a></dt>
+<dd><p>Private method.
+Check if the number of sites was changed after calling the
+method system.set_hopping().</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.set_given_hopping">
+<span class="sig-name descname"><span class="pre">set_given_hopping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">dic</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">upper_part</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.set_given_hopping"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.set_given_hopping" title="Link to this definition">#</a></dt>
+<dd><p>Private method.
+Fill self.hop.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n</strong> (<em>Integer</em>) – Hopping type.</p></li>
+<li><p><strong>size</strong> (<em>Integer</em>) – Number of hoppings.</p></li>
+<li><p><strong>dic</strong> (<em>Dictionary</em>) – Hopping dictionary.</p></li>
+<li><p><strong>mask</strong> (<em>np.ndarray</em>) – Mask.</p></li>
+<li><p><strong>upper_part</strong> (<em>Boolean</em>) – If True, keep the orientation of <em>store_hop</em>
+(angles in [0, 180)), else reverse it.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.set_hopping_manual">
+<span class="sig-name descname"><span class="pre">set_hopping_manual</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dict_hop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">upper_part</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.set_hopping_manual"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.set_hopping_manual" title="Link to this definition">#</a></dt>
+<dd><p>Set hoppings manually.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dict_hop</strong> (<em>Dictionary of hoppings</em>) – key: hopping indices, val: hopping values.</p></li>
+<li><p><strong>upper_part</strong> (<em>Boolean, default True</em>) –</p>
+<ul>
+<li><p>True, fill the Hamiltonian upper part.</p></li>
+<li><p>False, fill the Hamiltonian lower part.</p></li>
+</ul>
+</li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sys</span><span class="o">.</span><span class="n">set_hopping_manual</span><span class="p">({(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span> <span class="mf">1.</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span> <span class="mf">2.</span><span class="p">})</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_bonds_within">
+<span class="sig-name descname"><span class="pre">get_bonds_within</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cutoff</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">r_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_bonds_within"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_bonds_within" title="Link to this definition">#</a></dt>
+<dd><p>The pairs of sites at a distance between <em>r_min</em> and <em>cutoff</em>, both
+included within the tolerance of 0.001 of the neighbour orders.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cutoff</strong> (<em>Positive real number</em>) – Longest distance; on a torus, less than half its shortest period.</p></li>
+<li><p><strong>r_min</strong> (<em>Real number, default 0</em>) – Shortest distance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>i, j</strong> (<em>Integer ndarrays, shape (bonds,)</em>) – Sites, i &lt; j.</p></li>
+<li><p><strong>d</strong> (<em>Real ndarray, shape (bonds, space_dim)</em>) – Vectors from i to j (shortest image on a torus).</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.set_hopping_distance">
+<span class="sig-name descname"><span class="pre">set_hopping_distance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cutoff</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">r_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.set_hopping_distance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.set_hopping_distance" title="Link to this definition">#</a></dt>
+<dd><p>Set every hopping of length between <em>r_min</em> and <em>cutoff</em> (see
+<em>get_bonds_within</em>), where neighbour orders mean nothing: quasicrystals,
+amorphous networks, strained or relaxed lattices. The other bonds are
+kept, those of these pairs of sites are replaced.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cutoff</strong> (<em>Positive real number</em>) – Longest bond.</p></li>
+<li><p><strong>t</strong> (<em>Number or function</em>) – Hopping, or a function of the bond vectors
+<span class="math notranslate nohighlight">\(\mathbf{d} = \mathbf{r}_j - \mathbf{r}_i\)</span> (array of shape
+(bonds, space_dim), across the boundary of a torus included)
+returning the matrix elements <span class="math notranslate nohighlight">\(\langle i|H|j\rangle\)</span>, with
+<span class="math notranslate nohighlight">\(t(-\mathbf{d}) = t(\mathbf{d})^*\)</span>.</p></li>
+<li><p><strong>r_min</strong> (<em>Real number, default 0</em>) – Shortest bond.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sys</span><span class="o">.</span><span class="n">set_hopping_distance</span><span class="p">(</span><span class="mf">1.</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.</span><span class="p">)</span>       <span class="c1"># the tile edges of a tiling</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_hopping_distance</span><span class="p">(</span><span class="mf">3.</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mf">1.</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)))</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.set_hopping_dis">
+<span class="sig-name descname"><span class="pre">set_hopping_dis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.set_hopping_dis"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.set_hopping_dis" title="Link to this definition">#</a></dt>
+<dd><p>Set uniform hopping disorder.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>alpha</strong> (<em>Complex or Real number</em>) – Disorder strength.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sys</span><span class="o">.</span><span class="n">set_hopping_dis</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.set_peierls_phase">
+<span class="sig-name descname"><span class="pre">set_peierls_phase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">phase</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.set_peierls_phase"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.set_peierls_phase" title="Link to this definition">#</a></dt>
+<dd><p>Apply the Peierls substitution to the existing hoppings, to
+capture the effect of an orbital magnetic field:</p>
+<div class="math notranslate nohighlight">
+\[t_{ij} \to t_{ij}\, e^{i\phi_{ij}}\, ,\quad
+\phi_{ij} = \frac{2\pi}{\Phi_0}\int_{\mathbf{r}_i}^{\mathbf{r}_j}
+\mathbf{A}\cdot d\mathbf{l}\]</div>
+<p>where <span class="math notranslate nohighlight">\(\mathbf{A}\)</span> is the vector potential, integrated along
+the straight bond from site <span class="math notranslate nohighlight">\(i\)</span> to site <span class="math notranslate nohighlight">\(j\)</span>.</p>
+<p>Must be called after <em>set_hopping</em> / <em>set_hopping_manual</em> (it
+rescales the existing hoppings <em>in place</em>) and before <em>get_ham</em>.
+For a uniform perpendicular field, use the convenience method
+<em>set_magnetic_field</em> instead.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>phase</strong> (<em>Callable</em>) – <code class="docutils literal notranslate"><span class="pre">phase(xi,</span> <span class="pre">yi,</span> <span class="pre">xj,</span> <span class="pre">yj)</span></code> returns
+<span class="math notranslate nohighlight">\(\phi_{ij}\)</span>, the (real-valued) Peierls phase for the bond
+from <span class="math notranslate nohighlight">\((x_i, y_i)\)</span> to <span class="math notranslate nohighlight">\((x_j, y_j)\)</span>. Called with
+Numpy arrays (one value per hopping in <em>sys.hop</em>). With periodic
+boundaries, <span class="math notranslate nohighlight">\((x_j, y_j)\)</span> is the end of the short bond, i.e.
+the image of site <span class="math notranslate nohighlight">\(j\)</span> next to site <span class="math notranslate nohighlight">\(i\)</span>, which lies
+outside the sample for a bond that wraps around. The vector
+potential must then be consistent with the torus: periodic (a
+field of zero net flux), or uniform (a flux threading the holes
+of the torus, i.e. twisted boundary conditions).</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><em>get_ham</em> automatically assigns the reversed bond its complex
+conjugate, so the Hamiltonian stays Hermitian as long as
+<em>phase</em> is antisymmetric under swapping <span class="math notranslate nohighlight">\(i\)</span> and
+<span class="math notranslate nohighlight">\(j\)</span> – true for the line integral of any vector
+potential, since reversing the integration path negates it.</p>
+</div>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Peierls phase from a uniform field via the Landau gauge</span>
+<span class="c1"># A = (0, B x): the same field as set_magnetic_field(alpha),</span>
+<span class="c1"># just in a different (equally valid) gauge.</span>
+<span class="n">alpha</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_peierls_phase</span><span class="p">(</span><span class="k">lambda</span> <span class="n">xi</span><span class="p">,</span> <span class="n">yi</span><span class="p">,</span> <span class="n">xj</span><span class="p">,</span> <span class="n">yj</span><span class="p">:</span>
+                                  <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">alpha</span> <span class="o">*</span> <span class="p">(</span><span class="n">yj</span> <span class="o">-</span> <span class="n">yi</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">xi</span> <span class="o">+</span> <span class="n">xj</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.set_magnetic_field">
+<span class="sig-name descname"><span class="pre">set_magnetic_field</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.set_magnetic_field"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.set_magnetic_field" title="Link to this definition">#</a></dt>
+<dd><p>Set a uniform perpendicular magnetic field via the Peierls
+substitution (see <em>set_peierls_phase</em>), using the symmetric gauge
+<span class="math notranslate nohighlight">\(\mathbf{A} = \frac{B}{2}(-y, x)\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\phi_{ij} = \pi\alpha\,(x_iy_j - x_jy_i)\]</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>alpha</strong> (<em>Real number</em>) – Flux density <span class="math notranslate nohighlight">\(B/\Phi_0\)</span>, in flux
+quanta per unit area (in the lattice’s length units) – <em>i.e.</em>
+the flux through a region of area <span class="math notranslate nohighlight">\(S\)</span> is
+<span class="math notranslate nohighlight">\(\alpha S\)</span> flux quanta.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># one flux quantum per 100 unit cells of a lattice with</span>
+<span class="c1"># lattice constant 1:</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_magnetic_field</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Open boundaries only: on a torus the symmetric gauge is not
+periodic, and a uniform field needs a quantized total flux and
+magnetic boundary conditions.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.set_onsite_dis">
+<span class="sig-name descname"><span class="pre">set_onsite_dis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.set_onsite_dis"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.set_onsite_dis" title="Link to this definition">#</a></dt>
+<dd><p>Set uniform onsite disorder.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>alpha</strong> (<em>Complex or Real number</em>) – Disorder strength.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sys</span><span class="o">.</span><span class="n">set_onsite_dis</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.set_onsite_def">
+<span class="sig-name descname"><span class="pre">set_onsite_def</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">onsite_def</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.set_onsite_def"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.set_onsite_def" title="Link to this definition">#</a></dt>
+<dd><p>Set specific onsite energies.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>onsite_def</strong> (<em>Dictionary</em>) – key: site indices, val: onsite values.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sys</span><span class="o">.</span><span class="n">set_onsite_def</span><span class="p">({</span><span class="mi">0</span><span class="p">:</span> <span class="mf">1.</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="n">j</span><span class="p">})</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.set_hopping_def">
+<span class="sig-name descname"><span class="pre">set_hopping_def</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hopping_def</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.set_hopping_def"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.set_hopping_def" title="Link to this definition">#</a></dt>
+<dd><p>Set specific hoppings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>hopping_def</strong> (<em>Dictionary of hoppings</em>) – key: hopping indices <span class="math notranslate nohighlight">\((i, j)\)</span>, val: hopping value <span class="math notranslate nohighlight">\(t_{ij}\)</span>.
+If <em>sys.hop</em> stores the bond the other way round, as <span class="math notranslate nohighlight">\((j, i)\)</span>
+(only one direction is stored for a Hermitian Hamiltonian), that
+entry is set to <span class="math notranslate nohighlight">\(t_{ij}^*\)</span>, so that <span class="math notranslate nohighlight">\(H_{ij} = t_{ij}\)</span>.
+A pair that is not a hopping of <em>sys.hop</em> is ignored.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sys</span><span class="o">.</span><span class="n">set_hopping_def</span><span class="p">({(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span> <span class="mf">1.</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span> <span class="o">-</span><span class="mi">1</span><span class="n">j</span><span class="p">})</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.set_new_hopping">
+<span class="sig-name descname"><span class="pre">set_new_hopping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">list_hop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ind</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.set_new_hopping"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.set_new_hopping" title="Link to this definition">#</a></dt>
+<dd><p>Private method.
+Set new hoppings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list_hop</strong> (<em>List of Dictionary (see set_hopping definition)</em>)</p></li>
+<li><p><strong>ind</strong> (<em>List</em>) – List of indices.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.find_square">
+<span class="sig-name descname"><span class="pre">find_square</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xlims</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ylims</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.find_square"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.find_square" title="Link to this definition">#</a></dt>
+<dd><p>Private method.
+Find hoppings within the square.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xlims</strong> (<em>List or Tuple</em>) – <span class="math notranslate nohighlight">\(x\)</span> interval.</p></li>
+<li><p><strong>ylims</strong> (<em>List or Tuple</em>) – <span class="math notranslate nohighlight">\(y\)</span> interval.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.find_ellipse">
+<span class="sig-name descname"><span class="pre">find_ellipse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">ry</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">x0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">y0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.find_ellipse"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.find_ellipse" title="Link to this definition">#</a></dt>
+<dd><p>Private method.
+Find hoppings within the ellipse.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rx</strong> (<em>Positive Float</em>) – Radius along <span class="math notranslate nohighlight">\(x\)</span>.</p></li>
+<li><p><strong>ry</strong> (<em>Positive Float</em>) – Radius along <span class="math notranslate nohighlight">\(y\)</span>.</p></li>
+<li><p><strong>x0</strong> (<em>Float, default 0</em>) – <span class="math notranslate nohighlight">\(x\)</span> center.</p></li>
+<li><p><strong>y0</strong> (<em>Float, default 0</em>) – <span class="math notranslate nohighlight">\(y\)</span> center.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.change_hopping_square">
+<span class="sig-name descname"><span class="pre">change_hopping_square</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">list_hop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xlims</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ylims</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(-1.0,</span> <span class="pre">1.0)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.change_hopping_square"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.change_hopping_square" title="Link to this definition">#</a></dt>
+<dd><p>Change the values of the hoppings whose two sites both lie in
+the rectangle <em>xlims</em> x <em>ylims</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list_hop</strong> (<em>List of Dictionary (see set_hopping definition)</em>)</p></li>
+<li><p><strong>xlims</strong> (<em>List or Tuple</em>) – <span class="math notranslate nohighlight">\(x\)</span> interval.</p></li>
+<li><p><strong>ylims</strong> (<em>List or Tuple, default [-1, 1]</em>) – <span class="math notranslate nohighlight">\(y\)</span> interval.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.change_hopping_ellipse">
+<span class="sig-name descname"><span class="pre">change_hopping_ellipse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">list_hop</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">ry</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">x0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.change_hopping_ellipse"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.change_hopping_ellipse" title="Link to this definition">#</a></dt>
+<dd><p>Change the values of the hoppings whose two sites both lie in
+the ellipse of radii <em>rx</em>, <em>ry</em> centered at (<em>x0</em>, <em>y0</em>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>list_hop</strong> (<em>List of Dictionary (see set_hopping definition)</em>)</p></li>
+<li><p><strong>rx</strong> (<em>Positive Float</em>) – Radius along <span class="math notranslate nohighlight">\(x\)</span>.</p></li>
+<li><p><strong>ry</strong> (<em>Positive Float</em>) – Radius along <span class="math notranslate nohighlight">\(y\)</span>.</p></li>
+<li><p><strong>x0</strong> (<em>Float, default 0</em>) – <span class="math notranslate nohighlight">\(x\)</span> center.</p></li>
+<li><p><strong>y0</strong> (<em>Float, default 0</em>) – <span class="math notranslate nohighlight">\(y\)</span> center.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_coor_hop">
+<span class="sig-name descname"><span class="pre">get_coor_hop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_coor_hop"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_coor_hop" title="Link to this definition">#</a></dt>
+<dd><p>Get the site coordinates in hopping space
+only considering the nearest neighbours hoppings.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_ham">
+<span class="sig-name descname"><span class="pre">get_ham</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_ham"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_ham" title="Link to this definition">#</a></dt>
+<dd><p>Get the Tight-Binding Hamiltonian using sys.hop.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>params</strong> – Values of the parameters of the value functions given
+to <em>set_hopping</em> / <em>set_onsite</em>: each function gets the ones its
+signature names (all of them with <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code>); the others are
+ignored. Only the values are recomputed: sweeping a parameter
+costs one call per point, not a new model.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">B</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mi">50</span><span class="p">):</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">get_ham</span><span class="p">(</span><span class="n">B</span><span class="o">=</span><span class="n">B</span><span class="p">)</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">get_eig</span><span class="p">()</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_eig">
+<span class="sig-name descname"><span class="pre">get_eig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">eigenvec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">left</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_eig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_eig" title="Link to this definition">#</a></dt>
+<dd><p>Get the eigenergies, eigenvectors and polarisation.</p>
+<p>The eigenenergies alone of a long and narrow Hermitian sample (its
+width below about 1/40 of its number of orbitals) come from a banded
+solver, several times faster than the dense one and without the dense
+matrix. <em>get_eig_window</em> gives the states of an energy window of
+larger samples.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>) – If True, get the eigenvectors.</p></li>
+<li><p><strong>left</strong> (<em>Boolean, default False</em>) – If True, get the left eigenvectors too.
+Relevant for non-Hermitian matrices.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_eig_sparse">
+<span class="sig-name descname"><span class="pre">get_eig_sparse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_eig</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eigenvec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_eig_sparse"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_eig_sparse" title="Link to this definition">#</a></dt>
+<dd><p>Get the <em>n_eig</em> eigenenergies closest to <em>sigma</em>, and optionally
+their eigenvectors, with the sparse shift-invert Lanczos (Hermitian)
+or Arnoldi (non-Hermitian) solver of ARPACK. Unlike <em>get_eig</em>, it
+never builds the dense matrix, so it reaches lattices of
+<span class="math notranslate nohighlight">\(10^5\)</span> sites and more – e.g. the states near a band centre, or
+the zero modes of a large flake. The results replace <em>en</em> (sorted by
+real part) and, with <em>eigenvec</em>, <em>rn</em>, <em>intensity</em> and <em>pola</em>, as for
+<em>get_eig</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_eig</strong> (<em>Positive integer, default 10</em>) – Number of eigenpairs
+(at most sites - 2).</p></li>
+<li><p><strong>sigma</strong> (<em>Real or complex number, default 0</em>) – Target energy.
+The factorization uses <em>sigma</em> shifted by about 1e-9 (relative to
+the largest matrix element), so that it may be exactly an
+eigenvalue, e.g. zero modes at the default <em>sigma</em> = 0; the
+eigenvalues themselves are not shifted.</p></li>
+<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_eig_window">
+<span class="sig-name descname"><span class="pre">get_eig_window</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">e_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">eigenvec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_slice</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">50</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_eig_window"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_eig_window" title="Link to this definition">#</a></dt>
+<dd><p>Get all the eigenenergies in the window <span class="math notranslate nohighlight">\([E_\mathrm{min},
+E_\mathrm{max}]\)</span> of a Hermitian Hamiltonian, and optionally their
+eigenvectors, by spectrum slicing: the window is cut into slices of
+at most <em>n_slice</em> eigenvalues, and each slice is solved by
+shift-invert Lanczos about its centre, as <em>get_eig_sparse</em> does.</p>
+<p>The number of eigenvalues below an energy <span class="math notranslate nohighlight">\(\sigma\)</span> comes from
+Sylvester’s law of inertia: the sparse factorization
+<span class="math notranslate nohighlight">\(P(H - \sigma)P^T = LDL^\dagger\)</span> (SuperLU with a symmetric
+permutation and diagonal pivots) has as many negative pivots
+<span class="math notranslate nohighlight">\(D_{ii}\)</span> as <span class="math notranslate nohighlight">\(H\)</span> has eigenvalues below <span class="math notranslate nohighlight">\(\sigma\)</span>.
+This count is exact, so it says how many eigenvalues each slice must
+give, and the slices are bisected until each holds at most
+<em>n_slice</em> of them. Nothing is dense: the cost is one factorization
+per count and per slice, so all the states of a band, or of an
+energy window around a gap, of a flake of <span class="math notranslate nohighlight">\(10^5\)</span> sites are
+within reach. The results replace <em>en</em> (sorted) and, with
+<em>eigenvec</em>, <em>rn</em>, <em>intensity</em> and <em>pola</em>, as for <em>get_eig</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>e_min, e_max</strong> (<em>Real numbers</em>) – The window. Eigenvalues within about 1e-9 (relative to the
+largest matrix element) of its ends count as inside.</p></li>
+<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>)</p></li>
+<li><p><strong>n_slice</strong> (<em>Positive integer, default 50</em>) – Largest number of eigenvalues solved together (a degenerate
+level that holds more is solved in one slice).</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_eig_region">
+<span class="sig-name descname"><span class="pre">get_eig_region</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">re_window</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">im_window</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eigenvec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_slice</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">50</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_eig_region"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_eig_region" title="Link to this definition">#</a></dt>
+<dd><p>Get all the eigenvalues in a rectangle of the complex plane, and
+optionally their right eigenvectors, without a dense matrix: the
+<em>get_eig_window</em> of non-Hermitian Hamiltonians.</p>
+<p>A non-Hermitian matrix has no inertia to count its eigenvalues with.
+Their number in the rectangle is the winding of the determinant
+along its edges (the argument principle),</p>
+<div class="math notranslate nohighlight">
+\[n = \frac{1}{2\pi i}\oint dz\,\frac{d}{dz}\ln\det(z - H)\, ,\]</div>
+<p>with the determinants from sparse factorizations. The rectangle is
+then cut until shift-invert Arnoldi about the centre of each piece
+finds <em>n_slice</em> eigenvalues or fewer in it, and the total is compared
+with <em>n</em>. Copies that Arnoldi missed (degenerate or defective levels)
+are searched for with the subspace already found projected out.</p>
+<p>The count takes the more factorizations the closer eigenvalues lie to
+the edges: put them in gaps where there are some, not along the real
+axis when the spectrum has real parts of it there.
+Eigenvalues of strongly non-normal matrices (the skin effect of
+long open chains) are sensitive to rounding, for this method as for
+<em>get_eig</em>.</p>
+<p>The results replace <em>en</em> (sorted by real part) and, with
+<em>eigenvec</em>, <em>rn</em>, <em>intensity</em> and <em>pola</em>, as for <em>get_eig</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>re_window, im_window</strong> (<em>Tuples of two real numbers</em>) – The rectangle, (min, max) of the real and imaginary parts.
+Eigenvalues within about 1e-6 (relative to the largest matrix
+element) of its edges count as inside.</p></li>
+<li><p><strong>eigenvec</strong> (<em>Boolean, default False</em>)</p></li>
+<li><p><strong>n_slice</strong> (<em>Positive integer, default 50</em>) – Number of eigenvalues solved together.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_green">
+<span class="sig-name descname"><span class="pre">get_green</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">energy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">eta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-06</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_green"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_green" title="Link to this definition">#</a></dt>
+<dd><p>Get the retarded Green’s function (resolvent)</p>
+<div class="math notranslate nohighlight">
+\[G(E) = \left[(E + i\eta) - H\right]^{-1}\, .\]</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>energy</strong> (<em>Real (or complex) number</em>) – Energy <span class="math notranslate nohighlight">\(E\)</span>.</p></li>
+<li><p><strong>eta</strong> (<em>Positive real or zero, default 1e-6</em>) – Broadening <span class="math notranslate nohighlight">\(\eta\)</span>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>G</strong> (<em>Complex ndarray, shape (sites, sites)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_ldos">
+<span class="sig-name descname"><span class="pre">get_ldos</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">energies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_ldos"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_ldos" title="Link to this definition">#</a></dt>
+<dd><p>Get the local density of states</p>
+<div class="math notranslate nohighlight">
+\[\rho_i(E) = -\frac{1}{\pi}\,\mathrm{Im}\,G_{ii}(E)
+          = \sum_n |\psi_n(i)|^2\,\frac{\eta/\pi}{(E - E_n)^2 + \eta^2}\]</div>
+<p>(the second form, from the eigenvectors, for a Hermitian
+Hamiltonian). Summed over sites it is the Lorentzian-broadened
+density of states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>energies</strong> (<em>Real array</em>) – Energies.</p></li>
+<li><p><strong>eta</strong> (<em>Positive real, default 0.05</em>) – Broadening.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ldos</strong> (<em>Real ndarray, shape (len(energies), sites)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_fermi_level">
+<span class="sig-name descname"><span class="pre">get_fermi_level</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_electrons</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_fermi_level"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_fermi_level" title="Link to this definition">#</a></dt>
+<dd><p>Get the Fermi level holding <em>n_electrons</em> electrons in the spectrum
+<em>en</em> (one electron per state; see <em>tbkit.occupation.fermi_level</em>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_electrons</strong> (<em>Positive real or zero</em>) – Number of electrons.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>e_fermi</strong> (<em>Real number</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_occupations">
+<span class="sig-name descname"><span class="pre">get_occupations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">e_fermi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_occupations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_occupations" title="Link to this definition">#</a></dt>
+<dd><p>Get the Fermi-Dirac occupation of every eigenstate of <em>en</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>e_fermi</strong> (<em>Real number</em>) – Fermi level (see <em>get_fermi_level</em>).</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>f</strong> (<em>Real ndarray, same length as *en*</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_charge_density">
+<span class="sig-name descname"><span class="pre">get_charge_density</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">e_fermi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_charge_density"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_charge_density" title="Link to this definition">#</a></dt>
+<dd><p>Get the electron density on every site,
+<span class="math notranslate nohighlight">\(n_i = \sum_n f(E_n)\,|\psi_n(i)|^2\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>e_fermi</strong> (<em>Real number</em>) – Fermi level.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>density</strong> (<em>Real ndarray, shape (sites,)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_total_energy">
+<span class="sig-name descname"><span class="pre">get_total_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">e_fermi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_total_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_total_energy" title="Link to this definition">#</a></dt>
+<dd><p>Get the band energy <span class="math notranslate nohighlight">\(E = \sum_n f(E_n)\,E_n\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>e_fermi</strong> (<em>Real number</em>) – Fermi level.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>energy</strong> (<em>Real number</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_ipr">
+<span class="sig-name descname"><span class="pre">get_ipr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_ipr"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_ipr" title="Link to this definition">#</a></dt>
+<dd><p>Get the Inverse Participation Ratio:</p>
+<div class="math notranslate nohighlight">
+\[IPR_n = \sum_i|\psi_i^{n}|^4\, .\]</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_petermann">
+<span class="sig-name descname"><span class="pre">get_petermann</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_petermann"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_petermann" title="Link to this definition">#</a></dt>
+<dd><p>Get the Petermann factor:</p>
+<div class="math notranslate nohighlight">
+\[K_n = \frac{\langle\psi_L^{n}|\psi_L^{n}\rangle\langle\psi_R^{n}|\psi_R^{n}\rangle}{|\langle\psi_L^{n}|\psi_R^{n}\rangle|^2}\, .\]</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>LA.eig fixes the norm such that <span class="math notranslate nohighlight">\(\langle\psi_L^{n}|\psi_L^{n}\rangle = 1\)</span> and <span class="math notranslate nohighlight">\(\langle\psi_R^{n}|\psi_R^{n}\rangle = 1\)</span>.</p>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_intensity_pola_max">
+<span class="sig-name descname"><span class="pre">get_intensity_pola_max</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag_pola</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_intensity_pola_max"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_intensity_pola_max" title="Link to this definition">#</a></dt>
+<dd><p>Get the state with largest polarization on one sublattice.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tag_pola</strong> (<em>String</em>) – Sublattice tag.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>intensity</em> – Intensity of max polarized state on <em>tag</em>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_intensity_pola_min">
+<span class="sig-name descname"><span class="pre">get_intensity_pola_min</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag_pola</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_intensity_pola_min"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_intensity_pola_min" title="Link to this definition">#</a></dt>
+<dd><p>Get the state with smallest polarization on one sublattice.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tag_pola</strong> (<em>String</em>) – Sublattice tag.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>intensity</em> – Intensity of min polarized state on <em>tag</em>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_intensity_en">
+<span class="sig-name descname"><span class="pre">get_intensity_en</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lims</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_intensity_en"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_intensity_en" title="Link to this definition">#</a></dt>
+<dd><p>Get, if any, the intensity of the sum of the states whose
+energies (real part) lie between <em>lims[0]</em> and <em>lims[1]</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>lims</strong> (<em>List</em>) – lims[0] energy min, lims[1] energy max.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>intensity</em> – Sum of the intensities between (lims[0], lims[1]).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_local_chern_marker">
+<span class="sig-name descname"><span class="pre">get_local_chern_marker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">e_fermi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_local_chern_marker"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_local_chern_marker" title="Link to this definition">#</a></dt>
+<dd><p>Get the local Chern marker of the states below <em>e_fermi</em> (Bianco and
+Resta, Phys. Rev. B 84, 241106 (2011)),</p>
+<div class="math notranslate nohighlight">
+\[C(\mathbf{r}_i) = -\frac{4\pi}{a}\,\mathrm{Im}\,
+\langle i|\,P\,x\,Q\,y\,P\,|i\rangle\, ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(P\)</span> the projector on the occupied states, <span class="math notranslate nohighlight">\(Q = 1-P\)</span>,
+and <span class="math notranslate nohighlight">\(a\)</span> the area per site. Averaged over the bulk of a finite
+flake – even a disordered or amorphous one, where no Brillouin zone
+exists – it gives the Chern number, in the sign convention of
+<em>KSpace.chern_number</em>; it sums to zero over the whole flake, the
+edges carrying the opposite value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>e_fermi</strong> (<em>Real number, default 0</em>) – Fermi energy: the states
+with energies below it are occupied.</p></li>
+<li><p><strong>area</strong> (<em>Positive real number</em>) – Default value None: the area of
+the unit cell of <em>lat</em> divided by its number of sites. Required
+for a flake of <em>Lattice.from_points</em>, which has no unit cell.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>marker</strong> (<em>Real ndarray, shape (sites,)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.system.System.get_bott_index">
+<span class="sig-name descname"><span class="pre">get_bott_index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">e_fermi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../_modules/tbkit/system.html#System.get_bott_index"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.system.System.get_bott_index" title="Link to this definition">#</a></dt>
+<dd><p>Get the Bott index of the states below <em>e_fermi</em> of a 2D lattice
+with periodic boundaries along both primitive vectors (Loring and
+Hastings, EPL 92, 67004 (2010); see <em>tbkit.topology.bott_index</em>):
+the Chern number of a torus, in the sign convention of
+<em>KSpace.chern_number</em>, and an integer for any disordered sample
+whose occupied states are gapped or localized.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>e_fermi</strong> (<em>Real number, default 0</em>) – Fermi energy.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>bott</strong> (<em>Real number, close to an integer</em>)</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">lat</span> <span class="o">=</span> <span class="n">lattices</span><span class="o">.</span><span class="n">honeycomb</span><span class="p">()</span>
+<span class="n">lat</span><span class="o">.</span><span class="n">get_lattice</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
+<span class="n">sys</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="n">periodic</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="mf">1.</span><span class="p">}])</span>
+<span class="o">...</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">get_ham</span><span class="p">()</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">get_bott_index</span><span class="p">()</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.system.system">
+<span class="sig-prename descclassname"><span class="pre">tbkit.system.</span></span><span class="sig-name descname"><span class="pre">system</span></span><a class="headerlink" href="#tbkit.system.system" title="Link to this definition">#</a></dt>
+<dd><p>alias of <a class="reference internal" href="#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a></p>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="lattices.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">tbkit.lattices: Honeycomb, kagome, Lieb, quasicrystals, fractals</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="kspace.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">tbkit.kspace: Bloch models in reciprocal space</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System"><code class="docutils literal notranslate"><span class="pre">System</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.dense_max"><code class="docutils literal notranslate"><span class="pre">dense_max</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.dense_max_periodic"><code class="docutils literal notranslate"><span class="pre">dense_max_periodic</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.store_hop"><code class="docutils literal notranslate"><span class="pre">store_hop</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.rn"><code class="docutils literal notranslate"><span class="pre">rn</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.ln"><code class="docutils literal notranslate"><span class="pre">ln</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.intensity"><code class="docutils literal notranslate"><span class="pre">intensity</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.pola"><code class="docutils literal notranslate"><span class="pre">pola</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.clear_hopping"><code class="docutils literal notranslate"><span class="pre">clear_hopping()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_distances"><code class="docutils literal notranslate"><span class="pre">get_distances()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.print_distances"><code class="docutils literal notranslate"><span class="pre">print_distances()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.set_onsite"><code class="docutils literal notranslate"><span class="pre">set_onsite()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_bonds"><code class="docutils literal notranslate"><span class="pre">get_bonds()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.fill_store_hop"><code class="docutils literal notranslate"><span class="pre">fill_store_hop()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.set_hopping"><code class="docutils literal notranslate"><span class="pre">set_hopping()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.check_sites"><code class="docutils literal notranslate"><span class="pre">check_sites()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.set_given_hopping"><code class="docutils literal notranslate"><span class="pre">set_given_hopping()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.set_hopping_manual"><code class="docutils literal notranslate"><span class="pre">set_hopping_manual()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_bonds_within"><code class="docutils literal notranslate"><span class="pre">get_bonds_within()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.set_hopping_distance"><code class="docutils literal notranslate"><span class="pre">set_hopping_distance()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.set_hopping_dis"><code class="docutils literal notranslate"><span class="pre">set_hopping_dis()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.set_peierls_phase"><code class="docutils literal notranslate"><span class="pre">set_peierls_phase()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.set_magnetic_field"><code class="docutils literal notranslate"><span class="pre">set_magnetic_field()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.set_onsite_dis"><code class="docutils literal notranslate"><span class="pre">set_onsite_dis()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.set_onsite_def"><code class="docutils literal notranslate"><span class="pre">set_onsite_def()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.set_hopping_def"><code class="docutils literal notranslate"><span class="pre">set_hopping_def()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.set_new_hopping"><code class="docutils literal notranslate"><span class="pre">set_new_hopping()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.find_square"><code class="docutils literal notranslate"><span class="pre">find_square()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.find_ellipse"><code class="docutils literal notranslate"><span class="pre">find_ellipse()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.change_hopping_square"><code class="docutils literal notranslate"><span class="pre">change_hopping_square()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.change_hopping_ellipse"><code class="docutils literal notranslate"><span class="pre">change_hopping_ellipse()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_coor_hop"><code class="docutils literal notranslate"><span class="pre">get_coor_hop()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_ham"><code class="docutils literal notranslate"><span class="pre">get_ham()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_eig"><code class="docutils literal notranslate"><span class="pre">get_eig()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_eig_sparse"><code class="docutils literal notranslate"><span class="pre">get_eig_sparse()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_eig_window"><code class="docutils literal notranslate"><span class="pre">get_eig_window()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_eig_region"><code class="docutils literal notranslate"><span class="pre">get_eig_region()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_green"><code class="docutils literal notranslate"><span class="pre">get_green()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_ldos"><code class="docutils literal notranslate"><span class="pre">get_ldos()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_fermi_level"><code class="docutils literal notranslate"><span class="pre">get_fermi_level()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_occupations"><code class="docutils literal notranslate"><span class="pre">get_occupations()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_charge_density"><code class="docutils literal notranslate"><span class="pre">get_charge_density()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_total_energy"><code class="docutils literal notranslate"><span class="pre">get_total_energy()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_ipr"><code class="docutils literal notranslate"><span class="pre">get_ipr()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_petermann"><code class="docutils literal notranslate"><span class="pre">get_petermann()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_intensity_pola_max"><code class="docutils literal notranslate"><span class="pre">get_intensity_pola_max()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_intensity_pola_min"><code class="docutils literal notranslate"><span class="pre">get_intensity_pola_min()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_intensity_en"><code class="docutils literal notranslate"><span class="pre">get_intensity_en()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_local_chern_marker"><code class="docutils literal notranslate"><span class="pre">get_local_chern_marker()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.System.get_bott_index"><code class="docutils literal notranslate"><span class="pre">get_bott_index()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.system.system"><code class="docutils literal notranslate"><span class="pre">system</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/system.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

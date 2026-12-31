@@ -1,0 +1,1316 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="tbkit.floquet: Periodically driven models" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/reference/floquet.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="Floquet theory of periodically driven Tight-Binding models, H(t + T) = H(t),\omega = 2\pi/T(\hbar = 1). The evolution over one period, U(T) = \mathcal{T}e^{-i\int_0^TH(t)dt} = e^{-iH_FT}, defines t..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="Floquet theory of periodically driven Tight-Binding models, H(t + T) = H(t),\omega = 2\pi/T(\hbar = 1). The evolution over one period, U(T) = \mathcal{T}e^{-i\int_0^TH(t)dt} = e^{-iH_FT}, defines t..." />
+
+    <title>tbkit.floquet: Periodically driven models &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/floquet';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/reference/floquet.html" />
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="tbkit.error_handling: The checks behind the error messages" href="error_handling.html" />
+    <link rel="prev" title="tbkit.propagation: Time evolution of wavepackets" href="propagation.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="../_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Build a model</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="lattice.html">tbkit.lattice</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lattices.html">tbkit.lattices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="system.html">tbkit.system</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kspace.html">tbkit.kspace</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">tbkit.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbital.html">tbkit.orbital</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slater_koster.html">tbkit.slater_koster</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphene.html">tbkit.graphene</a></li>
+<li class="toctree-l1"><a class="reference internal" href="neighbours.html">tbkit.neighbours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="values.html">tbkit.values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="continuum.html">tbkit.continuum</a></li>
+<li class="toctree-l1"><a class="reference internal" href="moire.html">tbkit.moire</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bridges.html">tbkit.bridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fitting.html">tbkit.fitting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Plot and save</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="plot.html">tbkit.plot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="save.html">tbkit.save</a></li>
+<li class="toctree-l1"><a class="reference internal" href="io.html">tbkit.io</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interop.html">tbkit.interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">tbkit.units</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Spectra and occupations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dos.html">tbkit.dos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="occupation.html">tbkit.occupation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kpm.html">tbkit.kpm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">tbkit.localization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="projected.html">tbkit.projected</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topology and symmetry</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topology.html">tbkit.topology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="higher_order.html">tbkit.higher_order</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symmetry.html">tbkit.symmetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wannier.html">tbkit.wannier</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceptional.html">tbkit.exceptional</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Transport and response</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="transport.html">tbkit.transport</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transient.html">tbkit.transient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electrostatics.html">tbkit.electrostatics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="boltzmann.html">tbkit.boltzmann</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optics.html">tbkit.optics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="screening.html">tbkit.screening</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Interactions and superconductivity</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="meanfield.html">tbkit.meanfield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="manybody.html">tbkit.manybody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bdg.html">tbkit.bdg</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Time and driving</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="propagation.html">tbkit.propagation</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">tbkit.floquet</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="error_handling.html">tbkit.error_handling</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tbkit.html" class="nav-link">API reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">tbkit.floquet: Periodically driven models</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-tbkit.floquet">
+<span id="tbkit-floquet-periodically-driven-models"></span><h1>tbkit.floquet: Periodically driven models<a class="headerlink" href="#module-tbkit.floquet" title="Link to this heading">#</a></h1>
+<p>Floquet theory of periodically driven Tight-Binding models,
+<span class="math notranslate nohighlight">\(H(t + T) = H(t)\)</span>, <span class="math notranslate nohighlight">\(\omega = 2\pi/T\)</span> (<span class="math notranslate nohighlight">\(\hbar = 1\)</span>).</p>
+<p>The evolution over one period, <span class="math notranslate nohighlight">\(U(T) = \mathcal{T}e^{-i\int_0^TH(t)dt}
+= e^{-iH_FT}\)</span>, defines the Floquet Hamiltonian <span class="math notranslate nohighlight">\(H_F\)</span>, whose
+eigenvalues – the quasienergies <span class="math notranslate nohighlight">\(\epsilon\)</span>, defined modulo
+<span class="math notranslate nohighlight">\(\omega\)</span> – replace the energies of a static model: the driven
+system, observed once per period, behaves as if it were static with
+Hamiltonian <span class="math notranslate nohighlight">\(H_F\)</span>. Driving can therefore <em>engineer</em> band structures
+and their topology: circularly polarized light turns graphene into a
+Chern insulator (Oka and Aoki, Phys. Rev. B 79, 081406 (2009); Kitagawa,
+Oka, Brataas, Fu and Demler, Phys. Rev. B 84, 235108 (2011)).</p>
+<p>Two routes give the quasienergies, checked against each other in the tests:</p>
+<ul class="simple">
+<li><p>the time-ordered product of short-time propagators (<em>evolution_operator</em>,
+<em>quasienergies</em>, <em>effective_hamiltonian</em>);</p></li>
+<li><p>the Sambe (extended) space of the harmonics
+<span class="math notranslate nohighlight">\(H(t) = \sum_m H_m e^{-im\omega t}\)</span>, a static eigenvalue problem
+(<em>harmonics</em>, <em>sambe_hamiltonian</em>).</p></li>
+</ul>
+<p><a class="reference internal" href="#tbkit.floquet.FloquetKSpace" title="tbkit.floquet.FloquetKSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">FloquetKSpace</span></code></a> makes a driven <strong>KSpace</strong> model: its <em>get_ham</em> is
+the Floquet Hamiltonian <span class="math notranslate nohighlight">\(H_F(\mathbf{k})\)</span>, so its bands, Berry
+curvature and Chern numbers are the driven ones.</p>
+<p>Anomalous Floquet phases. The quasienergies are defined modulo
+<span class="math notranslate nohighlight">\(\omega\)</span>, so <span class="math notranslate nohighlight">\(H_F\)</span> depends on where the branch cut of the
+logarithm is put (the <em>epsilon</em> arguments). The Chern numbers of the
+Floquet bands no longer count the edge states: every band can have
+<span class="math notranslate nohighlight">\(C = 0\)</span> while chiral edge states cross every gap (Kitagawa, Berg,
+Rudner and Demler, Phys. Rev. B 82, 235114 (2010)). The winding number of
+Rudner, Lindner, Berg and Levin (Phys. Rev. X 3, 031005 (2013)), which
+uses the evolution at <em>all</em> times of the period, does
+(<em>DrivenKSpace.winding_number</em>):</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#tbkit.floquet.DrivenKSpace" title="tbkit.floquet.DrivenKSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">DrivenKSpace</span></code></a> makes a driven Bloch model out of any
+time-dependent <span class="math notranslate nohighlight">\(H(\mathbf{k}, t)\)</span>;</p></li>
+<li><p><em>step_drive</em> builds a piecewise-constant drive from a list of models
+(<strong>KSpace</strong> models, ribbons made by <em>kspace.ribbon</em>, real-space
+<strong>System</strong> instances, or matrices), evolved exactly as a product of
+step exponentials (<a class="reference internal" href="#tbkit.floquet.StepDrive" title="tbkit.floquet.StepDrive"><code class="xref py py-class docutils literal notranslate"><span class="pre">StepDrive</span></code></a> in real space);</p></li>
+<li><p><em>DrivenKSpace.edge_state_count</em> counts the chiral edge states of a
+driven ribbon, independently of the bulk winding number.</p></li>
+</ul>
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.floquet.evolution_operator">
+<span class="sig-prename descclassname"><span class="pre">tbkit.floquet.</span></span><span class="sig-name descname"><span class="pre">evolution_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham_t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#evolution_operator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.evolution_operator" title="Link to this definition">#</a></dt>
+<dd><p>Get the one-period evolution operator
+<span class="math notranslate nohighlight">\(U(T) = \prod_m e^{-iH(t_m)\,\delta t}\)</span> (later times on the left,
+midpoints <span class="math notranslate nohighlight">\(t_m = (m + 1/2)\delta t\)</span>, error <span class="math notranslate nohighlight">\(O(\delta t^2)\)</span>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham_t</strong> (<em>Callable</em>) – <code class="docutils literal notranslate"><span class="pre">ham_t(t)</span></code> returns the Hamiltonian at time t (a square matrix).</p></li>
+<li><p><strong>period</strong> (<em>Positive real</em>) – <span class="math notranslate nohighlight">\(T\)</span>.</p></li>
+<li><p><strong>n_steps</strong> (<em>Positive integer, default 100</em>) – Time steps per period.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>U</strong> (<em>Complex ndarray, the shape of the Hamiltonian</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.floquet.quasienergies">
+<span class="sig-prename descclassname"><span class="pre">tbkit.floquet.</span></span><span class="sig-name descname"><span class="pre">quasienergies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham_t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#quasienergies"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.quasienergies" title="Link to this definition">#</a></dt>
+<dd><p>Get the quasienergies <span class="math notranslate nohighlight">\(\epsilon\)</span>, eigenvalues of the Floquet
+Hamiltonian, in the first Floquet zone <span class="math notranslate nohighlight">\([-\omega/2, \omega/2)\)</span>,
+or in <span class="math notranslate nohighlight">\([\epsilon_{cut} - \omega, \epsilon_{cut})\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham_t</strong> (<em>Callable</em>) – See <em>evolution_operator</em>.</p></li>
+<li><p><strong>period</strong> (<em>Positive real</em>)</p></li>
+<li><p><strong>n_steps</strong> (<em>Positive integer, default 100</em>)</p></li>
+<li><p><strong>epsilon</strong> (<em>Real number</em>) – Default value None (the zone
+<span class="math notranslate nohighlight">\([-\omega/2, \omega/2)\)</span>). Branch cut, see <em>effective_hamiltonian</em>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>eps</strong> (<em>Real ndarray, sorted</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.floquet.effective_hamiltonian">
+<span class="sig-prename descclassname"><span class="pre">tbkit.floquet.</span></span><span class="sig-name descname"><span class="pre">effective_hamiltonian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham_t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#effective_hamiltonian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.effective_hamiltonian" title="Link to this definition">#</a></dt>
+<dd><p>Get the Floquet Hamiltonian <span class="math notranslate nohighlight">\(H_F = \frac{i}{T}\ln U(T)\)</span>, with its
+quasienergies in the first Floquet zone (Hermitian for a Hermitian drive).</p>
+<p>The logarithm is defined up to multiples of <span class="math notranslate nohighlight">\(\omega\)</span> on each
+eigenvalue: <em>epsilon</em> puts its branch cut at the quasienergy
+<span class="math notranslate nohighlight">\(\epsilon_{cut}\)</span> (the phase <span class="math notranslate nohighlight">\(e^{-i\epsilon_{cut}T}\)</span> of
+<span class="math notranslate nohighlight">\(U\)</span>), so that the quasienergies lie in
+<span class="math notranslate nohighlight">\([\epsilon_{cut} - \omega, \epsilon_{cut})\)</span>. The default, the zone
+<span class="math notranslate nohighlight">\([-\omega/2, \omega/2)\)</span>, is the cut <span class="math notranslate nohighlight">\(\epsilon_{cut} = \omega/2\)</span>.
+Rudner et al. (2013) take <span class="math notranslate nohighlight">\((\epsilon_{cut}, \epsilon_{cut} + \omega]\)</span>
+instead: <span class="math notranslate nohighlight">\(H_F\)</span> shifted by <span class="math notranslate nohighlight">\(\omega\)</span> (the same projectors,
+so the same Chern numbers and winding numbers).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham_t</strong> (<em>Callable</em>) – See <em>evolution_operator</em>.</p></li>
+<li><p><strong>period</strong> (<em>Positive real</em>)</p></li>
+<li><p><strong>n_steps</strong> (<em>Positive integer, default 100</em>)</p></li>
+<li><p><strong>epsilon</strong> (<em>Real number</em>) – Default value None (<span class="math notranslate nohighlight">\(\epsilon_{cut} = \omega/2\)</span>,
+the zone of the versions before this option). Branch cut,
+best placed in a quasienergy gap.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>H_F</strong> (<em>Complex ndarray</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.floquet.harmonics">
+<span class="sig-prename descclassname"><span class="pre">tbkit.floquet.</span></span><span class="sig-name descname"><span class="pre">harmonics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham_t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_harmonics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_samples</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#harmonics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.harmonics" title="Link to this definition">#</a></dt>
+<dd><p>Get the Fourier components <span class="math notranslate nohighlight">\(H_m = \frac1T\int_0^T H(t)\,e^{im\omega t}\,dt\)</span>
+of the drive, <span class="math notranslate nohighlight">\(H(t) = \sum_m H_m e^{-im\omega t}\)</span>, for
+<span class="math notranslate nohighlight">\(|m| \le\)</span> <em>n_harmonics</em> (exact for a drive with no higher harmonics).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham_t</strong> (<em>Callable</em>) – See <em>evolution_operator</em>.</p></li>
+<li><p><strong>period</strong> (<em>Positive real</em>)</p></li>
+<li><p><strong>n_harmonics</strong> (<em>Positive integer or zero</em>)</p></li>
+<li><p><strong>n_samples</strong> (<em>Positive integer</em>) – Default value None (4 n_harmonics + 16).
+Time samples per period.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>H_m</strong> (<em>Dictionary {m: complex ndarray}</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.floquet.sambe_hamiltonian">
+<span class="sig-prename descclassname"><span class="pre">tbkit.floquet.</span></span><span class="sig-name descname"><span class="pre">sambe_hamiltonian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">harm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#sambe_hamiltonian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.sambe_hamiltonian" title="Link to this definition">#</a></dt>
+<dd><p>Get the Sambe-space Floquet Hamiltonian, truncated to the photon
+sectors <span class="math notranslate nohighlight">\(n = -n_{max}, \dots, n_{max}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[(\mathcal{H})_{nn'} = H_{n-n'} + n\omega\,\delta_{nn'}\, .\]</div>
+<p>Its eigenvalues are the quasienergies, repeated in every Floquet zone
+(shifted by multiples of <span class="math notranslate nohighlight">\(\omega\)</span>); those of the central zone
+converge fastest as <em>n_max</em> grows.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>harm</strong> (<em>Dictionary {m: square complex array}, see *harmonics*</em>)</p></li>
+<li><p><strong>omega</strong> (<em>Positive real</em>) – Driving frequency.</p></li>
+<li><p><strong>n_max</strong> (<em>Positive integer or zero</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>H</strong> (<em>Complex ndarray, shape ((2 n_max + 1) d, (2 n_max + 1) d)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.floquet.StepDrive">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.floquet.</span></span><span class="sig-name descname"><span class="pre">StepDrive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hams</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">durations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/floquet.html#StepDrive"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.StepDrive" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>A finite (real-space) system driven by a piecewise-constant
+Hamiltonian: <span class="math notranslate nohighlight">\(H(t) = H_n\)</span> for
+<span class="math notranslate nohighlight">\(t_{n-1} \le t &lt; t_n = \delta t_1 + \dots + \delta t_n\)</span>, repeated
+with period <span class="math notranslate nohighlight">\(T = \sum_n \delta t_n\)</span>. The evolution is exact, a
+product of step exponentials,</p>
+<div class="math notranslate nohighlight">
+\[U(t) = e^{-iH_n(t - t_{n-1})}\,e^{-iH_{n-1}\delta t_{n-1}}\cdots e^{-iH_1\delta t_1}\, ,\]</div>
+<p>with no time grid. Built by <em>step_drive</em> from <strong>System</strong> instances or
+matrices (see <em>DrivenKSpace</em> for Bloch models and ribbons).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>hams</strong> – List of square complex ndarrays, one Hermitian matrix per step (all of one shape).</p></li>
+<li><p><strong>durations</strong> (List of positive reals, the step durations <span class="math notranslate nohighlight">\(\delta t_n\)</span>)</p></li>
+<li><p><strong>epsilon</strong> (<em>Real number, default None</em>) – Default branch cut of
+<em>quasienergies</em> and <em>effective_hamiltonian</em>.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.floquet.StepDrive.get_ham">
+<span class="sig-name descname"><span class="pre">get_ham</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#StepDrive.get_ham"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.StepDrive.get_ham" title="Link to this definition">#</a></dt>
+<dd><p>Get the Hamiltonian <span class="math notranslate nohighlight">\(H(t)\)</span> (periodic in <span class="math notranslate nohighlight">\(T\)</span>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>t</strong> (<em>Real number</em>) – Time.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>H</strong> (<em>Complex ndarray</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.floquet.StepDrive.evolution_operator">
+<span class="sig-name descname"><span class="pre">evolution_operator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#StepDrive.evolution_operator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.StepDrive.evolution_operator" title="Link to this definition">#</a></dt>
+<dd><p>Get the exact evolution operator <span class="math notranslate nohighlight">\(U(t)\)</span> from time 0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>t</strong> (Real number in <span class="math notranslate nohighlight">\([0, T]\)</span>) – Default value None (one period, <span class="math notranslate nohighlight">\(U(T)\)</span>).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>U</strong> (<em>Complex ndarray</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.floquet.StepDrive.quasienergies">
+<span class="sig-name descname"><span class="pre">quasienergies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#StepDrive.quasienergies"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.StepDrive.quasienergies" title="Link to this definition">#</a></dt>
+<dd><p>Get the quasienergies, sorted, in <span class="math notranslate nohighlight">\([-\omega/2, \omega/2)\)</span> or
+<span class="math notranslate nohighlight">\([\epsilon_{cut} - \omega, \epsilon_{cut})\)</span> (see <em>effective_hamiltonian</em>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>epsilon</strong> (<em>Real number</em>) – Default value None (the <em>epsilon</em> of the drive).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>eps</strong> (<em>Real ndarray</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.floquet.StepDrive.effective_hamiltonian">
+<span class="sig-name descname"><span class="pre">effective_hamiltonian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#StepDrive.effective_hamiltonian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.StepDrive.effective_hamiltonian" title="Link to this definition">#</a></dt>
+<dd><p>Get the Floquet Hamiltonian <span class="math notranslate nohighlight">\(H_F = \frac{i}{T}\ln U(T)\)</span>, branch
+cut at <em>epsilon</em> (see <em>tbkit.floquet.effective_hamiltonian</em>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>epsilon</strong> (<em>Real number</em>) – Default value None (the <em>epsilon</em> of the drive).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>H_F</strong> (<em>Complex ndarray</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.floquet.StepDrive.evolve">
+<span class="sig-name descname"><span class="pre">evolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">psi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_periods</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#StepDrive.evolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.StepDrive.evolve" title="Link to this definition">#</a></dt>
+<dd><p>Evolve a state stroboscopically, <span class="math notranslate nohighlight">\(\psi(nT) = U(T)^n\psi(0)\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>psi</strong> (<em>Complex ndarray, the initial state (one amplitude per site)</em>)</p></li>
+<li><p><strong>n_periods</strong> (<em>Positive integer or zero</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>psi_n</em> – Complex ndarray, shape (n_periods + 1, n_sites):
+the state after 0, 1, …, n_periods periods.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.floquet.step_drive">
+<span class="sig-prename descclassname"><span class="pre">tbkit.floquet.</span></span><span class="sig-name descname"><span class="pre">step_drive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">models</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">durations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/floquet.html#step_drive"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.step_drive" title="Link to this definition">#</a></dt>
+<dd><p>Build a piecewise-constant drive: the Hamiltonian of <code class="docutils literal notranslate"><span class="pre">models[n]</span></code> acts
+for <code class="docutils literal notranslate"><span class="pre">durations[n]</span></code>, in order, and the cycle repeats with period
+<span class="math notranslate nohighlight">\(T = \sum_n \delta t_n\)</span>. The evolution is exact (a product of step
+exponentials, no time grid, see <em>StepDrive</em>).</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul>
+<li><p><strong>models</strong> – List of models of one size, all of one kind:</p>
+<ul class="simple">
+<li><p><strong>KSpace</strong> instances (including ribbons made by <em>kspace.ribbon</em>)
+– returns a <em>DrivenKSpace</em>, whose <em>get_ham</em> is the Floquet
+Hamiltonian <span class="math notranslate nohighlight">\(H_F(\mathbf{k})\)</span>;</p></li>
+<li><p><strong>System</strong> instances (their <em>get_ham</em> is called) or square
+matrices (dense or scipy.sparse) – returns a <em>StepDrive</em>.</p></li>
+</ul>
+<p>Each must be Hermitian; KSpace models need an orthogonal basis.</p>
+</li>
+<li><p><strong>durations</strong> (<em>List of positive reals</em>) – <span class="math notranslate nohighlight">\(\delta t_n\)</span>, one per model.</p></li>
+<li><p><strong>epsilon</strong> (<em>Real number, default None</em>) – Branch cut of the
+Floquet Hamiltonian (see <em>effective_hamiltonian</em>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>drive</em> – <em>DrivenKSpace</em> or <em>StepDrive</em>.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Rudner et al. (2013): hopping along one bond direction per step</span>
+<span class="n">drive</span> <span class="o">=</span> <span class="n">step_drive</span><span class="p">([</span><span class="n">ks1</span><span class="p">,</span> <span class="n">ks2</span><span class="p">,</span> <span class="n">ks3</span><span class="p">,</span> <span class="n">ks4</span><span class="p">,</span> <span class="n">ks5</span><span class="p">],</span> <span class="p">[</span><span class="n">T</span><span class="o">/</span><span class="mi">5</span><span class="p">]</span> <span class="o">*</span> <span class="mi">5</span><span class="p">)</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">drive</span><span class="o">.</span><span class="n">winding_number</span><span class="p">(</span><span class="n">epsilon</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="n">T</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.floquet.</span></span><span class="sig-name descname"><span class="pre">DrivenKSpace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ham_kt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/floquet.html#DrivenKSpace"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.DrivenKSpace" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>A periodic model driven by any time-periodic Bloch Hamiltonian
+<span class="math notranslate nohighlight">\(H(\mathbf{k}, t + T) = H(\mathbf{k}, t)\)</span>.</p>
+<p>It is a copy of the <strong>KSpace</strong> model whose <em>get_ham</em> returns the Floquet
+Hamiltonian <span class="math notranslate nohighlight">\(H_F(\mathbf{k}) = \frac{i}{T}\ln U(\mathbf{k}, T)\)</span>
+(branch cut at <em>epsilon</em>, see <em>effective_hamiltonian</em>), so <em>get_bands</em>,
+<em>k_path</em>, <em>berry_curvature</em>, <em>chern_number</em>, … describe the driven
+system, and <em>winding_number</em> gives its anomalous topology. The
+evolution <span class="math notranslate nohighlight">\(U(\mathbf{k}, T)\)</span> is the product of <em>n_steps</em>
+midpoint propagators (see <em>evolution_operator</em>); drives built by
+<em>step_drive</em> are evolved exactly. Real-space methods that need static
+hoppings (<em>finite_ham</em>, <em>get_ham_beta</em>, <em>gbz</em>) are not available.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – The model driven: its lattice, orbitals
+and k-space conventions (periodic gauge) are those of the driven model.</p></li>
+<li><p><strong>ham_kt</strong> (<em>Callable</em>) – <code class="docutils literal notranslate"><span class="pre">ham_kt(k,</span> <span class="pre">t)</span></code> returns the Hermitian Bloch
+Hamiltonian <span class="math notranslate nohighlight">\(H(\mathbf{k}, t)\)</span>, shape (norb, norb), in the
+periodic gauge of <em>ks</em> (<span class="math notranslate nohighlight">\(H(\mathbf{k} + \mathbf{G}, t) = H(\mathbf{k}, t)\)</span>).</p></li>
+<li><p><strong>period</strong> (<em>Positive real</em>) – <span class="math notranslate nohighlight">\(T\)</span>.</p></li>
+<li><p><strong>n_steps</strong> (<em>Positive integer, default 100</em>) – Time steps per period.</p></li>
+<li><p><strong>epsilon</strong> (<em>Real number</em>) – Default value None (quasienergies in
+<span class="math notranslate nohighlight">\([-\omega/2, \omega/2)\)</span>). Branch cut of <em>get_ham</em>.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># a sublattice mass switched on and off</span>
+<span class="n">drive</span> <span class="o">=</span> <span class="n">DrivenKSpace</span><span class="p">(</span><span class="n">ks</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">k</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">ks</span><span class="o">.</span><span class="n">get_ham</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="o">+</span> <span class="n">m</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="n">t</span><span class="p">)</span> <span class="o">*</span> <span class="n">sz</span><span class="p">,</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="n">w</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.static">
+<span class="sig-name descname"><span class="pre">static</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.static" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.period">
+<span class="sig-name descname"><span class="pre">period</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.period" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.epsilon">
+<span class="sig-name descname"><span class="pre">epsilon</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.epsilon" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.steps">
+<span class="sig-name descname"><span class="pre">steps</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.steps" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.durations">
+<span class="sig-name descname"><span class="pre">durations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">np.float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.durations" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.n_steps">
+<span class="sig-name descname"><span class="pre">n_steps</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.n_steps" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.ham_kt">
+<span class="sig-name descname"><span class="pre">ham_kt</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Callable</span></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.ham_kt" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.lat">
+<span class="sig-name descname"><span class="pre">lat</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><span class="pre">Lattice</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.lat" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.dim">
+<span class="sig-name descname"><span class="pre">dim</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.dim" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.norb">
+<span class="sig-name descname"><span class="pre">norb</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.norb" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.spin">
+<span class="sig-name descname"><span class="pre">spin</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.spin" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.rec_vec_k">
+<span class="sig-name descname"><span class="pre">rec_vec_k</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">np.float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.rec_vec_k" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.get_evolution">
+<span class="sig-name descname"><span class="pre">get_evolution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#DrivenKSpace.get_evolution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.get_evolution" title="Link to this definition">#</a></dt>
+<dd><p>Get the evolution operator <span class="math notranslate nohighlight">\(U(\mathbf{k}, t) = \mathcal{T}e^{-i\int_0^tH(\mathbf{k},t')dt'}\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>k</strong> (<em>k point (see *KSpace.get_ham</em>)*)</p></li>
+<li><p><strong>t</strong> (Real number in <span class="math notranslate nohighlight">\([0, T]\)</span>) – Default value None (one
+period: the Floquet operator <span class="math notranslate nohighlight">\(U(\mathbf{k}, T)\)</span>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>U</strong> (<em>Complex ndarray, shape (norb, norb)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.get_ham">
+<span class="sig-name descname"><span class="pre">get_ham</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#DrivenKSpace.get_ham"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.get_ham" title="Link to this definition">#</a></dt>
+<dd><p>Get the Floquet Hamiltonian <span class="math notranslate nohighlight">\(H_F(\mathbf{k})\)</span>, quasienergies in
+<span class="math notranslate nohighlight">\([\epsilon_{cut} - \omega, \epsilon_{cut})\)</span> (default
+<span class="math notranslate nohighlight">\([-\omega/2, \omega/2)\)</span>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>k</strong> (<em>k point (see *KSpace.get_ham</em>)*)</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>H_F</strong> (<em>Complex ndarray, shape (norb, norb)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.is_hermitian">
+<span class="sig-name descname"><span class="pre">is_hermitian</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#DrivenKSpace.is_hermitian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.is_hermitian" title="Link to this definition">#</a></dt>
+<dd><p>The Floquet Hamiltonian of a Hermitian drive is Hermitian.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.winding_number">
+<span class="sig-name descname"><span class="pre">winding_number</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">48</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">40</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#DrivenKSpace.winding_number"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.winding_number" title="Link to this definition">#</a></dt>
+<dd><p>Get the winding number of Rudner, Lindner, Berg and Levin (Phys. Rev.
+X 3, 031005 (2013)), the number of chiral edge states in the
+quasienergy gap at <em>epsilon</em>:</p>
+<div class="math notranslate nohighlight">
+\[W[U_\epsilon] = \frac{1}{8\pi^2}\int_0^T dt\int_{BZ} dk_x dk_y\,
+\mathrm{Tr}\left(U_\epsilon^{-1}\partial_tU_\epsilon
+\left[U_\epsilon^{-1}\partial_{k_x}U_\epsilon, U_\epsilon^{-1}\partial_{k_y}U_\epsilon\right]\right),\]</div>
+<p>of the loop <span class="math notranslate nohighlight">\(U_\epsilon(\mathbf{k}, t) = U(\mathbf{k}, 2t)\)</span> for
+<span class="math notranslate nohighlight">\(t \le T/2\)</span>, then <span class="math notranslate nohighlight">\(V_\epsilon(\mathbf{k}, 2T - 2t)\)</span>, with
+the return map <span class="math notranslate nohighlight">\(V_\epsilon(\mathbf{k}, t) = e^{-iH_F^\epsilon(\mathbf{k})t}\)</span>
+and <span class="math notranslate nohighlight">\(H_F^\epsilon\)</span> the Floquet Hamiltonian with its branch cut
+at <em>epsilon</em> (see <em>effective_hamiltonian</em>). As the integrand is a
+3-form, this is the winding of <span class="math notranslate nohighlight">\(U\)</span> over <span class="math notranslate nohighlight">\([0, T]\)</span> minus
+that of <span class="math notranslate nohighlight">\(V_\epsilon\)</span> over <span class="math notranslate nohighlight">\([0, T]\)</span>.</p>
+<p>Signs. <span class="math notranslate nohighlight">\(W\)</span> counts the chiral edge states in the gap:
+<span class="math notranslate nohighlight">\(W = n_{lower} = -n_{upper}\)</span> of <em>edge_state_count</em>, so
+<span class="math notranslate nohighlight">\(W &gt; 0\)</span> means states moving along <span class="math notranslate nohighlight">\(+\mathbf{a}_1\)</span> on
+the edge of a ribbon on the side of <span class="math notranslate nohighlight">\(-\hat{z}\times\mathbf{a}_1\)</span>
+(the bottom edge of a ribbon along x). Across a group of Floquet bands,
+<span class="math notranslate nohighlight">\(W[U_{\epsilon'}] - W[U_\epsilon] = -\sum_n C_n\)</span> for
+<span class="math notranslate nohighlight">\(\epsilon &lt; \epsilon'\)</span>, the sum over the bands between the two
+gaps, with the Chern numbers <span class="math notranslate nohighlight">\(C_n\)</span> of <em>chern_number</em> (the
+paper’s <span class="math notranslate nohighlight">\(\mathcal{C}_n = -\frac{1}{2\pi}\int\nabla\times\mathcal{A}_n\)</span>
+is minus ours, so there <span class="math notranslate nohighlight">\(W' - W = +\sum\mathcal{C}\)</span>). A
+static model (whose bands fit in the zone below the cut) has
+<span class="math notranslate nohighlight">\(W = 0\)</span> at the zone edge, and <span class="math notranslate nohighlight">\(W = -\sum C\)</span> of the
+bands below any other gap. The anomalous phases are those with
+<span class="math notranslate nohighlight">\(W \ne 0\)</span> in every gap while all the <span class="math notranslate nohighlight">\(C_n = 0\)</span>.</p>
+<p>Discretization: <span class="math notranslate nohighlight">\(U(\mathbf{k}, t)\)</span> on a uniform
+<span class="math notranslate nohighlight">\(n_1\times n_2\)</span> Brillouin-zone grid, differentiated spectrally
+in <span class="math notranslate nohighlight">\(\mathbf{k}\)</span> (exponentially accurate: both <span class="math notranslate nohighlight">\(U\)</span> and,
+while the gap at <em>epsilon</em> is open, <span class="math notranslate nohighlight">\(V_\epsilon\)</span> are analytic
+and periodic in <span class="math notranslate nohighlight">\(\mathbf{k}\)</span>), and <span class="math notranslate nohighlight">\(\partial_tU = -iHU\)</span>
+exactly, integrated by Gauss-Legendre quadrature on each time step
+(<em>n_t</em> nodes per period in total, at least 2 per step) and over
+<span class="math notranslate nohighlight">\([0, T]\)</span> for the return map. Step drives are exact; a
+continuous drive is replaced by its <em>n_steps</em> midpoint steps, whose
+loop has the same <span class="math notranslate nohighlight">\(W\)</span> as long as the gap stays open.</p>
+<p>Tolerance. The result is returned raw. Its error falls off
+exponentially with <em>nk</em>, at a rate set by the k-width of the
+region where <span class="math notranslate nohighlight">\(V_\epsilon\)</span> varies fast, gap / band velocity
+near the smallest gap at <em>epsilon</em> (the Berry curvature is
+concentrated there). For the five-step model
+(<span class="math notranslate nohighlight">\(\delta_{AB} = 0.5\pi/T\)</span>) the error is below
+<span class="math notranslate nohighlight">\(10^{-12}\)</span> at perfect transfer; with a gap of
+<span class="math notranslate nohighlight">\(0.067\omega\)</span> it is <span class="math notranslate nohighlight">\(2\times10^{-5}\)</span> at the default
+<em>nk</em> = 48; with a gap of <span class="math notranslate nohighlight">\(0.021\omega\)</span> it is
+<span class="math notranslate nohighlight">\(10^{-2}\)</span> at <em>nk</em> = 48 and <span class="math notranslate nohighlight">\(4\times10^{-4}\)</span> at
+<em>nk</em> = 96. Circularly driven graphene (gap <span class="math notranslate nohighlight">\(0.01\omega\)</span> at K)
+needs <em>nk</em> = 96 for <span class="math notranslate nohighlight">\(3\times10^{-3}\)</span>. Rounding to the nearest
+integer is trustworthy when <span class="math notranslate nohighlight">\(|W - \mathrm{round}(W)| &lt; 0.01\)</span> and the
+value is unchanged within that tolerance when <em>nk</em> is doubled; a
+value far from an integer means the gap is too small for the grid
+(or closed).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>epsilon</strong> (<em>Real number</em>) – Quasienergy of the gap (branch cut).</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer (at least 4), or tuple of 2</em>) – Default
+value 48. k-points along each reciprocal vector.</p></li>
+<li><p><strong>n_t</strong> (<em>Positive integer, default 40</em>) – Gauss-Legendre
+nodes per period (at least 2 per step; 2 n_t, and at least 24,
+for the return map).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>W</strong> (<em>Real number, close to an integer</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.floquet.DrivenKSpace.edge_state_count">
+<span class="sig-name descname"><span class="pre">edge_state_count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">200</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#DrivenKSpace.edge_state_count"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.DrivenKSpace.edge_state_count" title="Link to this definition">#</a></dt>
+<dd><p>Count the chiral edge states of a driven ribbon (a 1D model, e.g.
+made by <em>step_drive</em> from <em>kspace.ribbon</em> models) crossing the
+quasienergy gap at <em>epsilon</em>, on each of its two edges.</p>
+<p>Following the quasienergies <span class="math notranslate nohighlight">\(\epsilon_n(k)\)</span> over the
+Brillouin zone (<span class="math notranslate nohighlight">\(k\)</span> along <span class="math notranslate nohighlight">\(\mathbf{a}_1\)</span>, <em>nk</em> points), a
+state crossing <em>epsilon</em> upwards (<span class="math notranslate nohighlight">\(d\epsilon/dk &gt; 0\)</span>) counts
++1, downwards -1, weighted by its probability on each half of the
+ribbon (the halves below and above its middle line, along
+<span class="math notranslate nohighlight">\(\hat{z}\times\mathbf{a}_1\)</span>). States are followed from one k to
+the next by their largest overlap. Only states within <em>window</em> of
+<em>epsilon</em> are followed; bulk states do not cross a gap, so only
+edge states contribute. The counts are integers, <span class="math notranslate nohighlight">\(\pm1\)</span> per
+chiral mode, up to the tail of the edge states on the other half
+(exponentially small in the width) and the two edges sum to zero.
+With the conventions of <em>winding_number</em>,
+<code class="docutils literal notranslate"><span class="pre">n_upper</span> <span class="pre">=</span> <span class="pre">-n_lower</span> <span class="pre">=</span> <span class="pre">W</span></code> (checked in the tests and examples).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>epsilon</strong> (<em>Real number</em>) – Quasienergy of the gap.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer (at least 4), default 200</em>) – k-points,
+fine enough that a state moves by less than <em>window</em> between two.</p></li>
+<li><p><strong>window</strong> (<em>Positive real</em>) – Default value None (<span class="math notranslate nohighlight">\(\omega/8\)</span>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>n_lower</strong> (<em>Real number</em>) – Signed count on the lower edge.</p></li>
+<li><p><strong>n_upper</strong> (<em>Real number</em>) – Signed count on the upper edge.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.floquet.FloquetKSpace">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.floquet.</span></span><span class="sig-name descname"><span class="pre">FloquetKSpace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vector_potential</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsilon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/floquet.html#FloquetKSpace"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.FloquetKSpace" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#tbkit.floquet.DrivenKSpace" title="tbkit.floquet.DrivenKSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">DrivenKSpace</span></code></a></p>
+<p>A periodic model driven by a uniform, time-periodic vector potential
+<span class="math notranslate nohighlight">\(\mathbf{A}(t)\)</span> (e.g. circularly polarized light,
+<span class="math notranslate nohighlight">\(\mathbf{A}(t) = A_0(\cos\omega t, \sin\omega t)\)</span>), coupled through
+the Peierls phases of its bonds (see <em>KSpace.get_ham_peierls</em>).</p>
+<p>It is a copy of the <strong>KSpace</strong> model whose <em>get_ham</em> returns the Floquet
+Hamiltonian <span class="math notranslate nohighlight">\(H_F(\mathbf{k})\)</span> (see <em>effective_hamiltonian</em>), so
+<em>get_bands</em>, <em>k_path</em>, <em>berry_curvature</em>, <em>chern_number</em>,
+<em>wannier_centers</em>, … describe the driven system (quasienergies in the
+first Floquet zone: for Chern numbers, pick bands separated by gaps
+that do not wrap around the zone edge, or move the zone edge with
+<em>epsilon</em>). It is a <em>DrivenKSpace</em>, with
+<span class="math notranslate nohighlight">\(H(\mathbf{k}, t)\)</span> = <code class="docutils literal notranslate"><span class="pre">ks.get_ham_peierls(k,</span> <span class="pre">vector_potential(t))</span></code>,
+so <em>winding_number</em> applies. Real-space methods that need
+static hoppings (<em>finite_ham</em>, <em>get_ham_beta</em>, <em>gbz</em>) are not available.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance (the static model)*)</p></li>
+<li><p><strong>vector_potential</strong> (<em>Callable</em>) – <code class="docutils literal notranslate"><span class="pre">vector_potential(t)</span></code> returns
+<span class="math notranslate nohighlight">\(\mathbf{A}(t)\)</span> (space_dim components).</p></li>
+<li><p><strong>period</strong> (<em>Positive real</em>) – <span class="math notranslate nohighlight">\(T\)</span>.</p></li>
+<li><p><strong>n_steps</strong> (<em>Positive integer, default 100</em>) – Time steps per period.</p></li>
+<li><p><strong>epsilon</strong> (<em>Real number</em>) – Default value None (quasienergies in
+<span class="math notranslate nohighlight">\([-\omega/2, \omega/2)\)</span>, as before this option existed).
+Branch cut of <em>get_ham</em>, see <em>effective_hamiltonian</em>.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.floquet.FloquetKSpace.vector_potential">
+<span class="sig-name descname"><span class="pre">vector_potential</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Callable</span></span><a class="headerlink" href="#tbkit.floquet.FloquetKSpace.vector_potential" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.floquet.FloquetKSpace.is_hermitian">
+<span class="sig-name descname"><span class="pre">is_hermitian</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../_modules/tbkit/floquet.html#FloquetKSpace.is_hermitian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.floquet.FloquetKSpace.is_hermitian" title="Link to this definition">#</a></dt>
+<dd><p>The Floquet Hamiltonian of a Hermitian drive is Hermitian.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="propagation.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">tbkit.propagation: Time evolution of wavepackets</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="error_handling.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">tbkit.error_handling: The checks behind the error messages</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.evolution_operator"><code class="docutils literal notranslate"><span class="pre">evolution_operator()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.quasienergies"><code class="docutils literal notranslate"><span class="pre">quasienergies()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.effective_hamiltonian"><code class="docutils literal notranslate"><span class="pre">effective_hamiltonian()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.harmonics"><code class="docutils literal notranslate"><span class="pre">harmonics()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.sambe_hamiltonian"><code class="docutils literal notranslate"><span class="pre">sambe_hamiltonian()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.StepDrive"><code class="docutils literal notranslate"><span class="pre">StepDrive</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.StepDrive.get_ham"><code class="docutils literal notranslate"><span class="pre">get_ham()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.StepDrive.evolution_operator"><code class="docutils literal notranslate"><span class="pre">evolution_operator()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.StepDrive.quasienergies"><code class="docutils literal notranslate"><span class="pre">quasienergies()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.StepDrive.effective_hamiltonian"><code class="docutils literal notranslate"><span class="pre">effective_hamiltonian()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.StepDrive.evolve"><code class="docutils literal notranslate"><span class="pre">evolve()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.step_drive"><code class="docutils literal notranslate"><span class="pre">step_drive()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace"><code class="docutils literal notranslate"><span class="pre">DrivenKSpace</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.static"><code class="docutils literal notranslate"><span class="pre">static</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.period"><code class="docutils literal notranslate"><span class="pre">period</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.epsilon"><code class="docutils literal notranslate"><span class="pre">epsilon</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.steps"><code class="docutils literal notranslate"><span class="pre">steps</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.durations"><code class="docutils literal notranslate"><span class="pre">durations</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.n_steps"><code class="docutils literal notranslate"><span class="pre">n_steps</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.ham_kt"><code class="docutils literal notranslate"><span class="pre">ham_kt</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.lat"><code class="docutils literal notranslate"><span class="pre">lat</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.dim"><code class="docutils literal notranslate"><span class="pre">dim</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.norb"><code class="docutils literal notranslate"><span class="pre">norb</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.spin"><code class="docutils literal notranslate"><span class="pre">spin</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.rec_vec_k"><code class="docutils literal notranslate"><span class="pre">rec_vec_k</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.get_evolution"><code class="docutils literal notranslate"><span class="pre">get_evolution()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.get_ham"><code class="docutils literal notranslate"><span class="pre">get_ham()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.is_hermitian"><code class="docutils literal notranslate"><span class="pre">is_hermitian()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.winding_number"><code class="docutils literal notranslate"><span class="pre">winding_number()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.DrivenKSpace.edge_state_count"><code class="docutils literal notranslate"><span class="pre">edge_state_count()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.FloquetKSpace"><code class="docutils literal notranslate"><span class="pre">FloquetKSpace</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.FloquetKSpace.vector_potential"><code class="docutils literal notranslate"><span class="pre">vector_potential</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.floquet.FloquetKSpace.is_hermitian"><code class="docutils literal notranslate"><span class="pre">is_hermitian()</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/floquet.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

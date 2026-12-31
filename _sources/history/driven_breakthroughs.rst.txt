@@ -3,12 +3,12 @@ Breakthroughs in Driven and Open Systems
 
 Lattices out of equilibrium: wavepackets in a tilted lattice and the
 tunnelling between its bands, light in waveguide arrays, periodically
-driven (Floquet) bands, from dynamic localization to their anomalous
-topology, and non-Hermitian bands with gain, loss, exceptional points,
-the skin effect, the generalized Brillouin zone and their 38 symmetry
-classes. It traces the ideas
-behind :mod:`tbkit.propagation`, :mod:`tbkit.floquet` and
-:mod:`tbkit.exceptional`.
+driven (Floquet) bands, from Shirley's Hamiltonian and dynamic localization
+to their anomalous topology, the current that follows a voltage step and the
+pulses that send single electrons, and non-Hermitian bands with gain, loss,
+exceptional points, the skin effect, the generalized Brillouin zone and
+their 38 symmetry classes. It traces the ideas behind :mod:`tbkit.propagation`, :mod:`tbkit.floquet`,
+:mod:`tbkit.transient` and :mod:`tbkit.exceptional`.
 
 .. contents:: Timeline
    :local:
@@ -109,6 +109,53 @@ of the formula.
 
 .. minigallery:: ../../examples/dynamics/plot_landau_zener_tunnelling.py
 
+1965 -- Shirley's Floquet Hamiltonian
+---------------------------------------
+
+Floquet's theorem of 1883 does for a Hamiltonian periodic in time what
+Bloch's does for one periodic in space: the solutions are periodic up to a
+phase :math:`e^{-i\epsilon t}`, with a *quasienergy* :math:`\epsilon`
+defined modulo the driving frequency :math:`\omega`. J. H. Shirley turned the
+theorem into a method. He gave each state one copy per number :math:`n` of
+photons, with the harmonics :math:`H_m` of the drive as hoppings between the
+copies,
+
+.. math::
+
+   \mathcal{H}_{nn'} = H_{n-n'} + n\omega\,\delta_{nn'}\, ,
+
+a Hamiltonian that no longer depends on time: a lattice along :math:`n`,
+tilted like a Wannier-Stark ladder (1928/1960, above). Two levels
+:math:`\omega_0` apart in a field :math:`2b\cos\omega t` then show their
+multiphoton resonances, and the shift :math:`b^2/\omega` of the one-photon
+resonance that Bloch and Siegert had found in 1940. H. Sambe (1973)
+recast it as an eigenvalue problem in the space of time-periodic states,
+now called Sambe space. All the Floquet phases below are computed with this
+Hamiltonian or with the one-period evolution operator, which has the same
+quasienergies.
+
+*Implementation:* :func:`tbkit.floquet.harmonics` gives the :math:`H_m` of a
+drive and :func:`tbkit.floquet.sambe_hamiltonian` builds the truncated
+:math:`\mathcal{H}`; :func:`tbkit.floquet.quasienergies` starts from the
+evolution operator instead.
+
+*References:* J. H. Shirley, "Solution of the Schrödinger equation with a
+Hamiltonian periodic in time," Phys. Rev. 138, B979-B987 (1965); H. Sambe,
+"Steady states and quasienergies of a quantum-mechanical system in an
+oscillating field," Phys. Rev. A 7, 2203-2213 (1973); F. Bloch and A.
+Siegert, "Magnetic resonance for nonrotating fields," Phys. Rev. 57, 522-527
+(1940).
+
+*Example:* ``examples/floquet/plot_shirley_floquet_hamiltonian.py`` confirms
+that the quasienergies of the truncated matrix converge to those of the
+evolution operator, below :math:`10^{-6}` with 8 photons; that Shirley's
+transition probability matches the average of the evolution in time within
+0.005; that resonances appear near :math:`\omega_0 = \omega` and
+:math:`3\omega` but not at :math:`2\omega`; and that the first one moves by
+:math:`b^2/\omega` in a weak field.
+
+.. minigallery:: ../../examples/floquet/plot_shirley_floquet_hamiltonian.py
+
 1986/1991 -- Dynamic Localization and Coherent Destruction of Tunnelling
 ------------------------------------------------------------------------------
 
@@ -165,6 +212,43 @@ starting well for 100 periods, while without the drive it tunnels
 across completely.
 
 .. minigallery:: ../../examples/floquet/plot_dynamic_localization.py
+
+1993/1994 -- The Ringing Current of a Resonant Level
+------------------------------------------------------
+
+The Landauer formula (1957) describes a steady current. N. S. Wingreen,
+A.-P. Jauho and Y. Meir asked how the current gets there when the voltages
+depend on time, and extended the nonequilibrium Green's functions of
+transport to that case. For a resonant level between two leads they
+predicted that a voltage step makes the current overshoot and *ring*: it
+oscillates at the distance of the raised Fermi level from the resonance,
+
+.. math::
+
+   \Omega = |\mu + V - \epsilon_0|\qquad(\hbar = 1)\, ,
+
+and settles at the Landauer value within the lifetime of the level. Their
+1994 paper, which treats interactions as well, became the starting point of
+time-dependent quantum transport, up to the single-electron pulses of 2013
+(below).
+
+*Implementation:* :func:`tbkit.transient.transient` follows the scattering
+states of a :class:`~tbkit.transport.Transport` device in time, with its
+semi-infinite leads and a voltage :math:`V(t)` on each.
+
+*References:* N. S. Wingreen, A.-P. Jauho, and Y. Meir, "Time-dependent
+transport through a mesoscopic structure," Phys. Rev. B 48, 8487-8490
+(1993); A.-P. Jauho, N. S. Wingreen, and Y. Meir, "Time-dependent transport
+in interacting and noninteracting resonant-tunneling systems," Phys. Rev. B
+50, 5528-5544 (1994).
+
+*Example:* ``examples/transport/plot_transient_current.py`` switches three
+voltages on a resonant level. It confirms that the current overshoots to more
+than twice its final value, that it oscillates with the period
+:math:`2\pi/V` within 10%, and that it settles at the Landauer current of
+the biased device to :math:`10^{-5}`.
+
+.. minigallery:: ../../examples/transport/plot_transient_current.py
 
 1996/2018 -- The Non-Hermitian Skin Effect
 -------------------------------------------------
@@ -453,6 +537,38 @@ trivial, Chern and anomalous phases, where the Chern numbers of
 :math:`H_F` miss the edge states.
 
 .. minigallery:: ../../examples/floquet/plot_anomalous_floquet_phases.py
+
+2013 -- Levitons: Single Electrons from a Voltage Pulse
+-------------------------------------------------------
+
+A voltage pulse on a contact shakes the whole Fermi sea, and in general it
+leaves a cloud of electron-hole pairs besides the charge
+:math:`\int V\,dt/2\pi` that it sends. J. Keeling, I. Klich and L. S.
+Levitov showed in 2006 that a Lorentzian pulse carrying a whole number of
+electrons creates no such pair: the electrons leave alone, above an
+undisturbed Fermi sea. J. Dubois and co-workers produced these excitations
+in 2013 in a quantum point contact and named them levitons.
+
+*Implementation:* :func:`tbkit.transient.pulse_excitations` counts the
+electrons and holes of a periodic pulse, and
+:func:`tbkit.transient.transient` propagates the scattering states of a
+:class:`~tbkit.transport.Transport` device under time-dependent voltages
+(the source-sink method of Gaury, Weston, Waintal and co-workers).
+
+*References:* J. Keeling, I. Klich, and L. S. Levitov, "Minimal Excitation
+States of Electrons in One-Dimensional Wires," Phys. Rev. Lett. 97, 116403
+(2006); J. Dubois et al., "Minimal-excitation states for electron quantum
+optics using levitons," Nature 502, 659-663 (2013); B. Gaury, J. Weston, M.
+Santin, M. Houzet, C. Groth, and X. Waintal, "Numerical simulations of
+time-resolved quantum electronics," Phys. Rep. 534, 1-37 (2014).
+
+*Example:* ``examples/transport/plot_levitons.py`` compares the holes left
+by Lorentzian, sine and Gaussian pulses, which vanish only for Lorentzian
+pulses of integer charge. It then sends one leviton through a barrier: the
+transmitted charge is that of the Landauer current under the voltage of
+each instant.
+
+.. minigallery:: ../../examples/transport/plot_levitons.py
 
 2015-2018 -- Exceptional Points in Momentum Space: Vorticity, Exceptional Rings and Bulk Fermi Arcs
 -------------------------------------------------------------------------------------------------------

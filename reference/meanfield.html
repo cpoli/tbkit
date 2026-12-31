@@ -1,0 +1,1482 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="tbkit.meanfield: Hubbard and Hartree-Fock" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/reference/meanfield.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="The Hubbard model in the (collinear, unrestricted Hartree-Fock) mean-field approximation: H = \sum_{ij\sigma} t_{ij}c^\dagger_{i\sigma}c_{j\sigma} + U\sum_i n_{i\uparrow}n_{i\downarrow} \;\to\; \su..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="The Hubbard model in the (collinear, unrestricted Hartree-Fock) mean-field approximation: H = \sum_{ij\sigma} t_{ij}c^\dagger_{i\sigma}c_{j\sigma} + U\sum_i n_{i\uparrow}n_{i\downarrow} \;\to\; \su..." />
+
+    <title>tbkit.meanfield: Hubbard and Hartree-Fock &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/meanfield';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/reference/meanfield.html" />
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="tbkit.manybody: Small interacting clusters" href="manybody.html" />
+    <link rel="prev" title="tbkit.screening: Lindhard response, plasmons, impurities" href="screening.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="../_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Build a model</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="lattice.html">tbkit.lattice</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lattices.html">tbkit.lattices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="system.html">tbkit.system</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kspace.html">tbkit.kspace</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">tbkit.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbital.html">tbkit.orbital</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slater_koster.html">tbkit.slater_koster</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphene.html">tbkit.graphene</a></li>
+<li class="toctree-l1"><a class="reference internal" href="neighbours.html">tbkit.neighbours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="values.html">tbkit.values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="continuum.html">tbkit.continuum</a></li>
+<li class="toctree-l1"><a class="reference internal" href="moire.html">tbkit.moire</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bridges.html">tbkit.bridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fitting.html">tbkit.fitting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Plot and save</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="plot.html">tbkit.plot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="save.html">tbkit.save</a></li>
+<li class="toctree-l1"><a class="reference internal" href="io.html">tbkit.io</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interop.html">tbkit.interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">tbkit.units</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Spectra and occupations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dos.html">tbkit.dos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="occupation.html">tbkit.occupation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kpm.html">tbkit.kpm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">tbkit.localization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="projected.html">tbkit.projected</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topology and symmetry</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topology.html">tbkit.topology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="higher_order.html">tbkit.higher_order</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symmetry.html">tbkit.symmetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wannier.html">tbkit.wannier</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceptional.html">tbkit.exceptional</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Transport and response</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="transport.html">tbkit.transport</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transient.html">tbkit.transient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electrostatics.html">tbkit.electrostatics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="boltzmann.html">tbkit.boltzmann</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optics.html">tbkit.optics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="screening.html">tbkit.screening</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Interactions and superconductivity</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">tbkit.meanfield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="manybody.html">tbkit.manybody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bdg.html">tbkit.bdg</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Time and driving</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="propagation.html">tbkit.propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="floquet.html">tbkit.floquet</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="error_handling.html">tbkit.error_handling</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tbkit.html" class="nav-link">API reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">tbkit.meanfield: Hubbard and Hartree-Fock</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-tbkit.meanfield">
+<span id="tbkit-meanfield-hubbard-and-hartree-fock"></span><h1>tbkit.meanfield: Hubbard and Hartree-Fock<a class="headerlink" href="#module-tbkit.meanfield" title="Link to this heading">#</a></h1>
+<p>The Hubbard model in the (collinear, unrestricted Hartree-Fock) mean-field
+approximation:</p>
+<div class="math notranslate nohighlight">
+\[H = \sum_{ij\sigma} t_{ij}c^\dagger_{i\sigma}c_{j\sigma}
+    + U\sum_i n_{i\uparrow}n_{i\downarrow}
+\;\to\;
+\sum_\sigma\Big[\sum_{ij} t_{ij}c^\dagger_{i\sigma}c_{j\sigma}
+    + U\sum_i\langle n_{i\bar\sigma}\rangle n_{i\sigma}\Big]
+    - U\sum_i\langle n_{i\uparrow}\rangle\langle n_{i\downarrow}\rangle\, .\]</div>
+<p>Each spin moves in the density of the other; the densities are iterated
+(by optimal damping and Newton steps, or linear mixing) until
+self-consistent. With <span class="math notranslate nohighlight">\(U &gt; 0\)</span> on a
+bipartite lattice at half filling it reproduces Lieb’s theorem (the total
+moment <span class="math notranslate nohighlight">\(S = ||A| - |B||/2\)</span>) and the edge magnetism of zigzag graphene.</p>
+<p><em>hubbard_mean_field</em> and <em>hubbard_mean_field_noncollinear</em> solve a finite
+sample. <em>hartree_fock</em> solves a crystal, a <strong>KSpace</strong> on a k-mesh, with
+onsite and extended interactions (<em>screened_coulomb</em>), and returns its
+mean-field bands as a <strong>KSpace</strong>: spin- and charge-density waves (in an
+enlarged cell, see <em>moire.supercell</em>), bond and loop-current orders.
+<em>electron_lattice</em> also relaxes the atoms, whose displacements change the
+hoppings: the Peierls distortion and its solitons.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.meanfield.MeanFieldResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.meanfield.</span></span><span class="sig-name descname"><span class="pre">MeanFieldResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_up</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_dn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">en_up</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">en_dn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_fermi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/meanfield.html#MeanFieldResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.meanfield.MeanFieldResult" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Self-consistent solution of <em>hubbard_mean_field</em>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.MeanFieldResult.n_up">
+<span class="sig-name descname"><span class="pre">n_up</span></span><a class="headerlink" href="#tbkit.meanfield.MeanFieldResult.n_up" title="Link to this definition">#</a></dt>
+<dd><p>Spin-up density on every site.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.MeanFieldResult.n_dn">
+<span class="sig-name descname"><span class="pre">n_dn</span></span><a class="headerlink" href="#tbkit.meanfield.MeanFieldResult.n_dn" title="Link to this definition">#</a></dt>
+<dd><p>Spin-down density on every site.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.MeanFieldResult.magnetization">
+<span class="sig-name descname"><span class="pre">magnetization</span></span><a class="headerlink" href="#tbkit.meanfield.MeanFieldResult.magnetization" title="Link to this definition">#</a></dt>
+<dd><p><span class="math notranslate nohighlight">\(m_i = (n_{i\uparrow} - n_{i\downarrow})/2\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.MeanFieldResult.en_up">
+<span class="sig-name descname"><span class="pre">en_up</span></span><a class="headerlink" href="#tbkit.meanfield.MeanFieldResult.en_up" title="Link to this definition">#</a></dt>
+<dd><p>Spin-up mean-field energies.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.MeanFieldResult.en_dn">
+<span class="sig-name descname"><span class="pre">en_dn</span></span><a class="headerlink" href="#tbkit.meanfield.MeanFieldResult.en_dn" title="Link to this definition">#</a></dt>
+<dd><p>Spin-down mean-field energies.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.MeanFieldResult.e_fermi">
+<span class="sig-name descname"><span class="pre">e_fermi</span></span><a class="headerlink" href="#tbkit.meanfield.MeanFieldResult.e_fermi" title="Link to this definition">#</a></dt>
+<dd><p>Fermi level.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.MeanFieldResult.energy">
+<span class="sig-name descname"><span class="pre">energy</span></span><a class="headerlink" href="#tbkit.meanfield.MeanFieldResult.energy" title="Link to this definition">#</a></dt>
+<dd><p>Mean-field ground-state (free, at T &gt; 0) energy
+<span class="math notranslate nohighlight">\(\sum f E - U\sum_i n_{i\uparrow}n_{i\downarrow}\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.MeanFieldResult.iterations">
+<span class="sig-name descname"><span class="pre">iterations</span></span><a class="headerlink" href="#tbkit.meanfield.MeanFieldResult.iterations" title="Link to this definition">#</a></dt>
+<dd><p>Number of iterations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Integer</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="tbkit.meanfield.MeanFieldResult.total_spin">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">total_spin</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#tbkit.meanfield.MeanFieldResult.total_spin" title="Link to this definition">#</a></dt>
+<dd><p>Total <span class="math notranslate nohighlight">\(S_z = \sum_i m_i\)</span>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.meanfield.hubbard_mean_field">
+<span class="sig-prename descclassname"><span class="pre">tbkit.meanfield.</span></span><span class="sig-name descname"><span class="pre">hubbard_mean_field</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_electrons</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_up</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_dn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mixing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'fast'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.meanfield.MeanFieldResult" title="tbkit.meanfield.MeanFieldResult"><span class="pre">MeanFieldResult</span></a></span></span><a class="reference internal" href="../_modules/tbkit/meanfield.html#hubbard_mean_field"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.meanfield.hubbard_mean_field" title="Link to this definition">#</a></dt>
+<dd><p>Solve the Hubbard model in mean field, self-consistently.</p>
+<p>The iteration converges to <em>a</em> self-consistent solution, not
+necessarily the one of lowest energy: compare the <em>energy</em> of the
+solutions reached from several starts (random seeds, or a staggered
+magnetization on the two sublattices of a bipartite lattice).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham</strong> – Square Hermitian matrix (sparse or dense), the spin-independent
+single-particle Hamiltonian (e.g. <em>System.ham</em>).</p></li>
+<li><p><strong>U</strong> (<em>Real number, or array of one per site</em>) – Onsite repulsion.</p></li>
+<li><p><strong>n_electrons</strong> (<em>Positive real, at most 2N</em>) – Number of electrons (both
+spins; N for half filling). An integer at T = 0.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
+<li><p><strong>n_up</strong> (<em>Real array, default None</em>) – Initial spin-up density.</p></li>
+<li><p><strong>n_dn</strong> (<em>Real array, default None</em>) – Initial spin-down density.
+By default, a small random magnetization on top of the uniform
+density (to break the spin symmetry).</p></li>
+<li><p><strong>mixing</strong> (<em>Real in (0, 1], default 0.5</em>) – Fraction of the new
+density mixed in at each iteration of <code class="docutils literal notranslate"><span class="pre">method='linear'</span></code> (and in
+the rare steps where the optimal damping of <code class="docutils literal notranslate"><span class="pre">'fast'</span></code> finds no
+decrease). Linear mixing converges only to stable solutions, but
+slowly near a magnetic transition: raise <em>max_iter</em> there.</p></li>
+<li><p><strong>tol</strong> (<em>Positive real, default 1e-8</em>) – Convergence threshold on
+the largest density change.</p></li>
+<li><p><strong>max_iter</strong> (<em>Positive integer, default 20000</em>)</p></li>
+<li><p><strong>seed</strong> – Default value None. Seed of the random initial magnetization.</p></li>
+<li><p><strong>method</strong> (<em>{‘fast’, ‘linear’}, default ‘fast’</em>) – <code class="docutils literal notranslate"><span class="pre">'fast'</span></code>: optimal damping (each step lowers the energy) and Newton
+steps near the solution, checked for Thouless stability (an
+unstable solution is left along its unstable mode).
+<code class="docutils literal notranslate"><span class="pre">'linear'</span></code>: plain linear mixing (the only method up to tbkit
+0.9.0; many more iterations).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>result</strong> (<a class="reference internal" href="#tbkit.meanfield.MeanFieldResult" title="tbkit.meanfield.MeanFieldResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MeanFieldResult</span></code></a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.meanfield.NonCollinearResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.meanfield.</span></span><span class="sig-name descname"><span class="pre">NonCollinearResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rho</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energies</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">states</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_fermi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/meanfield.html#NonCollinearResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.meanfield.NonCollinearResult" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Self-consistent solution of <em>hubbard_mean_field_noncollinear</em>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.NonCollinearResult.rho">
+<span class="sig-name descname"><span class="pre">rho</span></span><a class="headerlink" href="#tbkit.meanfield.NonCollinearResult.rho" title="Link to this definition">#</a></dt>
+<dd><p>Onsite spin density
+matrices <span class="math notranslate nohighlight">\(\rho_{i,\alpha\beta} = \langle c^\dagger_{i\beta}c_{i\alpha}\rangle\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray, shape (N, 2, 2)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.NonCollinearResult.density">
+<span class="sig-name descname"><span class="pre">density</span></span><a class="headerlink" href="#tbkit.meanfield.NonCollinearResult.density" title="Link to this definition">#</a></dt>
+<dd><p><span class="math notranslate nohighlight">\(n_i = \mathrm{Tr}\,\rho_i\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.NonCollinearResult.magnetization">
+<span class="sig-name descname"><span class="pre">magnetization</span></span><a class="headerlink" href="#tbkit.meanfield.NonCollinearResult.magnetization" title="Link to this definition">#</a></dt>
+<dd><p><span class="math notranslate nohighlight">\(\mathbf{m}_i = \mathrm{Tr}(\rho_i\boldsymbol\sigma)/2\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (N, 3)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.NonCollinearResult.energies">
+<span class="sig-name descname"><span class="pre">energies</span></span><a class="headerlink" href="#tbkit.meanfield.NonCollinearResult.energies" title="Link to this definition">#</a></dt>
+<dd><p>Mean-field energies (2N).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.NonCollinearResult.states">
+<span class="sig-name descname"><span class="pre">states</span></span><a class="headerlink" href="#tbkit.meanfield.NonCollinearResult.states" title="Link to this definition">#</a></dt>
+<dd><p>Eigenvectors (columns),
+rows site-major (spin up, down).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray, shape (2N, 2N)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.NonCollinearResult.e_fermi">
+<span class="sig-name descname"><span class="pre">e_fermi</span></span><a class="headerlink" href="#tbkit.meanfield.NonCollinearResult.e_fermi" title="Link to this definition">#</a></dt>
+<dd><p>Fermi level.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.NonCollinearResult.energy">
+<span class="sig-name descname"><span class="pre">energy</span></span><a class="headerlink" href="#tbkit.meanfield.NonCollinearResult.energy" title="Link to this definition">#</a></dt>
+<dd><p>Mean-field ground-state energy
+<span class="math notranslate nohighlight">\(\sum f E - U\sum_i(\rho_{i\uparrow\uparrow}\rho_{i\downarrow\downarrow}
+- |\rho_{i\uparrow\downarrow}|^2)\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.NonCollinearResult.iterations">
+<span class="sig-name descname"><span class="pre">iterations</span></span><a class="headerlink" href="#tbkit.meanfield.NonCollinearResult.iterations" title="Link to this definition">#</a></dt>
+<dd><p>Number of iterations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Integer</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="tbkit.meanfield.NonCollinearResult.total_spin">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">total_spin</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#tbkit.meanfield.NonCollinearResult.total_spin" title="Link to this definition">#</a></dt>
+<dd><p>Total spin <span class="math notranslate nohighlight">\(\sum_i\mathbf{m}_i\)</span>, shape (3,).</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.meanfield.hubbard_mean_field_noncollinear">
+<span class="sig-prename descclassname"><span class="pre">tbkit.meanfield.</span></span><span class="sig-name descname"><span class="pre">hubbard_mean_field_noncollinear</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_electrons</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">magnetization</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spinful</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mixing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'fast'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.meanfield.NonCollinearResult" title="tbkit.meanfield.NonCollinearResult"><span class="pre">NonCollinearResult</span></a></span></span><a class="reference internal" href="../_modules/tbkit/meanfield.html#hubbard_mean_field_noncollinear"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.meanfield.hubbard_mean_field_noncollinear" title="Link to this definition">#</a></dt>
+<dd><p>Solve the Hubbard model in the non-collinear (spin-rotation invariant)
+Hartree-Fock approximation: the onsite spin density matrix
+<span class="math notranslate nohighlight">\(\rho_i\)</span> is kept whole, so the moments may point in any
+direction (spirals, the 120-degree order of frustrated lattices,
+moments canted by spin-orbit coupling). The Hartree and Fock terms of
+<span class="math notranslate nohighlight">\(Un_{i\uparrow}n_{i\downarrow}\)</span> add, on every site,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}V_i = U\,(n_i\mathbb{1} - \rho_i) = U\begin{pmatrix}\rho_{\downarrow\downarrow} &amp; -\rho_{\uparrow\downarrow}\\
+-\rho_{\downarrow\uparrow} &amp; \rho_{\uparrow\uparrow}\end{pmatrix}
+= U\Big(\frac{n_i}{2}\mathbb{1} - \mathbf{m}_i\cdot\boldsymbol\sigma\Big)\, ,\end{split}\]</div>
+<p>iterated until <span class="math notranslate nohighlight">\(\rho\)</span> is self-consistent. With
+<span class="math notranslate nohighlight">\(\rho_{\uparrow\downarrow} = 0\)</span> it is <em>hubbard_mean_field</em>
+(collinear moments along <span class="math notranslate nohighlight">\(z\)</span> stay collinear, and give the same
+solution). As there, several starts should be compared by <em>energy</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham</strong> – Square Hermitian matrix: the single-particle Hamiltonian,
+(N, N) spin independent, or, with <code class="docutils literal notranslate"><span class="pre">spinful=True</span></code>, (2N, 2N) with
+rows site-major (spin up, down) – e.g. with spin-orbit coupling.</p></li>
+<li><p><strong>U</strong> (<em>Real number, or array of one per site</em>) – Onsite repulsion.</p></li>
+<li><p><strong>n_electrons</strong> (<em>Positive real, at most 2N</em>) – An integer at T = 0.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
+<li><p><strong>magnetization</strong> (<em>Real array, shape (N, 3)</em>) – Default value None
+(random directions of length 0.1). Initial moments, on top of a
+uniform density.</p></li>
+<li><p><strong>spinful</strong> (<em>Boolean, default False</em>) – See <em>ham</em>.</p></li>
+<li><p><strong>mixing</strong> (<em>Real in (0, 1], default 0.5</em>)</p></li>
+<li><p><strong>tol</strong> (<em>Positive real, default 1e-8</em>) – Convergence threshold on
+the largest change of <span class="math notranslate nohighlight">\(\rho\)</span>.</p></li>
+<li><p><strong>max_iter</strong> (<em>Positive integer, default 20000</em>)</p></li>
+<li><p><strong>seed</strong> – Default value None. Seed of the random initial moments.</p></li>
+<li><p><strong>method</strong> (<em>{‘fast’, ‘linear’}, default ‘fast’</em>) – <code class="docutils literal notranslate"><span class="pre">'fast'</span></code>: optimal damping (each step lowers the energy) and Newton
+steps near the solution, checked for Thouless stability (an
+unstable solution is left along its unstable mode).
+<code class="docutils literal notranslate"><span class="pre">'linear'</span></code>: plain linear mixing (the only method up to tbkit
+0.9.0; many more iterations).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>result</strong> (<a class="reference internal" href="#tbkit.meanfield.NonCollinearResult" title="tbkit.meanfield.NonCollinearResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">NonCollinearResult</span></code></a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.meanfield.HartreeFockResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.meanfield.</span></span><span class="sig-name descname"><span class="pre">HartreeFockResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kspace</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bonds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bond_rho</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energies</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_fermi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">free_energy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/meanfield.html#HartreeFockResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.meanfield.HartreeFockResult" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Self-consistent solution of <em>hartree_fock</em>. Densities and energies are
+per unit cell of the model.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.HartreeFockResult.kspace">
+<span class="sig-name descname"><span class="pre">kspace</span></span><a class="headerlink" href="#tbkit.meanfield.HartreeFockResult.kspace" title="Link to this definition">#</a></dt>
+<dd><p>The mean-field Hamiltonian: the model (of the same type) plus the
+Hartree and Fock potentials, onsite and on the bonds of the
+interaction. Every band and topology tool applies to it. Its band
+energy counts the interaction twice, see <em>energy</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>KSpace</strong> instance</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.HartreeFockResult.rho">
+<span class="sig-name descname"><span class="pre">rho</span></span><a class="headerlink" href="#tbkit.meanfield.HartreeFockResult.rho" title="Link to this definition">#</a></dt>
+<dd><p>Onsite density matrices
+<span class="math notranslate nohighlight">\(\rho_{i,\alpha\beta} = \langle c^\dagger_{i\beta}c_{i\alpha}\rangle\)</span>
+(<span class="math notranslate nohighlight">\(s\)</span> = 2 spins, or 1 for a spinless model).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray, shape (n_sites, <a class="reference internal" href="exceptional.html#tbkit.exceptional.Encircling.s" title="tbkit.exceptional.Encircling.s">s</a>, <a class="reference internal" href="exceptional.html#tbkit.exceptional.Encircling.s" title="tbkit.exceptional.Encircling.s">s</a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.HartreeFockResult.density">
+<span class="sig-name descname"><span class="pre">density</span></span><a class="headerlink" href="#tbkit.meanfield.HartreeFockResult.density" title="Link to this definition">#</a></dt>
+<dd><p><span class="math notranslate nohighlight">\(n_i = \mathrm{Tr}\,\rho_i\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (n_sites,)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.HartreeFockResult.magnetization">
+<span class="sig-name descname"><span class="pre">magnetization</span></span><a class="headerlink" href="#tbkit.meanfield.HartreeFockResult.magnetization" title="Link to this definition">#</a></dt>
+<dd><p><span class="math notranslate nohighlight">\(\mathbf{m}_i = \mathrm{Tr}(\rho_i\boldsymbol\sigma)/2\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (n_sites, 3), or None if spinless</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.HartreeFockResult.bonds">
+<span class="sig-name descname"><span class="pre">bonds</span></span><a class="headerlink" href="#tbkit.meanfield.HartreeFockResult.bonds" title="Link to this definition">#</a></dt>
+<dd><p>The interacting pairs, once each, ‘t’ the interaction
+<span class="math notranslate nohighlight">\(V_{ij}(\mathbf{R})\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of dictionaries {‘i’, ‘j’, ‘R’, ‘t’}</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.HartreeFockResult.bond_rho">
+<span class="sig-name descname"><span class="pre">bond_rho</span></span><a class="headerlink" href="#tbkit.meanfield.HartreeFockResult.bond_rho" title="Link to this definition">#</a></dt>
+<dd><p>Their density matrices
+<span class="math notranslate nohighlight">\(\langle c^\dagger_{j\mathbf{R}\beta}c_{i\mathbf{0}\alpha}\rangle\)</span>,
+the bond orders.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray, shape (len(<a class="reference internal" href="#tbkit.meanfield.HartreeFockResult.bonds" title="tbkit.meanfield.HartreeFockResult.bonds">bonds</a>), <a class="reference internal" href="exceptional.html#tbkit.exceptional.Encircling.s" title="tbkit.exceptional.Encircling.s">s</a>, <a class="reference internal" href="exceptional.html#tbkit.exceptional.Encircling.s" title="tbkit.exceptional.Encircling.s">s</a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.HartreeFockResult.energies">
+<span class="sig-name descname"><span class="pre">energies</span></span><a class="headerlink" href="#tbkit.meanfield.HartreeFockResult.energies" title="Link to this definition">#</a></dt>
+<dd><p>Mean-field energies on the mesh.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (number of k-points, <a class="reference internal" href="floquet.html#tbkit.floquet.DrivenKSpace.norb" title="tbkit.floquet.DrivenKSpace.norb">norb</a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.HartreeFockResult.e_fermi">
+<span class="sig-name descname"><span class="pre">e_fermi</span></span><a class="headerlink" href="#tbkit.meanfield.HartreeFockResult.e_fermi" title="Link to this definition">#</a></dt>
+<dd><p>Fermi level.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.HartreeFockResult.gap">
+<span class="sig-name descname"><span class="pre">gap</span></span><a class="headerlink" href="#tbkit.meanfield.HartreeFockResult.gap" title="Link to this definition">#</a></dt>
+<dd><p>Lowest empty minus highest occupied level of the mesh (zero for a
+partly filled level, infinite for an empty or full spectrum).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.HartreeFockResult.energy">
+<span class="sig-name descname"><span class="pre">energy</span></span><a class="headerlink" href="#tbkit.meanfield.HartreeFockResult.energy" title="Link to this definition">#</a></dt>
+<dd><p>Mean-field energy per cell
+<span class="math notranslate nohighlight">\(\frac{1}{N_k}\sum fE - E_\mathrm{int}\)</span>, with
+<span class="math notranslate nohighlight">\(E_\mathrm{int}\)</span> the interaction energy, which the band energy
+counts twice. Compare it between solutions at T = 0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.HartreeFockResult.free_energy">
+<span class="sig-name descname"><span class="pre">free_energy</span></span><a class="headerlink" href="#tbkit.meanfield.HartreeFockResult.free_energy" title="Link to this definition">#</a></dt>
+<dd><p><em>energy</em> minus <span class="math notranslate nohighlight">\(TS\)</span>, <span class="math notranslate nohighlight">\(S\)</span> the entropy per cell: the
+quantity to compare at T &gt; 0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.HartreeFockResult.iterations">
+<span class="sig-name descname"><span class="pre">iterations</span></span><a class="headerlink" href="#tbkit.meanfield.HartreeFockResult.iterations" title="Link to this definition">#</a></dt>
+<dd><p>Number of iterations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Integer</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.meanfield.hartree_fock">
+<span class="sig-prename descclassname"><span class="pre">tbkit.meanfield.</span></span><span class="sig-name descname"><span class="pre">hartree_fock</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_electrons</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">V</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">density</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">magnetization</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mixing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'fast'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.meanfield.HartreeFockResult" title="tbkit.meanfield.HartreeFockResult"><span class="pre">HartreeFockResult</span></a></span></span><a class="reference internal" href="../_modules/tbkit/meanfield.html#hartree_fock"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.meanfield.hartree_fock" title="Link to this definition">#</a></dt>
+<dd><p>Solve an interacting crystal in the unrestricted Hartree-Fock
+approximation, on a k-mesh. The onsite repulsion and the density-density
+interaction of the sites,</p>
+<div class="math notranslate nohighlight">
+\[H = H_0 + \sum_i U_i n_{i\uparrow}n_{i\downarrow}
++ \frac{1}{2}\sum_{(i\mathbf{R})\neq(j\mathbf{R}')} V_{ij}(\mathbf{R}' - \mathbf{R})\,
+n_{i\mathbf{R}}n_{j\mathbf{R}'}\, ,\qquad n_i = n_{i\uparrow} + n_{i\downarrow}\, ,\]</div>
+<p>become, for a state with the translations of the cell of <em>ks</em>, an onsite
+potential and a correction of the hoppings (matrices in spin space),</p>
+<div class="math notranslate nohighlight">
+\[\Delta\varepsilon_i = U_i(n_i\mathbb{1} - \rho_i)
++ \sum_{j\mathbf{R}}V_{ij}(\mathbf{R})\,n_j\mathbb{1}\, ,\qquad
+\Delta t_{ij}(\mathbf{R}) = -V_{ij}(\mathbf{R})\,\rho_{ij}(\mathbf{R})\, ,\qquad
+\rho_{ij,\alpha\beta}(\mathbf{R}) = \langle c^\dagger_{j\mathbf{R}\beta}c_{i\mathbf{0}\alpha}\rangle
+= \frac{1}{N_k}\sum_{n\mathbf{k}}f_{n\mathbf{k}}\,
+\psi_{i\alpha}\psi^*_{j\beta}\,e^{-i\mathbf{k}\cdot\mathbf{R}}\, ,\]</div>
+<p>iterated until <span class="math notranslate nohighlight">\(\rho\)</span> is self-consistent (the same iteration as
+<em>hubbard_mean_field_noncollinear</em>, whose results it reproduces on a
+torus of <em>nk</em> cells for <span class="math notranslate nohighlight">\(V = 0\)</span>).</p>
+<p>The order has the period of the cell: a density wave of a larger one
+needs that cell, built beforehand with <code class="docutils literal notranslate"><span class="pre">moire.supercell(ks,</span> <span class="pre">matrix)</span></code>
+(its bands unfold with <em>moire.unfold</em>). The stability check
+(<code class="docutils literal notranslate"><span class="pre">method='fast'</span></code>) knows only the changes with the period of the cell
+too. The iteration converges to <em>a</em> self-consistent solution: compare
+the <em>energy</em> of several starts.
+At T = 0 it can fail to converge when an order melts into a metal with a
+degenerate level at the Fermi energy (nested bands on a commensurate
+mesh, which any order splits): a small <em>temperature</em> smooths it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – The non-interacting model, Hermitian and without overlaps. With
+<code class="docutils literal notranslate"><span class="pre">spin=True</span></code>, electrons with spin (see <em>KSpace.with_spin</em> for a
+spinless model); with <code class="docutils literal notranslate"><span class="pre">spin=False</span></code>, spinless (spin-polarized) ones.</p></li>
+<li><p><strong>n_electrons</strong> (<em>Real between 0 and *ks.norb</em> (both excluded at T &gt; 0)*) – Number of electrons per unit cell (<em>ks.n_sites</em> for half filling
+with spin). At T = 0, its product with the number of k-points
+must be an integer.</p></li>
+<li><p><strong>U</strong> (<em>Real number, or array of one per site, default 0</em>) – Onsite repulsion (zero for spinless electrons).</p></li>
+<li><p><strong>V</strong> (<em>Real number, or list of dictionaries, default None</em>) – Interaction between the sites. A number: between nearest
+neighbours. A list: as in <em>KSpace.set_hopping</em> (<code class="docutils literal notranslate"><span class="pre">{'n':</span> <span class="pre">1,</span> <span class="pre">'t':</span> <span class="pre">V1}</span></code>
+by neighbour order, or <code class="docutils literal notranslate"><span class="pre">{'i',</span> <span class="pre">'j',</span> <span class="pre">'R',</span> <span class="pre">'t'}</span></code>), each pair once,
+‘t’ the real interaction, e.g. from <em>screened_coulomb</em>.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers, default 12*) – k-points along each reciprocal vector. The mesh is that of a torus
+of <em>nk</em> cells: it should exceed the range of <em>V</em>.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
+<li><p><strong>density</strong> (<em>Real array, shape (n_sites,), default None</em>) – Initial densities (uniform if only <em>magnetization</em> is given).</p></li>
+<li><p><strong>magnetization</strong> (<em>Real array, shape (n_sites, 3), default None</em>) – Initial moments (zero if only <em>density</em> is given).</p></li>
+<li><p><strong>start</strong> (<strong>*KSpace</strong> instance, default None*) – Model whose ground state at this filling and temperature is the
+initial state: <em>ks</em> with a small symmetry-breaking term, or the
+<em>kspace</em> of another result (to follow a solution as a parameter
+changes). It also sets the initial bond orders. By default (none of
+the three), small random densities, moments and bond orders.</p></li>
+<li><p><strong>mixing</strong> (<em>Real in (0, 1], default 0.5</em>)</p></li>
+<li><p><strong>tol</strong> (<em>Positive real, default 1e-8</em>) – Convergence threshold on the largest change of <span class="math notranslate nohighlight">\(\rho\)</span>.</p></li>
+<li><p><strong>max_iter</strong> (<em>Positive integer, default 20000</em>)</p></li>
+<li><p><strong>seed</strong> – Default value None. Seed of the random start.</p></li>
+<li><p><strong>method</strong> (<em>{‘fast’, ‘linear’}, default ‘fast’</em>) – See <em>hubbard_mean_field</em>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>result</strong> (<a class="reference internal" href="#tbkit.meanfield.HartreeFockResult" title="tbkit.meanfield.HartreeFockResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">HartreeFockResult</span></code></a>)</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># charge-density wave of spinless fermions on a chain, period 2</span>
+<span class="n">cell</span> <span class="o">=</span> <span class="n">supercell</span><span class="p">(</span><span class="n">chain</span><span class="p">,</span> <span class="p">[[</span><span class="mi">2</span><span class="p">]])</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">hartree_fock</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">n_electrons</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">V</span><span class="o">=</span><span class="mf">2.</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="p">[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">])</span>
+<span class="n">res</span><span class="o">.</span><span class="n">density</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">gap</span>
+<span class="n">res</span><span class="o">.</span><span class="n">kspace</span><span class="o">.</span><span class="n">k_path</span><span class="p">([(</span><span class="mf">0.</span><span class="p">,),</span> <span class="p">(</span><span class="n">PI</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,)],</span> <span class="n">nk</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.meanfield.screened_coulomb">
+<span class="sig-prename descclassname"><span class="pre">tbkit.meanfield.</span></span><span class="sig-name descname"><span class="pre">screened_coulomb</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><span class="pre">Lattice</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">strength</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">r_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">screening</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'yukawa'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/meanfield.html#screened_coulomb"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.meanfield.screened_coulomb" title="Link to this definition">#</a></dt>
+<dd><p>Screened Coulomb interaction between the sites of a lattice, as the
+list <em>V</em> of <em>hartree_fock</em> (each pair once). With
+<span class="math notranslate nohighlight">\(A = e^2/4\pi\epsilon\)</span> the <em>strength</em>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">'yukawa'</span></code>: <span class="math notranslate nohighlight">\(V(r) = A\,e^{-r/\lambda}/r\)</span>, with the screening
+length <span class="math notranslate nohighlight">\(\lambda\)</span> = <em>length</em>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">'gates'</span></code>: a layer midway between two metallic gates a distance
+<span class="math notranslate nohighlight">\(d\)</span> = <em>length</em> apart, whose image charges alternate in sign,</p>
+<div class="math notranslate nohighlight">
+\[V(r) = A\sum_{m=-\infty}^{\infty}\frac{(-1)^m}{\sqrt{r^2 + (md)^2}}
+= \frac{4A}{d}\sum_{n=0}^{\infty}K_0\Big(\frac{(2n+1)\pi r}{d}\Big)\, ,\]</div>
+<p>which decays as <span class="math notranslate nohighlight">\(e^{-\pi r/d}\)</span>.</p>
+</li>
+</ul>
+<p>Onsite, the interaction depends on the orbital: it is the parameter <em>U</em>
+of <em>hartree_fock</em>. There is no neutralizing background: it would shift
+the energy of equivalent sites equally, but for inequivalent ones the
+Hartree potential of the reference density has to be taken out of the
+onsite energies.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>lat</strong> (<strong>*Lattice</strong> instance*) – Only <em>unit_cell</em> and <em>prim_vec</em> are used.</p></li>
+<li><p><strong>strength</strong> (<em>Positive real</em>) – <span class="math notranslate nohighlight">\(e^2/4\pi\epsilon\)</span>, in the units of energy times length of
+the model (1.44 eV nm in vacuum).</p></li>
+<li><p><strong>length</strong> (<em>Positive real</em>) – Screening length, or distance between the gates.</p></li>
+<li><p><strong>r_max</strong> (<em>Positive real</em>) – Largest distance between two sites. The interaction is cut there:
+take several <em>length</em>.</p></li>
+<li><p><strong>screening</strong> (<em>{‘yukawa’, ‘gates’}, default ‘yukawa’</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>list_V</strong> (<em>list of dictionaries {‘i’, ‘j’, ‘R’, ‘t’}</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.meanfield.ElectronLatticeResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.meanfield.</span></span><span class="sig-name descname"><span class="pre">ElectronLatticeResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">displacements</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bonds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strains</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">electrons</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elastic_energy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/meanfield.html#ElectronLatticeResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.meanfield.ElectronLatticeResult" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Relaxed crystal of <em>electron_lattice</em>. Energies are per unit cell.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.ElectronLatticeResult.displacements">
+<span class="sig-name descname"><span class="pre">displacements</span></span><a class="headerlink" href="#tbkit.meanfield.ElectronLatticeResult.displacements" title="Link to this definition">#</a></dt>
+<dd><p>Displacements of the sites, of zero mean, <em>d</em> the number of
+coordinates of the positions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (n_sites, d)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.ElectronLatticeResult.bonds">
+<span class="sig-name descname"><span class="pre">bonds</span></span><a class="headerlink" href="#tbkit.meanfield.ElectronLatticeResult.bonds" title="Link to this definition">#</a></dt>
+<dd><p>The coupled bonds, once each, and their changes of length
+<span class="math notranslate nohighlight">\(s_{ij}\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of dictionaries {‘i’, ‘j’, ‘R’, ‘strain’}</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.ElectronLatticeResult.strains">
+<span class="sig-name descname"><span class="pre">strains</span></span><a class="headerlink" href="#tbkit.meanfield.ElectronLatticeResult.strains" title="Link to this definition">#</a></dt>
+<dd><p>The same changes of length.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (len(<a class="reference internal" href="#tbkit.meanfield.ElectronLatticeResult.bonds" title="tbkit.meanfield.ElectronLatticeResult.bonds">bonds</a>),)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.ElectronLatticeResult.kspace">
+<span class="sig-name descname"><span class="pre">kspace</span></span><a class="headerlink" href="#tbkit.meanfield.ElectronLatticeResult.kspace" title="Link to this definition">#</a></dt>
+<dd><p>The Hamiltonian of the distorted crystal, with the Hartree-Fock
+potentials if there is an interaction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>KSpace</strong> instance</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.ElectronLatticeResult.electrons">
+<span class="sig-name descname"><span class="pre">electrons</span></span><a class="headerlink" href="#tbkit.meanfield.ElectronLatticeResult.electrons" title="Link to this definition">#</a></dt>
+<dd><p>The electrons of the distorted crystal: <em>density</em>, <em>energies</em>, <em>gap</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>HartreeFockResult</strong> instance</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.ElectronLatticeResult.elastic_energy">
+<span class="sig-name descname"><span class="pre">elastic_energy</span></span><a class="headerlink" href="#tbkit.meanfield.ElectronLatticeResult.elastic_energy" title="Link to this definition">#</a></dt>
+<dd><p><span class="math notranslate nohighlight">\(\frac12\sum K_{ij}s_{ij}^2\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">energy,</span> <span class="pre">free_energy</span></span></dt>
+<dd><p>Those of the electrons plus <em>elastic_energy</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real numbers</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.meanfield.ElectronLatticeResult.iterations">
+<span class="sig-name descname"><span class="pre">iterations</span></span><a class="headerlink" href="#tbkit.meanfield.ElectronLatticeResult.iterations" title="Link to this definition">#</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Integer</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.meanfield.electron_lattice">
+<span class="sig-prename descclassname"><span class="pre">tbkit.meanfield.</span></span><span class="sig-name descname"><span class="pre">electron_lattice</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_electrons</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">K</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">V</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">displacements</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-07</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.meanfield.ElectronLatticeResult" title="tbkit.meanfield.ElectronLatticeResult"><span class="pre">ElectronLatticeResult</span></a></span></span><a class="reference internal" href="../_modules/tbkit/meanfield.html#electron_lattice"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.meanfield.electron_lattice" title="Link to this definition">#</a></dt>
+<dd><p>Relax the atoms of a crystal whose hoppings depend on the lengths of the
+bonds (Peierls 1955; Su, Schrieffer and Heeger 1979). With
+<span class="math notranslate nohighlight">\(s_{ij} = (\mathbf{u}_j - \mathbf{u}_i)\cdot\hat{\mathbf{d}}_{ij}\)</span>
+the change of length of a bond, to first order in the displacements,</p>
+<div class="math notranslate nohighlight">
+\[H = \sum_{ij}t_{ij}(1 - \beta_{ij}s_{ij})\,c^\dagger_ic_j
++ \frac12\sum_{\langle ij\rangle}K_{ij}s_{ij}^2\, ,\]</div>
+<p>the atoms being classical. A half-filled chain dimerizes and becomes an
+insulator, the Peierls instability.</p>
+<p>The energy of the electrons is a concave function of the hoppings, so its
+tangent at the present ones lies above it. Every iteration minimizes the
+tangent plus the elastic energy, a linear problem: the total energy can
+only decrease. Anderson mixing speeds the iteration up, and a step of its
+own that raises the energy is discarded.</p>
+<p>The unit cell keeps its shape, and the displacements its period: a
+distortion of a larger period needs that cell, built beforehand with
+<code class="docutils literal notranslate"><span class="pre">moire.supercell(ks,</span> <span class="pre">matrix)</span></code>. A cell of many sites with <code class="docutils literal notranslate"><span class="pre">nk=1</span></code> is a
+ring, for solitons and polarons. The iteration finds <em>a</em> minimum, and
+stays on an undistorted crystal given as the start.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – The undistorted model, Hermitian and without overlaps. With
+<code class="docutils literal notranslate"><span class="pre">spin=True</span></code>, electrons with spin (see <em>KSpace.with_spin</em>).</p></li>
+<li><p><strong>n_electrons</strong> (<em>Real number</em>) – Number of electrons per unit cell, as in <em>hartree_fock</em>.</p></li>
+<li><p><strong>beta</strong> (<em>Real number, or list of dictionaries</em>) – Relative decrease of the hopping per unit of length,
+<span class="math notranslate nohighlight">\(\beta = -d\ln|t|/ds\)</span>. A number: on the bonds between nearest
+neighbours. A list: as <em>V</em> of <em>hartree_fock</em>, ‘t’ the coupling.</p></li>
+<li><p><strong>K</strong> (<em>Positive real, or list of dictionaries</em>) – Spring constants. A number: on the bonds of <em>beta</em>. A list: as <em>beta</em>.</p></li>
+<li><p><strong>U, V</strong> – Interactions, see <em>hartree_fock</em>. They do not depend on the
+displacements.</p></li>
+<li><p><strong>displacements</strong> (<em>Real array, shape (n_sites, d), default None</em>) – Start. By default random, of 2% of the shortest coupled bond.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers, default 12*) – k-points along each reciprocal vector.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
+<li><p><strong>tol</strong> (<em>Positive real, default 1e-7</em>) – Largest change of a displacement at convergence.</p></li>
+<li><p><strong>max_iter</strong> (<em>Positive integer, default 2000</em>)</p></li>
+<li><p><strong>seed</strong> – Default value None. Seed of the random start.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>result</strong> (<a class="reference internal" href="#tbkit.meanfield.ElectronLatticeResult" title="tbkit.meanfield.ElectronLatticeResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ElectronLatticeResult</span></code></a>)</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If not converged after <em>max_iter</em> iterations.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Peierls distortion of the half-filled chain</span>
+<span class="n">cell</span> <span class="o">=</span> <span class="n">supercell</span><span class="p">(</span><span class="n">chain</span><span class="p">,</span> <span class="p">[[</span><span class="mi">2</span><span class="p">]])</span><span class="o">.</span><span class="n">with_spin</span><span class="p">()</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">electron_lattice</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">n_electrons</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">1.</span><span class="p">,</span> <span class="n">K</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+<span class="n">res</span><span class="o">.</span><span class="n">strains</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">electrons</span><span class="o">.</span><span class="n">gap</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="screening.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">tbkit.screening: Lindhard response, plasmons, impurities</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="manybody.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">tbkit.manybody: Small interacting clusters</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.MeanFieldResult"><code class="docutils literal notranslate"><span class="pre">MeanFieldResult</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.MeanFieldResult.n_up"><code class="docutils literal notranslate"><span class="pre">n_up</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.MeanFieldResult.n_dn"><code class="docutils literal notranslate"><span class="pre">n_dn</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.MeanFieldResult.magnetization"><code class="docutils literal notranslate"><span class="pre">magnetization</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.MeanFieldResult.en_up"><code class="docutils literal notranslate"><span class="pre">en_up</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.MeanFieldResult.en_dn"><code class="docutils literal notranslate"><span class="pre">en_dn</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.MeanFieldResult.e_fermi"><code class="docutils literal notranslate"><span class="pre">e_fermi</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.MeanFieldResult.energy"><code class="docutils literal notranslate"><span class="pre">energy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.MeanFieldResult.iterations"><code class="docutils literal notranslate"><span class="pre">iterations</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.MeanFieldResult.total_spin"><code class="docutils literal notranslate"><span class="pre">total_spin</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.hubbard_mean_field"><code class="docutils literal notranslate"><span class="pre">hubbard_mean_field()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.NonCollinearResult"><code class="docutils literal notranslate"><span class="pre">NonCollinearResult</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.NonCollinearResult.rho"><code class="docutils literal notranslate"><span class="pre">rho</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.NonCollinearResult.density"><code class="docutils literal notranslate"><span class="pre">density</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.NonCollinearResult.magnetization"><code class="docutils literal notranslate"><span class="pre">magnetization</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.NonCollinearResult.energies"><code class="docutils literal notranslate"><span class="pre">energies</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.NonCollinearResult.states"><code class="docutils literal notranslate"><span class="pre">states</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.NonCollinearResult.e_fermi"><code class="docutils literal notranslate"><span class="pre">e_fermi</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.NonCollinearResult.energy"><code class="docutils literal notranslate"><span class="pre">energy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.NonCollinearResult.iterations"><code class="docutils literal notranslate"><span class="pre">iterations</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.NonCollinearResult.total_spin"><code class="docutils literal notranslate"><span class="pre">total_spin</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.hubbard_mean_field_noncollinear"><code class="docutils literal notranslate"><span class="pre">hubbard_mean_field_noncollinear()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.HartreeFockResult"><code class="docutils literal notranslate"><span class="pre">HartreeFockResult</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.HartreeFockResult.kspace"><code class="docutils literal notranslate"><span class="pre">kspace</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.HartreeFockResult.rho"><code class="docutils literal notranslate"><span class="pre">rho</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.HartreeFockResult.density"><code class="docutils literal notranslate"><span class="pre">density</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.HartreeFockResult.magnetization"><code class="docutils literal notranslate"><span class="pre">magnetization</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.HartreeFockResult.bonds"><code class="docutils literal notranslate"><span class="pre">bonds</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.HartreeFockResult.bond_rho"><code class="docutils literal notranslate"><span class="pre">bond_rho</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.HartreeFockResult.energies"><code class="docutils literal notranslate"><span class="pre">energies</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.HartreeFockResult.e_fermi"><code class="docutils literal notranslate"><span class="pre">e_fermi</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.HartreeFockResult.gap"><code class="docutils literal notranslate"><span class="pre">gap</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.HartreeFockResult.energy"><code class="docutils literal notranslate"><span class="pre">energy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.HartreeFockResult.free_energy"><code class="docutils literal notranslate"><span class="pre">free_energy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.HartreeFockResult.iterations"><code class="docutils literal notranslate"><span class="pre">iterations</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.hartree_fock"><code class="docutils literal notranslate"><span class="pre">hartree_fock()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.screened_coulomb"><code class="docutils literal notranslate"><span class="pre">screened_coulomb()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.ElectronLatticeResult"><code class="docutils literal notranslate"><span class="pre">ElectronLatticeResult</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.ElectronLatticeResult.displacements"><code class="docutils literal notranslate"><span class="pre">displacements</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.ElectronLatticeResult.bonds"><code class="docutils literal notranslate"><span class="pre">bonds</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.ElectronLatticeResult.strains"><code class="docutils literal notranslate"><span class="pre">strains</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.ElectronLatticeResult.kspace"><code class="docutils literal notranslate"><span class="pre">kspace</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.ElectronLatticeResult.electrons"><code class="docutils literal notranslate"><span class="pre">electrons</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.ElectronLatticeResult.elastic_energy"><code class="docutils literal notranslate"><span class="pre">elastic_energy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.ElectronLatticeResult.iterations"><code class="docutils literal notranslate"><span class="pre">iterations</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.meanfield.electron_lattice"><code class="docutils literal notranslate"><span class="pre">electron_lattice()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/meanfield.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

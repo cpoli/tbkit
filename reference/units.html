@@ -1,0 +1,1014 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="tbkit.units: eV, angstrom, tesla, kelvin, siemens" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/reference/units.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="Physical units: electronvolt, angstrom, tesla, kelvin and siemens. tbkit is dimensionless. Energies are in the units of the hoppings, lengths in those of the lattice, magnetic fields in flux quanta..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="Physical units: electronvolt, angstrom, tesla, kelvin and siemens. tbkit is dimensionless. Energies are in the units of the hoppings, lengths in those of the lattice, magnetic fields in flux quanta..." />
+
+    <title>tbkit.units: eV, angstrom, tesla, kelvin, siemens &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/units';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/reference/units.html" />
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="tbkit.dos: Broadened and tetrahedron methods" href="dos.html" />
+    <link rel="prev" title="tbkit.interop: Kwant, PythTB, pybinding, TBmodels, ASE, Z2Pack, qsymm" href="interop.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="../_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Build a model</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="lattice.html">tbkit.lattice</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lattices.html">tbkit.lattices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="system.html">tbkit.system</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kspace.html">tbkit.kspace</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">tbkit.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbital.html">tbkit.orbital</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slater_koster.html">tbkit.slater_koster</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphene.html">tbkit.graphene</a></li>
+<li class="toctree-l1"><a class="reference internal" href="neighbours.html">tbkit.neighbours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="values.html">tbkit.values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="continuum.html">tbkit.continuum</a></li>
+<li class="toctree-l1"><a class="reference internal" href="moire.html">tbkit.moire</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bridges.html">tbkit.bridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fitting.html">tbkit.fitting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Plot and save</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="plot.html">tbkit.plot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="save.html">tbkit.save</a></li>
+<li class="toctree-l1"><a class="reference internal" href="io.html">tbkit.io</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interop.html">tbkit.interop</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">tbkit.units</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Spectra and occupations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dos.html">tbkit.dos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="occupation.html">tbkit.occupation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kpm.html">tbkit.kpm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">tbkit.localization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="projected.html">tbkit.projected</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topology and symmetry</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topology.html">tbkit.topology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="higher_order.html">tbkit.higher_order</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symmetry.html">tbkit.symmetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wannier.html">tbkit.wannier</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceptional.html">tbkit.exceptional</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Transport and response</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="transport.html">tbkit.transport</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transient.html">tbkit.transient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electrostatics.html">tbkit.electrostatics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="boltzmann.html">tbkit.boltzmann</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optics.html">tbkit.optics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="screening.html">tbkit.screening</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Interactions and superconductivity</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="meanfield.html">tbkit.meanfield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="manybody.html">tbkit.manybody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bdg.html">tbkit.bdg</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Time and driving</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="propagation.html">tbkit.propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="floquet.html">tbkit.floquet</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="error_handling.html">tbkit.error_handling</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tbkit.html" class="nav-link">API reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">tbkit.units: eV, angstrom, tesla, kelvin, siemens</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-tbkit.units">
+<span id="tbkit-units-ev-angstrom-tesla-kelvin-siemens"></span><h1>tbkit.units: eV, angstrom, tesla, kelvin, siemens<a class="headerlink" href="#module-tbkit.units" title="Link to this heading">#</a></h1>
+<p>Physical units: electronvolt, angstrom, tesla, kelvin and siemens.</p>
+<p>tbkit is dimensionless. Energies are in the units of the hoppings, lengths
+in those of the lattice, magnetic fields in flux quanta <span class="math notranslate nohighlight">\(h/e\)</span> per unit
+area, temperatures in units of energy (<span class="math notranslate nohighlight">\(k_B = 1\)</span>) and conductances in
+units of <span class="math notranslate nohighlight">\(e^2/h\)</span>. Nothing changes by default. With hoppings in eV and
+lengths in angstrom, this module converts the rest, in both directions:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sys</span><span class="o">.</span><span class="n">set_magnetic_field</span><span class="p">(</span><span class="n">units</span><span class="o">.</span><span class="n">flux_density</span><span class="p">(</span><span class="mf">10.</span><span class="p">))</span>              <span class="c1"># 10 tesla</span>
+<span class="n">tr</span><span class="o">.</span><span class="n">thermoelectric</span><span class="p">(</span><span class="n">mu</span><span class="p">,</span> <span class="n">units</span><span class="o">.</span><span class="n">thermal_energy</span><span class="p">(</span><span class="mf">300.</span><span class="p">))</span>            <span class="c1"># 300 kelvin</span>
+<span class="n">units</span><span class="o">.</span><span class="n">siemens</span><span class="p">(</span><span class="n">tr</span><span class="o">.</span><span class="n">transmission</span><span class="p">(</span><span class="n">energy</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>                 <span class="c1"># G in siemens</span>
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>quantity</p></th>
+<th class="head"><p>tbkit, with eV and angstrom</p></th>
+<th class="head"><p>converted to</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>magnetic field</p></td>
+<td><p><span class="math notranslate nohighlight">\(B/(h/e)\)</span>, per <span class="math notranslate nohighlight">\(Å^2\)</span></p></td>
+<td><p>tesla</p></td>
+</tr>
+<tr class="row-odd"><td><p>Zeeman energy</p></td>
+<td><p>eV</p></td>
+<td><p>from tesla</p></td>
+</tr>
+<tr class="row-even"><td><p>temperature</p></td>
+<td><p><span class="math notranslate nohighlight">\(k_BT\)</span>, eV</p></td>
+<td><p>kelvin</p></td>
+</tr>
+<tr class="row-odd"><td><p>conductance</p></td>
+<td><p><span class="math notranslate nohighlight">\(e^2/h\)</span></p></td>
+<td><p>siemens</p></td>
+</tr>
+<tr class="row-even"><td><p>2D conductivity</p></td>
+<td><p><span class="math notranslate nohighlight">\(e^2/h\)</span></p></td>
+<td><p>siemens</p></td>
+</tr>
+<tr class="row-odd"><td><p>3D conductivity</p></td>
+<td><p><span class="math notranslate nohighlight">\(e^2/h\)</span> per angstrom</p></td>
+<td><p>siemens / m</p></td>
+</tr>
+<tr class="row-even"><td><p>velocity</p></td>
+<td><p><span class="math notranslate nohighlight">\(\partial E/\partial k\)</span>, eV Å</p></td>
+<td><p>metre / second</p></td>
+</tr>
+<tr class="row-odd"><td><p>time</p></td>
+<td><p><span class="math notranslate nohighlight">\(\hbar\)</span>/eV</p></td>
+<td><p>second</p></td>
+</tr>
+<tr class="row-even"><td><p>Seebeck coefficient</p></td>
+<td><p><span class="math notranslate nohighlight">\(k_B/e\)</span></p></td>
+<td><p>volt / kelvin</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The constants are the exact values of the SI of 2019, and for the electron
+mass and the vacuum permittivity the CODATA 2022 values. All functions take
+numbers or arrays.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.units.E_CHARGE">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">E_CHARGE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.602176634e-19</span></span><a class="headerlink" href="#tbkit.units.E_CHARGE" title="Link to this definition">#</a></dt>
+<dd><p>Elementary charge <span class="math notranslate nohighlight">\(e\)</span> in coulomb (exact).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.units.PLANCK">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">PLANCK</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">6.62607015e-34</span></span><a class="headerlink" href="#tbkit.units.PLANCK" title="Link to this definition">#</a></dt>
+<dd><p>Planck constant <span class="math notranslate nohighlight">\(h\)</span> in joule second (exact).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.units.BOLTZMANN">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">BOLTZMANN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.380649e-23</span></span><a class="headerlink" href="#tbkit.units.BOLTZMANN" title="Link to this definition">#</a></dt>
+<dd><p>Boltzmann constant in joule per kelvin (exact).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.units.ELECTRON_MASS">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">ELECTRON_MASS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">9.1093837139e-31</span></span><a class="headerlink" href="#tbkit.units.ELECTRON_MASS" title="Link to this definition">#</a></dt>
+<dd><p>Electron mass in kilogram (CODATA 2022).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.units.EPSILON_0">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">EPSILON_0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8.8541878188e-12</span></span><a class="headerlink" href="#tbkit.units.EPSILON_0" title="Link to this definition">#</a></dt>
+<dd><p>Vacuum permittivity in farad per metre (CODATA 2022).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.units.HBAR">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">HBAR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0545718176461565e-34</span></span><a class="headerlink" href="#tbkit.units.HBAR" title="Link to this definition">#</a></dt>
+<dd><p>Reduced Planck constant in joule second.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.units.FLUX_QUANTUM">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">FLUX_QUANTUM</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">413566.7696923859</span></span><a class="headerlink" href="#tbkit.units.FLUX_QUANTUM" title="Link to this definition">#</a></dt>
+<dd><p>Flux quantum <span class="math notranslate nohighlight">\(h/e\)</span> in tesla square angstrom, about 4.136e5.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.units.K_B">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">K_B</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8.617333262145179e-05</span></span><a class="headerlink" href="#tbkit.units.K_B" title="Link to this definition">#</a></dt>
+<dd><p>Boltzmann constant in eV per kelvin, about 8.617e-5.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.units.MU_B">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">MU_B</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5.788381798194462e-05</span></span><a class="headerlink" href="#tbkit.units.MU_B" title="Link to this definition">#</a></dt>
+<dd><p>Bohr magneton <span class="math notranslate nohighlight">\(e\hbar/2m_e\)</span> in eV per tesla, about 5.788e-5.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.units.HBAR_EV">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">HBAR_EV</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">6.582119569509067e-16</span></span><a class="headerlink" href="#tbkit.units.HBAR_EV" title="Link to this definition">#</a></dt>
+<dd><p>Reduced Planck constant in eV second, about 6.582e-16.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.units.HBAR2_2M">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">HBAR2_2M</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3.8099821109685843</span></span><a class="headerlink" href="#tbkit.units.HBAR2_2M" title="Link to this definition">#</a></dt>
+<dd><p>Kinetic constant <span class="math notranslate nohighlight">\(\hbar^2/2m_e\)</span> in eV square angstrom, about 3.810.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.units.E2_EPS0">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">E2_EPS0</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">180.95128167465748</span></span><a class="headerlink" href="#tbkit.units.E2_EPS0" title="Link to this definition">#</a></dt>
+<dd><p>Coulomb constant <span class="math notranslate nohighlight">\(e^2/\epsilon_0\)</span> in eV angstrom, about 180.95. The
+interaction of two electrons in vacuum is E2_EPS0 / (4 pi r).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.units.CONDUCTANCE_QUANTUM">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">CONDUCTANCE_QUANTUM</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3.8740458649318244e-05</span></span><a class="headerlink" href="#tbkit.units.CONDUCTANCE_QUANTUM" title="Link to this definition">#</a></dt>
+<dd><p>Conductance <span class="math notranslate nohighlight">\(e^2/h\)</span> (per spin) in siemens, about 3.874e-5.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.units.flux_density">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">flux_density</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tesla</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/units.html#flux_density"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.units.flux_density" title="Link to this definition">#</a></dt>
+<dd><p>Magnetic field in flux quanta <span class="math notranslate nohighlight">\(h/e\)</span> per square angstrom, the
+argument of <em>System.set_magnetic_field</em> for coordinates in angstrom.
+The flux per unit cell, <em>p/q</em> in <em>kspace.magnetic_supercell</em>, is this
+times the area of the cell.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tesla</strong> (<em>Real number or array</em>) – Field in tesla.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>flux</em> – Same shape: the field in <span class="math notranslate nohighlight">\(h/e\)</span> per square angstrom.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <em>tesla</em> is not real.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.units.tesla">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">tesla</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flux</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/units.html#tesla"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.units.tesla" title="Link to this definition">#</a></dt>
+<dd><p>Magnetic field in tesla, the inverse of <em>flux_density</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>flux</strong> (<em>Real number or array</em>) – Flux quanta per square angstrom.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>field</em> – Same shape: the field in tesla.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <em>flux</em> is not real.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.units.zeeman">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">zeeman</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tesla</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/units.html#zeeman"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.units.zeeman" title="Link to this definition">#</a></dt>
+<dd><p>Zeeman energy <span class="math notranslate nohighlight">\(g\mu_BB/2\)</span> in eV: the coefficient of
+<span class="math notranslate nohighlight">\(\sigma_z\)</span> in the onsite term of a spinful model, half of the
+splitting between the two spins.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tesla</strong> (<em>Real number or array</em>) – Field in tesla.</p></li>
+<li><p><strong>g</strong> (<em>Real number, default 2</em>) – Landé factor.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>energy</em> – Same shape as <em>tesla</em>, in eV.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <em>tesla</em> or <em>g</em> is not real.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.units.thermal_energy">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">thermal_energy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kelvin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/units.html#thermal_energy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.units.thermal_energy" title="Link to this definition">#</a></dt>
+<dd><p>Temperature as an energy in eV, the <em>temperature</em> argument of tbkit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>kelvin</strong> (<em>Real number or array</em>) – Temperature in kelvin.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>energy</em> – Same shape, in eV.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <em>kelvin</em> is not real.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.units.kelvin">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">kelvin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">energy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/units.html#kelvin"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.units.kelvin" title="Link to this definition">#</a></dt>
+<dd><p>Temperature in kelvin of a thermal energy in eV, the inverse of
+<em>thermal_energy</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>energy</strong> (<em>Real number or array</em>) – Energy in eV.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>temperature</em> – Same shape, in kelvin.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <em>energy</em> is not real.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.units.siemens">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">siemens</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">conductance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">degeneracy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/units.html#siemens"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.units.siemens" title="Link to this definition">#</a></dt>
+<dd><p>Conductance in siemens. A two-dimensional conductivity has the same
+dimension: use it for <em>hall_conductivity</em> too. A three-dimensional
+conductivity in units of e^2/h per angstrom is <em>1e10 * siemens(sigma)</em>
+in siemens per metre. The resistance in ohm is the inverse.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>conductance</strong> (<em>Real number or array</em>) – Conductance in units of e^2/h, as <em>Transport.transmission</em>.</p></li>
+<li><p><strong>degeneracy</strong> (<em>Real number, default 1</em>) – Factor for what the model counts once: 2 for a spinless model of
+electrons.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>conductance</em> – Same shape, in siemens.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <em>conductance</em> or <em>degeneracy</em> is not real.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.units.velocity">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">velocity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">slope</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/units.html#velocity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.units.velocity" title="Link to this definition">#</a></dt>
+<dd><p>Velocity <span class="math notranslate nohighlight">\(\hbar^{-1}\partial E/\partial k\)</span> in metre per second.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>slope</strong> (<em>Real number or array</em>) – Slope of a band in eV angstrom, at <span class="math notranslate nohighlight">\(\hbar = 1\)</span>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>velocity</em> – Same shape, in metre per second.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <em>slope</em> is not real.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.units.seconds">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">seconds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/units.html#seconds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.units.seconds" title="Link to this definition">#</a></dt>
+<dd><p>Time in seconds, from units of <span class="math notranslate nohighlight">\(\hbar\)</span>/eV.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>time</strong> (<em>Real number or array</em>) – Time in units of hbar/eV, as in <em>Propagation</em> with energies in eV.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>time</em> – Same shape, in seconds.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <em>time</em> is not real.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.units.volt_per_kelvin">
+<span class="sig-prename descclassname"><span class="pre">tbkit.units.</span></span><span class="sig-name descname"><span class="pre">volt_per_kelvin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seebeck</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/units.html#volt_per_kelvin"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.units.volt_per_kelvin" title="Link to this definition">#</a></dt>
+<dd><p>Seebeck coefficient in volt per kelvin, from units of <span class="math notranslate nohighlight">\(k_B/e\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>seebeck</strong> (<em>Real number or array</em>) – Seebeck coefficient in units of k_B/e, as <em>Transport.thermoelectric</em>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>seebeck</em> – Same shape, in volt per kelvin.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If <em>seebeck</em> is not real.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="interop.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">tbkit.interop: Kwant, PythTB, pybinding, TBmodels, ASE, Z2Pack, qsymm</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="dos.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">tbkit.dos: Broadened and tetrahedron methods</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.E_CHARGE"><code class="docutils literal notranslate"><span class="pre">E_CHARGE</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.PLANCK"><code class="docutils literal notranslate"><span class="pre">PLANCK</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.BOLTZMANN"><code class="docutils literal notranslate"><span class="pre">BOLTZMANN</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.ELECTRON_MASS"><code class="docutils literal notranslate"><span class="pre">ELECTRON_MASS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.EPSILON_0"><code class="docutils literal notranslate"><span class="pre">EPSILON_0</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.HBAR"><code class="docutils literal notranslate"><span class="pre">HBAR</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.FLUX_QUANTUM"><code class="docutils literal notranslate"><span class="pre">FLUX_QUANTUM</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.K_B"><code class="docutils literal notranslate"><span class="pre">K_B</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.MU_B"><code class="docutils literal notranslate"><span class="pre">MU_B</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.HBAR_EV"><code class="docutils literal notranslate"><span class="pre">HBAR_EV</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.HBAR2_2M"><code class="docutils literal notranslate"><span class="pre">HBAR2_2M</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.E2_EPS0"><code class="docutils literal notranslate"><span class="pre">E2_EPS0</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.CONDUCTANCE_QUANTUM"><code class="docutils literal notranslate"><span class="pre">CONDUCTANCE_QUANTUM</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.flux_density"><code class="docutils literal notranslate"><span class="pre">flux_density()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.tesla"><code class="docutils literal notranslate"><span class="pre">tesla()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.zeeman"><code class="docutils literal notranslate"><span class="pre">zeeman()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.thermal_energy"><code class="docutils literal notranslate"><span class="pre">thermal_energy()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.kelvin"><code class="docutils literal notranslate"><span class="pre">kelvin()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.siemens"><code class="docutils literal notranslate"><span class="pre">siemens()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.velocity"><code class="docutils literal notranslate"><span class="pre">velocity()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.seconds"><code class="docutils literal notranslate"><span class="pre">seconds()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.units.volt_per_kelvin"><code class="docutils literal notranslate"><span class="pre">volt_per_kelvin()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/units.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

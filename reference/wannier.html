@@ -1,0 +1,1060 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="tbkit.wannier: Maximally localized Wannier functions" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/reference/wannier.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="Wannier functions of a group of bands of a tbkit.kspace.KSpace model, built in two steps (three for entangled bands): Disentanglement(when there are more bands than Wannier functions): at each k, t..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="Wannier functions of a group of bands of a tbkit.kspace.KSpace model, built in two steps (three for entangled bands): Disentanglement(when there are more bands than Wannier functions): at each k, t..." />
+
+    <title>tbkit.wannier: Maximally localized Wannier functions &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/wannier';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/reference/wannier.html" />
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="tbkit.exceptional: Band touchings of non-Hermitian models" href="exceptional.html" />
+    <link rel="prev" title="tbkit.symmetry: Space-group operations, irreps, symmetry indicators" href="symmetry.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="../_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Build a model</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="lattice.html">tbkit.lattice</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lattices.html">tbkit.lattices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="system.html">tbkit.system</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kspace.html">tbkit.kspace</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">tbkit.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbital.html">tbkit.orbital</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slater_koster.html">tbkit.slater_koster</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphene.html">tbkit.graphene</a></li>
+<li class="toctree-l1"><a class="reference internal" href="neighbours.html">tbkit.neighbours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="values.html">tbkit.values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="continuum.html">tbkit.continuum</a></li>
+<li class="toctree-l1"><a class="reference internal" href="moire.html">tbkit.moire</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bridges.html">tbkit.bridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fitting.html">tbkit.fitting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Plot and save</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="plot.html">tbkit.plot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="save.html">tbkit.save</a></li>
+<li class="toctree-l1"><a class="reference internal" href="io.html">tbkit.io</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interop.html">tbkit.interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">tbkit.units</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Spectra and occupations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dos.html">tbkit.dos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="occupation.html">tbkit.occupation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kpm.html">tbkit.kpm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">tbkit.localization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="projected.html">tbkit.projected</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topology and symmetry</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topology.html">tbkit.topology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="higher_order.html">tbkit.higher_order</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symmetry.html">tbkit.symmetry</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">tbkit.wannier</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceptional.html">tbkit.exceptional</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Transport and response</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="transport.html">tbkit.transport</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transient.html">tbkit.transient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electrostatics.html">tbkit.electrostatics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="boltzmann.html">tbkit.boltzmann</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optics.html">tbkit.optics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="screening.html">tbkit.screening</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Interactions and superconductivity</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="meanfield.html">tbkit.meanfield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="manybody.html">tbkit.manybody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bdg.html">tbkit.bdg</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Time and driving</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="propagation.html">tbkit.propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="floquet.html">tbkit.floquet</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="error_handling.html">tbkit.error_handling</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tbkit.html" class="nav-link">API reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">tbkit.wannier: Maximally localized Wannier functions</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-tbkit.wannier">
+<span id="tbkit-wannier-maximally-localized-wannier-functions"></span><h1>tbkit.wannier: Maximally localized Wannier functions<a class="headerlink" href="#module-tbkit.wannier" title="Link to this heading">#</a></h1>
+<p>Wannier functions of a group of bands of a <a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.kspace.KSpace</span></code></a>
+model, built in two steps (three for entangled bands):</p>
+<ul class="simple">
+<li><p><strong>Disentanglement</strong> (when there are more bands than Wannier functions):
+at each k, the <span class="math notranslate nohighlight">\(n_W\)</span>-dimensional subspace of the states in an outer
+energy window that is smoothest across the mesh, i.e. that minimizes
+<span class="math notranslate nohighlight">\(\Omega_I\)</span>, keeping the states of an optional frozen window exactly
+(Souza, Marzari and Vanderbilt, Phys. Rev. B 65, 035109 (2001)).</p></li>
+<li><p><strong>Projection</strong> onto trial orbitals <span class="math notranslate nohighlight">\(|g_n\rangle\)</span> localized in the
+home cell: <span class="math notranslate nohighlight">\(A_{mn}(\mathbf{k}) = \langle u_{m\mathbf{k}}|g_n\rangle\)</span>,
+made unitary by Lowdin orthogonalization,
+<span class="math notranslate nohighlight">\(U(\mathbf{k}) = A(A^\dagger A)^{-1/2}\)</span> (Marzari, Mostofi, Yates,
+Souza and Vanderbilt, Rev. Mod. Phys. 84, 1419 (2012), Sec. III.A).</p></li>
+<li><p><strong>Maximal localization</strong>: conjugate-gradient descent of the spread
+<span class="math notranslate nohighlight">\(\Omega = \sum_n \langle r^2\rangle_n - |\bar{\mathbf{r}}_n|^2\)</span>
+over the gauge <span class="math notranslate nohighlight">\(U(\mathbf{k})\)</span>, from the overlaps
+<span class="math notranslate nohighlight">\(M^{(\mathbf{k},\mathbf{b})}_{mn} = \langle u_{m\mathbf{k}}|u_{n\mathbf{k}+\mathbf{b}}\rangle\)</span>
+between neighbouring points of the k-mesh (Marzari and Vanderbilt, Phys.
+Rev. B 56, 12847 (1997)), preconditioned by the inverse k-mesh Laplacian
+so that the number of steps does not grow with the mesh.</p></li>
+</ul>
+<p>The Wannier functions are the Fourier transforms of the rotated Bloch
+states, on the <span class="math notranslate nohighlight">\(N_1\times N_2\times\dots\)</span> cells of the k-mesh (the
+supercell on which they are periodic). Their Hamiltonian
+<span class="math notranslate nohighlight">\(H_{mn}(\mathbf{R}) = \langle W_{m\mathbf{0}}|H|W_{n\mathbf{R}}\rangle\)</span>
+is a tight-binding model of its own (<em>WannierFunctions.kspace</em>), which
+interpolates the bands between the mesh points (Wannier interpolation).</p>
+<p>A band group with a nonzero Chern number has no exponentially localized
+Wannier functions (Thouless, J. Phys. C 17, L325 (1984); Brouder et al.,
+Phys. Rev. Lett. 98, 046402 (2007)): any projection vanishes somewhere in
+the Brillouin zone, and the spread grows with the mesh instead of
+converging.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.wannier.</span></span><span class="sig-name descname"><span class="pre">WannierFunctions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_cells</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">functions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">positions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">centers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spreads</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega_i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega_d</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega_od</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gauge</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">history</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">converged</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_singular_value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dis_history</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dis_converged</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ham_k</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shift</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/wannier.html#WannierFunctions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.wannier.WannierFunctions" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Wannier functions of a group of bands, see <em>wannierize</em>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.functions">
+<span class="sig-name descname"><span class="pre">functions</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.functions" title="Link to this definition">#</a></dt>
+<dd><p>Amplitudes
+of each Wannier function on the orbitals of the
+<span class="math notranslate nohighlight">\(N = N_1N_2\dots\)</span> cells of the k-mesh, indexed as the rows of
+<em>KSpace.finite_ham(nk)</em> (and the sites of <em>system</em>). Each one is a
+lattice translate chosen to sit in the middle of the sample.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray, shape (n_wann, N*norb)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.positions">
+<span class="sig-name descname"><span class="pre">positions</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.positions" title="Link to this definition">#</a></dt>
+<dd><p>Position of each row.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (N*norb, space_dim)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.centers">
+<span class="sig-name descname"><span class="pre">centers</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.centers" title="Link to this definition">#</a></dt>
+<dd><p>Centres
+<span class="math notranslate nohighlight">\(\bar{\mathbf{r}}_n\)</span> of <em>functions</em> (Cartesian).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (n_wann, space_dim)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.spreads">
+<span class="sig-name descname"><span class="pre">spreads</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.spreads" title="Link to this definition">#</a></dt>
+<dd><p>Spreads
+<span class="math notranslate nohighlight">\(\langle r^2\rangle_n - |\bar{\mathbf{r}}_n|^2\)</span> (squared
+length), along the primitive vectors only for a chain or a 2D
+lattice in 3D.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (n_wann,)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.omega_i">
+<span class="sig-name descname"><span class="pre">omega_i</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.omega_i" title="Link to this definition">#</a></dt>
+<dd><p>Gauge-invariant part <span class="math notranslate nohighlight">\(\Omega_I\)</span> of the total spread.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.omega_d">
+<span class="sig-name descname"><span class="pre">omega_d</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.omega_d" title="Link to this definition">#</a></dt>
+<dd><p>Diagonal part <span class="math notranslate nohighlight">\(\tilde\Omega_D\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.omega_od">
+<span class="sig-name descname"><span class="pre">omega_od</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.omega_od" title="Link to this definition">#</a></dt>
+<dd><p>Off-diagonal part <span class="math notranslate nohighlight">\(\tilde\Omega_{OD}\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.gauge">
+<span class="sig-name descname"><span class="pre">gauge</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.gauge" title="Link to this definition">#</a></dt>
+<dd><p><span class="math notranslate nohighlight">\(U(\mathbf{k})\)</span> over the k-mesh (flattened as <em>KSpace.mesh_grid</em>),
+acting on the eigenvectors of <em>bands</em>: unitary for an isolated
+group, otherwise the disentangled subspace (orthonormal columns,
+zero on the states outside the window) times the unitary gauge.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray, shape (N, len(<a class="reference internal" href="symmetry.html#tbkit.symmetry.Irreps.bands" title="tbkit.symmetry.Irreps.bands">bands</a>), n_wann)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.history">
+<span class="sig-name descname"><span class="pre">history</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.history" title="Link to this definition">#</a></dt>
+<dd><p>Total spread after the projection and after each step.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.converged">
+<span class="sig-name descname"><span class="pre">converged</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.converged" title="Link to this definition">#</a></dt>
+<dd><p>Whether the spread changed by less than <em>tol</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Boolean</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.min_singular_value">
+<span class="sig-name descname"><span class="pre">min_singular_value</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.min_singular_value" title="Link to this definition">#</a></dt>
+<dd><p>Smallest singular value of the
+projection <span class="math notranslate nohighlight">\(A(\mathbf{k})\)</span> over the mesh: close to zero when the
+trial orbitals miss the bands somewhere (as they must for a Chern band).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.dis_history">
+<span class="sig-name descname"><span class="pre">dis_history</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.dis_history" title="Link to this definition">#</a></dt>
+<dd><p><span class="math notranslate nohighlight">\(\Omega_I\)</span> after the projection
+and after each disentanglement step (empty for an isolated group).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.dis_converged">
+<span class="sig-name descname"><span class="pre">dis_converged</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.dis_converged" title="Link to this definition">#</a></dt>
+<dd><p>Whether <span class="math notranslate nohighlight">\(\Omega_I\)</span> changed by
+less than <em>dis_tol</em> (True for an isolated group).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Boolean</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.ham_k">
+<span class="sig-name descname"><span class="pre">ham_k</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.ham_k" title="Link to this definition">#</a></dt>
+<dd><p>Hamiltonian
+<span class="math notranslate nohighlight">\(U^\dagger(\mathbf{k})\,\mathrm{diag}(E)\,U(\mathbf{k})\)</span>
+in the gauge of the Wannier functions, over the k-mesh.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray, shape (N, n_wann, n_wann)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.omega">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">omega</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.omega" title="Link to this definition">#</a></dt>
+<dd><p>Total spread <span class="math notranslate nohighlight">\(\Omega = \Omega_I + \tilde\Omega_D + \tilde\Omega_{OD}\)</span>,
+the sum of <em>spreads</em>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.system">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">system</span></span><a class="headerlink" href="#tbkit.wannier.WannierFunctions.system" title="Link to this definition">#</a></dt>
+<dd><p>The finite <em>System</em> (open boundaries) whose sites carry <em>functions</em>:
+<em>bridges.finite_system(ks, nk)</em>, built on first access. For a
+spinful model it is an <em>OrbitalSystem</em>: a row of <em>functions</em> is a
+site and a spin.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.wannier.WannierFunctions.kspace">
+<span class="sig-name descname"><span class="pre">kspace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cutoff</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-10</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/wannier.html#WannierFunctions.kspace"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.wannier.WannierFunctions.kspace" title="Link to this definition">#</a></dt>
+<dd><p>The tight-binding model of the Wannier functions (Wannier
+interpolation): one orbital per function, at its centre (folded
+into the home cell), and the matrix elements</p>
+<div class="math notranslate nohighlight">
+\[H_{mn}(\mathbf{R}) = \langle W_{m\mathbf{0}}|H|W_{n\mathbf{R}}\rangle
+= \frac{1}{N}\sum_{\mathbf{k}} e^{-i\mathbf{k}\cdot\mathbf{R}}\,
+[U^\dagger(\mathbf{k})\,\mathrm{diag}(E)\,U(\mathbf{k})]_{mn}\]</div>
+<p>as onsite energies and hoppings. Each <span class="math notranslate nohighlight">\(\mathbf{R}\)</span> is the
+image on the <span class="math notranslate nohighlight">\(N_1\times N_2\times\dots\)</span> supercell closest to
+the bond, <span class="math notranslate nohighlight">\(|\mathbf{R} + \boldsymbol\tau_n - \boldsymbol\tau_m|\)</span>
+minimal (equidistant images share the element, as
+Wannier90’s <code class="docutils literal notranslate"><span class="pre">use_ws_distance</span></code>). Its bands equal the Wannierized
+ones on the k-mesh: all of them for an isolated group, those in the
+frozen window after disentanglement. Between the mesh points they
+converge exponentially with the mesh, as the functions decay. The
+model is the one <em>io.read_wannier90</em> would read from Wannier90’s
+<code class="docutils literal notranslate"><span class="pre">seedname_hr.dat</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>cutoff</strong> (<em>Positive real number or zero, default 1e-10</em>) – Drop the hoppings with <span class="math notranslate nohighlight">\(|t| \le\)</span> <em>cutoff</em>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ks</strong> (<strong>*KSpace</strong> instance, Hermitian, with n_wann orbitals*)</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">wf</span> <span class="o">=</span> <span class="n">wannierize</span><span class="p">(</span><span class="n">ks</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">ks</span><span class="o">.</span><span class="n">norb</span><span class="p">)),</span> <span class="n">trial</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">frozen</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">3.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">))</span>
+<span class="n">wk</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">kspace</span><span class="p">()</span>
+<span class="n">dist</span><span class="p">,</span> <span class="n">en</span> <span class="o">=</span> <span class="n">wk</span><span class="o">.</span><span class="n">k_path</span><span class="p">(</span><span class="n">high_symmetry_path</span><span class="p">(</span><span class="n">ks</span><span class="o">.</span><span class="n">lat</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">50</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.wannier.wannierize">
+<span class="sig-prename descclassname"><span class="pre">tbkit.wannier.</span></span><span class="sig-name descname"><span class="pre">wannierize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trial</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frozen</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dis_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dis_tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mixing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.wannier.WannierFunctions" title="tbkit.wannier.WannierFunctions"><span class="pre">WannierFunctions</span></a></span></span><a class="reference internal" href="../_modules/tbkit/wannier.html#wannierize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.wannier.wannierize" title="Link to this definition">#</a></dt>
+<dd><p>Build the maximally localized Wannier functions of a group of bands:
+project the Bloch states onto trial orbitals (Lowdin orthogonalized),
+then minimize the spread</p>
+<div class="math notranslate nohighlight">
+\[\Omega = \sum_n \left[\langle r^2\rangle_n - |\bar{\mathbf{r}}_n|^2\right]
+= \Omega_I + \tilde\Omega_D + \tilde\Omega_{OD}\]</div>
+<p>by conjugate gradients over the gauge <span class="math notranslate nohighlight">\(U(\mathbf{k})\)</span> (Marzari
+and Vanderbilt, Phys. Rev. B 56, 12847 (1997); as in Wannier90, with a
+parabolic line search), preconditioned by the inverse of the k-mesh
+Laplacian (applied by FFT), so that the number of steps does not grow
+with the mesh. The finite-difference
+formulas use the overlaps of the Bloch states at neighbouring mesh
+points, with the orbital positions included (as in the Wilson loops of
+<em>KSpace.wannier_centers</em>, so the centres agree with them). Only
+<span class="math notranslate nohighlight">\(\tilde\Omega_D + \tilde\Omega_{OD}\)</span> depends on the gauge;
+<span class="math notranslate nohighlight">\(\Omega_I\)</span> is fixed by the band group.</p>
+<p>In 1D, the minimum has <span class="math notranslate nohighlight">\(\tilde\Omega_D = \tilde\Omega_{OD} = 0\)</span>
+for one band, and the centre is the Berry phase over <span class="math notranslate nohighlight">\(2\pi\)</span>. For
+a Chern band, every projection fails somewhere (<em>min_singular_value</em>
+tends to zero), and the spread diverges as the mesh is refined. The
+descent finds the local minimum nearest the projected gauge: trial
+orbitals that miss the bands at isolated k-points (a small
+<em>min_singular_value</em>) leave phase vortices that it does not remove,
+even in a trivial band, so choose orbitals the bands actually live on.</p>
+<p><strong>Entangled bands.</strong> With fewer trial orbitals <span class="math notranslate nohighlight">\(n_W\)</span> than
+<em>bands</em> (or with a <em>window</em>), the bands need not be isolated: the
+Wannier functions span, at each k, the <span class="math notranslate nohighlight">\(n_W\)</span>-dimensional subspace
+of the states of <em>bands</em> inside the outer <em>window</em> that minimizes
+<span class="math notranslate nohighlight">\(\Omega_I\)</span> (Souza, Marzari and Vanderbilt, Phys. Rev. B 65,
+035109 (2001)), found by iterating from the projection of the trial
+orbitals, with Anderson mixing (linear <em>mixing</em> plus an extrapolation
+from the previous steps). The states inside the <em>frozen</em> window
+are kept exactly, so the Wannier bands (<em>WannierFunctions.kspace</em>)
+reproduce them. The maximal localization then runs within that
+subspace. Pass every band (<code class="docutils literal notranslate"><span class="pre">list(range(ks.norb))</span></code>) and select the
+states with the windows.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, Hermitian*)</p></li>
+<li><p><strong>bands</strong> (<em>Band index, or list of band indices</em>) – With one trial
+orbital per band and no window, the group, which must be separated
+in energy from the other bands over the whole mesh; otherwise the
+candidate bands of the disentanglement.</p></li>
+<li><p><strong>trial</strong> – Trial orbitals, one per Wannier function (at most one per
+band): a list of orbital indices (each a single orbital of the home
+cell), or a complex array of shape (norb, n_wann) whose columns are
+combinations of the orbitals of the home cell (e.g. a bond orbital).</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> integers*) – Default value
+12. k-mesh, at least 3 along each direction; the Wannier functions
+live on the same number of cells.</p></li>
+<li><p><strong>max_iter</strong> (<em>Positive integer or zero, default 500</em>) – Maximal
+number of descent steps (0 keeps the projected gauge).</p></li>
+<li><p><strong>tol</strong> (<em>Positive real number, default 1e-10</em>) – Convergence
+threshold on the change of <span class="math notranslate nohighlight">\(\Omega\)</span> between steps.</p></li>
+<li><p><strong>step</strong> (<em>Positive real number, default 0.5</em>) – Trial step
+<span class="math notranslate nohighlight">\(\alpha\)</span> of the line search, <span class="math notranslate nohighlight">\(dW = \alpha D/4\sum_b w_b\)</span>
+along the (preconditioned) search direction <span class="math notranslate nohighlight">\(D\)</span>; it is halved whenever the
+spread would grow.</p></li>
+<li><p><strong>window</strong> (<em>Tuple of two real numbers</em>) – Default value None (every
+state of <em>bands</em>). Outer energy window <span class="math notranslate nohighlight">\((E_{min}, E_{max})\)</span>:
+the states of <em>bands</em> inside it are the candidates, at least
+n_wann at every k-point.</p></li>
+<li><p><strong>frozen</strong> (<em>Tuple of two real numbers</em>) – Default value None (no
+frozen states). Inner energy window, inside <em>window</em>: its states,
+at most n_wann at every k-point, are kept in the subspace.</p></li>
+<li><p><strong>dis_iter</strong> (<em>Positive integer or zero, default 2000</em>) – Maximal
+number of disentanglement steps (0 keeps the projected subspace).</p></li>
+<li><p><strong>dis_tol</strong> (<em>Positive real number, default 1e-10</em>) – Convergence
+threshold on the change of <span class="math notranslate nohighlight">\(\Omega_I\)</span> between steps.</p></li>
+<li><p><strong>mixing</strong> (<em>Real in (0, 1], default 0.5</em>) – Fraction of the new
+<span class="math notranslate nohighlight">\(Z(\mathbf{k})\)</span> mixed in at each disentanglement step, before
+the Anderson extrapolation.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>wf</strong> (<strong>*WannierFunctions</strong> instance*)</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">wf</span> <span class="o">=</span> <span class="n">wannierize</span><span class="p">(</span><span class="n">ssh</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">trial</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">nk</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">wf</span><span class="o">.</span><span class="n">centers</span><span class="p">,</span> <span class="n">wf</span><span class="o">.</span><span class="n">spreads</span><span class="p">,</span> <span class="n">wf</span><span class="o">.</span><span class="n">functions</span>
+<span class="c1"># two Wannier functions out of four bands, the lowest two kept exactly</span>
+<span class="n">wf</span> <span class="o">=</span> <span class="n">wannierize</span><span class="p">(</span><span class="n">ks</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">trial</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">window</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">4.</span><span class="p">,</span> <span class="mf">3.</span><span class="p">),</span> <span class="n">frozen</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">4.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">))</span>
+<span class="n">wf</span><span class="o">.</span><span class="n">kspace</span><span class="p">()</span>  <span class="c1"># the Wannier-interpolated model</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="symmetry.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">tbkit.symmetry: Space-group operations, irreps, symmetry indicators</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="exceptional.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">tbkit.exceptional: Band touchings of non-Hermitian models</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions"><code class="docutils literal notranslate"><span class="pre">WannierFunctions</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.functions"><code class="docutils literal notranslate"><span class="pre">functions</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.positions"><code class="docutils literal notranslate"><span class="pre">positions</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.centers"><code class="docutils literal notranslate"><span class="pre">centers</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.spreads"><code class="docutils literal notranslate"><span class="pre">spreads</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.omega_i"><code class="docutils literal notranslate"><span class="pre">omega_i</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.omega_d"><code class="docutils literal notranslate"><span class="pre">omega_d</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.omega_od"><code class="docutils literal notranslate"><span class="pre">omega_od</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.gauge"><code class="docutils literal notranslate"><span class="pre">gauge</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.history"><code class="docutils literal notranslate"><span class="pre">history</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.converged"><code class="docutils literal notranslate"><span class="pre">converged</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.min_singular_value"><code class="docutils literal notranslate"><span class="pre">min_singular_value</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.dis_history"><code class="docutils literal notranslate"><span class="pre">dis_history</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.dis_converged"><code class="docutils literal notranslate"><span class="pre">dis_converged</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.ham_k"><code class="docutils literal notranslate"><span class="pre">ham_k</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.omega"><code class="docutils literal notranslate"><span class="pre">omega</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.system"><code class="docutils literal notranslate"><span class="pre">system</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.WannierFunctions.kspace"><code class="docutils literal notranslate"><span class="pre">kspace()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.wannier.wannierize"><code class="docutils literal notranslate"><span class="pre">wannierize()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/wannier.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

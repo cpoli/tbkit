@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 
 
@@ -33,38 +34,44 @@
     </style>
   </noscript>
   
-  
-  <link href="../../../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
-<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/plot_directive.css?v=7f9a90b1" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=fd6457a4" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=7df084bf" />
   
-  
-  <script defer src="../../../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
-  
-  <link rel=preload as=script href="../../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
-<link rel=preload as=script href="../../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
 
     <script src="../../../_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'api/gallery/transport/index';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <script src="../../../_static/js/force_light.js?v=8e7666d6"></script>
     <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
     <link rel="canonical" href="https://cpoli.github.io/tbkit/api/gallery/transport/index.html" />
+    <link rel="author" title="About these documents" href="../../../about.html" />
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Automatic Lead Attachment: Narrow Contacts on a Wide Cavity" href="plot_automatic_lead_attachment.html" />
+    <link rel="next" title="Andreev bound states of a Josephson junction" href="plot_andreev_bound_states.html" />
     <link rel="prev" title="The Zak Phase: Where the SSH Chain’s Electrons Sit" href="../topology/plot_zak_phase.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.10" />
   
@@ -88,8 +95,7 @@
   
   
   
-  
-  <dialog id="pst-search-dialog" tabindex="-1">
+  <dialog id="pst-search-dialog">
     
 <form class="bd-search d-flex align-items-center"
       action="../../../search.html"
@@ -104,7 +110,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -115,7 +121,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -154,29 +160,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../tutorial.html">
-    Tutorial
+  <a class="nav-link nav-internal" href="../../../getting_started/index.html">
+    Get started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../coming_from_kwant.html">
-    Coming from Kwant
+  <a class="nav-link nav-internal" href="../../../learn/index.html">
+    Learn
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../coming_from_pythtb.html">
-    Coming from PythTB
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../history/index.html">
-    History
+  <a class="nav-link nav-internal" href="../../../how_to.html">
+    Find a function
   </a>
 </li>
 
@@ -189,8 +188,29 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../tbkit.html">
     API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../about.html">
+    About
   </a>
 </li>
 
@@ -205,10 +225,10 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -257,16 +277,16 @@
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
 
   
-    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -280,7 +300,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <dialog id="pst-primary-sidebar-modal"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -297,29 +317,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../tutorial.html">
-    Tutorial
+  <a class="nav-link nav-internal" href="../../../getting_started/index.html">
+    Get started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../coming_from_kwant.html">
-    Coming from Kwant
+  <a class="nav-link nav-internal" href="../../../learn/index.html">
+    Learn
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../coming_from_pythtb.html">
-    Coming from PythTB
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../../history/index.html">
-    History
+  <a class="nav-link nav-internal" href="../../../how_to.html">
+    Find a function
   </a>
 </li>
 
@@ -332,8 +345,29 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../../tbkit.html">
     API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../about.html">
+    About
   </a>
 </li>
 
@@ -389,7 +423,7 @@
   </div>
   
     <div class="sidebar-primary-items__start sidebar-primary__section">
-        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
   <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
     <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
   </svg>
@@ -403,23 +437,31 @@
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 has-children"><a class="reference internal" href="../correlations/index.html">Correlations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../correlations/plot_altermagnet.html">Altermagnets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../correlations/plot_exact_diagonalization_vs_mean_field.html">Exact Diagonalization Against Mean Field</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../correlations/plot_flat_band_ferromagnetism.html">Flat-Band Ferromagnetism: Nagaoka, Mielke and Tasaki</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../correlations/plot_fractional_chern_insulator.html">Fractional Chern Insulator in a Flat Chern Band</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../correlations/plot_generalized_wigner_crystal.html">Generalized Wigner Crystals of a Moire Lattice</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../correlations/plot_hubbard_edge_magnetism.html">The Hubbard Model: Magnetism of Graphene’s Zigzag Edges</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../correlations/plot_lieb_theorem.html">Lieb’s Theorem: The Ferrimagnet of the Lieb Lattice</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../correlations/plot_lieb_wu_hubbard_chain.html">Lieb and Wu: the Exact Solution of the Hubbard Chain</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../correlations/plot_noncollinear_120_degree_order.html">Frustrated Magnetism: the 120-Degree Order of the Triangular Hubbard Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../correlations/plot_peierls_instability.html">The Peierls Instability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../correlations/plot_spin_and_charge_density_waves.html">Spin- and Charge-Density Waves of the Extended Hubbard Model</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../correlations/plot_triangular_graphene_nanoislands.html">Magnetism of Triangular Graphene Nanoislands</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../disorder/index.html">Disorder</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../disorder/plot_anderson_localization.html">Anderson Localization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../disorder/plot_anderson_scaling_fit.html">Corrections to Scaling at the Anderson Transition: Slevin and Ohtsuki</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../disorder/plot_aubry_andre_localization.html">Aubry-André Localization: a Self-Dual Metal-Insulator Transition in 1D</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../disorder/plot_fibonacci_chain.html">Fibonacci Chain: Gaps Labelled by the Golden Mean</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../disorder/plot_inverse_participation_ratio.html">The Inverse Participation Ratio and Multifractal Wave Functions</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../disorder/plot_lifshitz_tails.html">Lifshitz Tails in the Density of States of a Disordered Lattice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../disorder/plot_penrose_confined_states.html">Penrose Tiling: Confined States in a Quasicrystal</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../disorder/plot_transfer_matrix_localization_length.html">Finite-Size Scaling of the Localization Length: MacKinnon and Kramer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../disorder/plot_vacancy_zero_modes.html">Vacancy-Induced Zero Modes in Graphene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../disorder/plot_weak_localization.html">Weak localization and universal conductance fluctuations</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../dynamics/index.html">Dynamics</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -431,6 +473,7 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../flat_bands/index.html">Flat Bands</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../flat_bands/plot_flat_bands.html">Flat-Band Lattices: Kagome and Lieb</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flat_bands/plot_projected_disorder.html">Disorder Projected onto One Band: the Extended State of a Chern Band</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../floquet/index.html">Floquet</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -438,6 +481,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../floquet/plot_dynamic_localization.html">Dynamic Localization and Coherent Destruction of Tunnelling</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../floquet/plot_floquet_chern_insulator.html">Floquet Engineering: A Chern Insulator From Circularly Polarized Light</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../floquet/plot_photovoltaic_hall_effect.html">The Photovoltaic Hall Effect in Graphene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../floquet/plot_shirley_floquet_hamiltonian.html">Shirley’s Floquet Hamiltonian: a Driven Two-Level System</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../hall_effects/index.html">Hall effects</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -445,8 +489,11 @@
 <li class="toctree-l2"><a class="reference internal" href="../hall_effects/plot_anomalous_hall_effect.html">The Anomalous Hall Effect: from the Anomalous Velocity to the Berry Phase</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../hall_effects/plot_anomalous_nernst_effect.html">The Berry-Phase Anomalous Nernst Effect</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../hall_effects/plot_intrinsic_spin_hall_effect.html">The Intrinsic Spin Hall Effect: Kane-Mele Plateau and Rashba Coupling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hall_effects/plot_orbital_hall_effect.html">The Orbital Hall Effect</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../hall_effects/plot_thermal_hall_effect.html">The Intrinsic Thermal Hall Effect and the Wiedemann-Franz Law</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hall_effects/plot_valley_hall_effect.html">The valley Hall effect</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../hall_effects/plot_wannier_position_operator.html">The Position Operator of Wannier Functions in the Anomalous Hall Effect</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../hall_effects/plot_weak_field_hall_coefficient.html">The Weak-Field Hall Coefficient and the Shape of the Fermi Line</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../higher_order/index.html">Higher-Order Topology</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -457,6 +504,7 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../large_scale/index.html">Large lattices</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../large_scale/plot_batched_k_space.html">Batched and Threaded k-Space Diagonalization: the Haldane Model on 90,000 k-Points</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../large_scale/plot_chebyshev_time_evolution.html">Chebyshev Time Evolution: a Wavepacket on 90,000 Sites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../large_scale/plot_complex_spectrum_slicing.html">Every Eigenvalue in a Region of the Complex Plane: the Modes of a Topological Laser</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../large_scale/plot_kernel_polynomial_method.html">The Kernel Polynomial Method: Graphene With Vacancies, 45,000 Sites</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../large_scale/plot_kpm_nonlinear_optical_conductivity.html">Second-Order Optical Conductivity from Three-Index Chebyshev Moments</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../large_scale/plot_kpm_optical_conductivity.html">The Optical Conductivity of Disordered Graphene, 45,000 Sites</a></li>
@@ -466,6 +514,7 @@
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../magnetic_field/index.html">Magnetic Field</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../magnetic_field/plot_graphene_in_tesla.html">Graphene in a Magnet: Tesla, eV and Ohm</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../magnetic_field/plot_hofstadter_butterfly.html">Hofstadter’s Butterfly</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../magnetic_field/plot_landau_levels.html">Landau Levels: Square Lattice vs. Graphene</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../magnetic_field/plot_magnetic_field.html">Aharonov-Bohm Ring: A Magnetic Field on a Lattice</a></li>
@@ -478,6 +527,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../models/plot_building_maximally_localized_wannier_functions.html">Maximally Localized Wannier Functions: Projection and Spread Minimization</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/plot_disentangling_entangled_bands.html">Disentanglement: Wannier Functions of the π Bands of Graphene</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/plot_fermion_doubling.html">Fermion Doubling: the Nielsen-Ninomiya Theorem</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../models/plot_fitting_bands.html">Fitting Tight-Binding Parameters to Reference Bands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/plot_kp_theory_on_a_lattice.html">k·p Theory on a Lattice: from a Continuum Hamiltonian to Tight-Binding</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/plot_maximally_localized_wannier_functions.html">Maximally Localized Wannier Functions: Graphene from a Wannier90 File</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../models/plot_neighbour_hoppings.html">Hoppings by Neighbour Order in k-Space: Third-Nearest-Neighbour Graphene</a></li>
@@ -513,6 +563,14 @@
 <li class="toctree-l2"><a class="reference internal" href="../orbitals/plot_slater_koster.html">The Slater-Koster Method: Graphene’s sigma and pi Bands</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../screening/index.html">Screening</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../screening/plot_friedel_qpi.html">Friedel Oscillations and Quasiparticle Interference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../screening/plot_graphene_plasmons.html">Plasmons of Doped Graphene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../screening/plot_lindhard_nesting.html">The Lindhard Function: Nesting and the Stoner Criterion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../screening/plot_quantum_capacitance.html">Quantum Capacitance of Graphene</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../screening/plot_spin_waves.html">Spin waves of an antiferromagnet</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../strain/index.html">Strain</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../strain/plot_pseudo_magnetic_field.html">Strain as a Gauge Field: Pseudo-Landau Levels in Graphene</a></li>
 </ul>
@@ -521,6 +579,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../superconductivity/plot_andreev_reflection.html">Andreev Reflection: the BTK Conductance of a Normal-Superconductor Junction</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../superconductivity/plot_bcs_gap_equation.html">The BCS Gap Equation: Delta(T) and the Universal Ratio Delta(0)/T_c = 1.764</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../superconductivity/plot_bogoliubov_de_gennes_equations.html">The Bogoliubov-de Gennes Equations: Andreev Bound States</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../superconductivity/plot_chiral_p_wave.html">Chiral p-wave superconductors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../superconductivity/plot_d_wave_pairing.html">d-Wave Pairing on the Square Lattice</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../superconductivity/plot_flat_band_superconductivity.html">Flat-Band Superconductivity: a Superfluid Weight Set by the Quantum Metric</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../superconductivity/plot_kitaev_chain.html">The Kitaev Chain: Majorana Zero Modes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../superconductivity/plot_majorana_nanowire.html">Majorana Nanowires: Rashba, Zeeman and s-Wave Pairing</a></li>
@@ -528,6 +588,8 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../three_dimensions/index.html">Three dimensions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../three_dimensions/plot_anderson_transition.html">The Scaling Theory of Localization: the 3D Anderson Transition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../three_dimensions/plot_dirac_semimetal.html">Dirac semimetals: graphene in three dimensions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../three_dimensions/plot_nodal_line_semimetal.html">Nodal-line semimetals and their drumhead surface states</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../three_dimensions/plot_weyl_semimetal.html">Weyl Semimetals: Monopoles of Berry Curvature and Fermi Arcs</a></li>
 </ul>
 </details></li>
@@ -553,6 +615,7 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../topology/index.html">Topology</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../topology/plot_3d_topological_insulator.html">Three-Dimensional Topological Insulators: the Surface Dirac Cone</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../topology/plot_amorphous_chern_insulator.html">Topological Insulators in Random Lattices: an Amorphous Chern Insulator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../topology/plot_axion_angle.html">The Axion Angle and the Topological Magnetoelectric Effect</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../topology/plot_bott_index.html">The Bott Index: the Chern Number of a Disordered Torus</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../topology/plot_chern_number_from_rotation_eigenvalues.html">Chern Numbers from Rotation Eigenvalues</a></li>
@@ -572,19 +635,30 @@
 <li class="toctree-l2"><a class="reference internal" href="../topology/plot_tenfold_way.html">The Tenfold Way: Symmetry Classes of Tight-Binding Models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../topology/plot_thouless_pump.html">The Thouless Quantum Pump (Rice-Mele Model)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../topology/plot_tknn_hofstadter.html">TKNN: The Quantized Hall Conductance of the Hofstadter Bands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../topology/plot_topological_anderson_insulator.html">The topological Anderson insulator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../topology/plot_wannier_obstruction_of_chern_bands.html">The Wannier Obstruction of Chern Bands</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../topology/plot_zak_phase.html">The Zak Phase: Where the SSH Chain’s Electrons Sit</a></li>
 </ul>
 </details></li>
-<li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Transport</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l1 current active has-children"><a class="current reference internal" href="#">Transport</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="plot_andreev_bound_states.html">Andreev bound states of a Josephson junction</a></li>
 <li class="toctree-l2"><a class="reference internal" href="plot_automatic_lead_attachment.html">Automatic Lead Attachment: Narrow Contacts on a Wide Cavity</a></li>
 <li class="toctree-l2"><a class="reference internal" href="plot_completing_lead_interfaces.html">Completing Lead Interfaces: a Graphene Disc between Zigzag Leads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_edelstein_effect.html">The Edelstein Effect: a Current Polarizes the Spins</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_gated_point_contact.html">Self-Consistent Split Gate</a></li>
 <li class="toctree-l2"><a class="reference internal" href="plot_hall_bar_edge_channels.html">Buttiker’s Edge Channels: the Quantized Resistances of a Hall Bar</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_klein_tunnelling.html">Klein tunnelling in graphene</a></li>
 <li class="toctree-l2"><a class="reference internal" href="plot_landauer_conductance.html">The Landauer Formula: Quantized Conductance of a Point Contact</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_levitons.html">Levitons: Voltage Pulses that Create One Electron and No Hole</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_magnetoresistance_orbits.html">Magnetoresistance from the Orbits on the Fermi Surface</a></li>
 <li class="toctree-l2"><a class="reference internal" href="plot_recursive_green_function.html">The Recursive Green’s Function: Localization Length of Long Disordered Wires</a></li>
 <li class="toctree-l2"><a class="reference internal" href="plot_scattering_matrix.html">Mode Matching: the Scattering Matrix, Lead Modes and Scattering States</a></li>
 <li class="toctree-l2"><a class="reference internal" href="plot_shot_noise_fano_factor.html">Shot Noise: the Fano Factor of Ballistic, Tunnel and Diffusive Conductors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_spin_accumulation.html">Spin Accumulation at the Edges of a Current-Carrying Strip</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_spin_transfer_torque.html">Spin-Transfer Torque in a Magnetic Trilayer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="plot_thermoelectric_transport.html">Thermoelectric Transport: the Mott Formula and the Wiedemann-Franz Law</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_transient_current.html">Transient Current: the Ringing of a Resonant Level</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plot_transport_distribution.html">The Transport Distribution: Conductivity and Thermopower of a Metal</a></li>
 </ul>
 </details></li>
 </ul>
@@ -624,7 +698,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../../../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-house"></i>
+        <i class="fa-solid fa-home"></i>
       </a>
     </li>
     
@@ -660,20 +734,51 @@ quantized resistances of a Hall bar with its edge channels; bond
 currents; shot noise and the Fano factor; and the recursive Green’s
 function for long wires. The scattering matrix from the exact modes of
 the leads, the scattering states and the local density of states they
-carry. Thermoelectric transport: the Mott formula and the
-Wiedemann-Franz law, and their breakdown at a resonance.</p>
-<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A lead is a semi-infinite repetition of a unit cell. To attach it, one needs the device sites it touches and the hoppings \tau between them and the lead&#x27;s first cell. For a straight strip, these are the edge column and the identity times t; for anything else, writing them by hand is error-prone."><img alt="" src="../../../_images/sphx_glr_plot_automatic_lead_attachment_thumb.png" />
+carry, and the bound states that it does not see (the Andreev levels of a
+Josephson junction). Thermoelectric transport: the Mott formula and the
+Wiedemann-Franz law, and their breakdown at a resonance. A point contact
+shaped by a split gate, with the charge and the electrostatic potential
+made consistent (Hartree-Poisson).</p>
+<p>Spin in transport: the spin accumulated at the edges of a Rashba strip and
+the torque of a current on a magnetic layer. Semiclassical transport of a
+crystal at a constant relaxation time: the transport distribution and the
+thermopower, the magnetoresistance of closed and open orbits, and the spin
+polarization of a current (Edelstein effect).</p>
+<p>Klein tunnelling: a barrier that graphene’s electrons cross at normal
+incidence whatever its height, and a smooth junction that only passes a
+narrow beam.</p>
+<p>Transport in time: the current that rings after a bias is switched on, and
+voltage pulses that send whole electrons without holes (levitons).</p>
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="No state of a superconducting lead has an energy inside its gap, so an electron in a junction between two of them is trapped: it bounces back and forth as an electron and as a hole. The levels it forms depend on the difference \varphi between the phases of the two superconductors. For one channel of transmission T and a short junction (C. W. J. Beenakker, Phys. Rev. Lett. 67, 3836 (1991)),"><img alt="" src="../../../_images/sphx_glr_plot_andreev_bound_states_thumb.png" />
+<p><a class="reference internal" href="plot_andreev_bound_states.html"><span class="doc">Andreev bound states of a Josephson junction</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Andreev bound states of a Josephson junction</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A lead is a semi-infinite repetition of a unit cell. To attach it, one needs the device sites it touches and the hoppings \tau between them and the lead&#x27;s first cell. For a straight strip, these are the edge column and the identity times t; for anything else, writing them by hand is error-prone."><img alt="" src="../../../_images/sphx_glr_plot_automatic_lead_attachment_thumb.png" />
 <p><a class="reference internal" href="plot_automatic_lead_attachment.html"><span class="doc">Automatic Lead Attachment: Narrow Contacts on a Wide Cavity</span></a></p>
   <div class="sphx-glr-thumbnail-title">Automatic Lead Attachment: Narrow Contacts on a Wide Cavity</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="attach_lead couples a lead to the outermost of its cells that the device reaches, and that cell must hold every lead orbital with a hopping into the lead. A device whose edge is ragged relative to the lead, such as a disc under a strip, does not end with such a cell."><img alt="" src="../../../_images/sphx_glr_plot_completing_lead_interfaces_thumb.png" />
 <p><a class="reference internal" href="plot_completing_lead_interfaces.html"><span class="doc">Completing Lead Interfaces: a Graphene Disc between Zigzag Leads</span></a></p>
   <div class="sphx-glr-thumbnail-title">Completing Lead Interfaces: a Graphene Disc between Zigzag Leads</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="On a surface, or in an asymmetric quantum well, Rashba coupling \alpha(\sigma_xk_y - \sigma_yk_x) locks the spin of an electron at a right angle to its momentum. In equilibrium the spins cancel. A current shifts the Fermi surface, and Edelstein (1990) showed that the shifted surface carries a net spin, in the plane and at a right angle to the current:"><img alt="" src="../../../_images/sphx_glr_plot_edelstein_effect_thumb.png" />
+<p><a class="reference internal" href="plot_edelstein_effect.html"><span class="doc">The Edelstein Effect: a Current Polarizes the Spins</span></a></p>
+  <div class="sphx-glr-thumbnail-title">The Edelstein Effect: a Current Polarizes the Spins</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Two metal fingers above a two-dimensional electron gas repel the electrons below them and leave a narrow channel, whose conductance falls by steps of 2e^2/h as the gate voltage closes it. The potential of the gates is not the potential of the electrons: the gas moves its own charge, and screens the gates. hartree_poisson solves both together, the Poisson equation on a three-dimensional grid holding the gates, and the density of the open system,"><img alt="" src="../../../_images/sphx_glr_plot_gated_point_contact_thumb.png" />
+<p><a class="reference internal" href="plot_gated_point_contact.html"><span class="doc">Self-Consistent Split Gate</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Self-Consistent Split Gate</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="Buttiker (1986) wrote the currents of a phase-coherent conductor with many leads as I_p = \frac{e^2}{h}\sum_q G_{pq}V_q, from the transmissions between leads, and treated voltage probes as leads that draw no net current. In 1988 he applied it to the quantum Hall effect: in a strong field the current flows in \nu chiral edge channels, one per filled Landau level, which carry electrons from each contact to the next one downstream without backscattering. The Landauer-Buttiker equations then give, for any sample shape and any probes,"><img alt="" src="../../../_images/sphx_glr_plot_hall_bar_edge_channels_thumb.png" />
 <p><a class="reference internal" href="plot_hall_bar_edge_channels.html"><span class="doc">Buttiker’s Edge Channels: the Quantized Resistances of a Hall Bar</span></a></p>
   <div class="sphx-glr-thumbnail-title">Buttiker's Edge Channels: the Quantized Resistances of a Hall Bar</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A potential barrier higher than the energy of an electron reflects it, all but an exponentially small part. In 1929 Klein found that a relativistic electron goes through: under the barrier it turns into a hole. In 2006 Katsnelson, Novoselov and Geim showed that the electrons of graphene, which are massless Dirac fermions, do the same at energies of a fraction of an electronvolt, and that at normal incidence the barrier is perfectly transparent, whatever its height and width."><img alt="" src="../../../_images/sphx_glr_plot_klein_tunnelling_thumb.png" />
+<p><a class="reference internal" href="plot_klein_tunnelling.html"><span class="doc">Klein tunnelling in graphene</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Klein tunnelling in graphene</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="R. Landauer (1957), then M. Buttiker (1986), recast electrical conductance as a scattering problem: a phase-coherent conductor between two reservoirs has, at zero temperature and bias,"><img alt="" src="../../../_images/sphx_glr_plot_landauer_conductance_thumb.png" />
 <p><a class="reference internal" href="plot_landauer_conductance.html"><span class="doc">The Landauer Formula: Quantized Conductance of a Point Contact</span></a></p>
   <div class="sphx-glr-thumbnail-title">The Landauer Formula: Quantized Conductance of a Point Contact</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A voltage pulse on a wire pushes the charge \bar n = \frac{1}{2\pi}\int V\,dt (in units \hbar = e = 1) through each channel. The charge says nothing about the state: in general a pulse shakes the whole Fermi sea, and creates pairs of electrons and holes besides the charge it carries. Levitov, with Keeling and Klich (2006), showed that one shape creates no such pair, a Lorentzian"><img alt="" src="../../../_images/sphx_glr_plot_levitons_thumb.png" />
+<p><a class="reference internal" href="plot_levitons.html"><span class="doc">Levitons: Voltage Pulses that Create One Electron and No Hole</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Levitons: Voltage Pulses that Create One Electron and No Hole</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="In a magnetic field an electron runs along the Fermi surface, in the plane normal to the field. Chambers (1952) solved the Boltzmann equation in these terms: the current is carried by the velocity of the electron averaged over its past, within the relaxation time \tau,"><img alt="" src="../../../_images/sphx_glr_plot_magnetoresistance_orbits_thumb.png" />
+<p><a class="reference internal" href="plot_magnetoresistance_orbits.html"><span class="doc">Magnetoresistance from the Orbits on the Fermi Surface</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Magnetoresistance from the Orbits on the Fermi Surface</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="The Landauer transmission of a device needs its Green&#x27;s function between the two leads. Inverting the whole device matrix costs N^3 for N sites, which rules out the long samples in which localization shows. In 1981 Thouless and Kirkpatrick, Lee and Fisher, and MacKinnon and Kramer cut the sample into slices coupled only to their neighbours and added them one at a time,"><img alt="" src="../../../_images/sphx_glr_plot_recursive_green_function_thumb.png" />
 <p><a class="reference internal" href="plot_recursive_green_function.html"><span class="doc">The Recursive Green’s Function: Localization Length of Long Disordered Wires</span></a></p>
   <div class="sphx-glr-thumbnail-title">The Recursive Green's Function: Localization Length of Long Disordered Wires</div>
@@ -683,9 +788,21 @@ Wiedemann-Franz law, and their breakdown at a resonance.</p>
 </div><div class="sphx-glr-thumbcontainer" tooltip="A current made of discrete charges fluctuates: for independent electrons crossing a tunnel barrier, Schottky&#x27;s Poisson noise S = 2eI. In a phase-coherent conductor the Pauli principle correlates the electrons, and Lesovik (1989) and Buttiker (1990) found the zero-temperature noise from the transmission eigenvalues T_n of the scattering channels,"><img alt="" src="../../../_images/sphx_glr_plot_shot_noise_fano_factor_thumb.png" />
 <p><a class="reference internal" href="plot_shot_noise_fano_factor.html"><span class="doc">Shot Noise: the Fano Factor of Ballistic, Tunnel and Diffusive Conductors</span></a></p>
   <div class="sphx-glr-thumbnail-title">Shot Noise: the Fano Factor of Ballistic, Tunnel and Diffusive Conductors</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="The spin Hall effect sends opposite spins to opposite edges of a conductor. Kato and coworkers saw it in 2004 as a spin polarization, normal to the film, with opposite signs at the two edges of a semiconductor channel. In a ballistic strip with Rashba coupling between two normal leads, Nikolić and coworkers (2005) found the same pattern from the scattering states."><img alt="" src="../../../_images/sphx_glr_plot_spin_accumulation_thumb.png" />
+<p><a class="reference internal" href="plot_spin_accumulation.html"><span class="doc">Spin Accumulation at the Edges of a Current-Carrying Strip</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Spin Accumulation at the Edges of a Current-Carrying Strip</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A current that crosses a magnetic layer comes out polarized. Slonczewski (1996) pointed out the consequence for a second layer, magnetized in another direction: the electrons turn their spin to follow it, and by conservation of angular momentum they exert a torque on its magnetization, strong enough in a thin film to switch it."><img alt="" src="../../../_images/sphx_glr_plot_spin_transfer_torque_thumb.png" />
+<p><a class="reference internal" href="plot_spin_transfer_torque.html"><span class="doc">Spin-Transfer Torque in a Magnetic Trilayer</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Spin-Transfer Torque in a Magnetic Trilayer</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="Sivan and Imry (1986) extended the Landauer formula to heat: a temperature difference across a phase-coherent conductor drives a current, and a bias carries heat. In linear response, every coefficient is a moment of the transmission over the Fermi window,"><img alt="" src="../../../_images/sphx_glr_plot_thermoelectric_transport_thumb.png" />
 <p><a class="reference internal" href="plot_thermoelectric_transport.html"><span class="doc">Thermoelectric Transport: the Mott Formula and the Wiedemann-Franz Law</span></a></p>
   <div class="sphx-glr-thumbnail-title">Thermoelectric Transport: the Mott Formula and the Wiedemann-Franz Law</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A quantum dot with one level \epsilon_0 sits between two leads, and a voltage is switched on at t = 0. The Landauer formula gives the current after a long time. Before that the current rings, as Wingreen, Jauho and Meir predicted for a double barrier (Phys. Rev. B 48, 8487 (1993)): it oscillates at the angular frequency |\mu + V - \epsilon_0|, the distance of the raised Fermi level from the resonance, and the oscillations die out within the lifetime of the level."><img alt="" src="../../../_images/sphx_glr_plot_transient_current_thumb.png" />
+<p><a class="reference internal" href="plot_transient_current.html"><span class="doc">Transient Current: the Ringing of a Resonant Level</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Transient Current: the Ringing of a Resonant Level</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="At a constant relaxation time \tau, the electric and thermal transport of a crystal all follow from one function of the energy, the transport distribution of Mahan and Sofo (1996),"><img alt="" src="../../../_images/sphx_glr_plot_transport_distribution_thumb.png" />
+<p><a class="reference internal" href="plot_transport_distribution.html"><span class="doc">The Transport Distribution: Conductivity and Thermopower of a Metal</span></a></p>
+  <div class="sphx-glr-thumbnail-title">The Transport Distribution: Conductivity and Thermopower of a Metal</div>
 </div></div><div class="toctree-wrapper compound">
 </div>
 </section>
@@ -710,11 +827,11 @@ Wiedemann-Franz law, and their breakdown at a resonance.</p>
       </div>
     </a>
     <a class="right-next"
-       href="plot_automatic_lead_attachment.html"
+       href="plot_andreev_bound_states.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Automatic Lead Attachment: Narrow Contacts on a Wide Cavity</p>
+        <p class="prev-next-title">Andreev bound states of a Josephson junction</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -725,7 +842,7 @@ Wiedemann-Franz law, and their breakdown at a resonance.</p>
             
             
               
-                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -750,9 +867,9 @@ Wiedemann-Franz law, and their breakdown at a resonance.</p>
     </div>
   </div>
   
-  
-  <script defer src="../../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
-<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -772,7 +889,8 @@ Wiedemann-Franz law, and their breakdown at a resonance.</p>
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
   </p>
 </div>
       
@@ -785,7 +903,7 @@ Wiedemann-Franz law, and their breakdown at a resonance.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
 </p></div>
       
     </div>

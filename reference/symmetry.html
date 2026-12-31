@@ -1,0 +1,1209 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="tbkit.symmetry: Space-group operations, irreps, symmetry indicators" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/reference/symmetry.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="Crystal symmetry of a Bloch Hamiltonian ( tbkit.kspace.KSpace). A space-group operation g = \{R|\boldsymbol\tau\}(a rotation or reflection R, a translation\boldsymbol\tau, a matrix D on the orbital..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="Crystal symmetry of a Bloch Hamiltonian ( tbkit.kspace.KSpace). A space-group operation g = \{R|\boldsymbol\tau\}(a rotation or reflection R, a translation\boldsymbol\tau, a matrix D on the orbital..." />
+
+    <title>tbkit.symmetry: Space-group operations, irreps, symmetry indicators &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/symmetry';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/reference/symmetry.html" />
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="tbkit.wannier: Maximally localized Wannier functions" href="wannier.html" />
+    <link rel="prev" title="tbkit.higher_order: Nested Wilson loops, quadrupole moment, corner charges" href="higher_order.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="../_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Build a model</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="lattice.html">tbkit.lattice</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lattices.html">tbkit.lattices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="system.html">tbkit.system</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kspace.html">tbkit.kspace</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">tbkit.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbital.html">tbkit.orbital</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slater_koster.html">tbkit.slater_koster</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphene.html">tbkit.graphene</a></li>
+<li class="toctree-l1"><a class="reference internal" href="neighbours.html">tbkit.neighbours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="values.html">tbkit.values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="continuum.html">tbkit.continuum</a></li>
+<li class="toctree-l1"><a class="reference internal" href="moire.html">tbkit.moire</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bridges.html">tbkit.bridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fitting.html">tbkit.fitting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Plot and save</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="plot.html">tbkit.plot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="save.html">tbkit.save</a></li>
+<li class="toctree-l1"><a class="reference internal" href="io.html">tbkit.io</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interop.html">tbkit.interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">tbkit.units</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Spectra and occupations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dos.html">tbkit.dos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="occupation.html">tbkit.occupation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kpm.html">tbkit.kpm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">tbkit.localization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="projected.html">tbkit.projected</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topology and symmetry</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topology.html">tbkit.topology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="higher_order.html">tbkit.higher_order</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">tbkit.symmetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wannier.html">tbkit.wannier</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceptional.html">tbkit.exceptional</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Transport and response</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="transport.html">tbkit.transport</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transient.html">tbkit.transient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electrostatics.html">tbkit.electrostatics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="boltzmann.html">tbkit.boltzmann</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optics.html">tbkit.optics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="screening.html">tbkit.screening</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Interactions and superconductivity</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="meanfield.html">tbkit.meanfield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="manybody.html">tbkit.manybody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bdg.html">tbkit.bdg</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Time and driving</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="propagation.html">tbkit.propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="floquet.html">tbkit.floquet</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="error_handling.html">tbkit.error_handling</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tbkit.html" class="nav-link">API reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">tbkit.symmetry: Space-group operations, irreps, symmetry indicators</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-tbkit.symmetry">
+<span id="tbkit-symmetry-space-group-operations-irreps-symmetry-indicators"></span><h1>tbkit.symmetry: Space-group operations, irreps, symmetry indicators<a class="headerlink" href="#module-tbkit.symmetry" title="Link to this heading">#</a></h1>
+<p>Crystal symmetry of a Bloch Hamiltonian (<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.kspace.KSpace</span></code></a>).</p>
+<p>A space-group operation <span class="math notranslate nohighlight">\(g = \{R|\boldsymbol\tau\}\)</span> (a rotation or
+reflection <span class="math notranslate nohighlight">\(R\)</span>, a translation <span class="math notranslate nohighlight">\(\boldsymbol\tau\)</span>, a matrix
+<span class="math notranslate nohighlight">\(D\)</span> on the orbitals of a site, possibly times complex conjugation) is
+an <a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>. It sends the orbital <span class="math notranslate nohighlight">\(s\)</span> of the home cell to
+the orbital <span class="math notranslate nohighlight">\(\pi(s)\)</span> of the cell <span class="math notranslate nohighlight">\(\mathbf{L}_s\)</span>,
+<span class="math notranslate nohighlight">\(R\boldsymbol\tau_s + \boldsymbol\tau = \boldsymbol\tau_{\pi(s)} +
+\mathbf{L}_s\)</span>, so that in the periodic gauge of <em>KSpace</em></p>
+<div class="math notranslate nohighlight">
+\[U_g(\mathbf{k})_{\pi(s), s} = D\, e^{-i g\mathbf{k}\cdot\mathbf{L}_s},\qquad
+H(g\mathbf{k}) = U_g(\mathbf{k})\, H(\mathbf{k})\, U_g(\mathbf{k})^\dagger\]</div>
+<p>(with <span class="math notranslate nohighlight">\(H^*(\mathbf{k})\)</span> and <span class="math notranslate nohighlight">\(g\mathbf{k} = -R\mathbf{k}\)</span> for an
+antiunitary operation). On this representation are built:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#tbkit.symmetry.find_symmetries" title="tbkit.symmetry.find_symmetries"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_symmetries()</span></code></a>: the operations of the Bravais lattice that are
+symmetries of the model, as <code class="docutils literal notranslate"><span class="pre">qsymm.symmetries</span></code> does;</p></li>
+<li><p><a class="reference internal" href="#tbkit.symmetry.irreps" title="tbkit.symmetry.irreps"><code class="xref py py-func docutils literal notranslate"><span class="pre">irreps()</span></code></a>: the irreducible representations of the bands at a
+k-point (Bouckaert, Smoluchowski and Wigner, Phys. Rev. 50, 58 (1936)),
+from the character tables of the 2D and 3D point groups and of their
+double groups; <em>KSpace.plot_bands</em> writes them on the bands;</p></li>
+<li><p>the symmetry indicators <a class="reference internal" href="#tbkit.symmetry.rotation_indicator" title="tbkit.symmetry.rotation_indicator"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotation_indicator()</span></code></a> (the Chern number
+modulo <span class="math notranslate nohighlight">\(n\)</span> from the <span class="math notranslate nohighlight">\(C_n\)</span> eigenvalues, Fang, Gilbert and
+Bernevig, Phys. Rev. B 86, 115112 (2012)), <a class="reference internal" href="#tbkit.symmetry.inversion_indicators" title="tbkit.symmetry.inversion_indicators"><code class="xref py py-func docutils literal notranslate"><span class="pre">inversion_indicators()</span></code></a>
+(Khalaf, Po, Vishwanath and Watanabe, Phys. Rev. X 8, 031070 (2018)) and
+<a class="reference internal" href="#tbkit.symmetry.corner_charge" title="tbkit.symmetry.corner_charge"><code class="xref py py-func docutils literal notranslate"><span class="pre">corner_charge()</span></code></a> (of a <span class="math notranslate nohighlight">\(C_n\)</span>-symmetric insulator, Benalcazar,
+Li and Hughes, Phys. Rev. B 99, 245151 (2019));</p></li>
+<li><p><a class="reference internal" href="#tbkit.symmetry.irreducible_mesh" title="tbkit.symmetry.irreducible_mesh"><code class="xref py py-func docutils literal notranslate"><span class="pre">irreducible_mesh()</span></code></a>: the k-points of a mesh that the symmetries
+leave independent, and their weights;</p></li>
+<li><p><a class="reference internal" href="#tbkit.symmetry.symmetrize" title="tbkit.symmetry.symmetrize"><code class="xref py py-func docutils literal notranslate"><span class="pre">symmetrize()</span></code></a>: the group average of the hoppings, as
+<code class="docutils literal notranslate"><span class="pre">TBmodels.Model.symmetrize</span></code>.</p></li>
+</ul>
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.symmetry.Operation">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.symmetry.</span></span><span class="sig-name descname"><span class="pre">Operation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rotation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">translation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">orbitals</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">antiunitary</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/symmetry.html#Operation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.Operation" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>A space-group operation <span class="math notranslate nohighlight">\(g = \{R|\boldsymbol\tau\}\)</span>:
+<span class="math notranslate nohighlight">\(\mathbf{r} \to R\mathbf{r} + \boldsymbol\tau\)</span>, possibly
+antiunitary (times complex conjugation, e.g. time reversal).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rotation</strong> (<em>Real ndarray, shape (space_dim, space_dim)</em>) – Orthogonal matrix <span class="math notranslate nohighlight">\(R\)</span>
+(a rotation, a reflection or the inversion), in the Cartesian frame
+of <em>prim_vec</em>. See <a class="reference internal" href="#tbkit.symmetry.rotation" title="tbkit.symmetry.rotation"><code class="xref py py-func docutils literal notranslate"><span class="pre">rotation()</span></code></a> and <a class="reference internal" href="#tbkit.symmetry.mirror" title="tbkit.symmetry.mirror"><code class="xref py py-func docutils literal notranslate"><span class="pre">mirror()</span></code></a>.</p></li>
+<li><p><strong>translation</strong> (<em>Real ndarray, shape (space_dim,), default None (zero)</em>) – <span class="math notranslate nohighlight">\(\boldsymbol\tau\)</span>. A rotation about a point
+<span class="math notranslate nohighlight">\(\mathbf{c}\)</span> has <span class="math notranslate nohighlight">\(\boldsymbol\tau = \mathbf{c} - R\mathbf{c}\)</span>
+(see <a class="reference internal" href="#tbkit.symmetry.Operation.about" title="tbkit.symmetry.Operation.about"><code class="xref py py-meth docutils literal notranslate"><span class="pre">about()</span></code></a>). <em>irreps</em> and the indicators need it so, not
+reduced modulo a lattice vector: <span class="math notranslate nohighlight">\(\{R|\boldsymbol\tau +
+\mathbf{L}\}\)</span> is another element of the space group, whose
+characters differ by <span class="math notranslate nohighlight">\(e^{-i\mathbf{k}\cdot\mathbf{L}}\)</span>.</p></li>
+<li><p><strong>orbitals</strong> (<em>Complex ndarray, default None</em>) – Unitary matrix <span class="math notranslate nohighlight">\(D\)</span> on the
+orbitals at one position of the unit cell (the entries of
+<em>unit_cell</em> that share a position, in their order, each twice,
+site-major, if <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>): orbital <span class="math notranslate nohighlight">\(a\)</span> of a position goes
+to <span class="math notranslate nohighlight">\(\sum_b D_{ba}\,b\)</span> at the image position. None: the
+identity on the orbitals and, if <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>, the spin-1/2
+rotation of <span class="math notranslate nohighlight">\(\det(R)R\)</span> (times <span class="math notranslate nohighlight">\(i\sigma_y\)</span> if
+<em>antiunitary</em>, so that the antiunitary identity is time reversal).
+Given, it must include the spin part.</p></li>
+<li><p><strong>antiunitary</strong> (<em>Boolean, default False</em>)</p></li>
+<li><p><strong>name</strong> (<em>String, default None (from the rotation)</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">c3</span> <span class="o">=</span> <span class="n">Operation</span><span class="o">.</span><span class="n">about</span><span class="p">(</span><span class="n">rotation</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">3</span><span class="p">),</span> <span class="n">center</span><span class="p">)</span>   <span class="c1"># C3 about a hexagon centre</span>
+<span class="n">mx</span> <span class="o">=</span> <span class="n">Operation</span><span class="p">(</span><span class="n">mirror</span><span class="p">((</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)))</span>                         <span class="c1"># x -&gt; -x</span>
+<span class="n">time_reversal</span> <span class="o">=</span> <span class="n">Operation</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">antiunitary</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">ks</span><span class="o">.</span><span class="n">symmetry_error</span><span class="p">(</span><span class="n">c3</span><span class="p">)</span>
+</pre></div>
+</div>
+<dl class="py property">
+<dt class="sig sig-object py" id="tbkit.symmetry.Operation.name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#tbkit.symmetry.Operation.name" title="Link to this definition">#</a></dt>
+<dd><p>The name given, or one made from the rotation (computed when first read).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="tbkit.symmetry.Operation.about">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">about</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rotation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">center</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">orbitals</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">antiunitary</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><span class="pre">Operation</span></a></span></span><a class="reference internal" href="../_modules/tbkit/symmetry.html#Operation.about"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.Operation.about" title="Link to this definition">#</a></dt>
+<dd><p>The operation <span class="math notranslate nohighlight">\(R\)</span> about the point <em>center</em> <span class="math notranslate nohighlight">\(\mathbf{c}\)</span>:
+<span class="math notranslate nohighlight">\(\boldsymbol\tau = \mathbf{c} - R\mathbf{c}\)</span>. Other
+parameters: see <a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.symmetry.rotation">
+<span class="sig-prename descclassname"><span class="pre">tbkit.symmetry.</span></span><span class="sig-name descname"><span class="pre">rotation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">angle</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/symmetry.html#rotation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.rotation" title="Link to this definition">#</a></dt>
+<dd><p>The matrix of a counterclockwise rotation by <em>angle</em> (radians): 2x2 in
+the plane, or 3x3 about <em>axis</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>angle</strong> (<em>Real number</em>)</p></li>
+<li><p><strong>axis</strong> (<em>Real ndarray of 3 numbers, default None (a 2D rotation)</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>R</strong> (<em>Real ndarray, shape (2, 2) or (3, 3)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.symmetry.mirror">
+<span class="sig-prename descclassname"><span class="pre">tbkit.symmetry.</span></span><span class="sig-name descname"><span class="pre">mirror</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">normal</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/symmetry.html#mirror"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.mirror" title="Link to this definition">#</a></dt>
+<dd><p>The matrix <span class="math notranslate nohighlight">\(1 - 2\hat{\mathbf{n}}\hat{\mathbf{n}}^T\)</span> of the
+reflection through the line (2D) or plane (3D) normal to <em>normal</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>normal</strong> (<em>Real ndarray of 2 or 3 numbers</em>)</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>R</strong> (<em>Real ndarray, shape (len(normal), len(normal))</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.symmetry.representation">
+<span class="sig-prename descclassname"><span class="pre">tbkit.symmetry.</span></span><span class="sig-name descname"><span class="pre">representation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><span class="pre">Operation</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/symmetry.html#representation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.representation" title="Link to this definition">#</a></dt>
+<dd><p>Get the matrix <span class="math notranslate nohighlight">\(U_g(\mathbf{k})\)</span> of an operation on the Bloch
+basis of <em>ks</em> (periodic gauge), which sends <span class="math notranslate nohighlight">\(\mathbf{k}\)</span> to
+<span class="math notranslate nohighlight">\(g\mathbf{k}\)</span> (see the module docstring).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*)</p></li>
+<li><p><strong>op</strong> (<a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>)</p></li>
+<li><p><strong>k</strong> (<em>k-point (coordinates of *KSpace.get_ham</em>)*)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>U</strong> (<em>Complex ndarray, shape (norb, norb)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.symmetry.find_symmetries">
+<span class="sig-prename descclassname"><span class="pre">tbkit.symmetry.</span></span><span class="sig-name descname"><span class="pre">find_symmetries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">orbitals</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">antiunitary</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><span class="pre">Operation</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/symmetry.html#find_symmetries"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.find_symmetries" title="Link to this definition">#</a></dt>
+<dd><p>Find the space-group operations of a model: the operations of its
+Bravais lattice, combined with the translations that map every
+position of the unit cell onto one with as many orbitals, that leave <span class="math notranslate nohighlight">\(H(\mathbf{k})\)</span>
+invariant (<em>KSpace.symmetry_error</em> below <em>tol</em>), as
+<code class="docutils literal notranslate"><span class="pre">qsymm.symmetries</span></code> does. For a symmorphic structure, every operation
+is a rotation about the same point (a site, a bond centre, the centre of
+a hexagon…), the one closest to the origin: the form <em>irreps</em> needs.
+Lattice translations are not listed: the result is one operation per
+element of the point group (times time reversal).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, whose lattice fills its space (dim = space_dim)*)</p></li>
+<li><p><strong>orbitals</strong> (<em>Callable, default None</em>) – <code class="docutils literal notranslate"><span class="pre">orbitals(R)</span></code> returns the matrix
+on the orbitals at one position (without spin) for the rotation
+<span class="math notranslate nohighlight">\(R\)</span>, e.g. <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">R:</span> <span class="pre">scipy.linalg.block_diag(1.,</span> <span class="pre">R)</span></code> for an s
+and two p orbitals at each site; with <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>, the
+<span class="math notranslate nohighlight">\(D\)</span> of <a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a> is its Kronecker product with the
+spin-1/2 rotation. None: the identity on the orbitals (and the
+spin-1/2 rotation if <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>).</p></li>
+<li><p><strong>antiunitary</strong> (<em>Boolean, default True</em>) – Also look for antiunitary
+operations (time reversal, alone or times a rotation): with spin,
+<span class="math notranslate nohighlight">\(D\,i\sigma_y\)</span> on every site.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, default 5</em>) – Points per direction of the test mesh of <em>symmetry_error</em>.</p></li>
+<li><p><strong>tol</strong> (<em>Positive real, default 1e-8</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ops</strong> (List of <a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>) – The unitary ones first, each group
+in the order of the lattice operations; the identity first.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ops</span> <span class="o">=</span> <span class="n">find_symmetries</span><span class="p">(</span><span class="n">graphene</span><span class="p">)</span>          <span class="c1"># 24: C6v, and each times time reversal</span>
+<span class="p">[</span><span class="n">op</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">op</span> <span class="ow">in</span> <span class="n">ops</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">op</span><span class="o">.</span><span class="n">antiunitary</span><span class="p">]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.symmetry.Irreps">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.symmetry.</span></span><span class="sig-name descname"><span class="pre">Irreps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">operations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energies</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">characters</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/symmetry.html#Irreps"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.Irreps" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>The irreducible representations of the bands at a k-point, see <em>irreps</em>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.symmetry.Irreps.k">
+<span class="sig-name descname"><span class="pre">k</span></span><a class="headerlink" href="#tbkit.symmetry.Irreps.k" title="Link to this definition">#</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, the k-point</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.symmetry.Irreps.group">
+<span class="sig-name descname"><span class="pre">group</span></span><a class="headerlink" href="#tbkit.symmetry.Irreps.group" title="Link to this definition">#</a></dt>
+<dd><p>Point group of the little group (Schoenflies: ‘C6v’, ‘C3v’, ‘Oh’, …).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>String</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.symmetry.Irreps.operations">
+<span class="sig-name descname"><span class="pre">operations</span></span><a class="headerlink" href="#tbkit.symmetry.Irreps.operations" title="Link to this definition">#</a></dt>
+<dd><p>The little group of <em>k</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List of <a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.symmetry.Irreps.energies">
+<span class="sig-name descname"><span class="pre">energies</span></span><a class="headerlink" href="#tbkit.symmetry.Irreps.energies" title="Link to this definition">#</a></dt>
+<dd><p>Energy of each level (group of degenerate bands).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.symmetry.Irreps.bands">
+<span class="sig-name descname"><span class="pre">bands</span></span><a class="headerlink" href="#tbkit.symmetry.Irreps.bands" title="Link to this definition">#</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List of lists of band indices, one per level</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.symmetry.Irreps.labels">
+<span class="sig-name descname"><span class="pre">labels</span></span><a class="headerlink" href="#tbkit.symmetry.Irreps.labels" title="Link to this definition">#</a></dt>
+<dd><p>The irrep (Mulliken label), or a sum
+such as ‘A1+B2’ for an accidental degeneracy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List of strings, one per level</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.symmetry.Irreps.characters">
+<span class="sig-name descname"><span class="pre">characters</span></span><a class="headerlink" href="#tbkit.symmetry.Irreps.characters" title="Link to this definition">#</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray, shape (n_levels, n_operations)</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.symmetry.irreps">
+<span class="sig-prename descclassname"><span class="pre">tbkit.symmetry.</span></span><span class="sig-name descname"><span class="pre">irreps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ops</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><span class="pre">Operation</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deg_tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-06</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.symmetry.Irreps" title="tbkit.symmetry.Irreps"><span class="pre">Irreps</span></a></span></span><a class="reference internal" href="../_modules/tbkit/symmetry.html#irreps"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.irreps" title="Link to this definition">#</a></dt>
+<dd><p>Get the irreducible representations of the bands at a k-point
+(Bouckaert, Smoluchowski and Wigner, Phys. Rev. 50, 58 (1936)): the
+little group of <span class="math notranslate nohighlight">\(\mathbf{k}\)</span> (the unitary operations with
+<span class="math notranslate nohighlight">\(g\mathbf{k} = \mathbf{k}\)</span> modulo a reciprocal lattice vector),
+the characters <span class="math notranslate nohighlight">\(\chi(g) = \mathrm{Tr}\,V^\dagger U_g(\mathbf{k})V\)</span>
+on each level <span class="math notranslate nohighlight">\(V\)</span> (degenerate bands within <em>deg_tol</em>), and their
+decomposition on the character table of the point group.</p>
+<p>Tabulated: the ten 2D point groups and the 32 3D ones (the cubic ones
+with the cube axes along x, y, z; the others about any axis), and
+their double groups if <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>. Conventions:</p>
+<ul class="simple">
+<li><p>in C4v and C6v (and C2v), <span class="math notranslate nohighlight">\(\sigma_v\)</span> is the class of the mirror
+lines closest to <span class="math notranslate nohighlight">\(\mathbf{a}_1\)</span> (B1 is even under it); in D4,
+D6, D4h, D6h, D2d and D3h, <span class="math notranslate nohighlight">\(C_2'\)</span> is the class of the twofold
+axes closest to it (B1, or A1 of D3h, is even under it). In D2 and D2h,
+B1, B2 and B3 are even about the axes closest to z, y and x;</p></li>
+<li><p>the complex pairs of the cyclic groups are ¹E (<span class="math notranslate nohighlight">\(\chi(C_n) =
+e^{2\pi i/n}\)</span>, <span class="math notranslate nohighlight">\(C_n\)</span> counterclockwise about the axis, whose
+last nonzero component is positive) and ²E; in T, <span class="math notranslate nohighlight">\(C_3\)</span>
+is the counterclockwise rotation about [111];</p></li>
+<li><p>double groups are labelled by the angular momentum <span class="math notranslate nohighlight">\(j\)</span> about the
+axis: E1/2, E3/2, … and, one-dimensional, ¹E1/2 (<span class="math notranslate nohighlight">\(\chi =
+e^{ij\theta}\)</span>), ²E1/2, A3/2 (<span class="math notranslate nohighlight">\(j = 3/2\)</span> of C3); in the cubic
+groups, E1/2, E5/2 and G3/2 are <span class="math notranslate nohighlight">\(\Gamma_6\)</span>, <span class="math notranslate nohighlight">\(\Gamma_7\)</span> and
+<span class="math notranslate nohighlight">\(\Gamma_8\)</span>. Operations with explicit <em>orbitals</em> need the sign
+of the spin rotation that <em>find_symmetries</em> takes.</p></li>
+</ul>
+<p>An operation with a fractional translation (glide, screw) counts with
+the phase <span class="math notranslate nohighlight">\(e^{i\mathbf{k}\cdot\mathbf{w}}\)</span> of that translation,
+which covers every point inside the zone. On its boundary the little
+group of a nonsymmorphic structure can be projective (bands stick
+together there): not covered, a ValueError.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, Hermitian, 2D or 3D (dim = space_dim)*)</p></li>
+<li><p><strong>k</strong> (<em>k-point (coordinates of *get_ham</em>)*)</p></li>
+<li><p><strong>ops</strong> (List of <a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>, default None (<em>find_symmetries</em>))</p></li>
+<li><p><strong>deg_tol</strong> (<em>Positive real, default 1e-6</em>) – Energies closer than this are one level.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>result</strong> (<a class="reference internal" href="#tbkit.symmetry.Irreps" title="tbkit.symmetry.Irreps"><code class="xref py py-class docutils literal notranslate"><span class="pre">Irreps</span></code></a>)</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">res</span> <span class="o">=</span> <span class="n">irreps</span><span class="p">(</span><span class="n">graphene</span><span class="p">,</span> <span class="n">K</span><span class="p">)</span>
+<span class="n">res</span><span class="o">.</span><span class="n">group</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">labels</span>      <span class="c1"># &#39;C3v&#39;, [&#39;E&#39;] (the Dirac point)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.symmetry.rotation_indicator">
+<span class="sig-prename descclassname"><span class="pre">tbkit.symmetry.</span></span><span class="sig-name descname"><span class="pre">rotation_indicator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><span class="pre">Operation</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../_modules/tbkit/symmetry.html#rotation_indicator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.rotation_indicator" title="Link to this definition">#</a></dt>
+<dd><p>Get the Chern number modulo <span class="math notranslate nohighlight">\(n\)</span> of a group of bands of a
+<span class="math notranslate nohighlight">\(C_n\)</span>-symmetric 2D model from its rotation eigenvalues (Fang,
+Gilbert and Bernevig, Phys. Rev. B 86, 115112 (2012)):</p>
+<div class="math notranslate nohighlight">
+\[e^{2\pi i C/n} = (-1)^{FN}\prod_{\mathbf{k}_*}\ \prod_{m \in \mathrm{bands}}
+\lambda_m\big(\mathbf{k}_*, C_n^{s}\big)\, ,\]</div>
+<p>over one point <span class="math notranslate nohighlight">\(\mathbf{k}_*\)</span> of each orbit of the points left
+invariant by some power of <span class="math notranslate nohighlight">\(C_n\)</span> (<span class="math notranslate nohighlight">\(s\)</span> the length of the
+orbit, <span class="math notranslate nohighlight">\(C_n^s\)</span> the rotation that keeps it): <span class="math notranslate nohighlight">\(\Gamma\)</span> and
+M, and X for <span class="math notranslate nohighlight">\(C_4\)</span>; <span class="math notranslate nohighlight">\(\Gamma\)</span>, K and K’ for <span class="math notranslate nohighlight">\(C_3\)</span>;
+<span class="math notranslate nohighlight">\(\Gamma\)</span>, K and M for <span class="math notranslate nohighlight">\(C_6\)</span>; the four time-reversal
+invariant momenta for <span class="math notranslate nohighlight">\(C_2\)</span>. When <span class="math notranslate nohighlight">\(U_{C_n}^n = -1\)</span> (spin
+1/2), the eigenvalues are those of <span class="math notranslate nohighlight">\(e^{i\pi/n}C_n\)</span>, whose
+<span class="math notranslate nohighlight">\(n\)</span>-th power is 1: this gives the factor <span class="math notranslate nohighlight">\((-1)^{FN} =
+(-1)^N\)</span>, <span class="math notranslate nohighlight">\(N\)</span> = len(<em>bands</em>), for <span class="math notranslate nohighlight">\(C_3\)</span>, <span class="math notranslate nohighlight">\(C_4\)</span> and
+<span class="math notranslate nohighlight">\(C_6\)</span>, and 1 for <span class="math notranslate nohighlight">\(C_2\)</span>. No integral over the zone: only the
+eigenvalues at a few points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, 2D (dim = space_dim)*)</p></li>
+<li><p><strong>op</strong> (<a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>) – A rotation <span class="math notranslate nohighlight">\(C_n\)</span> (n = 2, 3, 4 or 6),
+unitary, a symmetry of the model, about its centre (see <em>Operation</em>).
+Its sense sets the sign: <span class="math notranslate nohighlight">\(C\)</span> is that of <em>chern_number</em> for a
+counterclockwise rotation.</p></li>
+<li><p><strong>bands</strong> (<em>List of band indices (isolated from the others at the invariant points)</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>c</strong> (Integer, <span class="math notranslate nohighlight">\(C \bmod n\)</span>, in [0, n))</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.symmetry.inversion_indicators">
+<span class="sig-prename descclassname"><span class="pre">tbkit.symmetry.</span></span><span class="sig-name descname"><span class="pre">inversion_indicators</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><span class="pre">Operation</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/symmetry.html#inversion_indicators"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.inversion_indicators" title="Link to this definition">#</a></dt>
+<dd><p>Get the symmetry indicators of a 3D inversion- and time-reversal
+symmetric insulator (Khalaf, Po, Vishwanath and Watanabe, Phys. Rev. X
+8, 031070 (2018)) from the numbers <span class="math notranslate nohighlight">\(n^\pm_{\mathbf{K}}\)</span> of
+occupied states of parity <span class="math notranslate nohighlight">\(\pm1\)</span> at the eight time-reversal
+invariant momenta <span class="math notranslate nohighlight">\(\mathbf{K}\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[z_4 = \sum_{\mathbf{K}} \frac{n^+_{\mathbf{K}} - n^-_{\mathbf{K}}}{4} \bmod 4\, ,\qquad
+z_{2,i} = \sum_{K_i = 1/2} \frac{n^+_{\mathbf{K}} - n^-_{\mathbf{K}}}{4} \bmod 2\, ,\]</div>
+<p><span class="math notranslate nohighlight">\(K_i\)</span> the fractional coordinate along <span class="math notranslate nohighlight">\(\mathbf{b}_i\)</span>.
+<span class="math notranslate nohighlight">\(z_4 \bmod 2\)</span> is the strong <span class="math notranslate nohighlight">\(\mathbb{Z}_2\)</span> index
+<span class="math notranslate nohighlight">\(\nu_0\)</span> and <span class="math notranslate nohighlight">\(z_{2,i}\)</span> the weak ones <span class="math notranslate nohighlight">\(\nu_i\)</span> (Fu and
+Kane 2007, see <em>z2_indices_3d</em>); <span class="math notranslate nohighlight">\(z_4 = 2\)</span> (with
+<span class="math notranslate nohighlight">\(\nu_0 = 0\)</span>) is an insulator that <span class="math notranslate nohighlight">\(\mathbb{Z}_2\)</span> misses: a
+doubled strong topological insulator, with hinge states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, 3D*)</p></li>
+<li><p><strong>op</strong> (<a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>) – The inversion (rotation <span class="math notranslate nohighlight">\(-1\)</span>), unitary, a
+symmetry of the model, about its centre.</p></li>
+<li><p><strong>bands</strong> (<em>List of band indices (an even number: Kramers pairs)</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>indicators</strong> (Tuple of four integers <span class="math notranslate nohighlight">\((z_4, z_{2,1}, z_{2,2}, z_{2,3})\)</span>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.symmetry.corner_charge">
+<span class="sig-prename descclassname"><span class="pre">tbkit.symmetry.</span></span><span class="sig-name descname"><span class="pre">corner_charge</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><span class="pre">Operation</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../_modules/tbkit/symmetry.html#corner_charge"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.corner_charge" title="Link to this definition">#</a></dt>
+<dd><p>Get the corner charge of a <span class="math notranslate nohighlight">\(C_n\)</span>-symmetric 2D insulator from its
+rotation eigenvalues (Benalcazar, Li and Hughes, Phys. Rev. B 99,
+245151 (2019)):</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}Q^{(2)} &amp;= \tfrac{1}{4}\left(-[X_1^{(2)}] - [Y_1^{(2)}] + [M_1^{(2)}]\right),\qquad
+Q^{(3)} = \tfrac{1}{3}[K_2^{(3)}],\\
+Q^{(4)} &amp;= \tfrac{1}{4}\left([X_1^{(2)}] + 2[M_1^{(4)}] + 3[M_2^{(4)}]\right),\qquad
+Q^{(6)} = \tfrac{1}{4}[M_1^{(2)}] + \tfrac{1}{6}[K_1^{(3)}]\end{split}\]</div>
+<p>modulo 1, <span class="math notranslate nohighlight">\([\Pi_p^{(m)}] = \#\Pi_p^{(m)} - \#\Gamma_p^{(m)}\)</span> the number of
+bands of eigenvalue <span class="math notranslate nohighlight">\(e^{2\pi i(p-1)/m}\)</span> of the rotation
+<span class="math notranslate nohighlight">\(C_m\)</span> that keeps <span class="math notranslate nohighlight">\(\Pi\)</span>, minus that at <span class="math notranslate nohighlight">\(\Gamma\)</span> (X, Y
+and M the points <span class="math notranslate nohighlight">\(\mathbf{b}_1/2\)</span>, <span class="math notranslate nohighlight">\(\mathbf{b}_2/2\)</span> and
+<span class="math notranslate nohighlight">\((\mathbf{b}_1+\mathbf{b}_2)/2\)</span>, K a corner of the hexagonal zone). It is
+the excess number of electrons (charge in units of <span class="math notranslate nohighlight">\(-e\)</span>, as
+<em>higher_order.corner_charges</em>) in one of the <span class="math notranslate nohighlight">\(n\)</span> equal sectors of a
+<span class="math notranslate nohighlight">\(C_n\)</span>-symmetric flake of whole unit cells, with <em>bands</em> filled in the
+bulk (and the edge states below the bulk gap) on an ionic background of
+len(<em>bands</em>) electrons per cell. For <span class="math notranslate nohighlight">\(C_4\)</span> a sector is a quadrant;
+for <span class="math notranslate nohighlight">\(C_2\)</span> it is half of the flake, and so holds <em>two</em> corners of a
+parallelogram: only their sum is quantized. The flake is built from the unit cell, so the
+rotation must be about its centre: it maps the orbitals of the unit
+cell onto themselves. The formulas assume a spinless model with time
+reversal, and those of <span class="math notranslate nohighlight">\(C_2\)</span> and <span class="math notranslate nohighlight">\(C_3\)</span> a vanishing
+polarization, without which the charge of a sector grows with its
+edges (a ValueError).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, 2D, spinless*)</p></li>
+<li><p><strong>op</strong> (<a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>) – A rotation <span class="math notranslate nohighlight">\(C_2\)</span>, <span class="math notranslate nohighlight">\(C_3\)</span>, <span class="math notranslate nohighlight">\(C_4\)</span> or <span class="math notranslate nohighlight">\(C_6\)</span>
+about the centre of the
+unit cell, unitary, a symmetry of the model.</p></li>
+<li><p><strong>bands</strong> (<em>List of band indices (the occupied bands)</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>q</strong> (<em>Real number in [0, 1), a multiple of 1/n</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.symmetry.irreducible_mesh">
+<span class="sig-prename descclassname"><span class="pre">tbkit.symmetry.</span></span><span class="sig-name descname"><span class="pre">irreducible_mesh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">ops</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><span class="pre">Operation</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/symmetry.html#irreducible_mesh"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.irreducible_mesh" title="Link to this definition">#</a></dt>
+<dd><p>Get the irreducible k-points of the uniform mesh of <em>KSpace.mesh_grid</em>:
+one per orbit of the group generated by the operations <em>ops</em>, and the
+fraction of the mesh in its orbit. For a quantity that the symmetries leave invariant (the energies, the
+density of states, the trace of a response tensor),</p>
+<div class="math notranslate nohighlight">
+\[\frac{1}{N}\sum_{\mathbf{k}} f(\mathbf{k}) = \sum_i w_i f(\mathbf{k}_i)\, .\]</div>
+<p>A quantity that they change (a velocity, the Berry curvature under a
+mirror or time reversal, a component of a tensor) has to be averaged
+over the group first.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, whose lattice fills its space (dim = space_dim)*)</p></li>
+<li><p><strong>ops</strong> (List of <a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>) – Symmetries of the model (<em>find_symmetries</em>). Antiunitary ones
+count: time reversal joins <span class="math notranslate nohighlight">\(\mathbf{k}\)</span> and
+<span class="math notranslate nohighlight">\(-\mathbf{k}\)</span>.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers*) – Points along each reciprocal lattice vector. Every operation must
+map the mesh onto itself (a ValueError otherwise).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>k</strong> (<em>Real ndarray, shape (n_irr, dim)</em>) – Coordinates of <em>get_ham</em>.</p></li>
+<li><p><strong>weights</strong> (<em>Real ndarray, shape (n_irr,), of sum 1</em>)</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">k</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">irreducible_mesh</span><span class="p">(</span><span class="n">graphene</span><span class="p">,</span> <span class="n">find_symmetries</span><span class="p">(</span><span class="n">graphene</span><span class="p">),</span> <span class="mi">60</span><span class="p">)</span>   <span class="c1"># 331 points of 3600</span>
+<span class="n">energy</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">w</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">graphene</span><span class="o">.</span><span class="n">get_bands</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="o">-</span> <span class="n">mu</span><span class="p">,</span> <span class="mf">0.</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.symmetry.symmetrize">
+<span class="sig-prename descclassname"><span class="pre">tbkit.symmetry.</span></span><span class="sig-name descname"><span class="pre">symmetrize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">ops</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><span class="pre">Operation</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/symmetry.html#symmetrize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.symmetry.symmetrize" title="Link to this definition">#</a></dt>
+<dd><p>Symmetrize a model: the group average of its hoppings,</p>
+<div class="math notranslate nohighlight">
+\[ \begin{align}\begin{aligned}H_{\mathrm{sym}} = \frac{1}{|G|}\sum_{g\in G} g\,H\,g^{-1},\qquad
+(gHg^{-1})_{\pi(a)\pi(b)}(R\mathbf{R} + \mathbf{L}_b - \mathbf{L}_a) =
+D\,H_{ab}(\mathbf{R})\,D^\dagger\\(D\,H_{ab}(\mathbf{R})^*D^\dagger \text{ if } g \text{ is antiunitary}),\end{aligned}\end{align} \]</div>
+<p>over the group <span class="math notranslate nohighlight">\(G\)</span> generated by <em>ops</em>, as
+<code class="docutils literal notranslate"><span class="pre">TBmodels.Model.symmetrize</span></code>. A model read from Wannier90, whose
+symmetries are broken by numerical noise, gets them back exactly: its
+degeneracies become exact, and <em>symmetry_error</em> zero. A symmetric model
+is unchanged; the result is the projection of the hoppings onto the
+symmetric ones (closest in the Frobenius norm).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance, without overlap*) – Value functions are evaluated with <em>params</em>.</p></li>
+<li><p><strong>ops</strong> (List of <a class="reference internal" href="#tbkit.symmetry.Operation" title="tbkit.symmetry.Operation"><code class="xref py py-class docutils literal notranslate"><span class="pre">Operation</span></code></a>, the generators)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ks_sym</strong> (<strong>*KSpace</strong> instance, on the same lattice*)</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="higher_order.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">tbkit.higher_order: Nested Wilson loops, quadrupole moment, corner charges</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="wannier.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">tbkit.wannier: Maximally localized Wannier functions</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Operation"><code class="docutils literal notranslate"><span class="pre">Operation</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Operation.name"><code class="docutils literal notranslate"><span class="pre">name</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Operation.about"><code class="docutils literal notranslate"><span class="pre">about()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.rotation"><code class="docutils literal notranslate"><span class="pre">rotation()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.mirror"><code class="docutils literal notranslate"><span class="pre">mirror()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.representation"><code class="docutils literal notranslate"><span class="pre">representation()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.find_symmetries"><code class="docutils literal notranslate"><span class="pre">find_symmetries()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Irreps"><code class="docutils literal notranslate"><span class="pre">Irreps</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Irreps.k"><code class="docutils literal notranslate"><span class="pre">k</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Irreps.group"><code class="docutils literal notranslate"><span class="pre">group</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Irreps.operations"><code class="docutils literal notranslate"><span class="pre">operations</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Irreps.energies"><code class="docutils literal notranslate"><span class="pre">energies</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Irreps.bands"><code class="docutils literal notranslate"><span class="pre">bands</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Irreps.labels"><code class="docutils literal notranslate"><span class="pre">labels</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.Irreps.characters"><code class="docutils literal notranslate"><span class="pre">characters</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.irreps"><code class="docutils literal notranslate"><span class="pre">irreps()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.rotation_indicator"><code class="docutils literal notranslate"><span class="pre">rotation_indicator()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.inversion_indicators"><code class="docutils literal notranslate"><span class="pre">inversion_indicators()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.corner_charge"><code class="docutils literal notranslate"><span class="pre">corner_charge()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.irreducible_mesh"><code class="docutils literal notranslate"><span class="pre">irreducible_mesh()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.symmetry.symmetrize"><code class="docutils literal notranslate"><span class="pre">symmetrize()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/symmetry.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

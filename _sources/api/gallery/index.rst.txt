@@ -3,82 +3,59 @@
 Examples
 ========
 
-Runnable scripts demonstrating the conceptual breakthroughs behind
-**tbkit**, from Bloch's band theory to Floquet topological insulators --
-see :doc:`/history/index` for the full chronology each script illustrates.
+Complete scripts, each with its figures. Copy one as a starting point: they
+are self-contained, and each one checks its own numbers with ``assert``. To run
+one, download it from the bottom of its page, or from a clone of the
+repository::
 
-See also the narrative walkthrough: :doc:`/tutorial`.
+    python examples/<section>/plot_<name>.py
 
-Each script in this gallery is self-contained and can be run directly with
-``python examples/<section>/<script>.py``. Every script also carries an
-RST module docstring as its title/description and uses ``# %%`` markers
-to split narrative text from code, which is exactly what Sphinx-Gallery
-renders into the pages below -- the script *is* the source of truth for
-what you see, not a copy of it. Every numeric claim a script's narrative
-makes is checked with an ``assert`` right there in the code -- nothing is
-asserted in the docs that isn't also verified in code.
+These examples follow the development version of tbkit. For a guided path, see
+the :doc:`tutorial </tutorial>`; for the physics behind each script, the
+:doc:`history of tight-binding breakthroughs </history/index>`.
 
 Sections
 --------
 
-- **tight_binding** -- the generic real-space/reciprocal-space
-  machinery: a graphene flake and its Bloch band structure, including
-  Wallace's 1947 linear (Dirac) dispersion near the K point, and the
-  physics behind the 2004 isolation of graphene.
-- **orbitals** -- several orbitals per site: Slater-Koster bond
-  integrals between s, p and d orbitals, with non-orthogonal bases.
-- **three_dimensions** -- 3D lattices: the Anderson metal-insulator
-  transition and Weyl semimetals with their Fermi arcs.
-- **magnetic_field** -- the Peierls substitution: gauge-invariant
-  plaquette fluxes, an Aharonov-Bohm ring's flux-periodic spectrum,
-  Landau levels, and the fractal Hofstadter butterfly.
-- **strain** -- strain-induced pseudo-magnetic fields in graphene.
-- **disorder** -- Anderson localization: the Inverse Participation Ratio
-  vs. disorder strength, and an extended state next to a localized one.
-- **topology** -- topological band theory: the SSH model and its Zak
-  phase, the Haldane model's Chern number, the TKNN Hall conductance,
-  the Kane-Mele Z2 invariant (Wannier-centre flow and Fu-Kane parities),
-  the Thouless pump, the quantum metric, the local Chern marker, the
-  tenfold way, and diabolical points.
-- **hall_effects** -- Hall conductivities at any Fermi level: the
-  anomalous Hall effect of the Haldane model (in k-space, and in real
-  space with disorder by the kernel polynomial method) and the intrinsic
-  spin Hall effect of the Kane-Mele model.
-- **flat_bands** -- the kagome and Lieb lattices' exactly flat bands, the
-  natural home for strong-correlation physics via Lieb's theorem.
-- **correlations** -- the Hubbard model in mean field: zigzag-edge
-  magnetism in graphene and Lieb's theorem.
-- **superconductivity** -- the Bogoliubov-de Gennes formalism and the
-  Majorana end modes of the Kitaev chain.
-- **transport** -- Landauer conductance through a device between
-  semi-infinite leads, and the quantized steps of a point contact.
-- **large_scale** -- sparse solvers and the kernel polynomial method for
-  lattices of hundreds of thousands of sites.
-- **dynamics** -- real-time wavepacket propagation: Bloch oscillations and
-  the Wannier-Stark ladder under a uniform tilt.
-- **non_hermitian** -- PT symmetry, exceptional points, the
-  non-Hermitian skin effect with its generalized Brillouin zone, and
-  exceptional points in momentum space: vorticity, exceptional rings,
-  bulk Fermi arcs, encircling, and biorthogonal Chern numbers.
-- **floquet** -- periodically driven lattices: a Floquet Chern
-  insulator made with circularly polarized light, and anomalous Floquet
-  phases with edge states despite zero Chern numbers.
-- **models** -- building, bridging and saving models: hoppings by
-  neighbour order in k-space (third-nearest-neighbour graphene with
-  overlaps), and bridges between the real-space and k-space pipelines
-  (the Haldane model on a torus), models saved to and reloaded from
-  disk, and maximally localized Wannier functions: graphene's pi bands
-  imported from a Wannier90 file.
-- **higher_order** -- higher-order topology: the Benalcazar-Bernevig-Hughes
-  quadrupole insulator, its nested Wilson loop, zero-energy corner states
-  and fractional corner charges.
-- **moire** -- supercells, band unfolding and the spectral function of
-  disordered supercells, and twisted bilayers: the flat bands of
-  magic-angle twisted bilayer graphene.
-- **optics** -- the optical response of Bloch bands: the Kubo-Greenwood
-  conductivity and graphene's universal absorption, the Berry curvature
-  dipole of the nonlinear Hall effect, and the shift current of the bulk
-  photovoltaic effect.
+**Building and solving models**
+
+- :doc:`Tight-binding basics </api/gallery/tight_binding/index>`: lattices, bands, densities of states, impurities, edges, symmetry
+- :doc:`Building models </api/gallery/models/index>`: k·p models, fits, Wannier functions, saved models
+- :doc:`Orbitals </api/gallery/orbitals/index>`: Slater-Koster bonds, overlaps, Rashba coupling
+- :doc:`Large systems </api/gallery/large_scale/index>`: sparse solvers and the kernel polynomial method
+
+**Fields, strain and disorder**
+
+- :doc:`Magnetic field </api/gallery/magnetic_field/index>`: Peierls phases, Landau levels, the Hofstadter butterfly
+- :doc:`Strain </api/gallery/strain/index>`: pseudo-magnetic fields in graphene
+- :doc:`Disorder </api/gallery/disorder/index>`: Anderson localization and quasicrystals
+
+**Band topology**
+
+- :doc:`Topology </api/gallery/topology/index>`: Chern numbers, Zak phases, :math:`\mathbb{Z}_2` invariants, edge states
+- :doc:`Higher-order topology </api/gallery/higher_order/index>`: quadrupole insulators and corner charges
+- :doc:`Three dimensions </api/gallery/three_dimensions/index>`: Weyl semimetals and the Anderson transition
+
+**Response and transport**
+
+- :doc:`Hall effects </api/gallery/hall_effects/index>`: anomalous and spin Hall conductivities
+- :doc:`Transport </api/gallery/transport/index>`: conductance, scattering, noise, thermopower, transients
+- :doc:`Optics </api/gallery/optics/index>`: absorption, shift current, nonlinear Hall effect
+- :doc:`Screening </api/gallery/screening/index>`: nesting, plasmons, impurities, spin waves
+
+**Flat bands and interactions**
+
+- :doc:`Flat bands </api/gallery/flat_bands/index>`: flat bands of the kagome and Lieb lattices
+- :doc:`Moiré </api/gallery/moire/index>`: twisted bilayer graphene and band unfolding
+- :doc:`Correlations </api/gallery/correlations/index>`: mean field, density waves, exact diagonalization
+- :doc:`Superconductivity </api/gallery/superconductivity/index>`: pairing, Majorana modes, Andreev reflection
+
+**Driven and open systems**
+
+- :doc:`Dynamics </api/gallery/dynamics/index>`: wavepackets, Bloch oscillations
+- :doc:`Floquet </api/gallery/floquet/index>`: periodically driven lattices
+- :doc:`Non-Hermitian </api/gallery/non_hermitian/index>`: gain and loss, exceptional points, the skin effect
+
 
 
 .. raw:: html
@@ -106,7 +83,11 @@ the Hubbard model: the magnetism of graphene's zigzag edges and of
 triangular nanoislands, Lieb's theorem and the ferrimagnet of the Lieb
 lattice, and flat-band ferromagnetism (Nagaoka, Mielke, Tasaki). The
 non-collinear mean field finds the 120-degree order of the frustrated
-triangular lattice. Exact diagonalization of small clusters checks mean
+triangular lattice. In reciprocal space, with interactions between sites,
+it gives the spin- and charge-density waves of the square lattice and the
+generalized Wigner crystals of a moire lattice. An altermagnet: spin-split bands
+without a net magnetization. Atoms free to move give the
+Peierls distortion of a half-filled chain and its solitons. Exact diagonalization of small clusters checks mean
 field (the Hubbard dimer, superexchange, where Hartree-Fock fails),
 reproduces the Lieb-Wu solution of the Hubbard chain and its Mott gap,
 and finds a fractional Chern insulator in a flat Chern band.
@@ -122,6 +103,23 @@ and finds a fractional Chern insulator in a flat Chern band.
     <div class="sphx-glr-thumbnails">
 
 .. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Magnets with collinear moments were long sorted into two classes. Ferromagnets have a net magnetization and spin-split bands. Antiferromagnets have neither. Around 2019-2022 a third class was recognized: altermagnets have no net magnetization, like an antiferromagnet, and spin-split bands, like a ferromagnet, without any spin-orbit coupling. What matters is the symmetry that relates the two opposite moments. In an antiferromagnet it is a translation or an inversion, which forces the two spins to have the same energies. In an altermagnet it is a rotation, so the splitting changes sign when the crystal momentum is rotated.">
+
+.. only:: html
+
+  .. image:: /api/gallery/correlations/images/thumb/sphx_glr_plot_altermagnet_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/correlations/plot_altermagnet`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Altermagnets</div>
+    </div>
+
 
 .. raw:: html
 
@@ -171,6 +169,23 @@ and finds a fractional Chern insulator in a flat Chern band.
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">Fractional Chern Insulator in a Flat Chern Band</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="E. Wigner (1934) predicted that electrons repelling each other strongly enough crystallize. In a moire superlattice their kinetic energy is small and the sites are given: at a filling of one electron for three sites, the Coulomb repulsion places them on every third site, a \sqrt3\times\sqrt3 crystal, and the material is an insulator although its band is partly filled. Such generalized Wigner crystals were observed in WSe\ 2/WS\ 2 at the fillings 1/3 and 2/3 by E. C. Regan et al. (2020), and Y. Xu et al. (2020) found nearly two dozen insulating fractions.">
+
+.. only:: html
+
+  .. image:: /api/gallery/correlations/images/thumb/sphx_glr_plot_generalized_wigner_crystal_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/correlations/plot_generalized_wigner_crystal`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Generalized Wigner Crystals of a Moire Lattice</div>
     </div>
 
 
@@ -244,6 +259,40 @@ and finds a fractional Chern insulator in a flat Chern band.
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="A one-dimensional metal is unstable: moving every other atom closer to its left neighbour opens a gap at the Fermi level, and the electrons always gain more than the springs cost, however stiff they are. Peierls published the argument in 1955; it became the starting point of polyacetylene and of the charge-density-wave conductors.">
+
+.. only:: html
+
+  .. image:: /api/gallery/correlations/images/thumb/sphx_glr_plot_peierls_instability_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/correlations/plot_peierls_instability`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The Peierls Instability</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A. W. Overhauser (1960, 1962) showed that, in the Hartree-Fock approximation, the uniform paramagnet is never the ground state of an electron gas: a modulation of the spin density of wave vector near 2k_F, a spin-density wave, always lowers the energy. On a lattice whose Fermi surface is nested, as in the square lattice at half filling, the same happens for any repulsion U, at the wave vector (\pi, \pi): a bulk antiferromagnet. A repulsion V between neighbours favours instead a charge-density wave of the same period,">
+
+.. only:: html
+
+  .. image:: /api/gallery/correlations/images/thumb/sphx_glr_plot_spin_and_charge_density_waves_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/correlations/plot_spin_and_charge_density_waves`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Spin- and Charge-Density Waves of the Extended Hubbard Model</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="J. Fernández-Rossier and J. J. Palacios (2007) asked which graphene flakes are magnets, and found the answer in their shape. A triangle with zigzag edges has all three edges on the same sublattice, A, and more A than B sites. A bipartite Hamiltonian then has (at least) N_Z = |A| - |B| states at exactly zero energy, all on sublattice A and concentrated on the edges. At half filling they hold N_Z electrons: like the open shell of an atom, they are filled with parallel spins (Hund&#x27;s rule), and the flake carries a spin S = N_Z/2 -- for any repulsion U, however small, while a hexagonal flake needs U above a threshold. This is Lieb&#x27;s theorem made concrete: the moment grows with the size of the triangle. Triangular nanographenes (the &quot;triangulenes&quot;) were synthesized and seen to be magnetic in 2017-2021.">
 
 .. only:: html
@@ -274,7 +323,13 @@ The IPR's scaling with size and the multifractal states of a critical
 chain, the self-dual Aubry-André transition of a quasiperiodic chain,
 Lifshitz tails of the density of states, and the zero modes bound by
 vacancies in graphene. The transfer-matrix localization length and the
-MacKinnon-Kramer crossing of the 3D Anderson transition.
+MacKinnon-Kramer crossing of the 3D Anderson transition, and the
+finite-size scaling fit of its critical disorder and exponent, with
+corrections to scaling.
+Weak localization in a metallic wire, its removal by a magnetic field, and
+the universal conductance fluctuations from sample to sample.
+Order without a period: the Cantor spectrum and the gap labels of the
+Fibonacci chain, and the states confined by the Penrose tiling.
 
 
 .. raw:: html
@@ -307,6 +362,23 @@ MacKinnon-Kramer crossing of the 3D Anderson transition.
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="The curves \Lambda_M(W) = \lambda_M/M of bars of different widths cross at the Anderson transition. The critical disorder and the critical exponent come from a fit to one function of a single variable,">
+
+.. only:: html
+
+  .. image:: /api/gallery/disorder/images/thumb/sphx_glr_plot_anderson_scaling_fit_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/disorder/plot_anderson_scaling_fit`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Corrections to Scaling at the Anderson Transition: Slevin and Ohtsuki</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="In one dimension, any random disorder localizes every state (Anderson). Aubry and André (1980) replaced the random potential by a quasiperiodic one, incommensurate with the lattice,">
 
 .. only:: html
@@ -319,6 +391,23 @@ MacKinnon-Kramer crossing of the 3D Anderson transition.
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">Aubry-André Localization: a Self-Dual Metal-Insulator Transition in 1D</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A quasicrystal has long-range order without a period. The simplest one is the Fibonacci chain: a sequence of long (``L``) and short (``S``) bonds grown by the substitution">
+
+.. only:: html
+
+  .. image:: /api/gallery/disorder/images/thumb/sphx_glr_plot_fibonacci_chain_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/disorder/plot_fibonacci_chain`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Fibonacci Chain: Gaps Labelled by the Golden Mean</div>
     </div>
 
 
@@ -358,6 +447,23 @@ MacKinnon-Kramer crossing of the 3D Anderson transition.
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="The Penrose tiling covers the plane with two rhombi, never repeats, and has a five-fold symmetry that no crystal allows. Put one orbital on every vertex and hop along the edges of the rhombi,">
+
+.. only:: html
+
+  .. image:: /api/gallery/disorder/images/thumb/sphx_glr_plot_penrose_confined_states_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/disorder/plot_penrose_confined_states`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Penrose Tiling: Confined States in a Quasicrystal</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="MacKinnon and Kramer (1981) measured the localization length of a long disordered bar directly, without diagonalizing anything. On a bar of cross-section M\times M the Schrödinger equation is a recurrence from one slice to the next,">
 
 .. only:: html
@@ -387,6 +493,23 @@ MacKinnon-Kramer crossing of the 3D Anderson transition.
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">Vacancy-Induced Zero Modes in Graphene</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In a disordered metal, an electron can return to its starting point along a path or along the same path travelled backwards. The two waves have the same length and interfere constructively, so the electron is more likely to come back, and the conductance is smaller than Ohm&#x27;s law says. This is weak localization, found in 1979 by Abrahams, Anderson, Licciardello and Ramakrishnan and by Gor&#x27;kov, Larkin and Khmel&#x27;nitskii. A magnetic flux through the loops gives the two directions opposite phases. It removes the effect, and the conductance rises with the field.">
+
+.. only:: html
+
+  .. image:: /api/gallery/disorder/images/thumb/sphx_glr_plot_weak_localization_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/disorder/plot_weak_localization`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Weak localization and universal conductance fluctuations</div>
     </div>
 
 
@@ -495,7 +618,9 @@ Flat Bands
 ----------
 
 The kagome and Lieb lattices' exactly flat bands, the natural home for
-strong-correlation physics via Lieb's theorem.
+strong-correlation physics via Lieb's theorem, and white-noise disorder
+projected onto a single band, where only a Chern number leaves an extended
+state.
 
 
 .. raw:: html
@@ -526,6 +651,23 @@ strong-correlation physics via Lieb's theorem.
     </div>
 
 
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In the lowest Landau level the kinetic energy is a constant. Projecting a random potential onto the level leaves H = PVP: nothing but disorder and the geometry of the wave functions. Huo and Bhatt (1992) diagonalized it and found states that carry a Hall current at the centre of the level, all the others being localized.">
+
+.. only:: html
+
+  .. image:: /api/gallery/flat_bands/images/thumb/sphx_glr_plot_projected_disorder_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/flat_bands/plot_projected_disorder`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Disorder Projected onto One Band: the Extended State of a Chern Band</div>
+    </div>
+
+
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -535,7 +677,7 @@ strong-correlation physics via Lieb's theorem.
 Floquet
 -------
 
-Periodically driven lattices: quasienergies, the Floquet Hamiltonian,
+Periodically driven lattices: quasienergies, Shirley's Floquet Hamiltonian,
 dynamic localization and coherent destruction of tunnelling, the
 photovoltaic Hall effect of graphene in circularly polarized light, a
 Chern insulator engineered with that light, and anomalous Floquet
@@ -622,6 +764,23 @@ number vanishes.
     </div>
 
 
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="J. H. Shirley (Phys. Rev. 138, B979 (1965)) replaced a Hamiltonian periodic in time by a larger one that does not depend on time. Every state is copied once per number n of photons, and the harmonics of the drive become hoppings between the copies: the time-dependent problem turns into a tight-binding chain along n, tilted by the photon energy \omega,">
+
+.. only:: html
+
+  .. image:: /api/gallery/floquet/images/thumb/sphx_glr_plot_shirley_floquet_hamiltonian_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/floquet/plot_shirley_floquet_hamiltonian`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Shirley's Floquet Hamiltonian: a Driven Two-Level System</div>
+    </div>
+
+
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -642,7 +801,11 @@ Nernst effect (with the Mott relation) and the thermal Hall effect (with
 the Wiedemann-Franz law and its quantized Chern plateau). The anomalous
 Hall conductivity of a metal also depends on the position operator of the
 Wannier functions: a model read from a Wannier90 ``_tb.dat`` file uses all
-its matrix elements, not only the centres.
+its matrix elements, not only the centres. The same Kubo formula with the
+orbital angular momentum gives the orbital Hall effect, which needs no
+spin-orbit coupling. In gapped graphene the two valleys have opposite Hall
+responses (the valley Hall effect). The classical Hall effect is there too: the
+weak-field Hall coefficient from the shape of the Fermi line.
 
 
 .. raw:: html
@@ -726,6 +889,23 @@ its matrix elements, not only the centres.
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="Electrons can carry orbital angular momentum across an electric field, as they carry spin in the spin Hall effect. Bernevig, Hughes and Zhang (2005) predicted this orbital current in silicon, and Go and coworkers (2018) showed that it needs neither spin-orbit coupling nor an orbital moment in equilibrium: it is enough that the orbital character of the bands changes with the wave vector. Spin-orbit coupling then turns a part of it into a spin current.">
+
+.. only:: html
+
+  .. image:: /api/gallery/hall_effects/images/thumb/sphx_glr_plot_orbital_hall_effect_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/hall_effects/plot_orbital_hall_effect`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The Orbital Hall Effect</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="A temperature gradient also drives a transverse heat current, j^Q_x = \kappa_{xy}(-\partial_yT). Computing it from the Kubo formula is subtle: part of the heat current circulates as a bound magnetization current and does not flow. Qin, Niu and Shi (2011) subtracted it and found the intrinsic electronic thermal Hall conductivity as one more weighted integral of the Berry curvature,">
 
 .. only:: html
@@ -743,6 +923,23 @@ its matrix elements, not only the centres.
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="The low-energy electrons of graphene live in two valleys, around the corners K and K&#x27; of the Brillouin zone. When the two sublattices have different energies \pm M (graphene on boron nitride, or a monolayer of MoS\ 2), a gap 2M opens and the bands acquire a Berry curvature. Time reversal exchanges the valleys and flips the curvature, so the total Hall effect vanishes. But an electric field sends the electrons of the two valleys to opposite sides of the sample: in 2007 Xiao, Yao and Niu predicted this valley Hall effect, measured in 2014 in MoS\ 2 transistors (Mak et al.) and in graphene on boron nitride (Gorbachev et al.).">
+
+.. only:: html
+
+  .. image:: /api/gallery/hall_effects/images/thumb/sphx_glr_plot_valley_hall_effect_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/hall_effects/plot_valley_hall_effect`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The valley Hall effect</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="A tight-binding model knows the position operator only through its orbitals. If each orbital sits at its centre and is an eigenstate of position, \mathbf{r} is diagonal, the velocity is i[H, \mathbf{r}] = \partial H/\partial\mathbf{k} with the centres in the Bloch phases, and the Berry curvature follows from the bands alone. Wannier functions computed from first principles are not eigenstates of position: Wannier90 writes, in seedname_tb.dat, every matrix element \langle m\mathbf{0}|\mathbf{r}|n\mathbf{R}\rangle, not only the centres. Wang, Yates, Souza and Vanderbilt (Phys. Rev. B 74, 195118 (2006)) showed how they enter the anomalous Hall conductivity: in the velocity, i[H, \mathbf{r}] with the whole operator, and in each band&#x27;s curvature, which gains the curvature of the Wannier functions&#x27; own Berry connection \mathbf{A}(\mathbf{k}),">
 
 .. only:: html
@@ -755,6 +952,23 @@ its matrix elements, not only the centres.
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">The Position Operator of Wannier Functions in the Anomalous Hall Effect</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In a weak magnetic field the Hall coefficient of a free-electron gas counts the carriers, R_H = -1/ne. In a crystal it follows from the Fermi surface. Ong (1991) gave the answer in 2D as a picture: the Hall conductivity is the area swept by the mean free path \mathbf{v}\tau when the wave vector goes around the Fermi line,">
+
+.. only:: html
+
+  .. image:: /api/gallery/hall_effects/images/thumb/sphx_glr_plot_weak_field_hall_coefficient_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/hall_effects/plot_weak_field_hall_coefficient`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The Weak-Field Hall Coefficient and the Shape of the Fermi Line</div>
     </div>
 
 
@@ -830,7 +1044,8 @@ Large lattices
 
 Lattices far beyond dense diagonalization: sparse neighbour search,
 shift-invert eigensolvers, every eigenstate in an energy window by
-spectrum slicing, and the kernel polynomial method, which turns spectral
+spectrum slicing (or in a rectangle of the complex plane, for a
+non-Hermitian Hamiltonian), and the kernel polynomial method, which turns spectral
 densities, spectral functions, DC, optical and second-order optical
 conductivities of hundreds of thousands of sites into sparse
 matrix-vector products, and evolves wavepackets in time by the same
@@ -880,6 +1095,23 @@ fine meshes are diagonalized in batches, optionally across threads.
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">Chebyshev Time Evolution: a Wavepacket on 90,000 Sites</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="With gain and loss the Hamiltonian is not Hermitian, and its eigenvalues are complex: \mathrm{Im}\,E &gt; 0 is a mode that grows. Which modes of a large sample grow, and how many, is a question about a region of the complex plane. Shift-invert Arnoldi finds the eigenvalues nearest one point, but not whether it has found them all, and the inertia count of get_eig_window needs a Hermitian matrix.">
+
+.. only:: html
+
+  .. image:: /api/gallery/large_scale/images/thumb/sphx_glr_plot_complex_spectrum_slicing_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/large_scale/plot_complex_spectrum_slicing`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Every Eigenvalue in a Region of the Complex Plane: the Modes of a Topological Laser</div>
     </div>
 
 
@@ -1000,7 +1232,8 @@ levels of the square lattice and of graphene, Zak's magnetic translations
 and the magnetic supercell at rational flux, and the self-similar,
 fractal Hofstadter butterfly swept continuously in flux, and the orbital
 magnetization of a Chern insulator, checked against the Streda formula on
-a flake.
+a flake. Landau levels and conductances of graphene in tesla, eV and
+siemens.
 
 
 .. raw:: html
@@ -1013,6 +1246,23 @@ a flake.
     <div class="sphx-glr-thumbnails">
 
 .. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="tbkit works in the units of the hoppings, of the lattice and of the flux quantum. tbkit.units converts to laboratory units when the hoppings are in eV and the lengths in angstrom. Here, graphene with t = 2.7 eV and a bond of 1.42 Å:">
+
+.. only:: html
+
+  .. image:: /api/gallery/magnetic_field/images/thumb/sphx_glr_plot_graphene_in_tesla_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/magnetic_field/plot_graphene_in_tesla`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Graphene in a Magnet: Tesla, eV and Ohm</div>
+    </div>
+
 
 .. raw:: html
 
@@ -1132,7 +1382,7 @@ and the reciprocal-space :class:`~tbkit.kspace.KSpace` pipelines, k·p
 (continuum) Hamiltonians discretized into lattice models and the fermion
 doubling that comes with it, models
 saved to and loaded from disk, tight-binding models imported from
-Wannier90's ``_hr.dat`` files, and Wannier functions built from any model
+Wannier90's ``_hr.dat`` files, parameters fitted to reference bands, and Wannier functions built from any model
 (isolated or entangled bands), with their Wannier-interpolated model.
 
 
@@ -1195,6 +1445,23 @@ Wannier90's ``_hr.dat`` files, and Wannier functions built from any model
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">Fermion Doubling: the Nielsen-Ninomiya Theorem</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Slater and Koster (1954) proposed Tight-Binding as an interpolation scheme: the hopping integrals are not computed but fitted to accurate bands known at a few k-points. fit_bands does this by nonlinear least squares, minimizing">
+
+.. only:: html
+
+  .. image:: /api/gallery/models/images/thumb/sphx_glr_plot_fitting_bands_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/models/plot_fitting_bands`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Fitting Tight-Binding Parameters to Reference Bands</div>
     </div>
 
 
@@ -1674,6 +1941,119 @@ structures they give.
 
     </div>
 
+Screening
+---------
+
+Response of Bloch electrons at a finite wave vector: the Lindhard function,
+nesting and the Stoner criterion, the plasmons of doped graphene in the
+random-phase approximation, and the Friedel oscillations around a point
+impurity with their Fourier transform, the quasiparticle interference map.
+The spin waves of an antiferromagnet, poles of its transverse spin response.
+The quantum capacitance of graphene under a gate.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="An impurity in a metal is surrounded by ripples. Friedel showed in 1952 that the electrons screening it oscillate with half the Fermi wavelength, because only the wave vectors up to 2k_F are available. The scanning tunnelling microscope saw the same standing waves in the local density of states of copper surfaces in 1993. Their Fourier transform, the quasiparticle interference map, is large at the wave vectors \mathbf{q} that join two points of the contour of energy E with opposite velocities. For an inversion-symmetric band these are \mathbf{q} = 2\mathbf{k}: the map draws the contour, twice as large.">
+
+.. only:: html
+
+  .. image:: /api/gallery/screening/images/thumb/sphx_glr_plot_friedel_qpi_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/screening/plot_friedel_qpi`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Friedel Oscillations and Quasiparticle Interference</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The Coulomb interaction makes the electrons of a metal oscillate together. In the random-phase approximation of Bohm and Pines, the electrons respond as independent ones to the total field, which gives the dielectric function">
+
+.. only:: html
+
+  .. image:: /api/gallery/screening/images/thumb/sphx_glr_plot_graphene_plasmons_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/screening/plot_graphene_plasmons`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Plasmons of Doped Graphene</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A static potential \delta V e^{i\mathbf{q}\cdot\mathbf{r}} shifts the electrons of a metal by \delta n = \chi_0(\mathbf{q})\,\delta V, with the response function that Lindhard computed for the electron gas in 1954. Its denominators E(\mathbf{k}) - E(\mathbf{k}+\mathbf{q}) vanish where \mathbf{q} joins two points of the Fermi surface. If it joins whole portions of it (nesting), -\chi_0 peaks, and a weak interaction is enough to order the electrons at that wave vector: the Stoner criterion">
+
+.. only:: html
+
+  .. image:: /api/gallery/screening/images/thumb/sphx_glr_plot_lindhard_nesting_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/screening/plot_lindhard_nesting`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The Lindhard Function: Nesting and the Stoner Criterion</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A gate at the distance d of a metal sheet stores the charge of the geometric capacitance C_g = \epsilon\epsilon_0/d per unit area. A two-dimensional crystal has few states to fill: each added electron also raises the Fermi level by the inverse of the density of states D. The gate voltage pays for both, and the two capacitances are in series (Luryi, 1988),">
+
+.. only:: html
+
+  .. image:: /api/gallery/screening/images/thumb/sphx_glr_plot_quantum_capacitance_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/screening/plot_quantum_capacitance`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Quantum Capacitance of Graphene</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Turning all the moments of an antiferromagnet together costs no energy, so a slow twist costs little: the low excitations of the ordered state are waves of the moments. They are poles of the transverse spin response of the electrons, computed around the mean-field order (tbkit.screening.spin_susceptibility).">
+
+.. only:: html
+
+  .. image:: /api/gallery/screening/images/thumb/sphx_glr_plot_spin_waves_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/screening/plot_spin_waves`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Spin waves of an antiferromagnet</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
 Strain
 ------
 
@@ -1725,11 +2105,14 @@ symmetric spectra and Andreev bound states in junctions, and the
 Majorana zero modes at the ends of Kitaev's p-wave chain, with its
 Pfaffian bulk invariant, the Majorana number, and of a Rashba nanowire
 in a Zeeman field. The self-consistent BCS gap equation in real space,
-with its universal ratio Delta(0)/T_c = 1.764 and the proximity effect.
+with its universal ratio Delta(0)/T_c = 1.764 and the proximity effect,
+and on the bonds of a square lattice, where d wave and extended s wave
+compete.
 Andreev reflection at a normal-superconductor junction and the BTK
 conductance, from the scattering matrix resolved into electrons and
 holes. The superfluid weight of flat bands, set by the quantum metric
-(Peotta-Törmä).
+(Peotta-Törmä). The chiral p-wave superconductor in two dimensions, with
+its Majorana edge mode and the zero mode of a vortex.
 
 
 .. raw:: html
@@ -1796,6 +2179,40 @@ holes. The superfluid weight of flat bands, set by the quantum metric
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="Electrons without spin can only pair in a state of odd angular momentum. In two dimensions the pairing p_x + ip_y gaps the whole Fermi surface and gives every Cooper pair an angular momentum \hbar. In 2000 Read and Green showed that it has two phases. In one, the strong-pairing phase, the pairs are bound molecules. In the other, the weak-pairing phase of BCS, the superconductor is topological: a Majorana mode runs around its edge, and every vortex binds a Majorana zero mode. Ivanov showed in 2001 that exchanging such vortices does not give a phase but a rotation among degenerate ground states: they are non-abelian anyons.">
+
+.. only:: html
+
+  .. image:: /api/gallery/superconductivity/images/thumb/sphx_glr_plot_chiral_p_wave_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/superconductivity/plot_chiral_p_wave`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Chiral p-wave superconductors</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Electrons that attract each other on neighbouring sites rather than on the same one can form pairs of several symmetries. On the square lattice the gap of the bonds along x and y has either the same sign, extended s wave,">
+
+.. only:: html
+
+  .. image:: /api/gallery/superconductivity/images/thumb/sphx_glr_plot_d_wave_pairing_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/superconductivity/plot_d_wave_pairing`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">d-Wave Pairing on the Square Lattice</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="A supercurrent is carried by Cooper pairs that move. In BCS theory its stiffness, the superfluid weight D (London&#x27;s j = -DA), is the density over the mass of the electrons, n/m: an infinitely heavy band -- a flat band -- should carry no supercurrent at all, however strong the pairing. S. Peotta and P. Törmä (2015) showed that this is wrong when the flat band is made of several orbitals. An isolated flat band at filling \nu, with a uniform pairing \Delta small compared with the band gaps, has (\hbar = e = 1)">
 
 .. only:: html
@@ -1857,7 +2274,9 @@ Three dimensions
 Lattices in 3D space: the Anderson metal-insulator transition, which
 exists only in three dimensions, and Weyl semimetals, whose band
 touchings (located, with their chiralities, by a Weyl point finder) are
-monopoles of Berry curvature with Fermi-arc surface states.
+monopoles of Berry curvature with Fermi-arc surface states. Dirac
+semimetals, where four bands meet, and nodal-line semimetals, where two
+bands touch along a ring that surface states fill.
 
 
 .. raw:: html
@@ -1885,6 +2304,40 @@ monopoles of Berry curvature with Fermi-arc surface states.
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">The Scaling Theory of Localization: the 3D Anderson Transition</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In a crystal with both time reversal and inversion, every band is doubly degenerate, so two bands that touch at a point meet four states at once: a Dirac point, two Weyl points of opposite chirality on top of each other. Nothing topological keeps the two apart from annihilating, but a rotation axis can: if the two bands have different angular momenta, they cannot mix on the axis. Young et al. (2012) set out the symmetries that allow Dirac semimetals. Wang et al. (2012) predicted one in Na\ 3\ Bi, which Liu et al. observed in 2014.">
+
+.. only:: html
+
+  .. image:: /api/gallery/three_dimensions/images/thumb/sphx_glr_plot_dirac_semimetal_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/three_dimensions/plot_dirac_semimetal`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Dirac semimetals: graphene in three dimensions</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Two bands of a three-dimensional crystal can touch along a closed line instead of at points. Burkov, Hook and Balents described these nodal-line semimetals in 2011, and Bian et al. observed nodal rings in PbTaSe\ 2 in 2016. A symmetry has to forbid one of the three Pauli matrices. In the minimal model on the cubic lattice,">
+
+.. only:: html
+
+  .. image:: /api/gallery/three_dimensions/images/thumb/sphx_glr_plot_nodal_line_semimetal_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/three_dimensions/plot_nodal_line_semimetal`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Nodal-line semimetals and their drumhead surface states</div>
     </div>
 
 
@@ -2265,7 +2718,9 @@ classification of tight-binding models by their symmetries, the
 diabolical points (conical intersections with a Berry phase of pi) of a
 two-parameter family, the Chern number modulo n from the C_n rotation
 eigenvalues at a few momenta, and the inversion symmetry indicators of 3D
-insulators, which see a doubled topological insulator that Z2 misses.
+insulators, which see a doubled topological insulator that Z2 misses, and
+a Chern insulator on random sites, with no lattice at all. The topological
+Anderson insulator, a trivial crystal that disorder makes topological.
 
 
 .. raw:: html
@@ -2293,6 +2748,23 @@ insulators, which see a doubled topological insulator that Z2 misses.
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">Three-Dimensional Topological Insulators: the Surface Dirac Cone</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Bloch&#x27;s theorem gave topological insulators their invariants, but it is not what protects them. Agarwala and Shenoy showed in 2017 that sites thrown at random, with no lattice at all, can host a Chern insulator. Their model has two orbitals per site and a hopping that depends only on the vector (r, \theta) between two sites,">
+
+.. only:: html
+
+  .. image:: /api/gallery/topology/images/thumb/sphx_glr_plot_amorphous_chern_insulator_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/topology/plot_amorphous_chern_insulator`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Topological Insulators in Random Lattices: an Amorphous Chern Insulator</div>
     </div>
 
 
@@ -2621,6 +3093,23 @@ insulators, which see a doubled topological insulator that Z2 misses.
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="Disorder is expected to destroy a topological phase. In 2009 Li, Chu, Jain and Shen found that it can also create one: adding random potentials to an ordinary insulator, they saw a quantized conductance appear. Groth and coworkers explained it the same year. On average, scattering by the disorder shifts the mass of the electrons. If the clean insulator is close enough to the transition, the shift inverts its bands. The effect was observed in 2018, in cold atoms and in an array of optical waveguides.">
+
+.. only:: html
+
+  .. image:: /api/gallery/topology/images/thumb/sphx_glr_plot_topological_anderson_insulator_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/topology/plot_topological_anderson_insulator`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The topological Anderson insulator</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="A band with a nonzero Chern number has no exponentially localized Wannier functions. D. J. Thouless (1984) saw the conflict: localized Wannier functions need a gauge |u_{\mathbf{k}}\rangle that is smooth and periodic over the whole Brillouin zone, and the Chern number is exactly the obstruction to one, the winding of the phase that any gauge must pick up somewhere. C. Brouder, G. Panati, M. Calandra, C. Mourougane and N. Marzari (2007) proved the converse for any number of bands: exponentially localized Wannier functions exist if and only if the Chern numbers vanish.">
 
 .. only:: html
@@ -2674,8 +3163,24 @@ quantized resistances of a Hall bar with its edge channels; bond
 currents; shot noise and the Fano factor; and the recursive Green's
 function for long wires. The scattering matrix from the exact modes of
 the leads, the scattering states and the local density of states they
-carry. Thermoelectric transport: the Mott formula and the
-Wiedemann-Franz law, and their breakdown at a resonance.
+carry, and the bound states that it does not see (the Andreev levels of a
+Josephson junction). Thermoelectric transport: the Mott formula and the
+Wiedemann-Franz law, and their breakdown at a resonance. A point contact
+shaped by a split gate, with the charge and the electrostatic potential
+made consistent (Hartree-Poisson).
+
+Spin in transport: the spin accumulated at the edges of a Rashba strip and
+the torque of a current on a magnetic layer. Semiclassical transport of a
+crystal at a constant relaxation time: the transport distribution and the
+thermopower, the magnetoresistance of closed and open orbits, and the spin
+polarization of a current (Edelstein effect).
+
+Klein tunnelling: a barrier that graphene's electrons cross at normal
+incidence whatever its height, and a smooth junction that only passes a
+narrow beam.
+
+Transport in time: the current that rings after a bias is switched on, and
+voltage pulses that send whole electrons without holes (levitons).
 
 
 .. raw:: html
@@ -2688,6 +3193,23 @@ Wiedemann-Franz law, and their breakdown at a resonance.
     <div class="sphx-glr-thumbnails">
 
 .. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="No state of a superconducting lead has an energy inside its gap, so an electron in a junction between two of them is trapped: it bounces back and forth as an electron and as a hole. The levels it forms depend on the difference \varphi between the phases of the two superconductors. For one channel of transmission T and a short junction (C. W. J. Beenakker, Phys. Rev. Lett. 67, 3836 (1991)),">
+
+.. only:: html
+
+  .. image:: /api/gallery/transport/images/thumb/sphx_glr_plot_andreev_bound_states_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/transport/plot_andreev_bound_states`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Andreev bound states of a Josephson junction</div>
+    </div>
+
 
 .. raw:: html
 
@@ -2725,6 +3247,40 @@ Wiedemann-Franz law, and their breakdown at a resonance.
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="On a surface, or in an asymmetric quantum well, Rashba coupling \alpha(\sigma_xk_y - \sigma_yk_x) locks the spin of an electron at a right angle to its momentum. In equilibrium the spins cancel. A current shifts the Fermi surface, and Edelstein (1990) showed that the shifted surface carries a net spin, in the plane and at a right angle to the current:">
+
+.. only:: html
+
+  .. image:: /api/gallery/transport/images/thumb/sphx_glr_plot_edelstein_effect_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/transport/plot_edelstein_effect`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The Edelstein Effect: a Current Polarizes the Spins</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Two metal fingers above a two-dimensional electron gas repel the electrons below them and leave a narrow channel, whose conductance falls by steps of 2e^2/h as the gate voltage closes it. The potential of the gates is not the potential of the electrons: the gas moves its own charge, and screens the gates. hartree_poisson solves both together, the Poisson equation on a three-dimensional grid holding the gates, and the density of the open system,">
+
+.. only:: html
+
+  .. image:: /api/gallery/transport/images/thumb/sphx_glr_plot_gated_point_contact_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/transport/plot_gated_point_contact`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Self-Consistent Split Gate</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="Buttiker (1986) wrote the currents of a phase-coherent conductor with many leads as I_p = \frac{e^2}{h}\sum_q G_{pq}V_q, from the transmissions between leads, and treated voltage probes as leads that draw no net current. In 1988 he applied it to the quantum Hall effect: in a strong field the current flows in \nu chiral edge channels, one per filled Landau level, which carry electrons from each contact to the next one downstream without backscattering. The Landauer-Buttiker equations then give, for any sample shape and any probes,">
 
 .. only:: html
@@ -2742,6 +3298,23 @@ Wiedemann-Franz law, and their breakdown at a resonance.
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="A potential barrier higher than the energy of an electron reflects it, all but an exponentially small part. In 1929 Klein found that a relativistic electron goes through: under the barrier it turns into a hole. In 2006 Katsnelson, Novoselov and Geim showed that the electrons of graphene, which are massless Dirac fermions, do the same at energies of a fraction of an electronvolt, and that at normal incidence the barrier is perfectly transparent, whatever its height and width.">
+
+.. only:: html
+
+  .. image:: /api/gallery/transport/images/thumb/sphx_glr_plot_klein_tunnelling_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/transport/plot_klein_tunnelling`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Klein tunnelling in graphene</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="R. Landauer (1957), then M. Buttiker (1986), recast electrical conductance as a scattering problem: a phase-coherent conductor between two reservoirs has, at zero temperature and bias,">
 
 .. only:: html
@@ -2754,6 +3327,40 @@ Wiedemann-Franz law, and their breakdown at a resonance.
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">The Landauer Formula: Quantized Conductance of a Point Contact</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A voltage pulse on a wire pushes the charge \bar n = \frac{1}{2\pi}\int V\,dt (in units \hbar = e = 1) through each channel. The charge says nothing about the state: in general a pulse shakes the whole Fermi sea, and creates pairs of electrons and holes besides the charge it carries. Levitov, with Keeling and Klich (2006), showed that one shape creates no such pair, a Lorentzian">
+
+.. only:: html
+
+  .. image:: /api/gallery/transport/images/thumb/sphx_glr_plot_levitons_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/transport/plot_levitons`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Levitons: Voltage Pulses that Create One Electron and No Hole</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In a magnetic field an electron runs along the Fermi surface, in the plane normal to the field. Chambers (1952) solved the Boltzmann equation in these terms: the current is carried by the velocity of the electron averaged over its past, within the relaxation time \tau,">
+
+.. only:: html
+
+  .. image:: /api/gallery/transport/images/thumb/sphx_glr_plot_magnetoresistance_orbits_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/transport/plot_magnetoresistance_orbits`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Magnetoresistance from the Orbits on the Fermi Surface</div>
     </div>
 
 
@@ -2810,6 +3417,40 @@ Wiedemann-Franz law, and their breakdown at a resonance.
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="The spin Hall effect sends opposite spins to opposite edges of a conductor. Kato and coworkers saw it in 2004 as a spin polarization, normal to the film, with opposite signs at the two edges of a semiconductor channel. In a ballistic strip with Rashba coupling between two normal leads, Nikolić and coworkers (2005) found the same pattern from the scattering states.">
+
+.. only:: html
+
+  .. image:: /api/gallery/transport/images/thumb/sphx_glr_plot_spin_accumulation_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/transport/plot_spin_accumulation`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Spin Accumulation at the Edges of a Current-Carrying Strip</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A current that crosses a magnetic layer comes out polarized. Slonczewski (1996) pointed out the consequence for a second layer, magnetized in another direction: the electrons turn their spin to follow it, and by conservation of angular momentum they exert a torque on its magnetization, strong enough in a thin film to switch it.">
+
+.. only:: html
+
+  .. image:: /api/gallery/transport/images/thumb/sphx_glr_plot_spin_transfer_torque_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/transport/plot_spin_transfer_torque`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Spin-Transfer Torque in a Magnetic Trilayer</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="Sivan and Imry (1986) extended the Landauer formula to heat: a temperature difference across a phase-coherent conductor drives a current, and a bias carries heat. In linear response, every coefficient is a moment of the transmission over the Fermi window,">
 
 .. only:: html
@@ -2822,6 +3463,40 @@ Wiedemann-Franz law, and their breakdown at a resonance.
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">Thermoelectric Transport: the Mott Formula and the Wiedemann-Franz Law</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A quantum dot with one level \epsilon_0 sits between two leads, and a voltage is switched on at t = 0. The Landauer formula gives the current after a long time. Before that the current rings, as Wingreen, Jauho and Meir predicted for a double barrier (Phys. Rev. B 48, 8487 (1993)): it oscillates at the angular frequency |\mu + V - \epsilon_0|, the distance of the raised Fermi level from the resonance, and the oscillations die out within the lifetime of the level.">
+
+.. only:: html
+
+  .. image:: /api/gallery/transport/images/thumb/sphx_glr_plot_transient_current_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/transport/plot_transient_current`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Transient Current: the Ringing of a Resonant Level</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="At a constant relaxation time \tau, the electric and thermal transport of a crystal all follow from one function of the energy, the transport distribution of Mahan and Sofo (1996),">
+
+.. only:: html
+
+  .. image:: /api/gallery/transport/images/thumb/sphx_glr_plot_transport_distribution_thumb.png
+    :alt:
+
+  :doc:`/api/gallery/transport/plot_transport_distribution`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The Transport Distribution: Conductivity and Thermopower of a Metal</div>
     </div>
 
 
@@ -2851,6 +3526,7 @@ Wiedemann-Franz law, and their breakdown at a resonance.
    /api/gallery/non_hermitian/index.rst
    /api/gallery/optics/index.rst
    /api/gallery/orbitals/index.rst
+   /api/gallery/screening/index.rst
    /api/gallery/strain/index.rst
    /api/gallery/superconductivity/index.rst
    /api/gallery/three_dimensions/index.rst

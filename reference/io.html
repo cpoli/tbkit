@@ -1,0 +1,1076 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="tbkit.io: Save and load models, read Wannier90 files" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/reference/io.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="Save and load models, and import models from other codes. save_model/ load_model store a Lattice, System or KSpace in a versioned NumPy.npz archive (no pickle, readable with NumPy alone): the latti..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="Save and load models, and import models from other codes. save_model/ load_model store a Lattice, System or KSpace in a versioned NumPy.npz archive (no pickle, readable with NumPy alone): the latti..." />
+
+    <title>tbkit.io: Save and load models, read Wannier90 files &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/io';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/reference/io.html" />
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="tbkit.interop: Kwant, PythTB, pybinding, TBmodels, ASE, Z2Pack, qsymm" href="interop.html" />
+    <link rel="prev" title="tbkit.save: Write figures and animations to files" href="save.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="../_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Build a model</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="lattice.html">tbkit.lattice</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lattices.html">tbkit.lattices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="system.html">tbkit.system</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kspace.html">tbkit.kspace</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">tbkit.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbital.html">tbkit.orbital</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slater_koster.html">tbkit.slater_koster</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphene.html">tbkit.graphene</a></li>
+<li class="toctree-l1"><a class="reference internal" href="neighbours.html">tbkit.neighbours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="values.html">tbkit.values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="continuum.html">tbkit.continuum</a></li>
+<li class="toctree-l1"><a class="reference internal" href="moire.html">tbkit.moire</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bridges.html">tbkit.bridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fitting.html">tbkit.fitting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Plot and save</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="plot.html">tbkit.plot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="save.html">tbkit.save</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">tbkit.io</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interop.html">tbkit.interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">tbkit.units</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Spectra and occupations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dos.html">tbkit.dos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="occupation.html">tbkit.occupation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kpm.html">tbkit.kpm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">tbkit.localization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="projected.html">tbkit.projected</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topology and symmetry</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topology.html">tbkit.topology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="higher_order.html">tbkit.higher_order</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symmetry.html">tbkit.symmetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wannier.html">tbkit.wannier</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceptional.html">tbkit.exceptional</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Transport and response</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="transport.html">tbkit.transport</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transient.html">tbkit.transient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electrostatics.html">tbkit.electrostatics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="boltzmann.html">tbkit.boltzmann</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optics.html">tbkit.optics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="screening.html">tbkit.screening</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Interactions and superconductivity</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="meanfield.html">tbkit.meanfield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="manybody.html">tbkit.manybody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bdg.html">tbkit.bdg</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Time and driving</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="propagation.html">tbkit.propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="floquet.html">tbkit.floquet</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="error_handling.html">tbkit.error_handling</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tbkit.html" class="nav-link">API reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">tbkit.io: Save and load models, read Wannier90 files</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-tbkit.io">
+<span id="tbkit-io-save-and-load-models-read-wannier90-files"></span><h1>tbkit.io: Save and load models, read Wannier90 files<a class="headerlink" href="#module-tbkit.io" title="Link to this heading">#</a></h1>
+<p>Save and load models, and import models from other codes.</p>
+<p><em>save_model</em> / <em>load_model</em> store a <strong>Lattice</strong>, <strong>System</strong> or <strong>KSpace</strong>
+in a versioned NumPy <code class="docutils literal notranslate"><span class="pre">.npz</span></code> archive (no pickle, readable with NumPy
+alone): the lattice (<em>unit_cell</em>, <em>prim_vec</em>, and the sites of
+<em>get_lattice</em> if any), and for a System its onsite energies and hopping
+array <em>sys.hop</em>, for a KSpace its onsite terms (with the spin-off-diagonal
+block), hoppings, overlaps and <em>spin</em>. Every number is stored in binary,
+so a loaded model reproduces the Hamiltonians exactly.</p>
+<p>Archive layout (format <code class="docutils literal notranslate"><span class="pre">'tbkit-model'</span></code>, version <a class="reference internal" href="#tbkit.io.VERSION" title="tbkit.io.VERSION"><code class="xref py py-data docutils literal notranslate"><span class="pre">VERSION</span></code></a>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">format</span></code>, <code class="docutils literal notranslate"><span class="pre">version</span></code>, <code class="docutils literal notranslate"><span class="pre">kind</span></code> (<code class="docutils literal notranslate"><span class="pre">'Lattice'</span></code>, <code class="docutils literal notranslate"><span class="pre">'System'</span></code> or
+<code class="docutils literal notranslate"><span class="pre">'KSpace'</span></code>), <code class="docutils literal notranslate"><span class="pre">tbkit_version</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">uc_tag</span></code> (n_sites,), <code class="docutils literal notranslate"><span class="pre">uc_r0</span></code> (n_sites, space_dim), <code class="docutils literal notranslate"><span class="pre">prim_vec</span></code>
+(dim, space_dim), <code class="docutils literal notranslate"><span class="pre">coor</span></code> (the structured site array), <code class="docutils literal notranslate"><span class="pre">n_cells</span></code> (3,);</p></li>
+<li><p>System: <code class="docutils literal notranslate"><span class="pre">onsite</span></code> (sites,), <code class="docutils literal notranslate"><span class="pre">hop</span></code> (the structured <em>sys.hop</em>), and,
+from version 2, <code class="docutils literal notranslate"><span class="pre">periodic</span></code> (one boolean per primitive vector) for a
+System with periodic boundaries (every other model is still written as
+version 1, which older tbkit versions read);</p></li>
+<li><p>KSpace: <code class="docutils literal notranslate"><span class="pre">spin</span></code>, <code class="docutils literal notranslate"><span class="pre">onsite</span></code> (norb,), <code class="docutils literal notranslate"><span class="pre">onsite_offdiag</span></code> (norb, norb),
+<code class="docutils literal notranslate"><span class="pre">nonreciprocal</span></code>, and <code class="docutils literal notranslate"><span class="pre">hop_i</span></code>, <code class="docutils literal notranslate"><span class="pre">hop_j</span></code>, <code class="docutils literal notranslate"><span class="pre">hop_R</span></code> (Cartesian
+lattice vectors), <code class="docutils literal notranslate"><span class="pre">hop_t</span></code> for the hoppings, <code class="docutils literal notranslate"><span class="pre">ovl_i</span></code>, <code class="docutils literal notranslate"><span class="pre">ovl_j</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ovl_R</span></code>, <code class="docutils literal notranslate"><span class="pre">ovl_t</span></code> for the overlaps.</p></li>
+</ul>
+<p>A KSpace read from a Wannier90 <code class="docutils literal notranslate"><span class="pre">_tb.dat</span></code> file also stores its position
+matrix elements: <code class="docutils literal notranslate"><span class="pre">pos_i</span></code>, <code class="docutils literal notranslate"><span class="pre">pos_j</span></code>, <code class="docutils literal notranslate"><span class="pre">pos_R</span></code>, <code class="docutils literal notranslate"><span class="pre">pos_r</span></code> (the vectors
+<span class="math notranslate nohighlight">\(\langle i\mathbf{0}|\mathbf{r}|j\mathbf{R}\rangle\)</span>, complex, shape
+(n, space_dim)). Versions of tbkit before 0.9 ignore them.</p>
+<p>Wannier90 (<a class="reference external" href="https://wannier.org">wannier.org</a>):</p>
+<ul class="simple">
+<li><p><em>read_wannier90</em> imports a tight-binding model from Wannier90’s
+<code class="docutils literal notranslate"><span class="pre">seedname_hr.dat</span></code>, <em>read_wannier90_tb</em> from <code class="docutils literal notranslate"><span class="pre">seedname_tb.dat</span></code>, with
+the matrix elements of the position operator (see there).</p></li>
+<li><p><em>write_wannier90</em> writes a <strong>KSpace</strong> as <code class="docutils literal notranslate"><span class="pre">seedname_hr.dat</span></code>,
+<code class="docutils literal notranslate"><span class="pre">seedname_tb.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">seedname.win</span></code> and <code class="docutils literal notranslate"><span class="pre">seedname_centres.xyz</span></code>
+(<em>write_hr</em>, <em>write_tb</em>).</p></li>
+</ul>
+<p>Other codes (ASE, PythTB, TBmodels, Z2Pack, qsymm, pybinding, Kwant): see
+<em>tbkit.interop</em>.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.io.FORMAT">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">FORMAT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'tbkit-model'</span></span><a class="headerlink" href="#tbkit.io.FORMAT" title="Link to this definition">#</a></dt>
+<dd><p>Name of the archive format written by <em>save_model</em>.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.io.VERSION">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">VERSION</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#tbkit.io.VERSION" title="Link to this definition">#</a></dt>
+<dd><p>Version of the archive format written by <em>save_model</em>; <em>load_model</em>
+reads this version and every earlier one.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.io.save_model">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">save_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><span class="pre">Lattice</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="system.html#tbkit.system.System" title="tbkit.system.System"><span class="pre">System</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../_modules/tbkit/io.html#save_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.io.save_model" title="Link to this definition">#</a></dt>
+<dd><p>Save a <strong>Lattice</strong>, <strong>System</strong> or <strong>KSpace</strong> to a <code class="docutils literal notranslate"><span class="pre">.npz</span></code> archive (see
+the module docstring for its layout). Subclasses are saved as their
+base class (e.g. a <em>GrapheneSystem</em> as a <em>System</em>); an <em>OrbitalSystem</em>
+or a driven (Floquet) model cannot be saved.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> (<strong>*Lattice</strong>, <strong>System</strong> or <strong>KSpace</strong> instance*)</p></li>
+<li><p><strong>path</strong> (<em>String or path</em>) – File name; <code class="docutils literal notranslate"><span class="pre">.npz</span></code> is appended if missing.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>path</strong> (<em>String</em>) – The file written.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">save_model</span><span class="p">(</span><span class="n">gra</span><span class="p">,</span> <span class="s1">&#39;graphene.npz&#39;</span><span class="p">)</span>
+<span class="n">gra2</span> <span class="o">=</span> <span class="n">load_model</span><span class="p">(</span><span class="s1">&#39;graphene.npz&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.io.load_model">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">load_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><span class="pre">Lattice</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="system.html#tbkit.system.System" title="tbkit.system.System"><span class="pre">System</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/io.html#load_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.io.load_model" title="Link to this definition">#</a></dt>
+<dd><p>Load a model saved by <em>save_model</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>String or path</em>) – File name.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>model</em> – <strong>Lattice</strong>, <strong>System</strong> or <strong>KSpace</strong> instance, whose
+Hamiltonians (<em>get_ham</em>) are exactly those of the saved model.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.io.BOHR">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">BOHR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.529177210903</span></span><a class="headerlink" href="#tbkit.io.BOHR" title="Link to this definition">#</a></dt>
+<dd><p>Bohr radius in Angstrom (CODATA 2018), for <code class="docutils literal notranslate"><span class="pre">unit_cell_cart</span></code> given in bohr.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.io.read_hr">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">read_hr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">int64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">int64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/io.html#read_hr"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.io.read_hr" title="Link to this definition">#</a></dt>
+<dd><p>Read a Wannier90 <code class="docutils literal notranslate"><span class="pre">seedname_hr.dat</span></code> file: a header line, the number of
+Wannier functions, the number of lattice vectors <span class="math notranslate nohighlight">\(\mathbf{R}\)</span>,
+their degeneracy weights (15 per line), then one line
+<code class="docutils literal notranslate"><span class="pre">R1</span> <span class="pre">R2</span> <span class="pre">R3</span> <span class="pre">m</span> <span class="pre">n</span> <span class="pre">Re</span> <span class="pre">Im</span></code> per matrix element
+<span class="math notranslate nohighlight">\(H_{mn}(\mathbf{R}) = \langle m\mathbf{0}|H|n\mathbf{R}\rangle\)</span>
+(m, n counted from 1).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>String or path</em>) – The <code class="docutils literal notranslate"><span class="pre">_hr.dat</span></code> file.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>num_wann</strong> (<em>Integer</em>) – Number of Wannier functions.</p></li>
+<li><p><strong>R</strong> (<em>Integer ndarray, shape (nrpts, 3)</em>) – Lattice vectors (in
+units of the primitive vectors).</p></li>
+<li><p><strong>ndegen</strong> (<em>Integer ndarray, shape (nrpts,)</em>) – Degeneracy weights.</p></li>
+<li><p><strong>ham</strong> (<em>Complex ndarray, shape (nrpts, num_wann, num_wann)</em>) – <span class="math notranslate nohighlight">\(H_{mn}(\mathbf{R})\)</span> as written in the file (not divided by
+the weights).</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.io.read_win_cell">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">read_win_cell</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/io.html#read_win_cell"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.io.read_win_cell" title="Link to this definition">#</a></dt>
+<dd><p>Read the lattice vectors of a Wannier90 <code class="docutils literal notranslate"><span class="pre">seedname.win</span></code> file (block
+<code class="docutils literal notranslate"><span class="pre">unit_cell_cart</span></code>, in Angstrom, or in bohr if its first line says
+<code class="docutils literal notranslate"><span class="pre">bohr</span></code>). Comments (<code class="docutils literal notranslate"><span class="pre">!</span></code>, <code class="docutils literal notranslate"><span class="pre">#</span></code>) are ignored.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>String or path</em>) – The <code class="docutils literal notranslate"><span class="pre">.win</span></code> file.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>cell</strong> (<em>Real ndarray, shape (3, 3)</em>) – The rows are
+<span class="math notranslate nohighlight">\(\mathbf{a}_1, \mathbf{a}_2, \mathbf{a}_3\)</span>, in Angstrom.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.io.read_centres">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">read_centres</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_wann</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/io.html#read_centres"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.io.read_centres" title="Link to this definition">#</a></dt>
+<dd><p>Read the Wannier centres of a Wannier90 <code class="docutils literal notranslate"><span class="pre">seedname_centres.xyz</span></code> file
+(the first <em>num_wann</em> atoms labelled <code class="docutils literal notranslate"><span class="pre">X</span></code>, in Angstrom).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>String or path</em>) – The <code class="docutils literal notranslate"><span class="pre">_centres.xyz</span></code> file.</p></li>
+<li><p><strong>num_wann</strong> (<em>Positive integer</em>) – Number of Wannier functions.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>centres</strong> (<em>Real ndarray, shape (num_wann, 3)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.io.read_wannier90">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">read_wannier90</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">prim_vec</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">win</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">centres</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">positions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dim</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cutoff</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-06</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/io.html#read_wannier90"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.io.read_wannier90" title="Link to this definition">#</a></dt>
+<dd><p>Import a tight-binding model from Wannier90’s <code class="docutils literal notranslate"><span class="pre">seedname_hr.dat</span></code>,
+the Hamiltonian in a basis of (maximally localized) Wannier functions:</p>
+<div class="math notranslate nohighlight">
+\[H_{mn}(\mathbf{k}) = \sum_{\mathbf{R}} \frac{H_{mn}(\mathbf{R})}{N_{\mathbf{R}}}\,
+e^{i\mathbf{k}\cdot\mathbf{R}}\, ,\]</div>
+<p><span class="math notranslate nohighlight">\(N_{\mathbf{R}}\)</span> being the degeneracy weight of <span class="math notranslate nohighlight">\(\mathbf{R}\)</span>
+(lattice vectors on the boundary of the Wigner-Seitz supercell appear
+several times). The Wannier functions become the orbitals of a
+<strong>KSpace</strong>, in the file’s order: <span class="math notranslate nohighlight">\(H_{mm}(\mathbf{0})\)</span> the onsite
+energies, the other elements the hoppings
+<span class="math notranslate nohighlight">\(t_{mn}(\mathbf{R})\)</span> of <em>KSpace.set_hopping</em>. If the file is
+Hermitian (within <em>tol</em>), one element of each conjugate pair is kept
+and the model is Hermitian (with real onsite energies); otherwise every
+element is kept, with <code class="docutils literal notranslate"><span class="pre">hermitian=False</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>hr</strong> (<em>String or path</em>) – The <code class="docutils literal notranslate"><span class="pre">seedname_hr.dat</span></code> file.</p></li>
+<li><p><strong>prim_vec</strong> (<em>List of *dim</em> tuples of <em>dim</em> real numbers*) – Default
+value None. Primitive vectors, in the units of the positions
+(Angstrom for Wannier90). If None, read from <em>win</em>.</p></li>
+<li><p><strong>win</strong> (<em>String or path, default None</em>) – The <code class="docutils literal notranslate"><span class="pre">seedname.win</span></code>
+file, for its <code class="docutils literal notranslate"><span class="pre">unit_cell_cart</span></code> block (if <em>prim_vec</em> is None).</p></li>
+<li><p><strong>centres</strong> (<em>String or path, default None</em>) – The
+<code class="docutils literal notranslate"><span class="pre">seedname_centres.xyz</span></code> file: the Wannier centres become the
+orbital positions (used by the Wilson-loop tools, the Peierls
+phases, <em>bridges.finite_system</em>, …).</p></li>
+<li><p><strong>positions</strong> (<em>Array, shape (num_wann, dim) or (num_wann, 3), default None</em>) – Orbital positions, instead of <em>centres</em>. With
+neither, every orbital sits at the origin of the cell.</p></li>
+<li><p><strong>tags</strong> (<em>List of num_wann strings (1 to 8 characters)</em>) – Default value
+None (every orbital tagged <code class="docutils literal notranslate"><span class="pre">'a'</span></code>). Sublattice tags.</p></li>
+<li><p><strong>dim</strong> (<em>2 or 3, default 3</em>) – A 2D model (a layer) keeps only
+<span class="math notranslate nohighlight">\((R_1, R_2)\)</span>: every element with <span class="math notranslate nohighlight">\(R_3\neq 0\)</span> must vanish
+(within <em>tol</em>), and the lattice lies in the <span class="math notranslate nohighlight">\((x, y)\)</span> plane
+(the z components of the vectors read from <em>win</em> must vanish; those
+of the positions are dropped).</p></li>
+<li><p><strong>cutoff</strong> (<em>Positive real number or zero, default 0</em>) – Drop the
+hoppings with <span class="math notranslate nohighlight">\(|t| \le\)</span> <em>cutoff</em> (the exact zeros by default).</p></li>
+<li><p><strong>tol</strong> (<em>Positive real number, default 1e-6</em>) – Tolerance of the
+Hermiticity and 2D checks (the file has 6 decimals).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ks</strong> (<strong>*KSpace</strong> instance, with num_wann orbitals*)</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ks</span> <span class="o">=</span> <span class="n">read_wannier90</span><span class="p">(</span><span class="s1">&#39;graphene_hr.dat&#39;</span><span class="p">,</span> <span class="n">win</span><span class="o">=</span><span class="s1">&#39;graphene.win&#39;</span><span class="p">,</span>
+                             <span class="n">centres</span><span class="o">=</span><span class="s1">&#39;graphene_centres.xyz&#39;</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.io.write_hr">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">write_hr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../_modules/tbkit/io.html#write_hr"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.io.write_hr" title="Link to this definition">#</a></dt>
+<dd><p>Write a <strong>KSpace</strong> as a Wannier90 <code class="docutils literal notranslate"><span class="pre">seedname_hr.dat</span></code> file (see
+<em>read_hr</em>): every matrix <span class="math notranslate nohighlight">\(H_{mn}(\mathbf{R}) =
+\langle m\mathbf{0}|H|n\mathbf{R}\rangle\)</span>, the onsite terms at
+<span class="math notranslate nohighlight">\(\mathbf{R} = 0\)</span>, with degeneracy weights 1, at the lattice
+vectors of the hoppings and their opposites. The values are written
+with 12 decimals, so <em>read_wannier90</em> gives the model back to
+<span class="math notranslate nohighlight">\(10^{-12}\)</span>. The value functions are written with the parameters
+of <em>set_params</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – 2D (in the plane) or 3D, without overlap (<em>set_overlap</em>). A spinful
+model is written orbital by orbital (site-major).</p></li>
+<li><p><strong>path</strong> (<em>String or path</em>) – The file to write.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>path</strong> (<em>String</em>) – The file written.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.io.write_tb">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">write_tb</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../_modules/tbkit/io.html#write_tb"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.io.write_tb" title="Link to this definition">#</a></dt>
+<dd><p>Write a <strong>KSpace</strong> as a Wannier90 <code class="docutils literal notranslate"><span class="pre">seedname_tb.dat</span></code> file (see
+<em>read_tb</em>): the cell, the matrices <span class="math notranslate nohighlight">\(H_{mn}(\mathbf{R})\)</span> of
+<em>write_hr</em> and the position matrix elements
+<span class="math notranslate nohighlight">\(\langle m\mathbf{0}|\mathbf{r}|n\mathbf{R}\rangle\)</span>: the orbital
+positions on the diagonal at <span class="math notranslate nohighlight">\(\mathbf{R} = 0\)</span>, and the other
+elements of a model read by <em>read_wannier90_tb</em>. A 2D model gets a
+third cell vector <span class="math notranslate nohighlight">\((0, 0, c)\)</span>, <em>c</em> its longest primitive vector.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – See <em>write_hr</em>.</p></li>
+<li><p><strong>path</strong> (<em>String or path</em>) – The file to write.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>path</strong> (<em>String</em>) – The file written.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.io.write_wannier90">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">write_wannier90</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">seedname</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/io.html#write_wannier90"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.io.write_wannier90" title="Link to this definition">#</a></dt>
+<dd><p>Write a <strong>KSpace</strong> in the files of Wannier90 that <em>read_wannier90</em> and
+<em>read_wannier90_tb</em> read, and that other codes read too (PythTB’s
+<code class="docutils literal notranslate"><span class="pre">W90</span></code>, TBmodels, WannierTools, WannierBerri, Z2Pack through
+TBmodels):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">seedname_hr.dat</span></code>, the Hamiltonian (<em>write_hr</em>);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">seedname_tb.dat</span></code>, the cell, the Hamiltonian and the position
+matrix elements (<em>write_tb</em>);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">seedname.win</span></code>, with <code class="docutils literal notranslate"><span class="pre">num_wann</span></code> and the <code class="docutils literal notranslate"><span class="pre">unit_cell_cart</span></code> block;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">seedname_centres.xyz</span></code>, the orbital positions as Wannier centres.</p></li>
+</ul>
+<p>Wannier90’s units are Angstrom and eV: the numbers are written as they
+are, in the units of the model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance*) – See <em>write_hr</em>.</p></li>
+<li><p><strong>seedname</strong> (<em>String or path</em>) – The common prefix of the files.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>paths</strong> (<em>List of 4 strings</em>) – The files written, in the order above.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">write_wannier90</span><span class="p">(</span><span class="n">haldane</span><span class="p">,</span> <span class="s1">&#39;haldane&#39;</span><span class="p">)</span>
+<span class="n">ks</span> <span class="o">=</span> <span class="n">read_wannier90</span><span class="p">(</span><span class="s1">&#39;haldane_hr.dat&#39;</span><span class="p">,</span> <span class="n">win</span><span class="o">=</span><span class="s1">&#39;haldane.win&#39;</span><span class="p">,</span>
+                             <span class="n">centres</span><span class="o">=</span><span class="s1">&#39;haldane_centres.xyz&#39;</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.io.read_tb">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">read_tb</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">int64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">int64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/io.html#read_tb"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.io.read_tb" title="Link to this definition">#</a></dt>
+<dd><p>Read a Wannier90 <code class="docutils literal notranslate"><span class="pre">seedname_tb.dat</span></code> file: a header line, the three
+lattice vectors (Angstrom, one per line), the number of Wannier
+functions, the number of lattice vectors <span class="math notranslate nohighlight">\(\mathbf{R}\)</span> and their
+degeneracy weights (15 per line), then, for each <span class="math notranslate nohighlight">\(\mathbf{R}\)</span>, an
+empty line, <code class="docutils literal notranslate"><span class="pre">R1</span> <span class="pre">R2</span> <span class="pre">R3</span></code> and one line <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">n</span> <span class="pre">Re</span> <span class="pre">Im</span></code> per element of
+<span class="math notranslate nohighlight">\(H_{mn}(\mathbf{R})\)</span> (as in <code class="docutils literal notranslate"><span class="pre">_hr.dat</span></code>), and again, for each
+<span class="math notranslate nohighlight">\(\mathbf{R}\)</span>, an empty line, <code class="docutils literal notranslate"><span class="pre">R1</span> <span class="pre">R2</span> <span class="pre">R3</span></code> and one line
+<code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">n</span> <span class="pre">Re(x)</span> <span class="pre">Im(x)</span> <span class="pre">Re(y)</span> <span class="pre">Im(y)</span> <span class="pre">Re(z)</span> <span class="pre">Im(z)</span></code> per position matrix element
+<span class="math notranslate nohighlight">\(\mathbf{r}_{mn}(\mathbf{R}) = \langle m\mathbf{0}|\mathbf{r}|n\mathbf{R}\rangle\)</span>
+(m, n counted from 1; Wannier90’s <code class="docutils literal notranslate"><span class="pre">hamiltonian_write_tb</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>String or path</em>) – The <code class="docutils literal notranslate"><span class="pre">_tb.dat</span></code> file.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>cell</strong> (<em>Real ndarray, shape (3, 3)</em>) – The rows are <span class="math notranslate nohighlight">\(\mathbf{a}_1, \mathbf{a}_2, \mathbf{a}_3\)</span>.</p></li>
+<li><p><strong>R</strong> (<em>Integer ndarray, shape (nrpts, 3)</em>) – Lattice vectors (in units of the primitive vectors).</p></li>
+<li><p><strong>ndegen</strong> (<em>Integer ndarray, shape (nrpts,)</em>) – Degeneracy weights.</p></li>
+<li><p><strong>ham</strong> (<em>Complex ndarray, shape (nrpts, num_wann, num_wann)</em>) – <span class="math notranslate nohighlight">\(H_{mn}(\mathbf{R})\)</span> as written in the file (not divided by
+the weights).</p></li>
+<li><p><strong>pos</strong> (<em>Complex ndarray, shape (nrpts, num_wann, num_wann, 3)</em>) – <span class="math notranslate nohighlight">\(\mathbf{r}_{mn}(\mathbf{R})\)</span> as written (not divided by the weights).</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.io.read_wannier90_tb">
+<span class="sig-prename descclassname"><span class="pre">tbkit.io.</span></span><span class="sig-name descname"><span class="pre">read_wannier90_tb</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><span class="pre">PathLike</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dim</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cutoff</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-06</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">elements</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/io.html#read_wannier90_tb"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.io.read_wannier90_tb" title="Link to this definition">#</a></dt>
+<dd><p>Import a tight-binding model from Wannier90’s <code class="docutils literal notranslate"><span class="pre">seedname_tb.dat</span></code>
+(see <em>read_tb</em>), which holds, besides the Hamiltonian of
+<code class="docutils literal notranslate"><span class="pre">seedname_hr.dat</span></code>, the cell and the matrix elements of the position
+operator between the Wannier functions,
+<span class="math notranslate nohighlight">\(\mathbf{r}_{mn}(\mathbf{R}) = \langle m\mathbf{0}|\mathbf{r}|n\mathbf{R}\rangle\)</span>.
+The Hamiltonian becomes a <strong>KSpace</strong> as in <em>read_wannier90</em>, and
+the Wannier centres <span class="math notranslate nohighlight">\(\mathbf{r}_{mm}(\mathbf{0})\)</span> its orbital
+positions.</p>
+<p>With <em>elements</em>, the model also keeps the other position matrix
+elements, and the responses that take <code class="docutils literal notranslate"><span class="pre">positions=True</span></code> use the whole
+position operator instead of the centres alone: the velocity is
+<span class="math notranslate nohighlight">\(i[H, \mathbf{r}]\)</span> (in <em>hall_conductivity</em> and the other
+Berry-curvature responses, and <em>tbkit.optics</em>), and the
+band curvature includes that of the Wannier functions’ own Berry
+connection (Wang, Yates, Souza and Vanderbilt, Phys. Rev. B 74, 195118
+(2006)). <em>KSpace.spin_hall_conductivity</em>, <em>orbital_magnetization</em>,
+<em>axion_angle</em> and <em>tbkit.screening</em> refuse them; the Wilson loops and the quantum geometric
+tensor use the centres only. <em>tbkit.io.save_model</em> keeps them.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tb</strong> (<em>String or path</em>) – The <code class="docutils literal notranslate"><span class="pre">seedname_tb.dat</span></code> file.</p></li>
+<li><p><strong>tags</strong> (<em>List of num_wann strings (1 to 8 characters), default None</em>) – See <em>read_wannier90</em>.</p></li>
+<li><p><strong>dim</strong> (<em>2 or 3, default 3</em>) – See <em>read_wannier90</em>. For a 2D model, the position elements with
+<span class="math notranslate nohighlight">\(R_3 \neq 0\)</span> must vanish too, and their z components are dropped.</p></li>
+<li><p><strong>cutoff</strong> (<em>Positive real number or zero, default 0</em>) – Drop the hoppings
+and the position elements (by the norm of the vector) of size at
+most <em>cutoff</em>.</p></li>
+<li><p><strong>tol</strong> (<em>Positive real number, default 1e-6</em>) – See <em>read_wannier90</em>.</p></li>
+<li><p><strong>elements</strong> (<em>Boolean, default True</em>) – Keep the position matrix elements other than the centres.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ks</strong> (<strong>*KSpace</strong> instance, with num_wann orbitals*)</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">ks</span> <span class="o">=</span> <span class="n">read_wannier90_tb</span><span class="p">(</span><span class="s1">&#39;wannier90_tb.dat&#39;</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">sigma</span> <span class="o">=</span> <span class="n">ks</span><span class="o">.</span><span class="n">hall_conductivity</span><span class="p">(</span><span class="n">e_fermi</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>   <span class="c1"># with i[H, r]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="save.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">tbkit.save: Write figures and animations to files</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="interop.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">tbkit.interop: Kwant, PythTB, pybinding, TBmodels, ASE, Z2Pack, qsymm</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.FORMAT"><code class="docutils literal notranslate"><span class="pre">FORMAT</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.VERSION"><code class="docutils literal notranslate"><span class="pre">VERSION</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.save_model"><code class="docutils literal notranslate"><span class="pre">save_model()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.load_model"><code class="docutils literal notranslate"><span class="pre">load_model()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.BOHR"><code class="docutils literal notranslate"><span class="pre">BOHR</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.read_hr"><code class="docutils literal notranslate"><span class="pre">read_hr()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.read_win_cell"><code class="docutils literal notranslate"><span class="pre">read_win_cell()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.read_centres"><code class="docutils literal notranslate"><span class="pre">read_centres()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.read_wannier90"><code class="docutils literal notranslate"><span class="pre">read_wannier90()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.write_hr"><code class="docutils literal notranslate"><span class="pre">write_hr()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.write_tb"><code class="docutils literal notranslate"><span class="pre">write_tb()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.write_wannier90"><code class="docutils literal notranslate"><span class="pre">write_wannier90()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.read_tb"><code class="docutils literal notranslate"><span class="pre">read_tb()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.io.read_wannier90_tb"><code class="docutils literal notranslate"><span class="pre">read_wannier90_tb()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/io.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

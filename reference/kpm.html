@@ -1,0 +1,1261 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="tbkit.kpm: Spectra and conductivities of very large systems" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/reference/kpm.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="The kernel polynomial method (KPM; Silver and Roder 1994, Weisse, Wellein, Alvermann and Fehske, Rev. Mod. Phys. 78, 275 (2006)): spectral quantities of a large sparse Hamiltonian from its Chebyshe..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="The kernel polynomial method (KPM; Silver and Roder 1994, Weisse, Wellein, Alvermann and Fehske, Rev. Mod. Phys. 78, 275 (2006)): spectral quantities of a large sparse Hamiltonian from its Chebyshe..." />
+
+    <title>tbkit.kpm: Spectra and conductivities of very large systems &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/kpm';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/reference/kpm.html" />
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="tbkit.localization: Localization lengths and level statistics" href="localization.html" />
+    <link rel="prev" title="tbkit.occupation: Fermi-Dirac distribution and Fermi level" href="occupation.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="../_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Build a model</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="lattice.html">tbkit.lattice</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lattices.html">tbkit.lattices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="system.html">tbkit.system</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kspace.html">tbkit.kspace</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">tbkit.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbital.html">tbkit.orbital</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slater_koster.html">tbkit.slater_koster</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphene.html">tbkit.graphene</a></li>
+<li class="toctree-l1"><a class="reference internal" href="neighbours.html">tbkit.neighbours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="values.html">tbkit.values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="continuum.html">tbkit.continuum</a></li>
+<li class="toctree-l1"><a class="reference internal" href="moire.html">tbkit.moire</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bridges.html">tbkit.bridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fitting.html">tbkit.fitting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Plot and save</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="plot.html">tbkit.plot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="save.html">tbkit.save</a></li>
+<li class="toctree-l1"><a class="reference internal" href="io.html">tbkit.io</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interop.html">tbkit.interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">tbkit.units</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Spectra and occupations</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dos.html">tbkit.dos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="occupation.html">tbkit.occupation</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">tbkit.kpm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">tbkit.localization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="projected.html">tbkit.projected</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topology and symmetry</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topology.html">tbkit.topology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="higher_order.html">tbkit.higher_order</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symmetry.html">tbkit.symmetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wannier.html">tbkit.wannier</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceptional.html">tbkit.exceptional</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Transport and response</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="transport.html">tbkit.transport</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transient.html">tbkit.transient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electrostatics.html">tbkit.electrostatics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="boltzmann.html">tbkit.boltzmann</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optics.html">tbkit.optics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="screening.html">tbkit.screening</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Interactions and superconductivity</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="meanfield.html">tbkit.meanfield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="manybody.html">tbkit.manybody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bdg.html">tbkit.bdg</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Time and driving</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="propagation.html">tbkit.propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="floquet.html">tbkit.floquet</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="error_handling.html">tbkit.error_handling</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tbkit.html" class="nav-link">API reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">tbkit.kpm: Spectra and conductivities of very large systems</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-tbkit.kpm">
+<span id="tbkit-kpm-spectra-and-conductivities-of-very-large-systems"></span><h1>tbkit.kpm: Spectra and conductivities of very large systems<a class="headerlink" href="#module-tbkit.kpm" title="Link to this heading">#</a></h1>
+<p>The kernel polynomial method (KPM; Silver and Roder 1994, Weisse,
+Wellein, Alvermann and Fehske, Rev. Mod. Phys. 78, 275 (2006)): spectral
+quantities of a large sparse Hamiltonian from its Chebyshev moments,
+without diagonalizing it. The spectrum is first mapped into
+<span class="math notranslate nohighlight">\((-1, 1)\)</span>, <span class="math notranslate nohighlight">\(\tilde H = (H - b)/a\)</span>; then</p>
+<div class="math notranslate nohighlight">
+\[\delta(E - H) = \sum_{m=0}^{M-1} c_m(E)\, T_m(\tilde H)\, ,\qquad
+c_m(E) = \frac{(2-\delta_{m0})\,g_m\,T_m(\epsilon)}{a\pi\sqrt{1-\epsilon^2}}\, ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\epsilon = (E-b)/a\)</span>, <span class="math notranslate nohighlight">\(T_m\)</span> the Chebyshev polynomials
+(computed by the recursion <span class="math notranslate nohighlight">\(T_{m+1}(\tilde H)|r\rangle =
+2\tilde H\,T_m(\tilde H)|r\rangle - T_{m-1}(\tilde H)|r\rangle\)</span>, one sparse
+matrix-vector product each), and <span class="math notranslate nohighlight">\(g_m\)</span> a kernel that damps the Gibbs
+oscillations of the truncated series (Jackson: an almost Gaussian
+broadening of width about <span class="math notranslate nohighlight">\(\pi a/M\)</span>). Traces are estimated with a
+few random-phase vectors, <span class="math notranslate nohighlight">\(\mathrm{Tr}\,A \approx
+\frac1R\sum_r\langle r|A|r\rangle\)</span>, whose error falls as <span class="math notranslate nohighlight">\(1/\sqrt{RN}\)</span>:
+the cost is <span class="math notranslate nohighlight">\(O(MRN)\)</span> for <span class="math notranslate nohighlight">\(N\)</span> sites, so millions of sites are
+within reach.</p>
+<p>The Hamiltonian must be Hermitian (<em>System.ham</em>, a sparse matrix).</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.set_workers">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">set_workers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">workers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/tbkit/kpm.html#set_workers"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.set_workers" title="Link to this definition">#</a></dt>
+<dd><p>Set the number of threads of the sparse matrix products of every KPM
+function (default: the number of CPUs, at most 4). The rows of the
+matrix are split into fixed blocks, each multiplied by one thread
+(SciPy releases the GIL), so the results do not depend on <em>workers</em>,
+not even by rounding.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>workers</strong> (<em>Positive integer</em>) – Number of threads (1: no threads).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.spectral_bounds">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">spectral_bounds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/kpm.html#spectral_bounds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.spectral_bounds" title="Link to this definition">#</a></dt>
+<dd><p>Get bounds on the spectrum of a Hermitian matrix from Gershgorin’s
+circle theorem: every eigenvalue lies within
+<span class="math notranslate nohighlight">\(H_{ii} \pm \sum_{j\neq i}|H_{ij}|\)</span> for some <span class="math notranslate nohighlight">\(i\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ham</strong> (<em>Square sparse (or dense) Hermitian matrix</em>)</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>e_min, e_max</strong> (<em>Real numbers</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.jackson_kernel">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">jackson_kernel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_moments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/kpm.html#jackson_kernel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.jackson_kernel" title="Link to this definition">#</a></dt>
+<dd><p>Get the Jackson kernel</p>
+<div class="math notranslate nohighlight">
+\[g_m = \frac{(M-m+1)\cos\frac{\pi m}{M+1}
+      + \sin\frac{\pi m}{M+1}\cot\frac{\pi}{M+1}}{M+1}\, ,\]</div>
+<p>the optimal choice for spectral densities (positive, and resolution
+about <span class="math notranslate nohighlight">\(\pi/M\)</span> in the scaled energy).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>n_moments</strong> (Positive integer <span class="math notranslate nohighlight">\(M\)</span>)</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>g</strong> (<em>Real ndarray, shape (n_moments,)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.lorentz_kernel">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">lorentz_kernel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_moments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lam</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">4.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/kpm.html#lorentz_kernel"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.lorentz_kernel" title="Link to this definition">#</a></dt>
+<dd><p>Get the Lorentz kernel <span class="math notranslate nohighlight">\(g_m = \sinh[\lambda(1 - m/M)]/\sinh\lambda\)</span>,
+which gives Lorentzian broadening (the better choice for Green’s
+functions).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_moments</strong> (Positive integer <span class="math notranslate nohighlight">\(M\)</span>)</p></li>
+<li><p><strong>lam</strong> (<em>Positive real, default 4</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>g</strong> (<em>Real ndarray, shape (n_moments,)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.dos">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">dos</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_moments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">256</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_random</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'jackson'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/kpm.html#dos"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.dos" title="Link to this definition">#</a></dt>
+<dd><p>Get the density of states <span class="math notranslate nohighlight">\(\rho(E) = \mathrm{Tr}\,\delta(E - H)\)</span>
+(normalized, like <em>tbkit.dos.density_of_states</em>, to integrate to the
+number of states).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix (e.g. *System.ham</em>)*)</p></li>
+<li><p><strong>n_moments</strong> (<em>Positive integer, default 256</em>) – Number of
+Chebyshev moments (the energy resolution is about
+<span class="math notranslate nohighlight">\(\pi a/M\)</span>, <span class="math notranslate nohighlight">\(2a\)</span> the spectral width).</p></li>
+<li><p><strong>n_random</strong> (<em>Positive integer, or None, default 10</em>) – Number of
+random vectors for the trace; None for the exact trace (N vectors:
+small systems only).</p></li>
+<li><p><strong>e_grid</strong> (<em>Real array</em>) – Default value None: 1001 Chebyshev nodes over
+the spectrum. Energies, inside the spectral bounds.</p></li>
+<li><p><strong>kernel</strong> (<em>String, default ‘jackson’</em>) – ‘jackson’ or ‘lorentz’.</p></li>
+<li><p><strong>seed</strong> – Default value None. Seed of the random vectors.</p></li>
+<li><p><strong>bounds</strong> (<em>Pair of reals</em>) – Default value None (Gershgorin bounds, see
+<em>spectral_bounds</em>). Bounds enclosing the whole spectrum.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>e_grid</strong> (<em>Real ndarray</em>)</p></li>
+<li><p><strong>rho</strong> (<em>Real ndarray, same shape</em>)</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.dos_from_levels">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">dos_from_levels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_moments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'jackson'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/kpm.html#dos_from_levels"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.dos_from_levels" title="Link to this definition">#</a></dt>
+<dd><p>Get the KPM density of states of a <em>known</em> spectrum: every level
+broadened by exactly the truncated, kernel-damped Chebyshev series that
+<em>dos</em> uses. It is the reference <em>dos</em> converges to (up to the random
+trace), e.g. for the bands of a periodic model on a k-mesh.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>levels</strong> (<em>Real array</em>) – Energy levels.</p></li>
+<li><p><strong>n_moments</strong> (<em>Positive integer</em>) – Number of Chebyshev moments.</p></li>
+<li><p><strong>bounds</strong> (<em>Pair of reals</em>) – Spectral bounds (those of <em>dos</em>, e.g.
+<em>spectral_bounds</em> of the Hamiltonian it is compared with).</p></li>
+<li><p><strong>e_grid</strong> (<em>Real array</em>) – Energies.</p></li>
+<li><p><strong>kernel</strong> (<em>String, default ‘jackson’</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>rho</em> – Real ndarray, same shape as <em>e_grid</em> (integrating to the number of levels).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.ldos">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">ldos</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">site</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_moments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">256</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'jackson'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/kpm.html#ldos"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.ldos" title="Link to this definition">#</a></dt>
+<dd><p>Get the local density of states on one site (or orbital),
+<span class="math notranslate nohighlight">\(\rho_i(E) = \langle i|\delta(E-H)|i\rangle\)</span>, exactly (no random vectors).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix</em>)</p></li>
+<li><p><strong>site</strong> (<em>Integer</em>) – Site (row) index.</p></li>
+<li><p><strong>n_moments</strong> (<em>Positive integer, default 256</em>)</p></li>
+<li><p><strong>e_grid</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>kernel</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>bounds</strong> – See <em>dos</em>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>e_grid</strong> (<em>Real ndarray</em>)</p></li>
+<li><p><strong>rho</strong> (<em>Real ndarray, same shape</em>)</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.conductivity">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">conductivity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_moments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">128</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_random</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'jackson'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/kpm.html#conductivity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.conductivity" title="Link to this definition">#</a></dt>
+<dd><p>Get the zero-temperature DC conductivity along <span class="math notranslate nohighlight">\(x\)</span> from the
+Kubo-Greenwood formula,</p>
+<div class="math notranslate nohighlight">
+\[\sigma_{xx}(E) = \frac{\pi}{\Omega}\,
+\mathrm{Tr}\left[v_x\,\delta(E-H)\,v_x\,\delta(E-H)\right]\, ,\qquad
+v_x = i[H, x]\, ,\]</div>
+<p>in units of <span class="math notranslate nohighlight">\(e^2/\hbar\)</span> (<span class="math notranslate nohighlight">\(\hbar = e = 1\)</span>), by the
+two-dimensional Chebyshev expansion of Weisse et al. (the moments
+<span class="math notranslate nohighlight">\(\mu_{mn} = \mathrm{Tr}[v_x T_m(\tilde H) v_x T_n(\tilde H)]\)</span>,
+<span class="math notranslate nohighlight">\(O(M N)\)</span> memory, the DOS needing only <span class="math notranslate nohighlight">\(O(N)\)</span>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix</em>)</p></li>
+<li><p><strong>x</strong> (<em>Real array, one coordinate per site (e.g. *lat.coor[‘x’]</em>)*)</p></li>
+<li><p><strong>n_moments</strong> (<em>Positive integer, default 128</em>)</p></li>
+<li><p><strong>n_random</strong> (<em>Positive integer, or None, default 10</em>) – See <em>dos</em>.</p></li>
+<li><p><strong>e_grid</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>kernel</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>seed</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>bounds</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>area</strong> (<em>Positive real</em>) – Default value None (the number of sites):
+the area (volume) <span class="math notranslate nohighlight">\(\Omega\)</span> of the sample.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>e_grid</strong> (<em>Real ndarray</em>)</p></li>
+<li><p><strong>sigma</strong> (<em>Real ndarray, same shape</em>)</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.hall_conductivity">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">hall_conductivity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_moments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">256</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_random</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'jackson'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/kpm.html#hall_conductivity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.hall_conductivity" title="Link to this definition">#</a></dt>
+<dd><p>Get the Hall conductivity <span class="math notranslate nohighlight">\(\sigma_{xy}(\mu)\)</span> of a large sample, at
+any Fermi level and temperature, from the Kubo-Bastin formula expanded
+in Chebyshev polynomials (Garcia, Covaci and Rappoport, Phys. Rev. Lett.
+114, 116602 (2015), Eqs. (1)-(5)). Bastin’s formula,</p>
+<div class="math notranslate nohighlight">
+\[\sigma^{B}_{\alpha\beta}(\mu) = \frac{ie^2\hbar}{\Omega}\int d\varepsilon\,f(\varepsilon)\,
+\mathrm{Tr}\left[v_\alpha\,\delta(\varepsilon-H)\,v_\beta\,\frac{dG^+}{d\varepsilon}
+- v_\alpha\,\frac{dG^-}{d\varepsilon}\,v_\beta\,\delta(\varepsilon-H)\right]\, ,\]</div>
+<p><span class="math notranslate nohighlight">\(G^\pm = (\varepsilon - H \pm i0)^{-1}\)</span>, becomes, with the spectrum
+rescaled into <span class="math notranslate nohighlight">\((-1, 1)\)</span>, <span class="math notranslate nohighlight">\(\tilde H = (H-b)/a\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\sigma^{B}_{\alpha\beta}(\mu) = \frac{4e^2\hbar}{\pi\Omega a^2}\int_{-1}^{1}
+d\tilde\varepsilon\,\frac{f(\tilde\varepsilon)}{(1-\tilde\varepsilon^2)^2}
+\sum_{m,n}\Gamma_{nm}(\tilde\varepsilon)\,\mu^{\alpha\beta}_{nm}\, ,\]</div>
+<div class="math notranslate nohighlight">
+\[\mu^{\alpha\beta}_{mn} = \frac{g_mg_n}{(1+\delta_{m0})(1+\delta_{n0})}
+\mathrm{Tr}\left[v_\alpha T_m(\tilde H)\,v_\beta T_n(\tilde H)\right]\, ,\]</div>
+<div class="math notranslate nohighlight">
+\[\Gamma_{mn}(\tilde\varepsilon) = (\tilde\varepsilon - in\sqrt{1-\tilde\varepsilon^2})\,
+e^{in\theta}\,T_m(\tilde\varepsilon)
++ (\tilde\varepsilon + im\sqrt{1-\tilde\varepsilon^2})\,e^{-im\theta}\,T_n(\tilde\varepsilon)\, ,\]</div>
+<p><span class="math notranslate nohighlight">\(\theta = \arccos\tilde\varepsilon\)</span>, <span class="math notranslate nohighlight">\(g_m\)</span> the kernel. The
+moments <span class="math notranslate nohighlight">\(\mu_{mn}\)</span> (the expensive part: <span class="math notranslate nohighlight">\(5MR\)</span> sparse
+products, <span class="math notranslate nohighlight">\(O(MN)\)</span> memory) serve every Fermi level and temperature.
+The energy integral runs over <span class="math notranslate nohighlight">\(|\tilde\varepsilon|\le 0.995\)</span>
+(the spectrum lies within <span class="math notranslate nohighlight">\(\pm0.99\)</span>): at the ends,
+<span class="math notranslate nohighlight">\((1-\tilde\varepsilon^2)^{-2}\)</span> would only amplify rounding errors.</p>
+<p><strong>Hall part.</strong> The value is computed from the antisymmetric moments
+<span class="math notranslate nohighlight">\((\mu^{xy}_{mn} - \mu^{yx}_{mn})/2\)</span>, i.e. it is the Hall
+conductivity proper, <span class="math notranslate nohighlight">\((\sigma^B_{xy} - \sigma^B_{yx})/2\)</span>, the part
+that the Berry curvature gives (<em>KSpace.hall_conductivity</em>). The
+symmetric part <span class="math notranslate nohighlight">\((\sigma^B_{xy} + \sigma^B_{yx})/2\)</span> is a
+Fermi-surface term, like <span class="math notranslate nohighlight">\(\sigma_{xx}\)</span> (see <em>conductivity</em>): it
+vanishes by symmetry in many lattices (e.g. with a <span class="math notranslate nohighlight">\(C_3\)</span> axis),
+but in a clean metal of lower symmetry it grows as the kernel’s
+broadening <span class="math notranslate nohighlight">\(\pi a/M\)</span> shrinks (the Drude weight), and with random
+vectors it is the main source of noise. Leaving it out removes that
+noise too. In a clean metal the random-vector estimate is still noisy
+inside the bands (increase <em>n_random</em>, or the size of the sample);
+disorder, which makes the Fermi-surface terms finite, and gaps, where
+they vanish, are much quieter.</p>
+<p><strong>Sign and units.</strong> The value returned is <span class="math notranslate nohighlight">\(-(\sigma^B_{xy}-\sigma^B_{yx})/2\)</span> in units
+of <span class="math notranslate nohighlight">\(e^2/h\)</span> (<span class="math notranslate nohighlight">\(\hbar = e = 1\)</span>), the sign of
+<em>KSpace.hall_conductivity</em>: <span class="math notranslate nohighlight">\(C\)</span> in the gap of a Chern insulator
+of Chern number <span class="math notranslate nohighlight">\(C\)</span> (<em>KSpace.chern_number</em>). Bastin’s
+<span class="math notranslate nohighlight">\(\sigma^B_{xy}\)</span> is the Ohm’s-law tensor, <span class="math notranslate nohighlight">\(j_x = \sigma^B_{xy}E_y\)</span>
+(see <em>KSpace.hall_conductivity</em>).</p>
+<p><strong>Sample.</strong> The trace must run over a sample without edges – a torus
+(<em>KSpace.finite_ham</em> and <em>KSpace.finite_velocity</em> with
+<code class="docutils literal notranslate"><span class="pre">periodic=True</span></code>): over a whole open flake, the edge currents cancel
+the bulk and the trace vanishes in a gap.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix</em>)</p></li>
+<li><p><strong>vx</strong> (<em>Square sparse (or dense) Hermitian matrix, like *ham*</em>) – Velocity
+<span class="math notranslate nohighlight">\(v_x = i[H, x]\)</span> (see <em>KSpace.finite_velocity</em>). For a spin
+Hall conductivity, pass the spin current <span class="math notranslate nohighlight">\(\{s, v_x\}/2\)</span>
+instead (units <span class="math notranslate nohighlight">\(e/2\pi\)</span>, see <em>KSpace.spin_hall_conductivity</em>).</p></li>
+<li><p><strong>vy</strong> (<em>Square sparse (or dense) Hermitian matrix</em>) – Velocity <span class="math notranslate nohighlight">\(v_y\)</span>.</p></li>
+<li><p><strong>n_moments</strong> (<em>Positive integer, default 256</em>) – Number of
+Chebyshev moments <span class="math notranslate nohighlight">\(M\)</span> (energy resolution about <span class="math notranslate nohighlight">\(\pi a/M\)</span>).</p></li>
+<li><p><strong>n_random</strong> (<em>Positive integer, or None, default 10</em>) – See <em>dos</em>.</p></li>
+<li><p><strong>e_grid</strong> (<em>Real array</em>) – Default value None: 1001 Chebyshev nodes over
+the spectrum. Fermi energies <span class="math notranslate nohighlight">\(\mu\)</span>.</p></li>
+<li><p><strong>kernel</strong> (<em>String, default ‘jackson’</em>) – See <em>dos</em>.</p></li>
+<li><p><strong>seed</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>bounds</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>area</strong> (<em>Positive real</em>) – Default value None (the number of orbitals).
+Area <span class="math notranslate nohighlight">\(\Omega\)</span> of the sample (e.g. number of cells times the
+cell area).</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>) – In energy units.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>e_grid</strong> (<em>Real ndarray</em>)</p></li>
+<li><p><strong>sigma</strong> (Real ndarray, same shape, in units of <span class="math notranslate nohighlight">\(e^2/h\)</span>)</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.time_evolution">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">time_evolution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">psi_init</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">NDArray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">times</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-14</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/kpm.html#time_evolution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.time_evolution" title="Link to this definition">#</a></dt>
+<dd><p>Get the time evolution <span class="math notranslate nohighlight">\(|\psi(t)\rangle = e^{-iHt}|\psi(0)\rangle\)</span>
+(<span class="math notranslate nohighlight">\(\hbar = 1\)</span>) of a large sparse Hamiltonian from its Chebyshev
+expansion (Tal-Ezer and Kosloff, J. Chem. Phys. 81, 3967 (1984)),</p>
+<div class="math notranslate nohighlight">
+\[e^{-iH\Delta t} = e^{-ib\Delta t}\sum_{m\ge0}(2-\delta_{m0})\,(-i)^m
+J_m(a\Delta t)\,T_m(\tilde H)\, ,\qquad \tilde H = (H-b)/a\, ,\]</div>
+<p><span class="math notranslate nohighlight">\(J_m\)</span> the Bessel functions of the first kind. The series converges
+exponentially once <span class="math notranslate nohighlight">\(m &gt; a\Delta t\)</span>: it is truncated where
+<span class="math notranslate nohighlight">\(|J_m(a\Delta t)|\)</span> falls below <em>tol</em>, so the result is exact to
+machine precision and unitary, whatever the time step, at the cost of
+about <span class="math notranslate nohighlight">\(a\Delta t\)</span> sparse matrix-vector products per interval
+(<span class="math notranslate nohighlight">\(2a\)</span> the spectral width). Nothing is factorized or stored but a
+few vectors: unlike the Crank-Nicolson step of
+<em>tbkit.propagation.Propagation</em> (a sparse LU factorization, whose
+fill-in grows quickly in 2D and 3D, and an <span class="math notranslate nohighlight">\(O(\Delta t^2)\)</span>
+error), it reaches millions of sites at machine precision.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix (e.g. *System.ham</em>)*)</p></li>
+<li><p><strong>psi_init</strong> (<em>Complex ndarray, shape (N,)</em>) – Initial state.</p></li>
+<li><p><strong>times</strong> (<em>Real array, non-decreasing</em>) – Times at which the state is returned, counted from the initial
+state (at <span class="math notranslate nohighlight">\(t = 0\)</span>). Each interval between two of them is one
+Chebyshev expansion.</p></li>
+<li><p><strong>bounds</strong> (<em>Pair of reals</em>) – Default value None (Gershgorin bounds, see <em>spectral_bounds</em>).
+Bounds enclosing the whole spectrum.</p></li>
+<li><p><strong>tol</strong> (<em>Positive real, default 1e-14</em>) – Truncation of the Bessel coefficients.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>psi</strong> (<em>Complex ndarray, shape (N, len(times))</em>) – The states <span class="math notranslate nohighlight">\(\psi(t)\)</span>, one column per time.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.spectral_function">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">spectral_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">positions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">orbitals</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_moments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">256</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'jackson'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/kpm.html#spectral_function"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.spectral_function" title="Link to this definition">#</a></dt>
+<dd><p>Get the spectral function <span class="math notranslate nohighlight">\(A(\mathbf{k}, E)\)</span> of a large sample
+(disordered, with vacancies, …), what angle-resolved photoemission
+measures, from the Chebyshev moments of plane waves,</p>
+<div class="math notranslate nohighlight">
+\[A(\mathbf{k}, E) = \sum_o\langle\mathbf{k}, o|\delta(E-H)|\mathbf{k}, o\rangle\, ,\qquad
+|\mathbf{k}, o\rangle = \frac{1}{\sqrt{N_o}}\sum_{i\in o}
+e^{i\mathbf{k}\cdot\mathbf{r}_i}|i\rangle\, ,\]</div>
+<p>the sum running over the <span class="math notranslate nohighlight">\(N_o\)</span> sites of each sublattice (orbital)
+<em>o</em>: one recursion of <em>n_moments</em> products per k-point and sublattice,
+all of them done together. <span class="math notranslate nohighlight">\(\int A\,dE\)</span> is the number of
+sublattices, and in a clean crystal <span class="math notranslate nohighlight">\(A\)</span> is peaked on the bands
+<span class="math notranslate nohighlight">\(E_n(\mathbf{k})\)</span>; disorder broadens and shifts the peaks. It is
+the spectral function that <em>tbkit.moire.spectral_function</em> unfolds from
+the eigenstates of a supercell (the same, for a torus of that
+supercell), without diagonalizing. On a torus, take <span class="math notranslate nohighlight">\(\mathbf{k}\)</span>
+on its mesh (the plane waves are then periodic); in an open flake the
+edges add a broadening of the order of the inverse size.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix, N rows</em>)</p></li>
+<li><p><strong>positions</strong> (<em>Real array, shape (N,) or (N, dim)</em>) – Position of each site (row), e.g.
+<code class="docutils literal notranslate"><span class="pre">np.column_stack([lat.coor['x'],</span> <span class="pre">lat.coor['y']])</span></code>. Cell origins
+give the same result.</p></li>
+<li><p><strong>k</strong> (<em>Real array, shape (nk, dim) (or (nk,) in 1D)</em>) – Cartesian wavevectors.</p></li>
+<li><p><strong>orbitals</strong> (<em>Array of N labels, default None</em>) – The sublattice (orbital) of each row, e.g. <code class="docutils literal notranslate"><span class="pre">lat.coor['tag']</span></code>;
+None: a single one (one orbital per cell).</p></li>
+<li><p><strong>n_moments</strong> (<em>Positive integer, default 256</em>) – See <em>dos</em>.</p></li>
+<li><p><strong>e_grid</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>kernel</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>bounds</strong> – See <em>dos</em>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>e_grid</strong> (<em>Real ndarray</em>)</p></li>
+<li><p><strong>A</strong> (<em>Real ndarray, shape (nk, len(e_grid))</em>)</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.optical_conductivity">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">optical_conductivity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_fermi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_moments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">256</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_random</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'jackson'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vel_b</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">part</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'real'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/kpm.html#optical_conductivity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.optical_conductivity" title="Link to this definition">#</a></dt>
+<dd><p>Get the optical conductivity <span class="math notranslate nohighlight">\(\sigma_{ab}(\omega)\)</span> of a large
+sample from the Kubo-Greenwood formula,</p>
+<div class="math notranslate nohighlight">
+\[\sigma_{ab}(\omega) = \frac{ie^2}{\hbar\,\Omega}\int\!\!\int dE_1\,dE_2\,
+j_{ab}(E_1, E_2)\,\frac{f(E_1) - f(E_2)}{E_2 - E_1}\,
+\frac{1}{\hbar\omega - (E_1 - E_2) + i0}\, ,\qquad
+j_{ab}(E_1, E_2) = \mathrm{Tr}\left[v_a\,\delta(E_1-H)\,v_b\,\delta(E_2-H)\right]\, ,\]</div>
+<p>the trace expanded in two-index Chebyshev moments
+<span class="math notranslate nohighlight">\(\mu_{mn} = \mathrm{Tr}[v_b T_m(\tilde H) v_a T_n(\tilde H)]\)</span>
+(Weisse et al., Sec. IV; those of <em>conductivity</em>, which is the
+<span class="math notranslate nohighlight">\(\omega\to0\)</span> limit of <span class="math notranslate nohighlight">\(\mathrm{Re}\,\sigma_{xx}\)</span> at zero
+temperature). It is <em>tbkit.optics.optical_conductivity</em> (the same
+tensor and sign: <span class="math notranslate nohighlight">\(j_a = \sigma_{ab}E_b\)</span>, both inter- and
+intraband, the Drude peak broadened by the kernel to a width
+<span class="math notranslate nohighlight">\(\sim\pi a/M\)</span> instead of <span class="math notranslate nohighlight">\(\eta\)</span>), for a sample of any size,
+clean or disordered. The moments (the expensive part, <span class="math notranslate nohighlight">\(O(MR)\)</span>
+sparse products, <span class="math notranslate nohighlight">\(O(MN)\)</span> memory) serve every frequency, Fermi
+level and temperature.</p>
+<p>With the spectral function of the transitions,
+<span class="math notranslate nohighlight">\(S_{ab}(\nu) = \frac1\Omega\int dE\,j_{ab}(E+\nu, E)\,
+\frac{f(E) - f(E+\nu)}{\nu}\)</span>, it is
+<span class="math notranslate nohighlight">\(\sigma_{ab}(\omega) = \frac{e^2}{\hbar}\left[\pi S_{ab}(\omega)
++ i\,\mathrm{P}\!\!\int d\nu\,\frac{S_{ab}(\nu)}{\omega - \nu}\right]\)</span>:
+the absorptive part <span class="math notranslate nohighlight">\(\pi S_{ab}(\omega)\)</span> (the vertical
+transitions at <span class="math notranslate nohighlight">\(\hbar\omega\)</span>, for <code class="docutils literal notranslate"><span class="pre">part='real'</span></code> and
+<span class="math notranslate nohighlight">\(a = b\)</span>) and the reactive part, a principal value over all
+<span class="math notranslate nohighlight">\(\nu\)</span>, positive and negative (Kramers-Kronig). The principal
+value needs <span class="math notranslate nohighlight">\(S_{ab}\)</span> on a grid of <span class="math notranslate nohighlight">\(8M\)</span> frequencies; it is
+skipped when only <span class="math notranslate nohighlight">\(\mathrm{Re}\,\sigma_{aa}\)</span> is asked for.</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(\mathrm{Re}\,\sigma_{xx}\)</span>: for graphene at neutrality, the
+universal <span class="math notranslate nohighlight">\(\pi/4\,e^2/h\)</span> (spinless, two valleys) for
+<span class="math notranslate nohighlight">\(\pi a/M \ll \omega \ll t\)</span>.</p></li>
+<li><p><span class="math notranslate nohighlight">\(\mathrm{Im}\,\sigma_{xx}\)</span>: the reactive response, negative
+below the gap of an insulator (in the sign convention of
+<em>tbkit.optics</em>).</p></li>
+<li><p>Hall components (<em>vel</em> = <span class="math notranslate nohighlight">\(v_y\)</span>, <em>vel_b</em> = <span class="math notranslate nohighlight">\(v_x\)</span>): in the
+gap of a Chern insulator, <span class="math notranslate nohighlight">\(\mathrm{Re}\,\sigma_{yx}(\omega\to0)\)</span>
+is its Chern number <span class="math notranslate nohighlight">\(C\)</span>, the value of <em>hall_conductivity</em> and
+<em>KSpace.hall_conductivity</em>; at finite frequency, the Faraday and Kerr
+rotations.</p></li>
+</ul>
+<p>The random trace is noisier than that of <em>dos</em>: its relative error
+falls as <span class="math notranslate nohighlight">\(1/\sqrt{RN}\)</span> but from a larger prefactor, about 10% for
+<span class="math notranslate nohighlight">\(R = 4\)</span> random vectors on 45,000 orbitals of graphene at
+<span class="math notranslate nohighlight">\(\omega \sim 0.3t\)</span>, 2% for <span class="math notranslate nohighlight">\(R = 16\)</span>.</p>
+<p>The trace must run over a sample without edges, a torus
+(<em>KSpace.finite_ham</em> and <em>KSpace.finite_velocity</em> with
+<code class="docutils literal notranslate"><span class="pre">periodic=True</span></code>), or over one large enough for its edges not to matter.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix</em>)</p></li>
+<li><p><strong>vel</strong> (<em>Square sparse (or dense) Hermitian matrix, like *ham*</em>) – Velocity <span class="math notranslate nohighlight">\(v_a = i[H, r_a]\)</span> (<em>KSpace.finite_velocity</em>), or any
+current operator.</p></li>
+<li><p><strong>omega</strong> (<em>Positive real, or array of positive reals</em>) – Photon energies <span class="math notranslate nohighlight">\(\hbar\omega\)</span>.</p></li>
+<li><p><strong>e_fermi</strong> (<em>Real number, default 0</em>) – Fermi energy, inside the spectral bounds.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>) – In energy units.</p></li>
+<li><p><strong>n_moments</strong> (<em>Positive integer, default 256</em>) – Number of Chebyshev moments <span class="math notranslate nohighlight">\(M\)</span> (energy resolution about
+<span class="math notranslate nohighlight">\(\pi a/M\)</span>).</p></li>
+<li><p><strong>n_random</strong> (<em>Positive integer, or None, default 10</em>) – See <em>dos</em>.</p></li>
+<li><p><strong>kernel</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>seed</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>bounds</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>area</strong> (<em>Positive real</em>) – Default value None (the number of orbitals). Area (volume)
+<span class="math notranslate nohighlight">\(\Omega\)</span> of the sample.</p></li>
+<li><p><strong>vel_b</strong> (<em>Square sparse (or dense) Hermitian matrix, like *ham*</em>) – Default value None (<em>vel</em>: <span class="math notranslate nohighlight">\(\sigma_{aa}\)</span>). Velocity
+<span class="math notranslate nohighlight">\(v_b\)</span>, for an off-diagonal (Hall) component <span class="math notranslate nohighlight">\(\sigma_{ab}\)</span>.</p></li>
+<li><p><strong>part</strong> (<em>String, default ‘real’</em>) – ‘real’ (<span class="math notranslate nohighlight">\(\mathrm{Re}\,\sigma_{ab}\)</span>), ‘imag’
+(<span class="math notranslate nohighlight">\(\mathrm{Im}\,\sigma_{ab}\)</span>) or ‘complex’ (both).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>sigma</em> – Real ndarray (complex for <code class="docutils literal notranslate"><span class="pre">part='complex'</span></code>), shape
+(len(omega),), in units of <span class="math notranslate nohighlight">\(e^2/h\)</span>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.kpm.nonlinear_optical_conductivity">
+<span class="sig-prename descclassname"><span class="pre">tbkit.kpm.</span></span><span class="sig-name descname"><span class="pre">nonlinear_optical_conductivity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">derivatives</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">component</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'xxx'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_fermi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_moments</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">128</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_random</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kernel</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'jackson'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">probing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/kpm.html#nonlinear_optical_conductivity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.kpm.nonlinear_optical_conductivity" title="Link to this definition">#</a></dt>
+<dd><p>Get the second-order optical conductivity <span class="math notranslate nohighlight">\(\sigma^{abc}(\omega_1, \omega_2)\)</span>
+of a large sample, <span class="math notranslate nohighlight">\(j^a(\omega_1+\omega_2) = \sum\sigma^{abc}(\omega_1,\omega_2)
+E^b(\omega_1)E^c(\omega_2)\)</span> (the sum running over the ordered pairs of
+frequencies of the field), from three-index Chebyshev moments, as KITE’s
+<code class="docutils literal notranslate"><span class="pre">conductivity_optical_nonlinear</span></code> (Joao and Lopes, J. Phys.: Condens.
+Matter 32, 125901 (2020)). It covers second-harmonic generation
+(<span class="math notranslate nohighlight">\(\omega_1 = \omega_2\)</span>), the shift and injection currents
+(<span class="math notranslate nohighlight">\(\omega_2 = -\omega_1\)</span>) and optical rectification, in clean or
+disordered samples.</p>
+<p><strong>Velocity gauge.</strong> The field enters through the Peierls phases,
+<span class="math notranslate nohighlight">\(H(\mathbf{A}) = H + A_bh^b + \frac12A_bA_ch^{bc} + \dots\)</span>, with
+the derivatives <span class="math notranslate nohighlight">\(h^{b\dots}\)</span> of <em>KSpace.finite_derivatives</em> and
+<span class="math notranslate nohighlight">\(\mathbf{E} = -\partial_t\mathbf{A}\)</span>; the current is
+<span class="math notranslate nohighlight">\(j^a = -\frac1\Omega\langle\partial H/\partial A_a\rangle\)</span> (charge
+<span class="math notranslate nohighlight">\(-e\)</span>, <span class="math notranslate nohighlight">\(\hbar = e = 1\)</span>). The density matrix to second order
+gives, after the occupations are moved onto one state at a time,</p>
+<div class="math notranslate nohighlight">
+\[\sigma^{abc}(\omega_1,\omega_2) = \frac{1}{2\Omega\,\omega_1\omega_2}
+\left[S^{abc}(\omega_1,\omega_2) + S^{acb}(\omega_2,\omega_1)\right]\, ,\]</div>
+<div class="math notranslate nohighlight">
+\[S^{abc}(\omega_1,\omega_2) = \int d\varepsilon\,f(\varepsilon)\Big\{
+\tfrac12\mathrm{Tr}[\delta\,h^{abc}]
++ \tfrac12\mathcal{T}(h^{bc}, h^a; \omega_3)
++ \mathcal{T}(h^c, h^{ab}; \omega_2)
++ \mathrm{Tr}[\delta\,h^aG^R_{\omega_3}h^bG^R_{\omega_2}h^c]
++ \mathrm{Tr}[G^A_{-\omega_2}h^aG^R_{\omega_1}h^b\,\delta\,h^c]
++ \mathrm{Tr}[G^A_{-\omega_3}h^a\,\delta\,h^bG^A_{-\omega_1}h^c]\Big\}\, ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(\delta = \delta(\varepsilon - H)\)</span>,
+<span class="math notranslate nohighlight">\(G^{R}_{\omega} = (\varepsilon + \omega + i\eta - H)^{-1}\)</span>,
+<span class="math notranslate nohighlight">\(G^{A}_{-\omega} = (\varepsilon - \omega - i\eta - H)^{-1}\)</span>,
+<span class="math notranslate nohighlight">\(\omega_3 = \omega_1 + \omega_2\)</span> (with <span class="math notranslate nohighlight">\(2\eta\)</span>: each
+field is switched on as <span class="math notranslate nohighlight">\(e^{\eta t}\)</span>) and
+<span class="math notranslate nohighlight">\(\mathcal{T}(P, Q; \omega) = \mathrm{Tr}[P\,\delta\,Q\,G^R_\omega]
++ \mathrm{Tr}[Q\,\delta\,P\,G^A_{-\omega}]\)</span>. The delta functions are
+expanded with the kernel, the Green’s functions with the broadening
+<span class="math notranslate nohighlight">\(\eta\)</span>. The result tends to the sum over eigenstates with
+Lorentzian broadening <span class="math notranslate nohighlight">\(\eta\)</span> as the width of the kernel,
+<span class="math notranslate nohighlight">\(\pi a/M\)</span> (<span class="math notranslate nohighlight">\(2a\)</span> the spectral width), becomes small next to
+<span class="math notranslate nohighlight">\(\eta\)</span>, with a relative error of about <span class="math notranslate nohighlight">\((\pi a/M\eta)^2\)</span>:
+20% for <span class="math notranslate nohighlight">\(\pi a/M\eta = 0.34\)</span>, 2-5% for 0.17, 0.6-1.3% for 0.085.
+The moments <span class="math notranslate nohighlight">\(\mathrm{Tr}[T_m h^aT_n h^bT_p h^c]\)</span> cost
+<span class="math notranslate nohighlight">\(O(M^2R)\)</span> sparse products and <span class="math notranslate nohighlight">\(O(M^3RN)\)</span> operations,
+<span class="math notranslate nohighlight">\(O(M^3)\)</span> memory. The energy integral sums the index of the delta
+function first, once for all frequencies (<span class="math notranslate nohighlight">\(O(M^4)\)</span> operations);
+each frequency pair then costs <span class="math notranslate nohighlight">\(O(M^3)\)</span> only.</p>
+<p>In the tight-binding basis the velocity gauge is exact, and equal to
+the length gauge of <em>tbkit.optics</em> with <code class="docutils literal notranslate"><span class="pre">positions=True</span></code>: for a
+linear polarization in a time-reversal-symmetric crystal,
+<span class="math notranslate nohighlight">\(\mathrm{Re}\,\sigma^{abb}(\omega, -\omega)\)</span> is the shift
+conductivity of <em>tbkit.optics.shift_current</em> (up to the Lorentzian
+instead of the Gaussian broadening). The cancellations between the
+terms are exact only as <span class="math notranslate nohighlight">\(\eta \to 0\)</span> and <span class="math notranslate nohighlight">\(M \to \infty\)</span>; at
+low frequency, where the prefactor <span class="math notranslate nohighlight">\(1/\omega_1\omega_2\)</span> grows,
+they need more moments.</p>
+<p>The random trace is much noisier than that of <em>dos</em> or
+<em>optical_conductivity</em>: on gapped graphene, about 20% for
+<span class="math notranslate nohighlight">\(RN \sim 10^4\)</span> (<span class="math notranslate nohighlight">\(R\)</span> random vectors, <span class="math notranslate nohighlight">\(N\)</span> orbitals),
+falling as <span class="math notranslate nohighlight">\(1/\sqrt{RN}\)</span>. With <em>probing</em> the <span class="math notranslate nohighlight">\(R\)</span> vectors are
+not independent: the orbitals get <span class="math notranslate nohighlight">\(R\)</span> colours, those of one colour
+as far apart as possible, and the vectors are orthogonal between colours,
+so only matrix elements between distant orbitals add noise. From
+<span class="math notranslate nohighlight">\(R \approx 30\)</span> on (in 2D), the error is 2 to 3 times smaller for the same
+<span class="math notranslate nohighlight">\(R\)</span>; one call with a large <em>n_random</em> is then much better than the
+average of several with a small one.</p>
+<p>The trace must run over a sample without edges, a torus
+(<em>KSpace.finite_ham</em> and <em>KSpace.finite_derivatives</em> with
+<code class="docutils literal notranslate"><span class="pre">periodic=True</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham</strong> (<em>Square sparse Hermitian matrix</em>)</p></li>
+<li><p><strong>derivatives</strong> (<em>Dict</em>) – The derivatives <span class="math notranslate nohighlight">\(h^a, h^b, h^c, h^{ab}, h^{ac}, h^{bc}, h^{abc}\)</span>
+of <em>ham</em>, Hermitian matrices of its shape, keyed by their axes in
+alphabetical order, as <em>KSpace.finite_derivatives</em> returns them.</p></li>
+<li><p><strong>omega1, omega2</strong> (<em>Nonzero real numbers, or arrays of them (broadcast together)</em>) – Frequencies <span class="math notranslate nohighlight">\(\hbar\omega_1\)</span>, <span class="math notranslate nohighlight">\(\hbar\omega_2\)</span> (negative
+for the conjugate field).</p></li>
+<li><p><strong>component</strong> (<em>String, default ‘xxx’</em>) – Three letters among ‘x’, ‘y’, ‘z’: <span class="math notranslate nohighlight">\(a, b, c\)</span>.</p></li>
+<li><p><strong>e_fermi</strong> (<em>Real number, default 0</em>) – Fermi energy, inside the spectral bounds.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>) – In energy units.</p></li>
+<li><p><strong>eta</strong> (<em>Positive real, default 0.05</em>) – Broadening of the Green’s functions.</p></li>
+<li><p><strong>n_moments</strong> (<em>Positive integer, default 128</em>) – Number of Chebyshev moments <span class="math notranslate nohighlight">\(M\)</span>.</p></li>
+<li><p><strong>n_random</strong> (<em>Positive integer, or None, default 10</em>) – See <em>dos</em>.</p></li>
+<li><p><strong>kernel</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>seed</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>bounds</strong> – See <em>dos</em>.</p></li>
+<li><p><strong>area</strong> (<em>Positive real</em>) – Default value None (the number of orbitals). Area (volume)
+<span class="math notranslate nohighlight">\(\Omega\)</span> of the sample.</p></li>
+<li><p><strong>probing</strong> (<em>Boolean, default True</em>) – Vectors orthogonal between nearby orbitals; False for independent
+random vectors.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>sigma</em> – Complex ndarray, the broadcast shape of <em>omega1</em> and <em>omega2</em>
+(raveled), in units of <span class="math notranslate nohighlight">\(e^3/\hbar^2\)</span> times length per energy
+(<span class="math notranslate nohighlight">\(\hbar = e = 1\)</span>), the units of <em>tbkit.optics.shift_current</em>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="occupation.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">tbkit.occupation: Fermi-Dirac distribution and Fermi level</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="localization.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">tbkit.localization: Localization lengths and level statistics</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.set_workers"><code class="docutils literal notranslate"><span class="pre">set_workers()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.spectral_bounds"><code class="docutils literal notranslate"><span class="pre">spectral_bounds()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.jackson_kernel"><code class="docutils literal notranslate"><span class="pre">jackson_kernel()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.lorentz_kernel"><code class="docutils literal notranslate"><span class="pre">lorentz_kernel()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.dos"><code class="docutils literal notranslate"><span class="pre">dos()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.dos_from_levels"><code class="docutils literal notranslate"><span class="pre">dos_from_levels()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.ldos"><code class="docutils literal notranslate"><span class="pre">ldos()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.conductivity"><code class="docutils literal notranslate"><span class="pre">conductivity()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.hall_conductivity"><code class="docutils literal notranslate"><span class="pre">hall_conductivity()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.time_evolution"><code class="docutils literal notranslate"><span class="pre">time_evolution()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.spectral_function"><code class="docutils literal notranslate"><span class="pre">spectral_function()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.optical_conductivity"><code class="docutils literal notranslate"><span class="pre">optical_conductivity()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.kpm.nonlinear_optical_conductivity"><code class="docutils literal notranslate"><span class="pre">nonlinear_optical_conductivity()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/kpm.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

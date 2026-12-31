@@ -1,0 +1,1239 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="tbkit.exceptional: Band touchings of non-Hermitian models" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/reference/exceptional.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="Band touchings of two-dimensional (non-Hermitian) Bloch bands: diabolical points(DPs), Hermitian degeneracies such as graphene’s Dirac points, where two eigenvalues meet but their eigenvectors stay..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="Band touchings of two-dimensional (non-Hermitian) Bloch bands: diabolical points(DPs), Hermitian degeneracies such as graphene’s Dirac points, where two eigenvalues meet but their eigenvectors stay..." />
+
+    <title>tbkit.exceptional: Band touchings of non-Hermitian models &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/exceptional';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/reference/exceptional.html" />
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="tbkit.transport: Conductance and scattering between leads" href="transport.html" />
+    <link rel="prev" title="tbkit.wannier: Maximally localized Wannier functions" href="wannier.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="../_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Build a model</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="lattice.html">tbkit.lattice</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lattices.html">tbkit.lattices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="system.html">tbkit.system</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kspace.html">tbkit.kspace</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">tbkit.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbital.html">tbkit.orbital</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slater_koster.html">tbkit.slater_koster</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphene.html">tbkit.graphene</a></li>
+<li class="toctree-l1"><a class="reference internal" href="neighbours.html">tbkit.neighbours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="values.html">tbkit.values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="continuum.html">tbkit.continuum</a></li>
+<li class="toctree-l1"><a class="reference internal" href="moire.html">tbkit.moire</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bridges.html">tbkit.bridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fitting.html">tbkit.fitting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Plot and save</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="plot.html">tbkit.plot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="save.html">tbkit.save</a></li>
+<li class="toctree-l1"><a class="reference internal" href="io.html">tbkit.io</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interop.html">tbkit.interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">tbkit.units</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Spectra and occupations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dos.html">tbkit.dos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="occupation.html">tbkit.occupation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kpm.html">tbkit.kpm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">tbkit.localization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="projected.html">tbkit.projected</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topology and symmetry</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topology.html">tbkit.topology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="higher_order.html">tbkit.higher_order</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symmetry.html">tbkit.symmetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wannier.html">tbkit.wannier</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">tbkit.exceptional</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Transport and response</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="transport.html">tbkit.transport</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transient.html">tbkit.transient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electrostatics.html">tbkit.electrostatics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="boltzmann.html">tbkit.boltzmann</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optics.html">tbkit.optics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="screening.html">tbkit.screening</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Interactions and superconductivity</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="meanfield.html">tbkit.meanfield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="manybody.html">tbkit.manybody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bdg.html">tbkit.bdg</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Time and driving</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="propagation.html">tbkit.propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="floquet.html">tbkit.floquet</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="error_handling.html">tbkit.error_handling</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tbkit.html" class="nav-link">API reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">tbkit.exceptional: Band touchings of non-Hermitian models</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-tbkit.exceptional">
+<span id="tbkit-exceptional-band-touchings-of-non-hermitian-models"></span><h1>tbkit.exceptional: Band touchings of non-Hermitian models<a class="headerlink" href="#module-tbkit.exceptional" title="Link to this heading">#</a></h1>
+<p>Band touchings of two-dimensional (non-Hermitian) Bloch bands:
+<strong>diabolical points</strong> (DPs), Hermitian degeneracies such as graphene’s
+Dirac points, where two eigenvalues meet but their eigenvectors stay
+distinct; and <strong>exceptional points</strong> (EPs), where the eigenvalues <em>and</em>
+the eigenvectors coalesce, so that <span class="math notranslate nohighlight">\(H(\mathbf{k})\)</span> stops being
+diagonalizable (a Jordan block).</p>
+<p>The tools below tell them apart and compute their invariants. Each takes a
+<em>model</em>: a 2D <strong>KSpace</strong> (the plane is the Brillouin zone, in the k
+coordinates of <em>get_ham</em>), or any callable <code class="docutils literal notranslate"><span class="pre">model(p)</span></code> returning a square
+matrix for a point <code class="docutils literal notranslate"><span class="pre">p</span></code> of a two-parameter plane.</p>
+<ul>
+<li><p><strong>Eigenvalue vorticity</strong> of a pair of bands around a closed loop
+<span class="math notranslate nohighlight">\(\Gamma\)</span> (Shen, Zhen and Fu, Phys. Rev. Lett. 120, 146402 (2018)),</p>
+<div class="math notranslate nohighlight">
+\[\nu_{mn}(\Gamma) = -\frac{1}{2\pi}\oint_\Gamma
+\nabla_{\mathbf{k}}\arg\left[E_m(\mathbf{k}) - E_n(\mathbf{k})\right]\cdot d\mathbf{k}\, .\]</div>
+<p>Band labels are not single-valued around an EP (the two eigenvalues swap
+after one loop), so <em>vorticity</em> follows the eigenvalues by continuation
+along the loop (<em>track_eigenvalues</em>), never by sorting. A second-order EP
+has <span class="math notranslate nohighlight">\(\nu = \pm1/2\)</span>, a DP <span class="math notranslate nohighlight">\(\nu = 0\)</span>.</p>
+</li>
+<li><p><strong>Discriminant winding</strong> (Yang, Schnyder, Hu and Chiu, Phys. Rev. Lett.
+126, 086401 (2021)): the discriminant
+<span class="math notranslate nohighlight">\(\Delta(\mathbf{k}) = \prod_{m&lt;n}(E_m - E_n)^2\)</span> is a polynomial in the
+matrix elements, computed from the characteristic polynomial without any
+eigenvalue, and its winding
+<span class="math notranslate nohighlight">\(W(\Gamma) = \frac{1}{2\pi}\oint_\Gamma \nabla_{\mathbf{k}}\arg\Delta\cdot d\mathbf{k}\)</span>
+counts the EPs inside <span class="math notranslate nohighlight">\(\Gamma\)</span> with their charges. With the two sign
+conventions above, <span class="math notranslate nohighlight">\(W = -2\sum_{m&lt;n}\nu_{mn}\)</span>: <span class="math notranslate nohighlight">\(W = -2\nu = \mp1\)</span>
+for a second-order EP of a two-band model.</p></li>
+<li><p><strong>EP finder</strong> (<em>find_exceptional_points</em>): zeros of <span class="math notranslate nohighlight">\(\Delta\)</span> with
+<span class="math notranslate nohighlight">\(W \neq 0\)</span> on a plaquette mesh of the Brillouin zone, refined by
+Newton’s method, with their charge and their order (the size of the Jordan
+block, from the Petermann factors, which diverge at an EP). Since
+<span class="math notranslate nohighlight">\(\Delta\)</span> is periodic, the charges sum to zero over the zone: EPs come in
+pairs of opposite charge (the doubling theorem). When a symmetry makes
+<span class="math notranslate nohighlight">\(\Delta\)</span> real, EPs form lines instead (exceptional rings, Zhen et al.,
+Nature 525, 354 (2015)), which the finder also returns; <em>fermi_arcs</em> draws
+the bulk Fermi arcs <span class="math notranslate nohighlight">\(\mathrm{Re}(E_m - E_n) = 0\)</span> that join a pair of
+EPs (Kozii and Fu, arXiv:1708.05841 (2017); Zhou et al., Science 359, 1009
+(2018)).</p></li>
+<li><p><strong>Encircling</strong> (<em>encircle</em>): parallel transport of an eigenvector around
+a loop. Around a DP one loop returns the state with a Berry phase
+<span class="math notranslate nohighlight">\(\pi\)</span>; around a second-order EP one loop swaps the two eigenstates,
+two loops return the state with a sign flip, and four loops restore it
+(Heiss, Phys. Rev. E 61, 929 (2000); Dembowski et al., Phys. Rev. Lett.
+86, 787 (2001)).</p></li>
+</ul>
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.exceptional.circle">
+<span class="sig-prename descclassname"><span class="pre">tbkit.exceptional.</span></span><span class="sig-name descname"><span class="pre">circle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">center</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/exceptional.html#circle"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.exceptional.circle" title="Link to this definition">#</a></dt>
+<dd><p>Get a circular loop, run counterclockwise:
+<span class="math notranslate nohighlight">\(\mathbf{k}(s) = \mathbf{k}_0 + r(\cos 2\pi s, \sin 2\pi s)\)</span>,
+<span class="math notranslate nohighlight">\(s\in[0, 1]\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>center</strong> (<em>Tuple/list/ndarray of 2 real numbers</em>) – <span class="math notranslate nohighlight">\(\mathbf{k}_0\)</span>.</p></li>
+<li><p><strong>radius</strong> (<em>Positive real</em>) – <span class="math notranslate nohighlight">\(r\)</span>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>loop</strong> (<em>Callable of s, returning a real ndarray of shape (2,)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.exceptional.track_eigenvalues">
+<span class="sig-prename descclassname"><span class="pre">tbkit.exceptional.</span></span><span class="sig-name descname"><span class="pre">track_eigenvalues</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loop</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_loops</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/exceptional.html#track_eigenvalues"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.exceptional.track_eigenvalues" title="Link to this definition">#</a></dt>
+<dd><p>Follow the (complex) eigenvalues of <span class="math notranslate nohighlight">\(H(\mathbf{k})\)</span> continuously
+around a closed loop, <em>n_loops</em> times. Each step (at most 1/nk of the
+loop) matches the new eigenvalues to a linear prediction from the
+previous ones, and is halved while that matching is ambiguous; nothing
+depends on how the eigensolver orders its output. Label <span class="math notranslate nohighlight">\(m\)</span> is the
+<span class="math notranslate nohighlight">\(m\)</span>-th eigenvalue at the start of the loop, sorted by real part.
+After one loop around a second-order exceptional point the labels come
+back swapped: <code class="docutils literal notranslate"><span class="pre">en[-1]</span></code> is then a permutation of <code class="docutils literal notranslate"><span class="pre">en[0]</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> – 2D <strong>KSpace</strong>, or callable of a point of a plane returning
+a square matrix.</p></li>
+<li><p><strong>loop</strong> – Closed loop: a callable of <span class="math notranslate nohighlight">\(s\in[0, 1]\)</span> returning a
+point (e.g. <em>circle</em>), or an array of polygon vertices, shape (m, 2).
+For a <strong>KSpace</strong>, points are k in the coordinates of <em>get_ham</em>, and a
+loop may close up to a reciprocal lattice vector.</p></li>
+<li><p><strong>n_loops</strong> (<em>Positive integer, default 1</em>) – Number of turns.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, default 100</em>) – Steps per turn before
+refinement.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>s</strong> (<em>Real ndarray, shape (n,)</em>) – Loop parameter, from 0 to <em>n_loops</em>.</p></li>
+<li><p><strong>k</strong> (<em>Real ndarray, shape (n, 2)</em>) – Points of the loop.</p></li>
+<li><p><strong>en</strong> (<em>Complex ndarray, shape (n, norb)</em>) – Eigenvalues, en[:, m]
+continuous in s.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.exceptional.vorticity">
+<span class="sig-prename descclassname"><span class="pre">tbkit.exceptional.</span></span><span class="sig-name descname"><span class="pre">vorticity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loop</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(0,</span> <span class="pre">1)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../_modules/tbkit/exceptional.html#vorticity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.exceptional.vorticity" title="Link to this definition">#</a></dt>
+<dd><p>Get the eigenvalue vorticity of a pair of bands around a closed loop
+<span class="math notranslate nohighlight">\(\Gamma\)</span> (Shen, Zhen and Fu, Phys. Rev. Lett. 120, 146402 (2018)),</p>
+<div class="math notranslate nohighlight">
+\[\nu_{mn}(\Gamma) = -\frac{1}{2\pi}\oint_\Gamma
+\nabla_{\mathbf{k}}\arg\left[E_m(\mathbf{k}) - E_n(\mathbf{k})\right]
+\cdot d\mathbf{k}\, ,\]</div>
+<p>with the eigenvalues followed by continuation (see <em>track_eigenvalues</em>).
+<span class="math notranslate nohighlight">\(\nu_{mn} = \pm1/2\)</span> around a second-order exceptional point, where
+<span class="math notranslate nohighlight">\(E_m - E_n \propto \sqrt{\mathbf{k}-\mathbf{k}_{EP}}\)</span> changes sign
+after one loop; <span class="math notranslate nohighlight">\(\pm1/3\)</span> for each pair of a third-order one;
+0 around a diabolical point, or a loop enclosing no degeneracy.
+<span class="math notranslate nohighlight">\(\nu_{mn} = \nu_{nm}\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> – See <em>track_eigenvalues</em>.</p></li>
+<li><p><strong>loop</strong> – See <em>track_eigenvalues</em>. Counterclockwise for the sign above.</p></li>
+<li><p><strong>bands</strong> (<em>Pair of distinct integers</em>) – Default value (0, 1). Band labels
+<span class="math notranslate nohighlight">\((m, n)\)</span> at the start of the loop, sorted by real part.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, default 100</em>) – See <em>track_eigenvalues</em>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>nu</strong> (<em>Real number, a multiple of 1/2 around second-order EPs</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.exceptional.discriminant">
+<span class="sig-prename descclassname"><span class="pre">tbkit.exceptional.</span></span><span class="sig-name descname"><span class="pre">discriminant</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a></span></span><a class="reference internal" href="../_modules/tbkit/exceptional.html#discriminant"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.exceptional.discriminant" title="Link to this definition">#</a></dt>
+<dd><p>Get the discriminant of <span class="math notranslate nohighlight">\(H(\mathbf{k})\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\Delta(\mathbf{k}) = \prod_{m&lt;n}\left[E_m(\mathbf{k}) - E_n(\mathbf{k})\right]^2
+= (-1)^{N(N-1)/2}\,\mathrm{Res}(p, p')\, ,\]</div>
+<p>computed as the resultant of the characteristic polynomial
+<span class="math notranslate nohighlight">\(p(E) = \det[E - H(\mathbf{k})]\)</span> and its derivative (the determinant
+of their Sylvester matrix), without the eigenvalues. It is a polynomial
+in the matrix elements, hence smooth and single-valued, and it vanishes
+exactly where two eigenvalues meet. For a two-band model
+<span class="math notranslate nohighlight">\(H = d_0 + \mathbf{d}\cdot\boldsymbol\sigma\)</span>,
+<span class="math notranslate nohighlight">\(\Delta = 4\,\mathbf{d}\cdot\mathbf{d}\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> – See <em>track_eigenvalues</em>.</p></li>
+<li><p><strong>k</strong> (<em>Tuple/list/ndarray of 2 real numbers</em>) – Point of the plane.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>delta</strong> (<em>Complex number, in units of energy^(N(N-1)) (1 if N = 1)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.exceptional.discriminant_winding">
+<span class="sig-prename descclassname"><span class="pre">tbkit.exceptional.</span></span><span class="sig-name descname"><span class="pre">discriminant_winding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loop</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></span><a class="reference internal" href="../_modules/tbkit/exceptional.html#discriminant_winding"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.exceptional.discriminant_winding" title="Link to this definition">#</a></dt>
+<dd><p>Get the winding number of the discriminant (see <em>discriminant</em>) around a
+closed loop <span class="math notranslate nohighlight">\(\Gamma\)</span> (Yang, Schnyder, Hu and Chiu, Phys. Rev. Lett.
+126, 086401 (2021)),</p>
+<div class="math notranslate nohighlight">
+\[W(\Gamma) = \frac{1}{2\pi}\oint_\Gamma \nabla_{\mathbf{k}}\arg\Delta(\mathbf{k})
+\cdot d\mathbf{k} = -2\sum_{m&lt;n}\nu_{mn}(\Gamma)\, ,\]</div>
+<p>the total charge of the exceptional points inside <span class="math notranslate nohighlight">\(\Gamma\)</span>
+(<span class="math notranslate nohighlight">\(\pm1\)</span> for a second-order EP, where <span class="math notranslate nohighlight">\(\Delta\)</span> vanishes
+linearly). It needs no eigenvalue tracking. A diabolical point has
+<span class="math notranslate nohighlight">\(W = 0\)</span>: <span class="math notranslate nohighlight">\(\Delta \geq 0\)</span> for a Hermitian model. The relation to
+the vorticities <em>vorticity</em> holds with the signs as written, the minus
+sign coming from Shen, Zhen and Fu’s definition of <span class="math notranslate nohighlight">\(\nu\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> – See <em>track_eigenvalues</em>.</p></li>
+<li><p><strong>loop</strong> – See <em>track_eigenvalues</em>. Counterclockwise for the sign above.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, default 100</em>) – Points on the loop; a
+step along which <span class="math notranslate nohighlight">\(\arg\Delta\)</span> turns by more than <span class="math notranslate nohighlight">\(\pi/4\)</span>
+is bisected.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>W</strong> (<em>Real number, close to an integer</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.exceptional.petermann_factors">
+<span class="sig-prename descclassname"><span class="pre">tbkit.exceptional.</span></span><span class="sig-name descname"><span class="pre">petermann_factors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ArrayLike</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/exceptional.html#petermann_factors"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.exceptional.petermann_factors" title="Link to this definition">#</a></dt>
+<dd><p>Get the eigenvalues of <span class="math notranslate nohighlight">\(H(\mathbf{k})\)</span> and their Petermann factors</p>
+<div class="math notranslate nohighlight">
+\[K_n = \frac{\langle L_n|L_n\rangle\langle R_n|R_n\rangle}{|\langle L_n|R_n\rangle|^2}
+\geq 1\, ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(|R_n\rangle\)</span>, <span class="math notranslate nohighlight">\(|L_n\rangle\)</span> the right and left
+eigenvectors: 1 for a normal (e.g. Hermitian) matrix, diverging at an
+exceptional point, where <span class="math notranslate nohighlight">\(\langle L_n|R_n\rangle \to 0\)</span>
+(as <span class="math notranslate nohighlight">\(|\mathbf{k}-\mathbf{k}_{EP}|^{-1}\)</span> near a second-order one).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> – See <em>track_eigenvalues</em>.</p></li>
+<li><p><strong>k</strong> (<em>Tuple/list/ndarray of 2 real numbers</em>)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><strong>en</strong> (<em>Complex ndarray, shape (norb,)</em>) – Eigenvalues, sorted by real part.</p></li>
+<li><p><strong>K</strong> (<em>Real ndarray, shape (norb,)</em>) – Petermann factors.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.exceptional.ExceptionalPoints">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.exceptional.</span></span><span class="sig-name descname"><span class="pre">ExceptionalPoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">charge</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">petermann</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/exceptional.html#ExceptionalPoints"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.exceptional.ExceptionalPoints" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Exceptional points of a 2D model, see <em>find_exceptional_points</em>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.exceptional.ExceptionalPoints.k">
+<span class="sig-name descname"><span class="pre">k</span></span><a class="headerlink" href="#tbkit.exceptional.ExceptionalPoints.k" title="Link to this definition">#</a></dt>
+<dd><p>Isolated exceptional points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (n, 2)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.exceptional.ExceptionalPoints.charge">
+<span class="sig-name descname"><span class="pre">charge</span></span><a class="headerlink" href="#tbkit.exceptional.ExceptionalPoints.charge" title="Link to this definition">#</a></dt>
+<dd><p>Discriminant winding around each
+one (see <em>discriminant_winding</em>): <span class="math notranslate nohighlight">\(\pm1\)</span> for a second-order EP.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Integer ndarray, shape (n,)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.exceptional.ExceptionalPoints.order">
+<span class="sig-name descname"><span class="pre">order</span></span><a class="headerlink" href="#tbkit.exceptional.ExceptionalPoints.order" title="Link to this definition">#</a></dt>
+<dd><p>Number of coalescing eigenvalues
+(the size of the Jordan block): 2, 3, …</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Integer ndarray, shape (n,)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.exceptional.ExceptionalPoints.petermann">
+<span class="sig-name descname"><span class="pre">petermann</span></span><a class="headerlink" href="#tbkit.exceptional.ExceptionalPoints.petermann" title="Link to this definition">#</a></dt>
+<dd><p>Largest Petermann factor at
+each point (divergent at an EP: about <span class="math notranslate nohighlight">\(10^{8}\)</span> or more once refined).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (n,)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.exceptional.ExceptionalPoints.energy">
+<span class="sig-name descname"><span class="pre">energy</span></span><a class="headerlink" href="#tbkit.exceptional.ExceptionalPoints.energy" title="Link to this definition">#</a></dt>
+<dd><p>The coalescing eigenvalue.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray, shape (n,)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.exceptional.ExceptionalPoints.lines">
+<span class="sig-name descname"><span class="pre">lines</span></span><a class="headerlink" href="#tbkit.exceptional.ExceptionalPoints.lines" title="Link to this definition">#</a></dt>
+<dd><p>Points on exceptional lines
+(rings), when a symmetry makes the discriminant real; empty otherwise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (m, 2)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="tbkit.exceptional.ExceptionalPoints.total_charge">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">total_charge</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><a class="headerlink" href="#tbkit.exceptional.ExceptionalPoints.total_charge" title="Link to this definition">#</a></dt>
+<dd><p>zero over a whole Brillouin zone (doubling theorem).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Sum of the charges</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.exceptional.find_exceptional_points">
+<span class="sig-prename descclassname"><span class="pre">tbkit.exceptional.</span></span><span class="sig-name descname"><span class="pre">find_exceptional_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">40</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">50</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.exceptional.ExceptionalPoints" title="tbkit.exceptional.ExceptionalPoints"><span class="pre">ExceptionalPoints</span></a></span></span><a class="reference internal" href="../_modules/tbkit/exceptional.html#find_exceptional_points"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.exceptional.find_exceptional_points" title="Link to this definition">#</a></dt>
+<dd><p>Locate the exceptional points of a 2D model over its Brillouin zone.</p>
+<ol class="arabic simple">
+<li><p>The discriminant <span class="math notranslate nohighlight">\(\Delta(\mathbf{k})\)</span> (see <em>discriminant</em>) is
+computed on an <span class="math notranslate nohighlight">\(nk\times nk\)</span> mesh of the zone (shifted off the
+high-symmetry lines), and its winding around every plaquette from the
+phase changes along the mesh edges (bisected where <span class="math notranslate nohighlight">\(\arg\Delta\)</span>
+turns by more than <span class="math notranslate nohighlight">\(\pi/4\)</span>). A plaquette with a nonzero winding
+<span class="math notranslate nohighlight">\(w\)</span> holds an EP.</p></li>
+<li><p>Each one is refined by Newton’s method on
+<span class="math notranslate nohighlight">\((\mathrm{Re}\,\Delta, \mathrm{Im}\,\Delta) = 0\)</span> from the plaquette
+centre (the step multiplied by <span class="math notranslate nohighlight">\(|w|\)</span>, the multiplicity of the zero).</p></li>
+<li><p>Its charge is the winding of <span class="math notranslate nohighlight">\(\Delta\)</span> around a small circle
+(a quarter of a plaquette), and its order the number of eigenvalues
+whose Petermann factor diverges there (see <em>petermann_factors</em>).</p></li>
+</ol>
+<p>If a symmetry makes <span class="math notranslate nohighlight">\(\Delta\)</span> real everywhere (up to a constant
+phase), EPs are not isolated: they form lines, exceptional rings, where
+<span class="math notranslate nohighlight">\(\Delta\)</span> changes sign. The lines are then sampled where they cross
+the mesh edges (bisection to machine precision), and no isolated point is
+returned. A Hermitian model has <span class="math notranslate nohighlight">\(\Delta \geq 0\)</span>, and no EP.</p>
+<p>Since <span class="math notranslate nohighlight">\(\Delta\)</span> is periodic, the charges add up to zero
+(<em>total_charge</em>): EPs come in pairs of opposite charge. The mesh must be
+fine enough that no plaquette holds two EPs of opposite charge.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance with two primitive vectors*)</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, default 40</em>) – Mesh points along each
+reciprocal vector.</p></li>
+<li><p><strong>tol</strong> (<em>Positive real, default 1e-12</em>) – Newton’s method stops
+when a step is shorter than <em>tol</em> (units of k).</p></li>
+<li><p><strong>max_iter</strong> (<em>Positive integer, default 50</em>) – Newton iterations.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>eps</em> – <strong>ExceptionalPoints</strong> instance (positions <em>k</em>, <em>charge</em>,
+<em>order</em>, <em>petermann</em>, <em>energy</em>, and the exceptional <em>lines</em>).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.exceptional.fermi_arcs">
+<span class="sig-prename descclassname"><span class="pre">tbkit.exceptional.</span></span><span class="sig-name descname"><span class="pre">fermi_arcs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">60</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/exceptional.html#fermi_arcs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.exceptional.fermi_arcs" title="Link to this definition">#</a></dt>
+<dd><p>Get the bulk Fermi arcs of a 2D non-Hermitian model: the curves where
+two eigenvalues have equal real parts but different imaginary parts,
+<span class="math notranslate nohighlight">\(\mathrm{Re}(E_m - E_n) = 0\)</span>, <span class="math notranslate nohighlight">\(\mathrm{Im}(E_m - E_n) \neq 0\)</span>.
+Such an arc joins two exceptional points of opposite charge (for a
+two-band model it is where <span class="math notranslate nohighlight">\(\Delta\)</span> is real and negative, see
+<em>discriminant</em>); it is what a Hermitian Dirac point turns into when a
+non-Hermitian term splits it into an EP pair (Kozii and Fu 2017; Zhou et
+al., Science 359, 1009 (2018)).</p>
+<p>Along every edge of an <span class="math notranslate nohighlight">\(nk\times nk\)</span> mesh of the zone the
+eigenvalues are followed by continuation (see <em>track_eigenvalues</em>), and
+where <span class="math notranslate nohighlight">\(\mathrm{Re}(E_m - E_n)\)</span> changes sign, the crossing is found by
+bisection. Regions where the real parts coincide over an area (inside an
+exceptional ring) show no sign change and are not reported, and neither
+are edges that cross an exceptional point or line, along which the
+eigenvalues cannot be followed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance with two primitive vectors*)</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, default 60</em>) – Mesh points along each
+reciprocal vector.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>points</strong> (<em>Real ndarray, shape (m, 2)</em>) – Points on the arcs.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.exceptional.Encircling">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.exceptional.</span></span><span class="sig-name descname"><span class="pre">Encircling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">en</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">final_band</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/exceptional.html#Encircling"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.exceptional.Encircling" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>An eigenstate carried around a loop by parallel transport, see <em>encircle</em>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.exceptional.Encircling.s">
+<span class="sig-name descname"><span class="pre">s</span></span><a class="headerlink" href="#tbkit.exceptional.Encircling.s" title="Link to this definition">#</a></dt>
+<dd><p>Loop parameter, from 0 to <em>n_loops</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (n,)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.exceptional.Encircling.k">
+<span class="sig-name descname"><span class="pre">k</span></span><a class="headerlink" href="#tbkit.exceptional.Encircling.k" title="Link to this definition">#</a></dt>
+<dd><p>Points of the loop.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (n, 2)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.exceptional.Encircling.en">
+<span class="sig-name descname"><span class="pre">en</span></span><a class="headerlink" href="#tbkit.exceptional.Encircling.en" title="Link to this definition">#</a></dt>
+<dd><p>All eigenvalues, followed by
+continuation (see <em>track_eigenvalues</em>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray, shape (n, <a class="reference internal" href="floquet.html#tbkit.floquet.DrivenKSpace.norb" title="tbkit.floquet.DrivenKSpace.norb">norb</a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.exceptional.Encircling.vector">
+<span class="sig-name descname"><span class="pre">vector</span></span><a class="headerlink" href="#tbkit.exceptional.Encircling.vector" title="Link to this definition">#</a></dt>
+<dd><p>The transported right
+eigenvector <span class="math notranslate nohighlight">\(|R(s)\rangle\)</span> of the followed state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray, shape (n, <a class="reference internal" href="floquet.html#tbkit.floquet.DrivenKSpace.norb" title="tbkit.floquet.DrivenKSpace.norb">norb</a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.exceptional.Encircling.band">
+<span class="sig-name descname"><span class="pre">band</span></span><a class="headerlink" href="#tbkit.exceptional.Encircling.band" title="Link to this definition">#</a></dt>
+<dd><p>Label of the state at the start.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Integer</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.exceptional.Encircling.final_band">
+<span class="sig-name descname"><span class="pre">final_band</span></span><a class="headerlink" href="#tbkit.exceptional.Encircling.final_band" title="Link to this definition">#</a></dt>
+<dd><p>Label, at the start, of the eigenvalue the state
+ends on (different from <em>band</em> after an odd number of loops around a
+second-order EP: the states swap).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Integer</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.exceptional.Encircling.overlap">
+<span class="sig-name descname"><span class="pre">overlap</span></span><a class="headerlink" href="#tbkit.exceptional.Encircling.overlap" title="Link to this definition">#</a></dt>
+<dd><p><span class="math notranslate nohighlight">\(c = \langle L_{f}(0)|R(\mathrm{end})\rangle\)</span>,
+with <span class="math notranslate nohighlight">\(f\)</span> = <em>final_band</em> and <span class="math notranslate nohighlight">\(\langle L_f(0)|R_f(0)\rangle = 1\)</span>:
+the transported state is <span class="math notranslate nohighlight">\(c\,|R_f(0)\rangle\)</span>. If <em>final_band</em> is
+<em>band</em>, <span class="math notranslate nohighlight">\(c = e^{i\gamma}\)</span> (times a modulus that is 1 for a
+Hermitian model), <span class="math notranslate nohighlight">\(\gamma\)</span> the geometric phase; otherwise its
+phase depends on the (arbitrary) phase of <span class="math notranslate nohighlight">\(|R_f(0)\rangle\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="tbkit.exceptional.Encircling.phase">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">phase</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#tbkit.exceptional.Encircling.phase" title="Link to this definition">#</a></dt>
+<dd><p>Accumulated phase <span class="math notranslate nohighlight">\(\arg c\)</span> in <span class="math notranslate nohighlight">\((-\pi, \pi]\)</span> (the Berry
+phase when the state returns to itself).</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.exceptional.encircle">
+<span class="sig-prename descclassname"><span class="pre">tbkit.exceptional.</span></span><span class="sig-name descname"><span class="pre">encircle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loop</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_loops</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.exceptional.Encircling" title="tbkit.exceptional.Encircling"><span class="pre">Encircling</span></a></span></span><a class="reference internal" href="../_modules/tbkit/exceptional.html#encircle"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.exceptional.encircle" title="Link to this definition">#</a></dt>
+<dd><p>Carry an eigenstate around a closed loop <em>n_loops</em> times, by parallel
+transport of its right eigenvector <span class="math notranslate nohighlight">\(|R\rangle\)</span>, with the left one
+<span class="math notranslate nohighlight">\(\langle L|\)</span> normalized by <span class="math notranslate nohighlight">\(\langle L|R\rangle = 1\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\langle L(\mathbf{k})|\partial_s R(\mathbf{k})\rangle = 0\, ,\]</div>
+<p>discretized symmetrically between successive points,
+<span class="math notranslate nohighlight">\(\langle L_j + L_{j+1}|R_{j+1} - R_j\rangle = 0\)</span> (second order in
+the step; the eigenvalue is followed by continuation, see
+<em>track_eigenvalues</em>). For a Hermitian model <span class="math notranslate nohighlight">\(L = R\)</span>, the norm is
+kept exactly, and this is the usual parallel transport: the state comes
+back as <span class="math notranslate nohighlight">\(e^{i\gamma}|R\rangle\)</span>,
+<span class="math notranslate nohighlight">\(\gamma = \oint i\langle u|\nabla_{\mathbf{k}}u\rangle\cdot d\mathbf{k}\)</span> the
+Berry phase (the convention of <em>KSpace.berry_phase</em>), <span class="math notranslate nohighlight">\(\pi\)</span> around
+a diabolical point. Around a second-order exceptional point:</p>
+<ul class="simple">
+<li><p>one loop swaps the two eigenstates (<em>final_band</em> differs from <em>band</em>);</p></li>
+<li><p>two loops bring the state back with a sign flip, <span class="math notranslate nohighlight">\(\gamma = \pi\)</span>;</p></li>
+<li><p>four loops restore it.</p></li>
+</ul>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> – See <em>track_eigenvalues</em>.</p></li>
+<li><p><strong>loop</strong> – See <em>track_eigenvalues</em>.</p></li>
+<li><p><strong>band</strong> (<em>Integer, default 0</em>) – Label of the state at the start of
+the loop (by real part of the eigenvalue).</p></li>
+<li><p><strong>n_loops</strong> (<em>Positive integer, default 1</em>) – Number of turns.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, default 100</em>) – Steps per turn before
+refinement.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>result</em> – <strong>Encircling</strong> instance (<em>en</em>, the transported
+<em>vector</em>, <em>final_band</em>, <em>overlap</em> and <em>phase</em>).</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="wannier.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">tbkit.wannier: Maximally localized Wannier functions</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="transport.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">tbkit.transport: Conductance and scattering between leads</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.circle"><code class="docutils literal notranslate"><span class="pre">circle()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.track_eigenvalues"><code class="docutils literal notranslate"><span class="pre">track_eigenvalues()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.vorticity"><code class="docutils literal notranslate"><span class="pre">vorticity()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.discriminant"><code class="docutils literal notranslate"><span class="pre">discriminant()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.discriminant_winding"><code class="docutils literal notranslate"><span class="pre">discriminant_winding()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.petermann_factors"><code class="docutils literal notranslate"><span class="pre">petermann_factors()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.ExceptionalPoints"><code class="docutils literal notranslate"><span class="pre">ExceptionalPoints</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.ExceptionalPoints.k"><code class="docutils literal notranslate"><span class="pre">k</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.ExceptionalPoints.charge"><code class="docutils literal notranslate"><span class="pre">charge</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.ExceptionalPoints.order"><code class="docutils literal notranslate"><span class="pre">order</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.ExceptionalPoints.petermann"><code class="docutils literal notranslate"><span class="pre">petermann</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.ExceptionalPoints.energy"><code class="docutils literal notranslate"><span class="pre">energy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.ExceptionalPoints.lines"><code class="docutils literal notranslate"><span class="pre">lines</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.ExceptionalPoints.total_charge"><code class="docutils literal notranslate"><span class="pre">total_charge</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.find_exceptional_points"><code class="docutils literal notranslate"><span class="pre">find_exceptional_points()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.fermi_arcs"><code class="docutils literal notranslate"><span class="pre">fermi_arcs()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.Encircling"><code class="docutils literal notranslate"><span class="pre">Encircling</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.Encircling.s"><code class="docutils literal notranslate"><span class="pre">s</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.Encircling.k"><code class="docutils literal notranslate"><span class="pre">k</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.Encircling.en"><code class="docutils literal notranslate"><span class="pre">en</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.Encircling.vector"><code class="docutils literal notranslate"><span class="pre">vector</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.Encircling.band"><code class="docutils literal notranslate"><span class="pre">band</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.Encircling.final_band"><code class="docutils literal notranslate"><span class="pre">final_band</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.Encircling.overlap"><code class="docutils literal notranslate"><span class="pre">overlap</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.Encircling.phase"><code class="docutils literal notranslate"><span class="pre">phase</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.exceptional.encircle"><code class="docutils literal notranslate"><span class="pre">encircle()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/exceptional.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

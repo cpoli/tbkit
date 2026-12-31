@@ -1,0 +1,1286 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="tbkit.bdg: Bogoliubov-de Gennes models" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/reference/bdg.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="Superconductivity in the Bogoliubov-de Gennes (BdG) formalism. With a pairing term\sum_{ij}\Delta_{ij}c^\dagger_ic^\dagger_j + h.c., the Hamiltonian is\frac12\Psi^\dagger H_{BdG}\Psi in the Nambu b..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="Superconductivity in the Bogoliubov-de Gennes (BdG) formalism. With a pairing term\sum_{ij}\Delta_{ij}c^\dagger_ic^\dagger_j + h.c., the Hamiltonian is\frac12\Psi^\dagger H_{BdG}\Psi in the Nambu b..." />
+
+    <title>tbkit.bdg: Bogoliubov-de Gennes models &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/bdg';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/reference/bdg.html" />
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="tbkit.propagation: Time evolution of wavepackets" href="propagation.html" />
+    <link rel="prev" title="tbkit.manybody: Small interacting clusters" href="manybody.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="../_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Build a model</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="lattice.html">tbkit.lattice</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lattices.html">tbkit.lattices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="system.html">tbkit.system</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kspace.html">tbkit.kspace</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">tbkit.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbital.html">tbkit.orbital</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slater_koster.html">tbkit.slater_koster</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphene.html">tbkit.graphene</a></li>
+<li class="toctree-l1"><a class="reference internal" href="neighbours.html">tbkit.neighbours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="values.html">tbkit.values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="continuum.html">tbkit.continuum</a></li>
+<li class="toctree-l1"><a class="reference internal" href="moire.html">tbkit.moire</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bridges.html">tbkit.bridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fitting.html">tbkit.fitting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Plot and save</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="plot.html">tbkit.plot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="save.html">tbkit.save</a></li>
+<li class="toctree-l1"><a class="reference internal" href="io.html">tbkit.io</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interop.html">tbkit.interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">tbkit.units</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Spectra and occupations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dos.html">tbkit.dos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="occupation.html">tbkit.occupation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kpm.html">tbkit.kpm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">tbkit.localization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="projected.html">tbkit.projected</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topology and symmetry</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topology.html">tbkit.topology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="higher_order.html">tbkit.higher_order</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symmetry.html">tbkit.symmetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wannier.html">tbkit.wannier</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceptional.html">tbkit.exceptional</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Transport and response</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="transport.html">tbkit.transport</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transient.html">tbkit.transient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electrostatics.html">tbkit.electrostatics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="boltzmann.html">tbkit.boltzmann</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optics.html">tbkit.optics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="screening.html">tbkit.screening</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Interactions and superconductivity</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="meanfield.html">tbkit.meanfield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="manybody.html">tbkit.manybody</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">tbkit.bdg</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Time and driving</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="propagation.html">tbkit.propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="floquet.html">tbkit.floquet</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="error_handling.html">tbkit.error_handling</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tbkit.html" class="nav-link">API reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">tbkit.bdg: Bogoliubov-de Gennes models</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-tbkit.bdg">
+<span id="tbkit-bdg-bogoliubov-de-gennes-models"></span><h1>tbkit.bdg: Bogoliubov-de Gennes models<a class="headerlink" href="#module-tbkit.bdg" title="Link to this heading">#</a></h1>
+<p>Superconductivity in the Bogoliubov-de Gennes (BdG) formalism. With a
+pairing term <span class="math notranslate nohighlight">\(\sum_{ij}\Delta_{ij}c^\dagger_ic^\dagger_j + h.c.\)</span>,
+the Hamiltonian is <span class="math notranslate nohighlight">\(\frac12\Psi^\dagger H_{BdG}\Psi\)</span> in the Nambu
+basis <span class="math notranslate nohighlight">\(\Psi = (c_1, \dots, c_N, c_1^\dagger, \dots, c_N^\dagger)^T\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}H_{BdG} = \begin{pmatrix} h - \mu &amp; \Delta \\ \Delta^\dagger &amp; -(h-\mu)^T \end{pmatrix}\, ,\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(\Delta^T = -\Delta\)</span> (Fermi statistics). Its spectrum is
+symmetric, <span class="math notranslate nohighlight">\(\pm E_n\)</span>, by the particle-hole symmetry
+<span class="math notranslate nohighlight">\(\tau_x H_{BdG}^*\tau_x = -H_{BdG}\)</span>; the quasiparticle energies are
+the <span class="math notranslate nohighlight">\(E_n \ge 0\)</span>, and a zero mode is a Majorana mode. Real-space
+models come from <em>bdg_ham</em>, periodic ones from <em>bdg_kspace</em> (a
+<a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.kspace.KSpace</span></code></a> with the holes as extra orbitals, so its bands,
+Berry phases, <em>finite_ham</em>, … all apply).</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="tbkit.bdg.STALLED_STEPS">
+<span class="sig-prename descclassname"><span class="pre">tbkit.bdg.</span></span><span class="sig-name descname"><span class="pre">STALLED_STEPS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">50</span></span><a class="headerlink" href="#tbkit.bdg.STALLED_STEPS" title="Link to this definition">#</a></dt>
+<dd><p>Steps of <em>bond_gap</em> without halving the residual before it descends the free energy.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.bdg.bdg_ham">
+<span class="sig-prename descclassname"><span class="pre">tbkit.bdg.</span></span><span class="sig-name descname"><span class="pre">bdg_ham</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pairing</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mu</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csr_matrix.html#scipy.sparse.csr_matrix" title="(in SciPy v1.18.0)"><span class="pre">csr_matrix</span></a></span></span><a class="reference internal" href="../_modules/tbkit/bdg.html#bdg_ham"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.bdg.bdg_ham" title="Link to this definition">#</a></dt>
+<dd><p>Get the real-space BdG Hamiltonian (see the module docstring).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham</strong> (<em>Square Hermitian matrix, shape (N, N) (e.g. *System.ham</em>)*)</p></li>
+<li><p><strong>pairing</strong> – Square antisymmetric matrix, shape (N, N): <span class="math notranslate nohighlight">\(\Delta\)</span>
+(see <em>pairing_bonds</em>, <em>pairing_s_wave</em>).</p></li>
+<li><p><strong>mu</strong> (<em>Real number, default 0</em>) – Chemical potential.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ham_bdg</strong> (<em>Sparse CSR matrix, shape (2N, 2N)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.bdg.pairing_bonds">
+<span class="sig-prename descclassname"><span class="pre">tbkit.bdg.</span></span><span class="sig-name descname"><span class="pre">pairing_bonds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sys</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csr_matrix.html#scipy.sparse.csr_matrix" title="(in SciPy v1.18.0)"><span class="pre">csr_matrix</span></a></span></span><a class="reference internal" href="../_modules/tbkit/bdg.html#pairing_bonds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.bdg.pairing_bonds" title="Link to this definition">#</a></dt>
+<dd><p>Get a p-wave (odd) pairing on the bonds of <em>sys.hop</em>:
+<span class="math notranslate nohighlight">\(\Delta_{ij} = \Delta\)</span>, <span class="math notranslate nohighlight">\(\Delta_{ji} = -\Delta\)</span> for every
+stored hopping <span class="math notranslate nohighlight">\(i\to j\)</span> (oriented as <em>System.set_hopping</em> stores
+them: angle in <span class="math notranslate nohighlight">\([0, 180)\)</span>). On a chain it is Kitaev’s
+<span class="math notranslate nohighlight">\(\Delta\,c^\dagger_jc^\dagger_{j+1}\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sys</strong> (<strong>*System</strong> instance, with hoppings*)</p></li>
+<li><p><strong>delta</strong> (<em>Complex number</em>) – <span class="math notranslate nohighlight">\(\Delta\)</span>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>pairing</strong> (<em>Sparse CSR matrix, shape (sites, sites)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.bdg.pairing_s_wave">
+<span class="sig-prename descclassname"><span class="pre">tbkit.bdg.</span></span><span class="sig-name descname"><span class="pre">pairing_s_wave</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_sites</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csr_matrix.html#scipy.sparse.csr_matrix" title="(in SciPy v1.18.0)"><span class="pre">csr_matrix</span></a></span></span><a class="reference internal" href="../_modules/tbkit/bdg.html#pairing_s_wave"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.bdg.pairing_s_wave" title="Link to this definition">#</a></dt>
+<dd><p>Get an onsite singlet (s-wave) pairing
+<span class="math notranslate nohighlight">\(\Delta\sum_i c^\dagger_{i\uparrow}c^\dagger_{i\downarrow} + h.c.\)</span>
+for a spinful model with rows ordered site by site, spin up then down
+(as <em>KSpace</em> with <code class="docutils literal notranslate"><span class="pre">spin=True</span></code> and <em>OrbitalSystem</em> with one orbital).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_sites</strong> (<em>Positive integer</em>) – Number of sites.</p></li>
+<li><p><strong>delta</strong> (<em>Complex number</em>) – <span class="math notranslate nohighlight">\(\Delta\)</span>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>pairing</strong> (<em>Sparse CSR matrix, shape (2 n_sites, 2 n_sites)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.bdg.bdg_kspace">
+<span class="sig-prename descclassname"><span class="pre">tbkit.bdg.</span></span><span class="sig-name descname"><span class="pre">bdg_kspace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pairing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mu</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/bdg.html#bdg_kspace"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.bdg.bdg_kspace" title="Link to this definition">#</a></dt>
+<dd><p>Get the BdG Bloch Hamiltonian of a periodic model,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}H_{BdG}(\mathbf{k}) = \begin{pmatrix} h(\mathbf{k})-\mu &amp; \Delta(\mathbf{k}) \\
+\Delta(\mathbf{k})^\dagger &amp; -[h(-\mathbf{k})-\mu]^T\end{pmatrix}\, ,\qquad
+\Delta(\mathbf{k}) = \sum_{\mathbf{R}}\Delta_{ij}(\mathbf{R})\,e^{i\mathbf{k}\cdot\mathbf{R}}\, ,\end{split}\]</div>
+<p>as a new <strong>KSpace</strong> whose orbitals are those of <em>ks</em> (particles,
+<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">...</span> <span class="pre">norb-1</span></code>) followed by their holes (<code class="docutils literal notranslate"><span class="pre">norb</span> <span class="pre">...</span> <span class="pre">2</span> <span class="pre">norb-1</span></code>, at the
+same positions). Each pairing <span class="math notranslate nohighlight">\(\Delta\,c^\dagger_{i,\mathbf{0}}c^\dagger_{j,\mathbf{R}} + h.c.\)</span>
+enters antisymmetrized, <span class="math notranslate nohighlight">\(\Delta_{ij}(\mathbf{R}) = -\Delta_{ji}(-\mathbf{R})\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance (Hermitian, orthogonal basis)*)</p></li>
+<li><p><strong>pairing</strong> – List of dictionaries with keys (‘i’, ‘j’, ‘R’, ‘delta’):
+orbital indices of <em>ks</em> (<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">...</span> <span class="pre">norb-1</span></code>; with <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>,
+<code class="docutils literal notranslate"><span class="pre">2*site</span> <span class="pre">+</span> <span class="pre">spin</span></code>), lattice vector, amplitude.</p></li>
+<li><p><strong>mu</strong> (<em>Real number, default 0</em>) – Chemical potential.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ks_bdg</strong> (<strong>*KSpace</strong> instance, 2 norb orbitals*)</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Kitaev chain: E(k) = +-sqrt((2t cos k - mu)^2 + 4 Delta^2 sin^2 k)</span>
+<span class="n">chain</span> <span class="o">=</span> <span class="n">KSpace</span><span class="p">(</span><span class="n">lattices</span><span class="o">.</span><span class="n">chain</span><span class="p">())</span>
+<span class="n">chain</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,),</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="n">t</span><span class="p">}])</span>
+<span class="n">kit</span> <span class="o">=</span> <span class="n">bdg_kspace</span><span class="p">(</span><span class="n">chain</span><span class="p">,</span> <span class="p">[{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,),</span> <span class="s1">&#39;delta&#39;</span><span class="p">:</span> <span class="n">delta</span><span class="p">}],</span> <span class="n">mu</span><span class="o">=</span><span class="n">mu</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.bdg.particle_hole">
+<span class="sig-prename descclassname"><span class="pre">tbkit.bdg.</span></span><span class="sig-name descname"><span class="pre">particle_hole</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/bdg.html#particle_hole"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.bdg.particle_hole" title="Link to this definition">#</a></dt>
+<dd><p>Get the unitary part <span class="math notranslate nohighlight">\(\tau_x\)</span> of the BdG particle-hole symmetry
+<span class="math notranslate nohighlight">\(C = \tau_x\mathcal{K}\)</span> (<span class="math notranslate nohighlight">\(C^2 = +1\)</span>), for <em>n</em> particle
+orbitals: pass it to <em>KSpace.symmetry_error</em> (<code class="docutils literal notranslate"><span class="pre">antiunitary=True</span></code>,
+<code class="docutils literal notranslate"><span class="pre">anti=True</span></code>) or <em>KSpace.tenfold_class</em> (<code class="docutils literal notranslate"><span class="pre">particle_hole=</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>n</strong> (<em>Positive integer</em>) – Number of particle orbitals.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>tau_x</strong> (<em>Real ndarray, shape (2n, 2n)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.bdg.pfaffian">
+<span class="sig-prename descclassname"><span class="pre">tbkit.bdg.</span></span><span class="sig-name descname"><span class="pre">pfaffian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a></span></span><a class="reference internal" href="../_modules/tbkit/bdg.html#pfaffian"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.bdg.pfaffian" title="Link to this definition">#</a></dt>
+<dd><p>Get the Pfaffian of an antisymmetric matrix,
+<span class="math notranslate nohighlight">\(\mathrm{Pf}(A)^2 = \det A\)</span>, by the Parlett-Reid reduction to
+tridiagonal form with pivoting (Wimmer, ACM Trans. Math. Softw. 38, 30
+(2012)). For a 2x2 block <span class="math notranslate nohighlight">\(\begin{pmatrix}0 &amp; a\\ -a &amp; 0\end{pmatrix}\)</span>
+it is <span class="math notranslate nohighlight">\(a\)</span>; it is 0 for an odd dimension.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>a</strong> (<em>Square antisymmetric matrix, shape (n, n)</em>)</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>pf</strong> (<em>Complex number (a float for a real matrix)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.bdg.majorana_number">
+<span class="sig-prename descclassname"><span class="pre">tbkit.bdg.</span></span><span class="sig-name descname"><span class="pre">majorana_number</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../_modules/tbkit/bdg.html#majorana_number"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.bdg.majorana_number" title="Link to this definition">#</a></dt>
+<dd><p>Get Kitaev’s Majorana number of a BdG model (Kitaev, Physics-Uspekhi
+44, 131 (2001)): the product, over the time-reversal-invariant momenta
+<span class="math notranslate nohighlight">\(\Gamma_i\)</span>, of the signs of the Pfaffians of the Hamiltonian in
+the Majorana basis,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\mathcal{M} = \prod_i \mathrm{sign}\,\mathrm{Pf}\,A(\Gamma_i)\, ,\qquad
+A = -i\,U H_{BdG} U^\dagger\, ,\qquad
+U = \frac{1}{\sqrt2}\begin{pmatrix}1 &amp; 1\\ -i &amp; i\end{pmatrix}\, ,\end{split}\]</div>
+<p><span class="math notranslate nohighlight">\(U\)</span> taking the Nambu spinor <span class="math notranslate nohighlight">\((c, c^\dagger)\)</span> to the Majorana
+operators <span class="math notranslate nohighlight">\((c + c^\dagger, -i(c - c^\dagger))\)</span>. Particle-hole
+symmetry makes <span class="math notranslate nohighlight">\(A(\Gamma_i)\)</span> real and antisymmetric. In 1D,
+<span class="math notranslate nohighlight">\(\mathcal{M} = \mathrm{sign}\,\mathrm{Pf}A(0)\,\mathrm{Pf}A(\pi) = -1\)</span>
+in the topological phase (a Majorana zero mode at each end of an open
+chain), +1 in the trivial one: the <span class="math notranslate nohighlight">\(\mathbb{Z}_2\)</span> invariant of
+class D. In 2D the product over the four momenta is
+<span class="math notranslate nohighlight">\((-1)^C\)</span>, the parity of the Chern number (Ghosh et al., Phys. Rev.
+B 82, 184525 (2010)). The invariant changes only where the gap closes
+at one of the <span class="math notranslate nohighlight">\(\Gamma_i\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ks</strong> – <strong>KSpace</strong> instance of a BdG model, 2n orbitals: n particles
+then their n holes (see <em>bdg_kspace</em>).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>m</strong> (<em>Integer, -1 (topological) or +1 (trivial)</em>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.bdg.GapResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.bdg.</span></span><span class="sig-name descname"><span class="pre">GapResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">delta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energies</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">states</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/bdg.html#GapResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.bdg.GapResult" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Self-consistent s-wave pairing of <em>s_wave_gap</em>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.GapResult.delta">
+<span class="sig-name descname"><span class="pre">delta</span></span><a class="headerlink" href="#tbkit.bdg.GapResult.delta" title="Link to this definition">#</a></dt>
+<dd><p>Gap <span class="math notranslate nohighlight">\(\Delta_i\)</span> on every site.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.GapResult.energies">
+<span class="sig-name descname"><span class="pre">energies</span></span><a class="headerlink" href="#tbkit.bdg.GapResult.energies" title="Link to this definition">#</a></dt>
+<dd><p>Spectrum of the reduced BdG
+Hamiltonian (symmetric, <span class="math notranslate nohighlight">\(\pm E_n\)</span>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (2N,)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.GapResult.states">
+<span class="sig-name descname"><span class="pre">states</span></span><a class="headerlink" href="#tbkit.bdg.GapResult.states" title="Link to this definition">#</a></dt>
+<dd><p>Its eigenvectors
+<span class="math notranslate nohighlight">\((u_n, v_n)\)</span> (columns).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray, shape (2N, 2N)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.GapResult.iterations">
+<span class="sig-name descname"><span class="pre">iterations</span></span><a class="headerlink" href="#tbkit.bdg.GapResult.iterations" title="Link to this definition">#</a></dt>
+<dd><p>Number of iterations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Integer</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="tbkit.bdg.GapResult.mean_gap">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">mean_gap</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#tbkit.bdg.GapResult.mean_gap" title="Link to this definition">#</a></dt>
+<dd><p>Average <span class="math notranslate nohighlight">\(|\Delta_i|\)</span> over the sites.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.bdg.s_wave_gap">
+<span class="sig-prename descclassname"><span class="pre">tbkit.bdg.</span></span><span class="sig-name descname"><span class="pre">s_wave_gap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ham</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">V</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mu</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mixing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.bdg.GapResult" title="tbkit.bdg.GapResult"><span class="pre">GapResult</span></a></span></span><a class="reference internal" href="../_modules/tbkit/bdg.html#s_wave_gap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.bdg.s_wave_gap" title="Link to this definition">#</a></dt>
+<dd><p>Solve the real-space gap equation of an s-wave superconductor
+self-consistently (the attractive Hubbard model
+<span class="math notranslate nohighlight">\(-\sum_iV_in_{i\uparrow}n_{i\downarrow}\)</span> in the BCS mean-field
+approximation, de Gennes 1966). For a spin-independent <em>ham</em> the singlet
+BdG Hamiltonian reduces to the Nambu basis
+<span class="math notranslate nohighlight">\((c_{i\uparrow}, c^\dagger_{i\downarrow})\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}H = \begin{pmatrix} h-\mu &amp; \Delta\\ \Delta^* &amp; -(h-\mu)^*\end{pmatrix}\, ,
+\qquad \Delta = \mathrm{diag}(\Delta_i)\, ,\end{split}\]</div>
+<p>whose eigenvectors <span class="math notranslate nohighlight">\((u_n, v_n)\)</span>, <span class="math notranslate nohighlight">\(E_n &gt; 0\)</span>, give the gap
+equation</p>
+<div class="math notranslate nohighlight">
+\[\Delta_i = V_i\,\langle c_{i\downarrow}c_{i\uparrow}\rangle
+= V_i\sum_{E_n&gt;0}u_n(i)\,v_n^*(i)\tanh\frac{E_n}{2T}\, ,\]</div>
+<p>solved by Newton’s method until self-consistent. On a clean lattice
+it is the BCS gap equation <span class="math notranslate nohighlight">\(1 = \frac{V}{N}\sum_{\mathbf{k}}
+\tanh(E_{\mathbf{k}}/2T)/2E_{\mathbf{k}}\)</span>, with
+<span class="math notranslate nohighlight">\(\Delta(T_c) = 0\)</span> at <span class="math notranslate nohighlight">\(T_c \approx \Delta(0)/1.764\)</span> at weak
+coupling. The chemical potential is fixed (the Hartree shift
+<span class="math notranslate nohighlight">\(-V_in_i/2\)</span> is left out, i.e. absorbed in <span class="math notranslate nohighlight">\(\mu\)</span>).</p>
+<p>Each Newton step takes the Jacobian of the gap map from the same
+eigenvectors (Daleckii-Krein) and solves for the step by GMRES, so it
+costs about one diagonalization, and a few steps converge even near
+<span class="math notranslate nohighlight">\(T_c\)</span>, where plain iteration needs hundreds. The amplitude follows
+Newton’s method in <span class="math notranslate nohighlight">\(|\Delta|^2\)</span>, exact in the Ginzburg-Landau
+limit. Since <span class="math notranslate nohighlight">\(\Delta = 0\)</span> is always a solution, Newton is taken
+only above the gap (where the map shrinks it) or where the steps
+contract, and a step that halves the gap only if the normal state is
+stable; elsewhere the growth of the map is extrapolated.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ham</strong> (<em>Square Hermitian matrix, (N, N), spin independent (e.g. *System.ham</em>)*)</p></li>
+<li><p><strong>V</strong> (<em>Positive real, or array of N non-negative reals</em>) – Attraction.</p></li>
+<li><p><strong>mu</strong> (<em>Real number, default 0</em>) – Chemical potential.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
+<li><p><strong>delta0</strong> (<em>Number, or array of N numbers, default 0.1</em>) – Initial gap.</p></li>
+<li><p><strong>mixing</strong> (<em>Real in (0, 1]</em>) – Default value 1. Damps the steps taken while the gap grows towards
+its solution (from a small <em>delta0</em>).</p></li>
+<li><p><strong>tol</strong> (<em>Positive real, default 1e-8</em>) – Convergence threshold
+on the largest change of <span class="math notranslate nohighlight">\(\Delta_i\)</span>.</p></li>
+<li><p><strong>max_iter</strong> (<em>Positive integer, default 10000</em>) – Largest number of diagonalizations (<em>GapResult.iterations</em>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>result</strong> (<a class="reference internal" href="#tbkit.bdg.GapResult" title="tbkit.bdg.GapResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">GapResult</span></code></a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="tbkit.bdg.BondGapResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tbkit.bdg.</span></span><span class="sig-name descname"><span class="pre">BondGapResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kspace</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bonds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mu</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">density</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">energies</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">free_energy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ham</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tbkit/bdg.html#BondGapResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.bdg.BondGapResult" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Self-consistent superconducting crystal, returned by <em>bond_gap</em>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.BondGapResult.kspace">
+<span class="sig-name descname"><span class="pre">kspace</span></span><a class="headerlink" href="#tbkit.bdg.BondGapResult.kspace" title="Link to this definition">#</a></dt>
+<dd><p>Bogoliubov-de Gennes model in the Nambu basis
+<span class="math notranslate nohighlight">\((c_{i\uparrow}, c^\dagger_{i\downarrow})\)</span>: the orbitals
+<em>norb</em> to <em>2 norb - 1</em> are the holes of spin down. For a spinful
+model, or with <em>spinless</em>, the basis is <span class="math notranslate nohighlight">\((c_a, c^\dagger_a)\)</span>,
+<em>a</em> running over the orbitals of the model. None for a <strong>System</strong>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>KSpace</strong></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.BondGapResult.ham">
+<span class="sig-name descname"><span class="pre">ham</span></span><a class="headerlink" href="#tbkit.bdg.BondGapResult.ham" title="Link to this definition">#</a></dt>
+<dd><p>For a <strong>System</strong>, its Bogoliubov-de Gennes matrix in the same basis.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.BondGapResult.bonds">
+<span class="sig-name descname"><span class="pre">bonds</span></span><a class="headerlink" href="#tbkit.bdg.BondGapResult.bonds" title="Link to this definition">#</a></dt>
+<dd><p>The gap of every directed pair, <code class="docutils literal notranslate"><span class="pre">{'i',</span> <span class="pre">'j',</span> <span class="pre">'R',</span> <span class="pre">'delta'}</span></code>
+(without ‘R’ for a <strong>System</strong>). <em>i</em> and <em>j</em> count the orbitals of the
+model: of spins up and down in turn if it is spinful.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List of dictionaries</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.BondGapResult.delta">
+<span class="sig-name descname"><span class="pre">delta</span></span><a class="headerlink" href="#tbkit.bdg.BondGapResult.delta" title="Link to this definition">#</a></dt>
+<dd><p>The gaps, in the order of <em>bonds</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Complex ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.BondGapResult.mu">
+<span class="sig-name descname"><span class="pre">mu</span></span><a class="headerlink" href="#tbkit.bdg.BondGapResult.mu" title="Link to this definition">#</a></dt>
+<dd><p>Chemical potential.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.BondGapResult.density">
+<span class="sig-name descname"><span class="pre">density</span></span><a class="headerlink" href="#tbkit.bdg.BondGapResult.density" title="Link to this definition">#</a></dt>
+<dd><p>Electrons per site, both spins.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (n_sites,)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.BondGapResult.energies">
+<span class="sig-name descname"><span class="pre">energies</span></span><a class="headerlink" href="#tbkit.bdg.BondGapResult.energies" title="Link to this definition">#</a></dt>
+<dd><p>Quasiparticle energies on the mesh (nk = 1 for a <strong>System</strong>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real ndarray, shape (nk, 2 norb)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.BondGapResult.gap">
+<span class="sig-name descname"><span class="pre">gap</span></span><a class="headerlink" href="#tbkit.bdg.BondGapResult.gap" title="Link to this definition">#</a></dt>
+<dd><p>Smallest excitation energy <span class="math notranslate nohighlight">\(|E|\)</span> on the mesh.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.BondGapResult.free_energy">
+<span class="sig-name descname"><span class="pre">free_energy</span></span><a class="headerlink" href="#tbkit.bdg.BondGapResult.free_energy" title="Link to this definition">#</a></dt>
+<dd><p>Free energy per cell <span class="math notranslate nohighlight">\(\Omega + \mu n\)</span>, of the electrons with
+their pairing interaction (at zero temperature, the energy).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Real number</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="tbkit.bdg.BondGapResult.iterations">
+<span class="sig-name descname"><span class="pre">iterations</span></span><a class="headerlink" href="#tbkit.bdg.BondGapResult.iterations" title="Link to this definition">#</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Integer</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.bdg.bond_gap">
+<span class="sig-prename descclassname"><span class="pre">tbkit.bdg.</span></span><span class="sig-name descname"><span class="pre">bond_gap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">V</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">U</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mu</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_electrons</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">24</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_shape</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mixing</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spinless</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#tbkit.bdg.BondGapResult" title="tbkit.bdg.BondGapResult"><span class="pre">BondGapResult</span></a></span></span><a class="reference internal" href="../_modules/tbkit/bdg.html#bond_gap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.bdg.bond_gap" title="Link to this definition">#</a></dt>
+<dd><p>Solve the gap equation of electrons that attract each other on the bonds,
+in a crystal (on a k-mesh) or in a finite sample. It gives d-wave, extended s-wave or chiral
+pairing. The interaction</p>
+<div class="math notranslate nohighlight">
+\[H_{int} = -\sum_i U_i n_{i\uparrow}n_{i\downarrow}
+- \sum_{\langle ij\rangle}V_{ij}
+(n_{i\uparrow}n_{j\downarrow} + n_{i\downarrow}n_{j\uparrow})\]</div>
+<p>(positive: attraction, as in <em>s_wave_gap</em>) is decoupled in the pairs of
+opposite spins,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}H = \sum_\mathbf{k}\Psi^\dagger_\mathbf{k}
+\begin{pmatrix} h(\mathbf{k}) - \mu &amp; \Delta(\mathbf{k})\\
+\Delta^\dagger(\mathbf{k}) &amp; -(h(-\mathbf{k}) - \mu)^T\end{pmatrix}
+\Psi_\mathbf{k}\, ,\qquad
+\Psi_\mathbf{k} = (c_{\mathbf{k}\uparrow}, c^\dagger_{-\mathbf{k}\downarrow})\, ,\end{split}\]</div>
+<div class="math notranslate nohighlight">
+\[\Delta_{ij}(\mathbf{k}) = \sum_\mathbf{R}\Delta_{ij}(\mathbf{R})
+e^{i\mathbf{k}\cdot\mathbf{R}}\, ,\qquad
+\Delta_{ij}(\mathbf{R}) = \frac{V_{ij}(\mathbf{R})}{2N_k}\sum_\mathbf{k}
+e^{-i\mathbf{k}\cdot\mathbf{R}}
+\Big[\tanh\frac{H(\mathbf{k})}{2T}\Big]_{i\uparrow, j\downarrow}\, .\]</div>
+<p>The iteration (Anderson mixing) starts from <em>delta0</em> and leaves a symmetry
+that is unstable once rounding errors have grown. If it stalls, it goes on
+at the <em>mu</em> of the filling with steps that do not raise the free energy.
+To compare symmetries by their <em>free_energy</em>, hold each one with
+<em>keep_shape</em>. The gaps of
+<span class="math notranslate nohighlight">\((i, j, \mathbf{R})\)</span> and <span class="math notranslate nohighlight">\((j, i, -\mathbf{R})\)</span> are independent:
+equal for a singlet, opposite for a triplet of <span class="math notranslate nohighlight">\(S_z = 0\)</span>, which can
+be the most stable one: an odd <em>delta0</em> such as <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">x,</span> <span class="pre">y:</span> <span class="pre">x</span> <span class="pre">+</span> <span class="pre">1j*y</span></code>
+starts from it.</p>
+<p>Pairs of equal spins enter in two cases, with the same gap equation and
+<span class="math notranslate nohighlight">\(\Delta_{ji}(-\mathbf{R}) = -\Delta_{ij}(\mathbf{R})\)</span>:</p>
+<ul class="simple">
+<li><p>a spinful <em>ks</em> (spin-orbit coupling, Zeeman field), whose interaction
+<span class="math notranslate nohighlight">\(-\sum_{\langle ij\rangle}V_{ij}n_in_j\)</span> pairs all spins, so that
+singlets and the three triplets can mix;</p></li>
+<li><p><em>spinless</em> electrons, for instance fully polarized: odd pairing only.
+Unpolarized electrons paired in equal spins are two such copies.</p></li>
+</ul>
+<p>The Hartree and Fock terms of the interaction are left out. Phase separation, which a strong attraction can favour, is
+then not seen either.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> or <strong>System</strong> class instance*) – Hermitian. Without spin, the same model holds for both spins. Pairing
+that changes from cell to cell needs a supercell, or a <strong>System</strong> (one
+orbital per site, <em>get_ham</em> called, solved with dense matrices).</p></li>
+<li><p><strong>V</strong> (<em>Real number, list of dictionaries or None, default None</em>) – Attraction of the pairs of sites, as <em>V</em> of <em>meanfield.hartree_fock</em>:
+a number for the nearest neighbours, or a list in either form of
+<em>KSpace.set_hopping</em>, each pair once. For a <strong>System</strong>, a number for
+the pairs that <em>sys.hop</em> joins, or a real symmetric matrix.</p></li>
+<li><p><strong>U</strong> (<em>Real number or array of shape (n_sites,), default 0</em>) – Onsite attraction (negative: repulsion).</p></li>
+<li><p><strong>mu</strong> (<em>Real number, default 0</em>) – Chemical potential, or its first guess with <em>n_electrons</em>.</p></li>
+<li><p><strong>n_electrons</strong> (<em>Real number or None, default None</em>) – Electrons per cell, both spins. If given, <em>mu</em> is solved for.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer or tuple, default 24</em>) – k-points along each reciprocal vector. Unused for a <strong>System</strong>.</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
+<li><p><strong>delta0</strong> (<em>Complex number or function, default 0.1</em>) – First gap: the same number for every pair, or a function of the
+Cartesian components of the vector from <em>i</em> to <em>j</em>. For instance
+<code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">x,</span> <span class="pre">y:</span> <span class="pre">0.1</span> <span class="pre">*</span> <span class="pre">(x**2</span> <span class="pre">-</span> <span class="pre">y**2)</span></code> for a d wave. It is the gap
+between spin up on <em>i</em> and spin down on <em>j</em>; for a spinful <em>ks</em> the
+function can return the 2x2 matrix of all spins, for instance
+<code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">x,</span> <span class="pre">y:</span> <span class="pre">0.1</span> <span class="pre">*</span> <span class="pre">(x</span> <span class="pre">+</span> <span class="pre">1j</span> <span class="pre">*</span> <span class="pre">y)</span> <span class="pre">*</span> <span class="pre">np.eye(2)</span></code>. For <em>spinless</em>
+electrons it must have an odd part.</p></li>
+<li><p><strong>keep_shape</strong> (<em>Boolean, default False</em>) – Only solve for the (complex) amplitude of <em>delta0</em>: the lowest free
+energy of that shape. It solves the gap equation if symmetry fixes the
+ratios of the gaps.</p></li>
+<li><p><strong>mixing</strong> (<em>Real number in ]0, 1], default 1</em>) – Lower it (0.3) if a strong repulsion prevents the convergence.</p></li>
+<li><p><strong>tol</strong> (<em>Positive real, default 1e-8</em>) – Largest change of a gap (and error of the density) at convergence.</p></li>
+<li><p><strong>max_iter</strong> (<em>Positive integer, default 1000</em>)</p></li>
+<li><p><strong>spinless</strong> (<em>Boolean, default False</em>) – The electrons of a <em>ks</em> without spin have a single spin state:
+<em>n_electrons</em>, the density and the free energy count that one.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>res</strong> (<strong>*BondGapResult</strong> instance*)</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If a parameter is of the wrong type.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If <em>ks</em> is not a Hermitian model without overlap, or a
+    parameter is out of range.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If not converged after <em>max_iter</em> iterations.</p></li>
+<li><p><strong>Example usage::</strong> – d_wave = bond_gap(ks, V=1.5, n_electrons=0.9, nk=64,
+                      delta0=lambda x, y: 0.2 * (x**2 - y**2))
+    d_wave.kspace.density_of_states(…)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.bdg.superfluid_weight">
+<span class="sig-prename descclassname"><span class="pre">tbkit.bdg.</span></span><span class="sig-name descname"><span class="pre">superfluid_weight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ks</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">NDArray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mu</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nk</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">60</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dq</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.001</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tbkit/bdg.html#superfluid_weight"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.bdg.superfluid_weight" title="Link to this definition">#</a></dt>
+<dd><p>Get the superfluid weight of an s-wave superconductor,
+<span class="math notranslate nohighlight">\(D_{\mu\nu} = \partial^2\Omega/\partial A_\mu\partial A_\nu\)</span> at
+<span class="math notranslate nohighlight">\(\mathbf{A} = 0\)</span> (<span class="math notranslate nohighlight">\(\hbar = e = 1\)</span>): the curvature of the
+grand potential per unit volume in a uniform vector potential, which
+gives the supercurrent <span class="math notranslate nohighlight">\(j_\mu = -D_{\mu\nu}A_\nu\)</span> (London). <em>ks</em> is
+the spin-up model; the spin-down electrons are its time-reversed
+partners, <span class="math notranslate nohighlight">\(h_\downarrow(\mathbf{k}) = h(-\mathbf{k})^*\)</span>, so the
+Kramers pairs <span class="math notranslate nohighlight">\((\mathbf{k}\uparrow, -\mathbf{k}\downarrow)\)</span> pair
+even when <em>ks</em> is a Chern band (for real hoppings, the spin-independent
+model). In the Nambu basis
+<span class="math notranslate nohighlight">\((c_{\mathbf{k}\uparrow}, c^\dagger_{-\mathbf{k}\downarrow})\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}H_{\mathbf{A}}(\mathbf{k}) = \begin{pmatrix} h_{\mathbf{A}}(\mathbf{k})-\mu &amp; \Delta \\
+\Delta^* &amp; -[h_{-\mathbf{A}}(\mathbf{k})-\mu]\end{pmatrix}\, ,\qquad
+\Omega(\mathbf{A}) = \frac{1}{N_kV}\sum_{\mathbf{k}}\Big[\mathrm{Tr}\,
+[h_{-\mathbf{A}}(\mathbf{k})-\mu] - T\sum_n\ln\big(1 + e^{-E_n/T}\big)\Big]\, ,\end{split}\]</div>
+<p>with <span class="math notranslate nohighlight">\(h_{\mathbf{A}}\)</span> the Peierls Hamiltonian of
+<em>get_ham_peierls</em> (phases on the bond vectors, orbital positions
+included), <span class="math notranslate nohighlight">\(\Delta = \mathrm{diag}(\Delta_i)\)</span> the onsite pairing,
+<span class="math notranslate nohighlight">\(E_n\)</span> the eigenvalues and <span class="math notranslate nohighlight">\(V\)</span> the cell volume.
+<span class="math notranslate nohighlight">\(\Delta\)</span> is held fixed (not re-solved in the field), which is
+exact when symmetry fixes it, e.g. uniform pairing. The derivatives are
+central differences in <span class="math notranslate nohighlight">\(\mathbf{A}\)</span>.</p>
+<p>For a dispersive band it is the conventional <span class="math notranslate nohighlight">\(n/m\)</span>. For an
+isolated flat band at filling <span class="math notranslate nohighlight">\(\nu\)</span>, with uniform <span class="math notranslate nohighlight">\(\Delta\)</span>
+small compared to the band gaps, there is no dispersion, and
+<span class="math notranslate nohighlight">\(D\)</span> is purely geometric (Peotta and Törmä, Nat. Commun. 6, 8944
+(2015)),</p>
+<div class="math notranslate nohighlight">
+\[D_{\mu\nu} = 8\Delta\sqrt{\nu(1-\nu)}\int\frac{d^d\mathbf{k}}{(2\pi)^d}\,g_{\mu\nu}(\mathbf{k})
+\, ,\qquad \mathrm{Tr}\,D \ge \frac{4\Delta}{\pi}\sqrt{\nu(1-\nu)}\,|C|\ \ (2D)\, ,\]</div>
+<p>with <span class="math notranslate nohighlight">\(g\)</span> the quantum metric of the band (see
+<em>KSpace.quantum_geometric_tensor</em>) and <span class="math notranslate nohighlight">\(C\)</span> its Chern number.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ks</strong> (<strong>*KSpace</strong> instance (Hermitian, orthogonal basis, spinless)*) – Spin-up model.</p></li>
+<li><p><strong>delta</strong> (<em>Number, or array of norb numbers</em>) – Onsite pairing <span class="math notranslate nohighlight">\(\Delta_i\)</span>.</p></li>
+<li><p><strong>mu</strong> (<em>Real number, default 0</em>) – Chemical potential.</p></li>
+<li><p><strong>nk</strong> (<em>Positive integer, or tuple of *dim</em> positive integers, default 60*) – k-mesh (see <em>mesh_grid</em>).</p></li>
+<li><p><strong>temperature</strong> (<em>Positive real or zero, default 0</em>)</p></li>
+<li><p><strong>dq</strong> (<em>Positive real, default 1e-3</em>) – Finite-difference step in <span class="math notranslate nohighlight">\(\mathbf{A}\)</span>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>D</strong> (<em>Real ndarray, shape (dim, dim), in the k coordinates of *get_ham*</em>)</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># BCS chain: D = (1/2 pi) int dk 2t cos k (1 - xi/E)</span>
+<span class="n">chain</span> <span class="o">=</span> <span class="n">KSpace</span><span class="p">(</span><span class="n">lattices</span><span class="o">.</span><span class="n">chain</span><span class="p">())</span>
+<span class="n">chain</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,),</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.</span><span class="p">}])</span>
+<span class="n">d</span> <span class="o">=</span> <span class="n">superfluid_weight</span><span class="p">(</span><span class="n">chain</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="n">mu</span><span class="o">=-</span><span class="mf">0.5</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="manybody.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">tbkit.manybody: Small interacting clusters</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="propagation.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">tbkit.propagation: Time evolution of wavepackets</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.STALLED_STEPS"><code class="docutils literal notranslate"><span class="pre">STALLED_STEPS</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.bdg_ham"><code class="docutils literal notranslate"><span class="pre">bdg_ham()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.pairing_bonds"><code class="docutils literal notranslate"><span class="pre">pairing_bonds()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.pairing_s_wave"><code class="docutils literal notranslate"><span class="pre">pairing_s_wave()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.bdg_kspace"><code class="docutils literal notranslate"><span class="pre">bdg_kspace()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.particle_hole"><code class="docutils literal notranslate"><span class="pre">particle_hole()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.pfaffian"><code class="docutils literal notranslate"><span class="pre">pfaffian()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.majorana_number"><code class="docutils literal notranslate"><span class="pre">majorana_number()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.GapResult"><code class="docutils literal notranslate"><span class="pre">GapResult</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.GapResult.delta"><code class="docutils literal notranslate"><span class="pre">delta</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.GapResult.energies"><code class="docutils literal notranslate"><span class="pre">energies</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.GapResult.states"><code class="docutils literal notranslate"><span class="pre">states</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.GapResult.iterations"><code class="docutils literal notranslate"><span class="pre">iterations</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.GapResult.mean_gap"><code class="docutils literal notranslate"><span class="pre">mean_gap</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.s_wave_gap"><code class="docutils literal notranslate"><span class="pre">s_wave_gap()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.BondGapResult"><code class="docutils literal notranslate"><span class="pre">BondGapResult</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.BondGapResult.kspace"><code class="docutils literal notranslate"><span class="pre">kspace</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.BondGapResult.ham"><code class="docutils literal notranslate"><span class="pre">ham</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.BondGapResult.bonds"><code class="docutils literal notranslate"><span class="pre">bonds</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.BondGapResult.delta"><code class="docutils literal notranslate"><span class="pre">delta</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.BondGapResult.mu"><code class="docutils literal notranslate"><span class="pre">mu</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.BondGapResult.density"><code class="docutils literal notranslate"><span class="pre">density</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.BondGapResult.energies"><code class="docutils literal notranslate"><span class="pre">energies</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.BondGapResult.gap"><code class="docutils literal notranslate"><span class="pre">gap</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.BondGapResult.free_energy"><code class="docutils literal notranslate"><span class="pre">free_energy</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.BondGapResult.iterations"><code class="docutils literal notranslate"><span class="pre">iterations</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.bond_gap"><code class="docutils literal notranslate"><span class="pre">bond_gap()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.bdg.superfluid_weight"><code class="docutils literal notranslate"><span class="pre">superfluid_weight()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/bdg.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

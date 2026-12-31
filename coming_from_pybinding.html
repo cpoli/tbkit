@@ -1,0 +1,852 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Coming from pybinding" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/coming_from_pybinding.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="If you already write pybinding scripts, this page shows how the same tasks are written in tbkit, where the two codes use different conventions, and one model ported line by line. A model you alread..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="If you already write pybinding scripts, this page shows how the same tasks are written in tbkit, where the two codes use different conventions, and one model ported line by line. A model you alread..." />
+
+    <title>Coming from pybinding &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'coming_from_pybinding';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/coming_from_pybinding.html" />
+    <link rel="author" title="About these documents" href="about.html" />
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Coming from TBmodels" href="coming_from_tbmodels.html" />
+    <link rel="prev" title="Coming from PythTB" href="coming_from_pythtb.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="coming_from_kwant.html">Coming from Kwant</a></li>
+<li class="toctree-l1"><a class="reference internal" href="coming_from_pythtb.html">Coming from PythTB</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Coming from pybinding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="coming_from_tbmodels.html">Coming from TBmodels</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="coming_from.html" class="nav-link">Switch to tbkit</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Coming from pybinding</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="coming-from-pybinding">
+<h1>Coming from pybinding<a class="headerlink" href="#coming-from-pybinding" title="Link to this heading">#</a></h1>
+<p>If you already write <a class="reference external" href="https://docs.pybinding.site">pybinding</a> scripts, this
+page shows how the same tasks are written in <strong>tbkit</strong>, where the two codes
+use different conventions, and one model ported line by line. A model you
+already have converts in one line, either way, with <a class="reference internal" href="reference/interop.html#module-tbkit.interop" title="tbkit.interop"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.interop</span></code></a>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.interop</span><span class="w"> </span><span class="kn">import</span> <span class="n">from_pybinding</span><span class="p">,</span> <span class="n">to_pybinding</span>
+
+<span class="n">ks</span> <span class="o">=</span> <span class="n">from_pybinding</span><span class="p">(</span><span class="n">lattice</span><span class="p">)</span>              <span class="c1"># pybinding Lattice -&gt; tbkit KSpace</span>
+<span class="n">ham</span><span class="p">,</span> <span class="n">positions</span> <span class="o">=</span> <span class="n">from_pybinding</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>    <span class="c1"># pybinding Model (a finite sample) -&gt; matrix</span>
+<span class="n">lattice</span> <span class="o">=</span> <span class="n">to_pybinding</span><span class="p">(</span><span class="n">ks</span><span class="p">)</span>                <span class="c1"># tbkit KSpace -&gt; pybinding Lattice</span>
+</pre></div>
+</div>
+<p>The first line also imports the lattices of pybinding’s material repository,
+for example <code class="docutils literal notranslate"><span class="pre">from_pybinding(graphene.monolayer())</span></code>.</p>
+<section id="the-same-tasks-side-by-side">
+<h2>The same tasks side by side<a class="headerlink" href="#the-same-tasks-side-by-side" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 18.0%" />
+<col style="width: 41.0%" />
+<col style="width: 41.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Task</p></th>
+<th class="head"><p>pybinding 0.9.5</p></th>
+<th class="head"><p>tbkit</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>A lattice</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pb.Lattice(a1=...,</span> <span class="pre">a2=...)</span></code>, then <code class="docutils literal notranslate"><span class="pre">add_sublattices(('A',</span> <span class="pre">[x,</span> <span class="pre">y],</span> <span class="pre">energy))</span></code></p></td>
+<td><p><a class="reference internal" href="reference/lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a> <code class="docutils literal notranslate"><span class="pre">(unit_cell,</span> <span class="pre">prim_vec)</span></code>, a tag and a
+position <code class="docutils literal notranslate"><span class="pre">'r0'</span></code> per sublattice</p></td>
+</tr>
+<tr class="row-odd"><td><p>Energies and hoppings</p></td>
+<td><p>Part of the lattice: <code class="docutils literal notranslate"><span class="pre">add_hoppings(([0,</span> <span class="pre">0],</span> <span class="pre">'A',</span> <span class="pre">'B',</span> <span class="pre">t))</span></code></p></td>
+<td><p>Part of the model: <code class="docutils literal notranslate"><span class="pre">set_onsite({'a':</span> <span class="pre">delta})</span></code> and <code class="docutils literal notranslate"><span class="pre">set_hopping</span></code>, on a
+<a class="reference internal" href="reference/system.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a> or a <a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p>An infinite crystal</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pb.Model(lattice,</span> <span class="pre">pb.translational_symmetry())</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">KSpace(lat)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>A band structure</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">solver.calc_bands(k1,</span> <span class="pre">k2,</span> <span class="pre">k3)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ks.get_bands(k_points)</span></code>; <code class="docutils literal notranslate"><span class="pre">ks.plot_bands()</span></code> along a standard path</p></td>
+</tr>
+<tr class="row-even"><td><p>A finite shape</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pb.rectangle</span></code>, <code class="docutils literal notranslate"><span class="pre">pb.circle</span></code>, <code class="docutils literal notranslate"><span class="pre">pb.regular_polygon</span></code>, combined by set
+operations</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lat.get_lattice(n1,</span> <span class="pre">n2)</span></code>, then <code class="docutils literal notranslate"><span class="pre">boundary_line</span></code>, <code class="docutils literal notranslate"><span class="pre">ellipse_in</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ellipse_out</span></code>, or <code class="docutils literal notranslate"><span class="pre">remove_sites</span></code> with any condition on <code class="docutils literal notranslate"><span class="pre">lat.coor</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Dangling sites</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lattice.min_neighbors</span> <span class="pre">=</span> <span class="pre">2</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lat.remove_dangling()</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Onsite and hopping modifiers</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&#64;pb.onsite_energy_modifier</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;pb.hopping_energy_modifier</span></code></p></td>
+<td><p>A function as the value, <code class="docutils literal notranslate"><span class="pre">set_onsite({'a':</span> <span class="pre">f})</span></code> or <code class="docutils literal notranslate"><span class="pre">{'n':</span> <span class="pre">1,</span> <span class="pre">'t':</span> <span class="pre">g}</span></code>;
+its parameters are given to <code class="docutils literal notranslate"><span class="pre">sys.get_ham(**params)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>A magnetic field</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">graphene.constant_magnetic_field(B)</span></code>, or a hopping modifier</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sys.set_magnetic_field(alpha)</span></code>, or <code class="docutils literal notranslate"><span class="pre">sys.set_peierls_phase(phase)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Strain and disorder</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&#64;pb.site_position_modifier</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;pb.site_state_modifier</span></code></p></td>
+<td><p>Edit <code class="docutils literal notranslate"><span class="pre">lat.coor</span></code> and call <code class="docutils literal notranslate"><span class="pre">lat.remove_sites</span></code> before the hoppings are
+set</p></td>
+</tr>
+<tr class="row-odd"><td><p>All eigenstates</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pb.solver.lapack(model)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sys.get_eig(eigenvec=True)</span></code>, then <code class="docutils literal notranslate"><span class="pre">sys.en</span></code> and <code class="docutils literal notranslate"><span class="pre">sys.rn</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Some eigenstates</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pb.solver.arpack(model,</span> <span class="pre">k=20,</span> <span class="pre">sigma=0)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sys.get_eig_sparse(n_eig=20,</span> <span class="pre">sigma=0.)</span></code>, or <code class="docutils literal notranslate"><span class="pre">sys.get_eig_window</span></code> for
+every state between two energies</p></td>
+</tr>
+<tr class="row-odd"><td><p>Kernel polynomials</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kpm</span> <span class="pre">=</span> <span class="pre">pb.kpm(model)</span></code>, then <code class="docutils literal notranslate"><span class="pre">kpm.calc_dos</span></code>, <code class="docutils literal notranslate"><span class="pre">kpm.calc_ldos</span></code>,
+<code class="docutils literal notranslate"><span class="pre">kpm.calc_conductivity</span></code></p></td>
+<td><p><a class="reference internal" href="reference/kpm.html#tbkit.kpm.dos" title="tbkit.kpm.dos"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.kpm.dos()</span></code></a>, <a class="reference internal" href="reference/kpm.html#tbkit.kpm.ldos" title="tbkit.kpm.ldos"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.kpm.ldos()</span></code></a>,
+<a class="reference internal" href="reference/kpm.html#tbkit.kpm.conductivity" title="tbkit.kpm.conductivity"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.kpm.conductivity()</span></code></a>, on <code class="docutils literal notranslate"><span class="pre">sys.ham</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="differences-of-convention">
+<h2>Differences of convention<a class="headerlink" href="#differences-of-convention" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Bloch phases.</strong> Both codes take the amplitude
+<span class="math notranslate nohighlight">\(\langle i,\mathbf{0}|H|j,\mathbf{R}\rangle\)</span> and add its conjugate, so
+hopping lists translate one to one. pybinding’s phases are
+<span class="math notranslate nohighlight">\(e^{-i\mathbf{k}\cdot\mathbf{R}}\)</span> and tbkit’s
+<span class="math notranslate nohighlight">\(e^{i\mathbf{k}\cdot\mathbf{R}}\)</span>: pybinding’s <span class="math notranslate nohighlight">\(H(\mathbf{k})\)</span> is
+tbkit’s <span class="math notranslate nohighlight">\(H(-\mathbf{k})\)</span>. Without time-reversal symmetry, compare
+the bands at opposite k-points.</p></li>
+<li><p><strong>Precision.</strong> pybinding computes in single precision unless the model has
+<code class="docutils literal notranslate"><span class="pre">pb.force_double_precision()</span></code>, and stores the k-point in single precision
+even then. tbkit always computes in double precision.</p></li>
+<li><p><strong>Units.</strong> pybinding works in nm, eV and tesla. tbkit has no units: energies
+and lengths are those you give. <code class="docutils literal notranslate"><span class="pre">set_magnetic_field</span></code> takes the field in flux
+quanta per unit area, and <a class="reference internal" href="reference/units.html#tbkit.units.flux_density" title="tbkit.units.flux_density"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.units.flux_density()</span></code></a> converts tesla to
+<span class="math notranslate nohighlight">\(h/e\)</span> per square angstrom (multiply by 100 for coordinates in nm).</p></li>
+<li><p><strong>KPM resolution.</strong> pybinding takes a <code class="docutils literal notranslate"><span class="pre">broadening</span></code> in energy and deduces the
+number of moments. tbkit takes the number of moments, <code class="docutils literal notranslate"><span class="pre">n_moments</span></code>.</p></li>
+<li><p><strong>Order of operations.</strong> pybinding applies the shape and the modifiers when it
+builds the <code class="docutils literal notranslate"><span class="pre">Model</span></code>. In tbkit each call acts at once: cut the lattice first,
+then set the hoppings, then the field and the disorder.</p></li>
+</ul>
+</section>
+<section id="a-graphene-quantum-dot-ported-line-by-line">
+<h2>A graphene quantum dot, ported line by line<a class="headerlink" href="#a-graphene-quantum-dot-ported-line-by-line" title="Link to this heading">#</a></h2>
+<p>Graphene with a staggered potential (<span class="math notranslate nohighlight">\(\pm 0.1\)</span> eV): its bands at
+<span class="math notranslate nohighlight">\(\Gamma\)</span>, K and a general point, then a dot of radius 3 nm in a field of
+50 T, its first levels above the edge states, and the local density of
+states at its centre. The dots have the same 1076 sites, and all numbers agree to
+<span class="math notranslate nohighlight">\(10^{-6}\)</span> or better. What remains comes from the single-precision
+k-points and from pybinding’s older value of <span class="math notranslate nohighlight">\(\hbar\)</span>.</p>
+<p>pybinding (shown, not run when the docs are built):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pybinding</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pb</span>
+
+<span class="n">a</span><span class="p">,</span> <span class="n">a_cc</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">delta</span> <span class="o">=</span> <span class="mf">0.24595</span><span class="p">,</span> <span class="mf">0.142</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.8</span><span class="p">,</span> <span class="mf">0.1</span>       <span class="c1"># nm, nm, eV, eV</span>
+<span class="n">radius</span><span class="p">,</span> <span class="n">B</span> <span class="o">=</span> <span class="mf">3.</span><span class="p">,</span> <span class="mf">50.</span>                                 <span class="c1"># nm, tesla</span>
+
+<span class="n">lattice</span> <span class="o">=</span> <span class="n">pb</span><span class="o">.</span><span class="n">Lattice</span><span class="p">(</span><span class="n">a1</span><span class="o">=</span><span class="p">[</span><span class="n">a</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">a2</span><span class="o">=</span><span class="p">[</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">a</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)])</span>
+<span class="n">lattice</span><span class="o">.</span><span class="n">add_sublattices</span><span class="p">((</span><span class="s1">&#39;A&#39;</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">a_cc</span> <span class="o">/</span> <span class="mi">2</span><span class="p">],</span> <span class="n">delta</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;B&#39;</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">a_cc</span> <span class="o">/</span> <span class="mi">2</span><span class="p">],</span> <span class="o">-</span><span class="n">delta</span><span class="p">))</span>
+<span class="n">lattice</span><span class="o">.</span><span class="n">add_hoppings</span><span class="p">(([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="s1">&#39;A&#39;</span><span class="p">,</span> <span class="s1">&#39;B&#39;</span><span class="p">,</span> <span class="n">t</span><span class="p">),</span> <span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s1">&#39;A&#39;</span><span class="p">,</span> <span class="s1">&#39;B&#39;</span><span class="p">,</span> <span class="n">t</span><span class="p">),</span> <span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s1">&#39;A&#39;</span><span class="p">,</span> <span class="s1">&#39;B&#39;</span><span class="p">,</span> <span class="n">t</span><span class="p">))</span>
+
+<span class="c1"># the crystal</span>
+<span class="n">bulk</span> <span class="o">=</span> <span class="n">pb</span><span class="o">.</span><span class="n">Model</span><span class="p">(</span><span class="n">lattice</span><span class="p">,</span> <span class="n">pb</span><span class="o">.</span><span class="n">translational_symmetry</span><span class="p">(),</span> <span class="n">pb</span><span class="o">.</span><span class="n">force_double_precision</span><span class="p">())</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">a</span><span class="p">),</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.</span><span class="p">,</span> <span class="mf">5.</span><span class="p">]])</span>       <span class="c1"># 1/nm</span>
+<span class="n">bands</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">kpt</span> <span class="ow">in</span> <span class="n">k</span><span class="p">:</span>
+    <span class="n">solver</span> <span class="o">=</span> <span class="n">pb</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">lapack</span><span class="p">(</span><span class="n">bulk</span><span class="p">)</span>
+    <span class="n">solver</span><span class="o">.</span><span class="n">set_wave_vector</span><span class="p">(</span><span class="n">kpt</span><span class="p">)</span>
+    <span class="n">bands</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">solver</span><span class="o">.</span><span class="n">eigenvalues</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+
+
+<span class="c1"># the dot</span>
+<span class="nd">@pb</span><span class="o">.</span><span class="n">hopping_energy_modifier</span><span class="p">(</span><span class="n">is_double</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">is_complex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">magnetic_field</span><span class="p">(</span><span class="n">energy</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">y2</span><span class="p">):</span>
+    <span class="n">phi0</span> <span class="o">=</span> <span class="n">pb</span><span class="o">.</span><span class="n">constants</span><span class="o">.</span><span class="n">phi0</span> <span class="o">*</span> <span class="mf">1e18</span>     <span class="c1"># h/e in T nm^2</span>
+    <span class="k">return</span> <span class="n">energy</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="n">j</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">B</span> <span class="o">/</span> <span class="n">phi0</span> <span class="o">*</span> <span class="p">(</span><span class="n">x1</span> <span class="o">*</span> <span class="n">y2</span> <span class="o">-</span> <span class="n">x2</span> <span class="o">*</span> <span class="n">y1</span><span class="p">))</span>
+
+
+<span class="n">dot</span> <span class="o">=</span> <span class="n">pb</span><span class="o">.</span><span class="n">Model</span><span class="p">(</span><span class="n">lattice</span><span class="p">,</span> <span class="n">pb</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="n">radius</span><span class="p">),</span> <span class="n">magnetic_field</span><span class="p">)</span>
+<span class="n">solver</span> <span class="o">=</span> <span class="n">pb</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">lapack</span><span class="p">(</span><span class="n">dot</span><span class="p">)</span>
+<span class="n">levels</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">eigenvalues</span>
+<span class="n">above</span> <span class="o">=</span> <span class="n">levels</span><span class="p">[</span><span class="n">levels</span> <span class="o">&gt;</span> <span class="mf">0.15</span><span class="p">][:</span><span class="mi">5</span><span class="p">]</span>                    <span class="c1"># above the edge states at +-delta</span>
+<span class="n">centre</span> <span class="o">=</span> <span class="n">dot</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">find_nearest</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="n">a_cc</span> <span class="o">/</span> <span class="mi">2</span><span class="p">],</span> <span class="s1">&#39;B&#39;</span><span class="p">)</span>
+<span class="n">ldos</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">calc_spatial_ldos</span><span class="p">(</span><span class="n">energy</span><span class="o">=-</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">broadening</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">centre</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;E =&#39;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;sites =&#39;</span><span class="p">,</span> <span class="n">dot</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">num_sites</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;levels =&#39;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">above</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;LDOS =&#39;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">ldos</span><span class="p">),</span> <span class="mi">12</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>tbkit (run, with its assertions, when the docs are built):</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tbkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">units</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.kspace</span><span class="w"> </span><span class="kn">import</span> <span class="n">KSpace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.lattice</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lattice</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.system</span><span class="w"> </span><span class="kn">import</span> <span class="n">System</span>
+
+<span class="n">a</span><span class="p">,</span> <span class="n">a_cc</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">delta</span> <span class="o">=</span> <span class="mf">0.24595</span><span class="p">,</span> <span class="mf">0.142</span><span class="p">,</span> <span class="o">-</span><span class="mf">2.8</span><span class="p">,</span> <span class="mf">0.1</span>       <span class="c1"># nm, nm, eV, eV</span>
+<span class="n">radius</span><span class="p">,</span> <span class="n">B</span> <span class="o">=</span> <span class="mf">3.</span><span class="p">,</span> <span class="mf">50.</span>                                 <span class="c1"># nm, tesla</span>
+
+<span class="n">lat</span> <span class="o">=</span> <span class="n">Lattice</span><span class="p">(</span><span class="n">unit_cell</span><span class="o">=</span><span class="p">[{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">a_cc</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)},</span> <span class="p">{</span><span class="s1">&#39;tag&#39;</span><span class="p">:</span> <span class="s1">&#39;b&#39;</span><span class="p">,</span> <span class="s1">&#39;r0&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">a_cc</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)}],</span>
+              <span class="n">prim_vec</span><span class="o">=</span><span class="p">[(</span><span class="n">a</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="n">a</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">a</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">))])</span>
+
+<span class="c1"># the crystal</span>
+<span class="n">bulk</span> <span class="o">=</span> <span class="n">KSpace</span><span class="p">(</span><span class="n">lat</span><span class="p">)</span>
+<span class="n">bulk</span><span class="o">.</span><span class="n">set_onsite</span><span class="p">({</span><span class="s1">&#39;a&#39;</span><span class="p">:</span> <span class="n">delta</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">:</span> <span class="o">-</span><span class="n">delta</span><span class="p">})</span>
+<span class="n">bulk</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;i&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">&#39;j&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;R&#39;</span><span class="p">:</span> <span class="n">R</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="n">t</span><span class="p">}</span> <span class="k">for</span> <span class="n">R</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)]])</span>
+<span class="n">k</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">a</span><span class="p">),</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.</span><span class="p">,</span> <span class="mf">5.</span><span class="p">]])</span>       <span class="c1"># 1/nm</span>
+<span class="n">bands</span> <span class="o">=</span> <span class="n">bulk</span><span class="o">.</span><span class="n">get_bands</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+
+<span class="c1"># the dot: enough cells to cover it, centred on the origin of pybinding&#39;s</span>
+<span class="n">n</span> <span class="o">=</span> <span class="mi">61</span>
+<span class="n">lat</span><span class="o">.</span><span class="n">get_lattice</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+<span class="n">lat</span><span class="o">.</span><span class="n">shift_x</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">n</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">a</span><span class="p">)</span>
+<span class="n">lat</span><span class="o">.</span><span class="n">shift_y</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">n</span> <span class="o">//</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">a</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">lat</span><span class="o">.</span><span class="n">ellipse_in</span><span class="p">(</span><span class="n">radius</span><span class="p">,</span> <span class="n">radius</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">dot</span> <span class="o">=</span> <span class="n">System</span><span class="p">(</span><span class="n">lat</span><span class="p">)</span>
+<span class="n">dot</span><span class="o">.</span><span class="n">set_onsite</span><span class="p">({</span><span class="s1">&#39;a&#39;</span><span class="p">:</span> <span class="n">delta</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">:</span> <span class="o">-</span><span class="n">delta</span><span class="p">})</span>
+<span class="n">dot</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="n">t</span><span class="p">}])</span>
+<span class="n">dot</span><span class="o">.</span><span class="n">set_magnetic_field</span><span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">units</span><span class="o">.</span><span class="n">flux_density</span><span class="p">(</span><span class="n">B</span><span class="p">))</span>     <span class="c1"># after the hoppings; h/e per nm^2</span>
+<span class="n">dot</span><span class="o">.</span><span class="n">get_ham</span><span class="p">()</span>
+<span class="n">dot</span><span class="o">.</span><span class="n">get_eig</span><span class="p">(</span><span class="n">eigenvec</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">above</span> <span class="o">=</span> <span class="n">dot</span><span class="o">.</span><span class="n">en</span><span class="o">.</span><span class="n">real</span><span class="p">[</span><span class="n">dot</span><span class="o">.</span><span class="n">en</span><span class="o">.</span><span class="n">real</span> <span class="o">&gt;</span> <span class="mf">0.15</span><span class="p">][:</span><span class="mi">5</span><span class="p">]</span>
+<span class="n">centre</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">lat</span><span class="o">.</span><span class="n">coor</span><span class="p">[</span><span class="s1">&#39;x&#39;</span><span class="p">],</span> <span class="n">lat</span><span class="o">.</span><span class="n">coor</span><span class="p">[</span><span class="s1">&#39;y&#39;</span><span class="p">]</span> <span class="o">-</span> <span class="n">a_cc</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">gauss</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">((</span><span class="n">dot</span><span class="o">.</span><span class="n">en</span><span class="o">.</span><span class="n">real</span> <span class="o">+</span> <span class="mf">0.1</span><span class="p">)</span> <span class="o">/</span> <span class="mf">0.05</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mf">0.05</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">))</span>
+<span class="n">ldos</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">dot</span><span class="o">.</span><span class="n">rn</span><span class="p">[</span><span class="n">centre</span><span class="p">])</span><span class="o">**</span><span class="mi">2</span> <span class="o">@</span> <span class="n">gauss</span>
+
+<span class="c1"># pybinding 0.9.5: solver.eigenvalues, dot.system.num_sites, solver.calc_spatial_ldos</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="p">[[</span><span class="o">-</span><span class="mf">8.400595217007</span><span class="p">,</span> <span class="mf">8.400595217007</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">],</span>
+                           <span class="p">[</span><span class="o">-</span><span class="mf">7.021663471111</span><span class="p">,</span> <span class="mf">7.021663471111</span><span class="p">]],</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>     <span class="c1"># k in single precision</span>
+<span class="k">assert</span> <span class="n">lat</span><span class="o">.</span><span class="n">sites</span> <span class="o">==</span> <span class="mi">1076</span>
+<span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">above</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.159429579289</span><span class="p">,</span> <span class="mf">0.253732441855</span><span class="p">,</span> <span class="mf">0.306485681626</span><span class="p">,</span> <span class="mf">0.372711474546</span><span class="p">,</span> <span class="mf">0.380796792464</span><span class="p">],</span>
+                   <span class="n">atol</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">ldos</span> <span class="o">-</span> <span class="mf">0.008002899336</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-7</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;E =&#39;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;sites =&#39;</span><span class="p">,</span> <span class="n">lat</span><span class="o">.</span><span class="n">sites</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;levels =&#39;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">above</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;LDOS =&#39;</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">ldos</span><span class="p">),</span> <span class="mi">12</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="what-tbkit-adds-and-what-it-does-not-do">
+<h2>What tbkit adds, and what it does not do<a class="headerlink" href="#what-tbkit-adds-and-what-it-does-not-do" title="Link to this heading">#</a></h2>
+<p>The same lattice also gives quantum transport between leads
+(<a class="reference internal" href="reference/transport.html#tbkit.transport.Transport" title="tbkit.transport.Transport"><code class="xref py py-class docutils literal notranslate"><span class="pre">Transport</span></code></a>), band topology, Hall, optical and
+thermoelectric responses, superconductivity and mean field, and non-Hermitian
+and driven models (see the <a class="reference internal" href="tutorial.html"><span class="doc">Tutorial</span></a> and the <a class="reference internal" href="api/gallery/index.html"><span class="doc">example gallery</span></a>).</p>
+<p>tbkit has no repository of materials, only the named models of
+<a class="reference internal" href="reference/models.html#module-tbkit.models" title="tbkit.models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.models</span></code></a>, and no polygon shapes. Build such samples with
+pybinding and import the matrix.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="coming_from_pythtb.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Coming from PythTB</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="coming_from_tbmodels.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Coming from TBmodels</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-same-tasks-side-by-side">The same tasks side by side</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#differences-of-convention">Differences of convention</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-graphene-quantum-dot-ported-line-by-line">A graphene quantum dot, ported line by line</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-tbkit-adds-and-what-it-does-not-do">What tbkit adds, and what it does not do</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="_sources/coming_from_pybinding.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,1229 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="tbkit.models: SSH, Haldane, Kane-Mele, BHZ, Weyl and more" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/reference/models.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="A library of named Tight-Binding models, each in one call. Every function takes the parameters of the paper that introduced the model as keyword arguments and returns a tbkit.kspace.KSpace, so ever..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="A library of named Tight-Binding models, each in one call. Every function takes the parameters of the paper that introduced the model as keyword arguments and returns a tbkit.kspace.KSpace, so ever..." />
+
+    <title>tbkit.models: SSH, Haldane, Kane-Mele, BHZ, Weyl and more &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="../_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="../_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/models';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/reference/models.html" />
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="tbkit.orbital: Several orbitals per site and spin, in real space" href="orbital.html" />
+    <link rel="prev" title="tbkit.kspace: Bloch models in reciprocal space" href="kspace.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="../_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="../_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../how_to.html">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="../_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Build a model</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="lattice.html">tbkit.lattice</a></li>
+<li class="toctree-l1"><a class="reference internal" href="lattices.html">tbkit.lattices</a></li>
+<li class="toctree-l1"><a class="reference internal" href="system.html">tbkit.system</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kspace.html">tbkit.kspace</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">tbkit.models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbital.html">tbkit.orbital</a></li>
+<li class="toctree-l1"><a class="reference internal" href="slater_koster.html">tbkit.slater_koster</a></li>
+<li class="toctree-l1"><a class="reference internal" href="graphene.html">tbkit.graphene</a></li>
+<li class="toctree-l1"><a class="reference internal" href="neighbours.html">tbkit.neighbours</a></li>
+<li class="toctree-l1"><a class="reference internal" href="values.html">tbkit.values</a></li>
+<li class="toctree-l1"><a class="reference internal" href="continuum.html">tbkit.continuum</a></li>
+<li class="toctree-l1"><a class="reference internal" href="moire.html">tbkit.moire</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bridges.html">tbkit.bridges</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fitting.html">tbkit.fitting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Plot and save</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="plot.html">tbkit.plot</a></li>
+<li class="toctree-l1"><a class="reference internal" href="save.html">tbkit.save</a></li>
+<li class="toctree-l1"><a class="reference internal" href="io.html">tbkit.io</a></li>
+<li class="toctree-l1"><a class="reference internal" href="interop.html">tbkit.interop</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">tbkit.units</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Spectra and occupations</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="dos.html">tbkit.dos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="occupation.html">tbkit.occupation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="kpm.html">tbkit.kpm</a></li>
+<li class="toctree-l1"><a class="reference internal" href="localization.html">tbkit.localization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="projected.html">tbkit.projected</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Topology and symmetry</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="topology.html">tbkit.topology</a></li>
+<li class="toctree-l1"><a class="reference internal" href="higher_order.html">tbkit.higher_order</a></li>
+<li class="toctree-l1"><a class="reference internal" href="symmetry.html">tbkit.symmetry</a></li>
+<li class="toctree-l1"><a class="reference internal" href="wannier.html">tbkit.wannier</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exceptional.html">tbkit.exceptional</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Transport and response</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="transport.html">tbkit.transport</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transient.html">tbkit.transient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electrostatics.html">tbkit.electrostatics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="boltzmann.html">tbkit.boltzmann</a></li>
+<li class="toctree-l1"><a class="reference internal" href="optics.html">tbkit.optics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="screening.html">tbkit.screening</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Interactions and superconductivity</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="meanfield.html">tbkit.meanfield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="manybody.html">tbkit.manybody</a></li>
+<li class="toctree-l1"><a class="reference internal" href="bdg.html">tbkit.bdg</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Time and driving</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="propagation.html">tbkit.propagation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="floquet.html">tbkit.floquet</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Internals</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="error_handling.html">tbkit.error_handling</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../tbkit.html" class="nav-link">API reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">tbkit.models: SSH, Haldane, Kane-Mele, BHZ, Weyl and more</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-tbkit.models">
+<span id="tbkit-models-ssh-haldane-kane-mele-bhz-weyl-and-more"></span><h1>tbkit.models: SSH, Haldane, Kane-Mele, BHZ, Weyl and more<a class="headerlink" href="#module-tbkit.models" title="Link to this heading">#</a></h1>
+<p>A library of named Tight-Binding models, each in one call.</p>
+<p>Every function takes the parameters of the paper that introduced the
+model as keyword arguments and returns a <a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.kspace.KSpace</span></code></a>, so
+every band, topology and response tool applies to it. For a finite
+sample in real space, cut it with <a class="reference internal" href="bridges.html#module-tbkit.bridges" title="tbkit.bridges"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.bridges</span></code></a>:
+<em>finite_system</em> gives a ready-to-use <a class="reference internal" href="system.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.system.System</span></code></a> (a
+<a class="reference internal" href="orbital.html#tbkit.orbital.OrbitalSystem" title="tbkit.orbital.OrbitalSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">tbkit.orbital.OrbitalSystem</span></code></a> for the spinful models),
+<em>finite_model</em> the sparse Hamiltonian with the site positions.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Function</p></th>
+<th class="head"><p>Dimension</p></th>
+<th class="head"><p>Invariant</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#tbkit.models.ssh" title="tbkit.models.ssh"><code class="xref py py-func docutils literal notranslate"><span class="pre">ssh()</span></code></a></p></td>
+<td><p>1D</p></td>
+<td><p>Zak phase (<em>berry_phase</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tbkit.models.rice_mele" title="tbkit.models.rice_mele"><code class="xref py py-func docutils literal notranslate"><span class="pre">rice_mele()</span></code></a></p></td>
+<td><p>1D</p></td>
+<td><p>(polarization, not quantized)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tbkit.models.rice_mele_pump" title="tbkit.models.rice_mele_pump"><code class="xref py py-func docutils literal notranslate"><span class="pre">rice_mele_pump()</span></code></a></p></td>
+<td><p>1D + cycle</p></td>
+<td><p><em>chern_number</em> of the pump</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tbkit.models.kitaev_chain" title="tbkit.models.kitaev_chain"><code class="xref py py-func docutils literal notranslate"><span class="pre">kitaev_chain()</span></code></a></p></td>
+<td><p>1D, BdG</p></td>
+<td><p><em>bdg.majorana_number</em></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tbkit.models.haldane" title="tbkit.models.haldane"><code class="xref py py-func docutils literal notranslate"><span class="pre">haldane()</span></code></a></p></td>
+<td><p>2D</p></td>
+<td><p><em>chern_number</em></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tbkit.models.qi_wu_zhang" title="tbkit.models.qi_wu_zhang"><code class="xref py py-func docutils literal notranslate"><span class="pre">qi_wu_zhang()</span></code></a></p></td>
+<td><p>2D</p></td>
+<td><p><em>chern_number</em></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tbkit.models.kane_mele" title="tbkit.models.kane_mele"><code class="xref py py-func docutils literal notranslate"><span class="pre">kane_mele()</span></code></a></p></td>
+<td><p>2D, spin</p></td>
+<td><p><em>z2_invariant</em></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tbkit.models.bhz" title="tbkit.models.bhz"><code class="xref py py-func docutils literal notranslate"><span class="pre">bhz()</span></code></a></p></td>
+<td><p>2D, spin</p></td>
+<td><p><em>z2_invariant</em></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tbkit.models.tmd_three_band" title="tbkit.models.tmd_three_band"><code class="xref py py-func docutils literal notranslate"><span class="pre">tmd_three_band()</span></code></a></p></td>
+<td><p>2D</p></td>
+<td><p>(trivial; valley Berry curvature)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tbkit.models.graphene" title="tbkit.models.graphene"><code class="xref py py-func docutils literal notranslate"><span class="pre">graphene()</span></code></a></p></td>
+<td><p>2D</p></td>
+<td><p>(Dirac points; overlaps and distant bonds)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tbkit.models.kagome" title="tbkit.models.kagome"><code class="xref py py-func docutils literal notranslate"><span class="pre">kagome()</span></code></a></p></td>
+<td><p>2D</p></td>
+<td><p>(flat band); <em>chern_number</em> with a flux</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tbkit.models.lieb" title="tbkit.models.lieb"><code class="xref py py-func docutils literal notranslate"><span class="pre">lieb()</span></code></a></p></td>
+<td><p>2D</p></td>
+<td><p>(flat band at zero energy)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tbkit.models.ssh_2d" title="tbkit.models.ssh_2d"><code class="xref py py-func docutils literal notranslate"><span class="pre">ssh_2d()</span></code></a></p></td>
+<td><p>2D</p></td>
+<td><p>Zak phases along x and y (<em>berry_phase</em>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tbkit.models.bbh" title="tbkit.models.bbh"><code class="xref py py-func docutils literal notranslate"><span class="pre">bbh()</span></code></a></p></td>
+<td><p>2D</p></td>
+<td><p>quadrupole (<em>higher_order</em>)</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#tbkit.models.topological_insulator_3d" title="tbkit.models.topological_insulator_3d"><code class="xref py py-func docutils literal notranslate"><span class="pre">topological_insulator_3d()</span></code></a></p></td>
+<td><p>3D, spin</p></td>
+<td><p><em>z2_indices_3d</em></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#tbkit.models.weyl_semimetal" title="tbkit.models.weyl_semimetal"><code class="xref py py-func docutils literal notranslate"><span class="pre">weyl_semimetal()</span></code></a></p></td>
+<td><p>3D</p></td>
+<td><p><em>topology.find_weyl_points</em></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Examples</p>
+<p>Example usage:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">models</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.bridges</span><span class="w"> </span><span class="kn">import</span> <span class="n">finite_system</span>
+
+<span class="n">hal</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">haldane</span><span class="p">(</span><span class="n">t2</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">M</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<span class="n">hal</span><span class="o">.</span><span class="n">chern_number</span><span class="p">(</span><span class="n">bands</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>            <span class="c1"># 1.0</span>
+<span class="n">flake</span> <span class="o">=</span> <span class="n">finite_system</span><span class="p">(</span><span class="n">hal</span><span class="p">,</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">))</span>   <span class="c1"># the same model, in real space</span>
+</pre></div>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.ssh">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">ssh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">v</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#ssh"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.ssh" title="Link to this definition">#</a></dt>
+<dd><p>Su-Schrieffer-Heeger chain (Phys. Rev. Lett. 42, 1698 (1979)): two
+sites ‘a’, ‘b’ per cell, intracell hopping <em>v</em> and intercell hopping
+<em>w</em>,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}H(k) = \begin{pmatrix} 0 &amp; v + w e^{-ik} \\ v + w e^{ik} &amp; 0\end{pmatrix}\, .\end{split}\]</div>
+<p>The gap <span class="math notranslate nohighlight">\(2|v - w|\)</span> closes at <span class="math notranslate nohighlight">\(|v| = |w|\)</span>. For <span class="math notranslate nohighlight">\(|w| &gt; |v|\)</span>
+the lower band’s Zak phase (<em>berry_phase</em> with <code class="docutils literal notranslate"><span class="pre">positions=False</span></code>) is
+<span class="math notranslate nohighlight">\(\pi\)</span> and an open chain has a zero mode at each end; for
+<span class="math notranslate nohighlight">\(|w| &lt; |v|\)</span> it is 0.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>v</strong> (<em>Real number, default 0.5</em>) – Intracell hopping.</p></li>
+<li><p><strong>w</strong> (<em>Real number, default 1</em>) – Intercell hopping.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (1D, spinless).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.rice_mele">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">rice_mele</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-0.25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Delta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#rice_mele"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.rice_mele" title="Link to this definition">#</a></dt>
+<dd><p>Rice-Mele chain (Phys. Rev. Lett. 49, 1455 (1982)): the SSH chain
+with alternating hoppings <span class="math notranslate nohighlight">\(t\pm\delta\)</span> and a staggered onsite
+energy <span class="math notranslate nohighlight">\(\pm\Delta\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}H(k) = \begin{pmatrix} \Delta &amp; v + w e^{-ik} \\ v + w e^{ik} &amp; -\Delta\end{pmatrix}\, ,
+\qquad v = t + \delta,\ w = t - \delta\, .\end{split}\]</div>
+<p>Its gap, at <span class="math notranslate nohighlight">\(k = \pi\)</span>, is <span class="math notranslate nohighlight">\(2\sqrt{\Delta^2 + 4\delta^2}\)</span>.
+With <span class="math notranslate nohighlight">\(\Delta = 0\)</span> it is <a class="reference internal" href="#tbkit.models.ssh" title="tbkit.models.ssh"><code class="xref py py-func docutils literal notranslate"><span class="pre">ssh()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t</strong> (<em>Real number, default 1</em>) – Mean hopping.</p></li>
+<li><p><strong>delta</strong> (<em>Real number, default -0.25</em>) – Dimerization: intracell hopping <span class="math notranslate nohighlight">\(t+\delta\)</span>, intercell <span class="math notranslate nohighlight">\(t-\delta\)</span>.</p></li>
+<li><p><strong>Delta</strong> (<em>Real number, default 0</em>) – Staggered onsite energy, <span class="math notranslate nohighlight">\(+\Delta\)</span> on ‘a’ and <span class="math notranslate nohighlight">\(-\Delta\)</span> on ‘b’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (1D, spinless).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.rice_mele_pump">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">rice_mele_pump</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Delta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#rice_mele_pump"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.rice_mele_pump" title="Link to this definition">#</a></dt>
+<dd><p>Thouless pump of the Rice-Mele chain (D. J. Thouless, Phys. Rev. B 27,
+6083 (1983)): the chain of <a class="reference internal" href="#tbkit.models.rice_mele" title="tbkit.models.rice_mele"><code class="xref py py-func docutils literal notranslate"><span class="pre">rice_mele()</span></code></a> with dimerization
+<span class="math notranslate nohighlight">\(\delta\cos\phi\)</span> and staggering <span class="math notranslate nohighlight">\(\Delta\sin\phi + \Delta_0\)</span>,
+cycled over <span class="math notranslate nohighlight">\(\phi\in[0, 2\pi)\)</span>. The cycle parameter is the second
+crystal momentum of a 2D Bloch Hamiltonian <span class="math notranslate nohighlight">\(H(k, \phi)\)</span>
+(primitive vectors (1, 0) and (0, 1)), whose lower band’s
+<em>chern_number</em> is the charge pumped per cycle: <span class="math notranslate nohighlight">\(\pm 1\)</span> when the
+loop encircles the gap closing <span class="math notranslate nohighlight">\(\delta\cos\phi = \Delta\sin\phi + \Delta_0 = 0\)</span>
+(<span class="math notranslate nohighlight">\(|\Delta_0| &lt; |\Delta|\)</span> and <span class="math notranslate nohighlight">\(\delta \neq 0\)</span>), 0 otherwise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t</strong> (<em>Real number, default 1</em>) – Mean hopping.</p></li>
+<li><p><strong>delta</strong> (<em>Real number, default 0.5</em>) – Amplitude of the dimerization.</p></li>
+<li><p><strong>Delta</strong> (<em>Real number, default 0.6</em>) – Amplitude of the staggered onsite energy.</p></li>
+<li><p><strong>offset</strong> (<em>Real number, default 0</em>) – Constant staggered onsite energy <span class="math notranslate nohighlight">\(\Delta_0\)</span>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (2D: <span class="math notranslate nohighlight">\(k\)</span> and <span class="math notranslate nohighlight">\(\phi\)</span>, spinless).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.kitaev_chain">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">kitaev_chain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mu</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#kitaev_chain"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.kitaev_chain" title="Link to this definition">#</a></dt>
+<dd><p>Kitaev chain (A. Yu. Kitaev, Phys.-Usp. 44, 131 (2001)): spinless
+fermions with nearest-neighbour hopping <em>t</em> and p-wave pairing
+<em>delta</em>, in the Bogoliubov-de Gennes form of <a class="reference internal" href="bdg.html#tbkit.bdg.bdg_kspace" title="tbkit.bdg.bdg_kspace"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.bdg.bdg_kspace()</span></code></a>
+(particle then hole),</p>
+<div class="math notranslate nohighlight">
+\[E(k) = \pm\sqrt{(2t\cos k - \mu)^2 + 4\Delta^2\sin^2 k}\, .\]</div>
+<p>For <span class="math notranslate nohighlight">\(|\mu| &lt; 2|t|\)</span> (and <span class="math notranslate nohighlight">\(\Delta\neq 0\)</span>) it is topological:
+<em>bdg.majorana_number</em> is <span class="math notranslate nohighlight">\(-1\)</span>, and an open chain has a Majorana
+zero mode at each end; for <span class="math notranslate nohighlight">\(|\mu| &gt; 2|t|\)</span> it is <span class="math notranslate nohighlight">\(+1\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t</strong> (<em>Real number, default 1</em>) – Hopping.</p></li>
+<li><p><strong>delta</strong> (<em>Real number, default 1</em>) – p-wave pairing.</p></li>
+<li><p><strong>mu</strong> (<em>Real number, default 0</em>) – Chemical potential.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (1D, two orbitals: particle and hole).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.haldane">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">haldane</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.5707963267948966</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">M</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#haldane"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.haldane" title="Link to this definition">#</a></dt>
+<dd><p>Haldane model (F. D. M. Haldane, Phys. Rev. Lett. 61, 2015 (1988)),
+the first Chern insulator: the honeycomb lattice
+(<a class="reference internal" href="lattices.html#tbkit.lattices.honeycomb" title="tbkit.lattices.honeycomb"><code class="xref py py-func docutils literal notranslate"><span class="pre">tbkit.lattices.honeycomb()</span></code></a>, nearest neighbours a distance 1
+apart) with nearest-neighbour hopping <span class="math notranslate nohighlight">\(t_1\)</span>, second-neighbour
+hopping <span class="math notranslate nohighlight">\(t_2 e^{\pm i\phi}\)</span> of opposite chirality on the two
+sublattices (a staggered flux, no net field) and a staggered onsite
+energy <span class="math notranslate nohighlight">\(\pm M\)</span>.</p>
+<p>The gaps at K and K’ are <span class="math notranslate nohighlight">\(2|M \pm 3\sqrt3\,t_2\sin\phi|\)</span>: the
+lower band’s <em>chern_number</em> is <span class="math notranslate nohighlight">\(\mathrm{sign}(t_2\sin\phi)\)</span> for
+<span class="math notranslate nohighlight">\(|M| &lt; 3\sqrt3\,|t_2\sin\phi|\)</span> (with <span class="math notranslate nohighlight">\(t_1&gt;0\)</span>), 0 above.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t1</strong> (<em>Real number, default 1</em>) – Nearest-neighbour hopping.</p></li>
+<li><p><strong>t2</strong> (<em>Real number, default 0.1</em>) – Second-neighbour hopping amplitude.</p></li>
+<li><p><strong>phi</strong> (<em>Real number, default pi/2</em>) – Phase of the second-neighbour hopping.</p></li>
+<li><p><strong>M</strong> (<em>Real number, default 0</em>) – Staggered onsite energy, <span class="math notranslate nohighlight">\(+M\)</span> on ‘a’ and <span class="math notranslate nohighlight">\(-M\)</span> on ‘b’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (2D, spinless).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.qi_wu_zhang">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">qi_wu_zhang</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">m</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#qi_wu_zhang"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.qi_wu_zhang" title="Link to this definition">#</a></dt>
+<dd><p>Qi-Wu-Zhang model (X.-L. Qi, Y.-S. Wu and S.-C. Zhang, Phys. Rev. B
+74, 085308 (2006)), the simplest Chern insulator: two orbitals ‘a’,
+‘b’ on one site of the square lattice,</p>
+<div class="math notranslate nohighlight">
+\[H(\mathbf{k}) = \sin k_x\,\sigma_x + \sin k_y\,\sigma_y
++ (m + \cos k_x + \cos k_y)\,\sigma_z\, .\]</div>
+<p>The gap closes at <span class="math notranslate nohighlight">\(m = 0, \pm2\)</span>: the lower band’s
+<em>chern_number</em> is <span class="math notranslate nohighlight">\(+1\)</span> for <span class="math notranslate nohighlight">\(-2 &lt; m &lt; 0\)</span>, <span class="math notranslate nohighlight">\(-1\)</span> for
+<span class="math notranslate nohighlight">\(0 &lt; m &lt; 2\)</span>, 0 for <span class="math notranslate nohighlight">\(|m| &gt; 2\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>m</strong> (<em>Real number, default -1</em>) – Mass.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (2D, spinless, two orbitals per site).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.kane_mele">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">kane_mele</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambda_so</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.06</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambda_r</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambda_v</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#kane_mele"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.kane_mele" title="Link to this definition">#</a></dt>
+<dd><p>Kane-Mele model (C. L. Kane and E. J. Mele, Phys. Rev. Lett. 95,
+226801 (2005)), the quantum spin Hall insulator of graphene: the
+honeycomb lattice with spin, nearest-neighbour hopping <em>t</em>, intrinsic
+spin-orbit coupling <span class="math notranslate nohighlight">\(i\lambda_{SO}\nu_{ij}s_z\)</span> between second
+neighbours, Rashba coupling <span class="math notranslate nohighlight">\(i\lambda_R(\mathbf{s}\times\hat{\mathbf{d}}_{ij})_z\)</span>
+between first neighbours and a staggered onsite energy
+<span class="math notranslate nohighlight">\(\pm\lambda_v\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[H = t\sum_{\langle ij\rangle} c_i^\dagger c_j
++ i\lambda_{SO}\sum_{\langle\langle ij\rangle\rangle}\nu_{ij}c_i^\dagger s_z c_j
++ i\lambda_R\sum_{\langle ij\rangle}c_i^\dagger(\mathbf{s}\times\hat{\mathbf{d}}_{ij})_z c_j
++ \lambda_v\sum_i\xi_i c_i^\dagger c_i\, .\]</div>
+<p>The <span class="math notranslate nohighlight">\(\mathbb{Z}_2\)</span> invariant of the two lower bands
+(<em>z2_invariant</em>) is 1 for <span class="math notranslate nohighlight">\(|\lambda_v| &lt; 3\sqrt3\,|\lambda_{SO}|\)</span>
+at <span class="math notranslate nohighlight">\(\lambda_R = 0\)</span> (the boundary moves with <span class="math notranslate nohighlight">\(\lambda_R\)</span>),
+0 above.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t</strong> (<em>Real number, default 1</em>) – Nearest-neighbour hopping.</p></li>
+<li><p><strong>lambda_so</strong> (<em>Real number, default 0.06</em>) – Intrinsic spin-orbit coupling.</p></li>
+<li><p><strong>lambda_r</strong> (<em>Real number, default 0</em>) – Rashba coupling.</p></li>
+<li><p><strong>lambda_v</strong> (<em>Real number, default 0</em>) – Staggered onsite energy, <span class="math notranslate nohighlight">\(+\lambda_v\)</span> on ‘a’ and <span class="math notranslate nohighlight">\(-\lambda_v\)</span> on ‘b’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (2D, <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.bhz">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">bhz</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">B</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">C</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">D</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">M</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#bhz"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.bhz" title="Link to this definition">#</a></dt>
+<dd><p>Bernevig-Hughes-Zhang model of HgTe quantum wells (B. A. Bernevig,
+T. L. Hughes and S.-C. Zhang, Science 314, 1757 (2006)), in its
+square-lattice form (lattice constant 1): an s-like orbital ‘s’
+(<span class="math notranslate nohighlight">\(E_1\)</span>) and a p-like orbital ‘p’ (<span class="math notranslate nohighlight">\(H_1\)</span>) with spin, on one
+site,</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}H(\mathbf{k}) = \begin{pmatrix} h(\mathbf{k}) &amp; 0 \\ 0 &amp; h^*(-\mathbf{k})\end{pmatrix},
+\quad h = \epsilon(\mathbf{k}) + A\sin k_x\,\tau_x + A\sin k_y\,\tau_y + d_z(\mathbf{k})\,\tau_z\, ,\end{split}\]</div>
+<p><span class="math notranslate nohighlight">\(d_z = M - 2B(2 - \cos k_x - \cos k_y)\)</span> and
+<span class="math notranslate nohighlight">\(\epsilon = C - 2D(2 - \cos k_x - \cos k_y)\)</span> (<span class="math notranslate nohighlight">\(\tau\)</span>:
+orbital). The basis is that of <em>KSpace</em> with <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>
+(<span class="math notranslate nohighlight">\(E_1\uparrow, E_1\downarrow, H_1\uparrow, H_1\downarrow\)</span>), so
+the two blocks give <span class="math notranslate nohighlight">\(A\sin k_x\,\tau_x s_z + A\sin k_y\,\tau_y\)</span>.
+Inversion is <code class="docutils literal notranslate"><span class="pre">diag(1,</span> <span class="pre">-1)</span></code> on the orbitals. The <span class="math notranslate nohighlight">\(\mathbb{Z}_2\)</span>
+invariant of the two lower bands (<em>z2_invariant</em>, <em>parity_z2</em>; for
+<span class="math notranslate nohighlight">\(|D| &lt; |B|\)</span>) is 1 for <span class="math notranslate nohighlight">\(0 &lt; M/B &lt; 4\)</span> and <span class="math notranslate nohighlight">\(4 &lt; M/B &lt; 8\)</span>,
+0 otherwise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>A</strong> (<em>Real number, default 1</em>) – Velocity (orbital mixing).</p></li>
+<li><p><strong>B</strong> (<em>Real number, default 1</em>) – Band curvature of the mass.</p></li>
+<li><p><strong>C</strong> (<em>Real number, default 0</em>) – Energy offset.</p></li>
+<li><p><strong>D</strong> (<em>Real number, default 0</em>) – Band curvature common to both orbitals.</p></li>
+<li><p><strong>M</strong> (<em>Real number, default 1</em>) – Mass: the bands are inverted at <span class="math notranslate nohighlight">\(\Gamma\)</span> for <span class="math notranslate nohighlight">\(M/B &gt; 0\)</span>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (2D, <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>, two orbitals per site).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.tmd_three_band">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">tmd_three_band</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3.19</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eps1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.046</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eps2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2.104</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-0.184</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.401</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.507</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t11</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.218</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t12</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.338</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t22</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.057</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lam</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.073</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r11</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r12</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u11</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u12</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">u22</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#tmd_three_band"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.tmd_three_band" title="Link to this definition">#</a></dt>
+<dd><p>Three-band model of the monolayer group-VIB transition-metal
+dichalcogenides MX<sub>2</sub> (G.-B. Liu, W.-Y. Shan, Y. Yao, W. Yao and
+D. Xiao, Phys. Rev. B 88, 085433 (2013)): the <span class="math notranslate nohighlight">\(d_{z^2}\)</span>,
+<span class="math notranslate nohighlight">\(d_{xy}\)</span>, <span class="math notranslate nohighlight">\(d_{x^2-y^2}\)</span> orbitals of the metal (tags ‘z2’,
+‘xy’, ‘x2y2’) on a triangular lattice of constant <em>a</em>, with
+nearest-neighbour hoppings. The hopping matrix to the neighbour at
+<span class="math notranslate nohighlight">\(\mathbf{R}_1 = (a, 0)\)</span> is</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}E(\mathbf{R}_1) = \begin{pmatrix} t_0 &amp; t_1 &amp; t_2 \\ -t_1 &amp; t_{11} &amp; t_{12}
+\\ t_2 &amp; -t_{12} &amp; t_{22}\end{pmatrix}\, ,\end{split}\]</div>
+<p>and those to the other neighbours follow by the <span class="math notranslate nohighlight">\(C_3\)</span> rotations
+(which turn <span class="math notranslate nohighlight">\((d_{xy}, d_{x^2-y^2})\)</span> by twice the angle) and
+Hermiticity, so that <span class="math notranslate nohighlight">\(H(\mathbf{k})\)</span> is Eq. (4)-(10) of the
+paper. The defaults are the GGA parameters of MoS<sub>2</sub>;
+<code class="docutils literal notranslate"><span class="pre">tmd_three_band(**TMD_PARAMETERS['WSe2'])</span></code> gives another material
+(Mo/W, S/Se/Te). The smallest direct gap is at K and K’ (1.663 eV for
+MoS<sub>2</sub>, the conduction band there being pure <span class="math notranslate nohighlight">\(d_{z^2}\)</span> at
+<span class="math notranslate nohighlight">\(\epsilon_1 - 3t_0\)</span>); the model is trivial (<em>chern_number</em> 0),
+with opposite Berry curvatures at K and K’ (the valley Hall effect).</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">spin=True</span></code> the spin-orbit coupling <span class="math notranslate nohighlight">\(\lambda L_z s_z/2\)</span>
+of the paper’s Eq. (25)-(26) is added: it splits the valence band at
+K by <span class="math notranslate nohighlight">\(2\lambda\)</span>, the upper state having spin down at K and spin
+up at K’ (spin-valley locking).</p>
+<p>The nearest-neighbour model is meant for the band edges near K. With
+the second (<em>r</em>) and third (<em>u</em>) neighbours of the paper’s Eq. (13)-(24)
+it follows the first-principles bands in the whole zone:
+<code class="docutils literal notranslate"><span class="pre">tmd_three_band(**TMD_PARAMETERS_TNN['WSe2'])</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>a</strong> (<em>Positive real number, default 3.190</em>) – Lattice constant, in angstrom.</p></li>
+<li><p><strong>eps1, eps2</strong> (<em>Real numbers, default 1.046, 2.104</em>) – Onsite energies of <span class="math notranslate nohighlight">\(d_{z^2}\)</span> and of <span class="math notranslate nohighlight">\(d_{xy}, d_{x^2-y^2}\)</span> (eV).</p></li>
+<li><p><strong>t0, t1, t2, t11, t12, t22</strong> (<em>Real numbers</em>) – Nearest-neighbour hoppings (eV), defaults
+-0.184, 0.401, 0.507, 0.218, 0.338, 0.057.</p></li>
+<li><p><strong>lam</strong> (<em>Real number, default 0.073</em>) – Spin-orbit coupling (eV), used with <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>.</p></li>
+<li><p><strong>spin</strong> (<em>Boolean, default False</em>) – Spin-1/2 orbitals, with spin-orbit coupling.</p></li>
+<li><p><strong>r0, r1, r2, r11, r12</strong> (<em>Real numbers, default 0</em>) – Second-neighbour hoppings (eV).</p></li>
+<li><p><strong>u0, u1, u2, u11, u12, u22</strong> (<em>Real numbers, default 0</em>) – Third-neighbour hoppings (eV): the matrix above with <em>u</em> for <em>t</em>,
+at <span class="math notranslate nohighlight">\(2\mathbf{R}_1\)</span>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (2D, three orbitals per site).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.topological_insulator_3d">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">topological_insulator_3d</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">M</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">A</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">B</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#topological_insulator_3d"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.topological_insulator_3d" title="Link to this definition">#</a></dt>
+<dd><p>Lattice model of a 3D topological insulator (the cubic-lattice
+regularization of the Bi<sub>2</sub>Se<sub>3</sub> model of H. Zhang et
+al., Nature Phys. 5, 438 (2009)): orbitals ‘s’ and ‘p’ of opposite
+parity, with spin, on one site of the cubic lattice,</p>
+<div class="math notranslate nohighlight">
+\[H(\mathbf{k}) = m(\mathbf{k})\,\tau_z + A\sum_{i=x,y,z}\sin k_i\,\tau_x\sigma_i\, ,
+\qquad m(\mathbf{k}) = M - 2B\sum_i(1 - \cos k_i)\, .\]</div>
+<p>Inversion is <code class="docutils literal notranslate"><span class="pre">diag(1,</span> <span class="pre">-1)</span></code> on the orbitals. The four
+<span class="math notranslate nohighlight">\(\mathbb{Z}_2\)</span> indices of the two lower bands (<em>z2_indices_3d</em>),
+for <span class="math notranslate nohighlight">\(B &gt; 0\)</span> and <span class="math notranslate nohighlight">\(A \neq 0\)</span>, are <span class="math notranslate nohighlight">\((0;000)\)</span> for
+<span class="math notranslate nohighlight">\(M &lt; 0\)</span> or <span class="math notranslate nohighlight">\(M &gt; 12B\)</span>, <span class="math notranslate nohighlight">\((1;000)\)</span> for
+<span class="math notranslate nohighlight">\(0 &lt; M &lt; 4B\)</span> (a strong topological insulator), <span class="math notranslate nohighlight">\((0;111)\)</span>
+for <span class="math notranslate nohighlight">\(4B &lt; M &lt; 8B\)</span> (weak), <span class="math notranslate nohighlight">\((1;111)\)</span> for <span class="math notranslate nohighlight">\(8B &lt; M &lt; 12B\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>M</strong> (<em>Real number, default 2</em>) – Mass at <span class="math notranslate nohighlight">\(\Gamma\)</span>.</p></li>
+<li><p><strong>A</strong> (<em>Real number, default 1</em>) – Velocity.</p></li>
+<li><p><strong>B</strong> (<em>Real number, default 1</em>) – Band curvature of the mass.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (3D, <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>, two orbitals per site).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.weyl_semimetal">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">weyl_semimetal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.5707963267948966</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#weyl_semimetal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.weyl_semimetal" title="Link to this definition">#</a></dt>
+<dd><p>Minimal Weyl semimetal (two Weyl points, broken time reversal) on the
+cubic lattice: a two-component orbital (‘a’, <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>) with</p>
+<div class="math notranslate nohighlight">
+\[H(\mathbf{k}) = \sin k_x\,\sigma_x + \sin k_y\,\sigma_y
++ (2 + \cos k_0 - \cos k_x - \cos k_y - \cos k_z)\,\sigma_z\, ,\]</div>
+<p>whose bands touch at <span class="math notranslate nohighlight">\((0, 0, \pm k_0)\)</span> (<em>topology.find_weyl_points</em>),
+with chiralities <span class="math notranslate nohighlight">\(\pm 1\)</span>: the planes <span class="math notranslate nohighlight">\(|k_z| &lt; k_0\)</span> have
+<em>chern_number</em> <span class="math notranslate nohighlight">\(-1\)</span>, the others 0 (for <span class="math notranslate nohighlight">\(0 &lt; k_0 &lt; \pi\)</span>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>k0</strong> (<em>Real number, default pi/2</em>) – Position of the Weyl points along <span class="math notranslate nohighlight">\(k_z\)</span>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (3D, <code class="docutils literal notranslate"><span class="pre">spin=True</span></code>, one site).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.kagome">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">kagome</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#kagome"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.kagome" title="Link to this definition">#</a></dt>
+<dd><p>Kagome lattice with nearest-neighbour hopping <em>t</em> (I. Syozi, Prog.
+Theor. Phys. 6, 306 (1951)): two graphene-like bands and one exactly flat
+at <span class="math notranslate nohighlight">\(-2t\)</span>, which touches them at <span class="math notranslate nohighlight">\(\Gamma\)</span>. With a phase
+<em>phi</em> on the bonds taken counterclockwise around the triangles
+(K. Ohgushi, S. Murakami and N. Nagaosa, Phys. Rev. B 62, R6065 (2000)),
+each triangle holds a flux <span class="math notranslate nohighlight">\(3\phi\)</span> and each hexagon
+<span class="math notranslate nohighlight">\(-6\phi\)</span>: none in all, but the bands are gapped with Chern numbers
+<span class="math notranslate nohighlight">\(\pm 1\)</span>, 0, <span class="math notranslate nohighlight">\(\mp 1\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t</strong> (<em>Real number, default 1</em>) – Hopping.</p></li>
+<li><p><strong>phi</strong> (<em>Real number, default 0</em>) – Phase of the hoppings.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance on <em>lattices.kagome()</em>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.lieb">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">lieb</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#lieb"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.lieb" title="Link to this definition">#</a></dt>
+<dd><p>Lieb lattice (E. H. Lieb, Phys. Rev. Lett. 62, 1201 (1989)) with
+nearest-neighbour hopping <em>t</em>: a square lattice of corners ‘a’ with a site
+on the middle of each edge (‘b’, ‘c’). The edge sites outnumber the
+corners by one per cell, hence a band exactly flat at zero energy,
+between <span class="math notranslate nohighlight">\(\delta/2 \pm \sqrt{\delta^2/4 + 4t^2(\cos^2 k_x + \cos^2 k_y)}\)</span>
+(nearest-neighbour distance 1).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t</strong> (<em>Real number, default 1</em>) – Hopping.</p></li>
+<li><p><strong>delta</strong> (<em>Real number, default 0</em>) – Onsite energy of the corners, which gaps the touching at M.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance on <em>lattices.lieb()</em>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.ssh_2d">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">ssh_2d</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">v</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#ssh_2d"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.ssh_2d" title="Link to this definition">#</a></dt>
+<dd><p>Two-dimensional Su-Schrieffer-Heeger model (F. Liu and K. Wakabayashi,
+Phys. Rev. Lett. 118, 076803 (2017)): a square lattice whose bonds
+alternate between <em>v</em> (in the cell of four sites) and <em>w</em> (between cells)
+along both directions,</p>
+<div class="math notranslate nohighlight">
+\[E(\mathbf{k}) = \pm|v + we^{ik_x}| \pm |v + we^{ik_y}|\, .\]</div>
+<p>For <span class="math notranslate nohighlight">\(|v| &lt; |w|\)</span> the lowest band has a Zak phase <span class="math notranslate nohighlight">\(\pi\)</span> along
+both directions, that is a polarization (1/2, 1/2), without any Berry
+curvature.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>v</strong> (<em>Real number, default 0.5</em>) – Hopping within a cell.</p></li>
+<li><p><strong>w</strong> (<em>Real number, default 1</em>) – Hopping between cells.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (2D, sites ‘a’, ‘b’, ‘c’, ‘d’, half a lattice
+constant apart).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.bbh">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">bbh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gamma</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lam</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delta</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#bbh"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.bbh" title="Link to this definition">#</a></dt>
+<dd><p>Quadrupole insulator of Benalcazar, Bernevig and Hughes (Science 357, 61
+(2017)): <em>higher_order.bbh_model</em>, listed here with the other models.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>gamma, lam, delta</strong> (<em>Real numbers, default 0.5, 1, 0</em>) – Hoppings within and between cells, and corner-state splitting.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (2D, four orbitals).</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tbkit.models.graphene">
+<span class="sig-prename descclassname"><span class="pre">tbkit.models.</span></span><span class="sig-name descname"><span class="pre">graphene</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">e_p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-0.36</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-2.78</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-0.12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t3</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-0.068</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.106</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s3</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.003</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2.46</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><span class="pre">KSpace</span></a></span></span><a class="reference internal" href="../_modules/tbkit/models.html#graphene"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tbkit.models.graphene" title="Link to this definition">#</a></dt>
+<dd><p>The <span class="math notranslate nohighlight">\(\pi\)</span> bands of graphene with hoppings and overlaps up to the
+third neighbours, in a non-orthogonal basis (S. Reich, J. Maultzsch,
+C. Thomsen and P. Ordejon, Phys. Rev. B 66, 035412 (2002)). The defaults
+are the set quoted by R. Kundu (arXiv:0907.4264) for a fit over the whole
+Brillouin zone. The Dirac points are at
+<span class="math notranslate nohighlight">\((\epsilon_p - 3t_2)/(1 - 3s_2)\)</span>, zero for the defaults, and the
+overlaps make the conduction band wider than the valence band.
+<code class="docutils literal notranslate"><span class="pre">graphene(0.,</span> <span class="pre">-2.7,</span> <span class="pre">0.,</span> <span class="pre">0.,</span> <span class="pre">0.,</span> <span class="pre">0.,</span> <span class="pre">0.)</span></code> is the textbook model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>e_p</strong> (<em>Real number, default -0.36</em>) – Onsite energy (eV).</p></li>
+<li><p><strong>t1, t2, t3</strong> (<em>Real numbers, default -2.78, -0.12, -0.068</em>) – Hoppings to the first, second and third neighbours (eV).</p></li>
+<li><p><strong>s1, s2, s3</strong> (<em>Real numbers, default 0.106, 0.001, 0.003</em>) – Overlaps with the first, second and third neighbours.</p></li>
+<li><p><strong>a</strong> (<em>Positive real number, default 2.46</em>) – Lattice constant, in angstrom.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>ks</em> – <strong>KSpace</strong> instance (2D, sites ‘a’ and ‘b’).</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="kspace.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">tbkit.kspace: Bloch models in reciprocal space</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="orbital.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">tbkit.orbital: Several orbitals per site and spin, in real space</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.ssh"><code class="docutils literal notranslate"><span class="pre">ssh()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.rice_mele"><code class="docutils literal notranslate"><span class="pre">rice_mele()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.rice_mele_pump"><code class="docutils literal notranslate"><span class="pre">rice_mele_pump()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.kitaev_chain"><code class="docutils literal notranslate"><span class="pre">kitaev_chain()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.haldane"><code class="docutils literal notranslate"><span class="pre">haldane()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.qi_wu_zhang"><code class="docutils literal notranslate"><span class="pre">qi_wu_zhang()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.kane_mele"><code class="docutils literal notranslate"><span class="pre">kane_mele()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.bhz"><code class="docutils literal notranslate"><span class="pre">bhz()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.tmd_three_band"><code class="docutils literal notranslate"><span class="pre">tmd_three_band()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.topological_insulator_3d"><code class="docutils literal notranslate"><span class="pre">topological_insulator_3d()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.weyl_semimetal"><code class="docutils literal notranslate"><span class="pre">weyl_semimetal()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.kagome"><code class="docutils literal notranslate"><span class="pre">kagome()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.lieb"><code class="docutils literal notranslate"><span class="pre">lieb()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.ssh_2d"><code class="docutils literal notranslate"><span class="pre">ssh_2d()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.bbh"><code class="docutils literal notranslate"><span class="pre">bbh()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tbkit.models.graphene"><code class="docutils literal notranslate"><span class="pre">graphene()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/reference/models.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

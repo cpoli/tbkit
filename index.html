@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 
 
@@ -11,10 +12,10 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://cpoli.github.io/tbkit/" />
 <meta property="og:site_name" content="tbkit" />
-<meta property="og:description" content="tbkit is a Python package to build and solve Tight-Binding models, written in fully vectorized NumPy. It’s built for physics students working through a textbook problem, curious learners exploring ..." />
+<meta property="og:description" content="tbkit builds and solves tight-binding models in Python: band structures, topology, transport, disorder, interactions and more, for research and for teaching. It needs only NumPy, SciPy and matplotl..." />
 <meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
 <meta property="og:image:alt" content="tbkit" />
-<meta name="description" content="tbkit is a Python package to build and solve Tight-Binding models, written in fully vectorized NumPy. It’s built for physics students working through a textbook problem, curious learners exploring ..." />
+<meta name="description" content="tbkit builds and solves tight-binding models in Python: band structures, topology, transport, disorder, interactions and more, for research and for teaching. It needs only NumPy, SciPy and matplotl..." />
 
     <title>tbkit: Tight-Binding Models in Python &#8212; tbkit</title>
   
@@ -34,37 +35,43 @@
     </style>
   </noscript>
   
-  
-  <link href="_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
-<link href="_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="_static/plot_directive.css?v=7f9a90b1" />
-    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=fd6457a4" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=7df084bf" />
   
-  
-  <script defer src="_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
-  
-  <link rel=preload as=script href="_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
-<link rel=preload as=script href="_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
 
     <script src="_static/documentation_options.js?v=7e54ce6f"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="_static/design-tabs.js?v=f930bc37"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'index';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <script src="_static/js/force_light.js?v=8e7666d6"></script>
     <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
     <link rel="canonical" href="https://cpoli.github.io/tbkit/" />
+    <link rel="author" title="About these documents" href="about.html" />
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Tutorial" href="tutorial.html" />
+    <link rel="next" title="Get started" href="getting_started/index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="0.10" />
   
@@ -88,8 +95,7 @@
   
   
   
-  
-  <dialog id="pst-search-dialog" tabindex="-1">
+  <dialog id="pst-search-dialog">
     
 <form class="bd-search d-flex align-items-center"
       action="search.html"
@@ -104,7 +110,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -115,7 +121,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -154,29 +160,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="tutorial.html">
-    Tutorial
+  <a class="nav-link nav-internal" href="getting_started/index.html">
+    Get started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="coming_from_kwant.html">
-    Coming from Kwant
+  <a class="nav-link nav-internal" href="learn/index.html">
+    Learn
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="coming_from_pythtb.html">
-    Coming from PythTB
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="history/index.html">
-    History
+  <a class="nav-link nav-internal" href="how_to.html">
+    Find a function
   </a>
 </li>
 
@@ -189,8 +188,29 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="tbkit.html">
     API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="about.html">
+    About
   </a>
 </li>
 
@@ -205,10 +225,10 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -257,16 +277,16 @@
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
 
   
-    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -282,7 +302,7 @@
       
         
       
-      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <dialog id="pst-primary-sidebar-modal"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
@@ -299,29 +319,22 @@
   <ul class="bd-navbar-elements navbar-nav">
     
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="tutorial.html">
-    Tutorial
+  <a class="nav-link nav-internal" href="getting_started/index.html">
+    Get started
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="coming_from_kwant.html">
-    Coming from Kwant
+  <a class="nav-link nav-internal" href="learn/index.html">
+    Learn
   </a>
 </li>
 
 
 <li class="nav-item ">
-  <a class="nav-link nav-internal" href="coming_from_pythtb.html">
-    Coming from PythTB
-  </a>
-</li>
-
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="history/index.html">
-    History
+  <a class="nav-link nav-internal" href="how_to.html">
+    Find a function
   </a>
 </li>
 
@@ -334,8 +347,29 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="tbkit.html">
     API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="about.html">
+    About
   </a>
 </li>
 
@@ -422,38 +456,197 @@
 <h1>tbkit: Tight-Binding Models in Python<a class="headerlink" href="#tbkit-tight-binding-models-in-python" title="Link to this heading">#</a></h1>
 <div class="toctree-wrapper compound">
 </div>
-<p><strong>tbkit</strong> is a Python package to build and solve <strong>Tight-Binding</strong> models,
-written in fully vectorized <strong>NumPy</strong>. It’s built for physics students
-working through a textbook problem, curious learners exploring a topic
-on their own, and educators building a demonstration.</p>
+<p><strong>tbkit</strong> builds and solves <strong>tight-binding</strong> models in Python: band
+structures, topology, transport, disorder, interactions and more, for research
+and for teaching. It needs only NumPy, SciPy and matplotlib.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>tbkit<span class="w">        </span><span class="c1"># or: conda install -c conda-forge tbkit</span>
+</pre></div>
+</div>
+<div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
+<div class="sd-row sd-row-cols-auto sd-row-cols-xs-auto sd-row-cols-sm-auto sd-row-cols-md-auto sd-row-cols-lg-auto sd-g-2 sd-g-xs-2 sd-g-sm-2 sd-g-md-2 sd-g-lg-2 docutils">
+<div class="sd-col sd-d-flex-column docutils">
+<p><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-primary reference internal" href="getting_started/quickstart.html"><span class="doc">Start in five minutes</span></a></p>
+</div>
+<div class="sd-col sd-d-flex-column docutils">
+<p><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-outline-primary reference internal" href="api/gallery/index.html"><span class="doc">Browse the examples</span></a></p>
+</div>
+<div class="sd-col sd-d-flex-column docutils">
+<p><a class="sd-sphinx-override sd-btn sd-text-wrap sd-btn-outline-primary reference internal" href="history/index.html"><span class="doc">Explore the history</span></a></p>
+</div>
+</div>
+</div>
 <a class="reference internal image-reference" href="_images/readme_hero.png"><img alt="Graphene's Dirac cone, Hofstadter's butterfly, and helical edge states of a Kane-Mele ribbon, all computed with tbkit" src="_images/readme_hero.png" style="width: 100%;" />
 </a>
-<p>Start with the <a class="reference internal" href="tutorial.html"><span class="doc">Tutorial</span></a>, trace the <a class="reference internal" href="history/index.html"><span class="doc">history of Tight-Binding
-breakthroughs</span></a>, browse the <a class="reference internal" href="api/gallery/index.html"><span class="doc">example gallery</span></a>, or jump straight to the <a class="reference internal" href="tbkit.html"><span class="doc">API reference</span></a>.
-Coming from another code? See <a class="reference internal" href="coming_from_kwant.html"><span class="doc">Coming from Kwant</span></a> or
-<a class="reference internal" href="coming_from_pythtb.html"><span class="doc">Coming from PythTB</span></a>.</p>
-<p>For computational physics beyond tight-binding – quantum mechanics,
-classical mechanics, statistical physics, general relativity, and more
-– see <a class="reference external" href="https://cpoli.github.io/physicskit/">physicskit</a>, whose
-<code class="docutils literal notranslate"><span class="pre">physicskit.condensed</span></code> subpackage covers tight-binding band theory and
-topology alongside superconductivity.</p>
-<section id="examples">
-<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
+<section id="a-first-calculation">
+<h2>A first calculation<a class="headerlink" href="#a-first-calculation" title="Link to this heading">#</a></h2>
+<p>The bands of graphene, then the Chern number of the Haldane model:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tbkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">KSpace</span><span class="p">,</span> <span class="n">lattices</span><span class="p">,</span> <span class="n">models</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tbkit.kspace</span><span class="w"> </span><span class="kn">import</span> <span class="n">high_symmetry_path</span>
+
+<span class="n">graphene</span> <span class="o">=</span> <span class="n">KSpace</span><span class="p">(</span><span class="n">lattices</span><span class="o">.</span><span class="n">honeycomb</span><span class="p">())</span>
+<span class="n">graphene</span><span class="o">.</span><span class="n">set_hopping</span><span class="p">([{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">&#39;t&#39;</span><span class="p">:</span> <span class="o">-</span><span class="mf">2.7</span><span class="p">}])</span>      <span class="c1"># nearest neighbours, in eV</span>
+
+<span class="n">points</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">high_symmetry_path</span><span class="p">(</span><span class="n">graphene</span><span class="o">.</span><span class="n">lat</span><span class="p">)</span>
+<span class="n">graphene</span><span class="o">.</span><span class="n">k_path</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">nk</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
+<span class="n">fig</span> <span class="o">=</span> <span class="n">graphene</span><span class="o">.</span><span class="n">plot_bands</span><span class="p">(</span><span class="n">node_labels</span><span class="o">=</span><span class="n">labels</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">&#39;graphene.png&#39;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">models</span><span class="o">.</span><span class="n">haldane</span><span class="p">()</span><span class="o">.</span><span class="n">chern_number</span><span class="p">(</span><span class="n">bands</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>  <span class="c1"># 1.0</span>
+</pre></div>
+</div>
+</section>
+<section id="where-to-start">
+<h2>Where to start<a class="headerlink" href="#where-to-start" title="Link to this heading">#</a></h2>
+<div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
+<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-2 sd-row-cols-md-2 sd-row-cols-lg-3 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+I am new to tbkit</div>
+<p class="sd-card-text">A flake, a band structure and an edge state, in five steps.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="getting_started/quickstart.html"><span class="doc">Quickstart</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+I am learning the physics</div>
+<p class="sd-card-text">A tutorial, and a course module that runs in the browser.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="learn/index.html"><span class="doc">Learn</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+I know what I want to compute</div>
+<p class="sd-card-text">Tasks, with the function for each and an example.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="how_to.html"><span class="doc">Find a function</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+I use Kwant, PythTB or another code</div>
+<p class="sd-card-text">The same tasks side by side, and one-line conversion of models.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="coming_from.html"><span class="doc">Switch to tbkit</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+I want a script to adapt</div>
+<p class="sd-card-text">Complete examples with their figures.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="api/gallery/index.html"><span class="doc">Examples</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+I need the details of a function</div>
+<p class="sd-card-text">The API reference, by topic.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="tbkit.html"><span class="doc">API reference</span></a></div>
+</div>
+</div>
+</div>
+</section>
+<section id="history-of-tight-binding">
+<h2>History of tight-binding<a class="headerlink" href="#history-of-tight-binding" title="Link to this heading">#</a></h2>
+<p>From Bloch’s theorem in 1928 to Floquet and non-Hermitian lattices: the
+<a class="reference internal" href="history/index.html"><span class="doc">breakthroughs of the field</span></a>, in order, each with a
+tbkit example that reproduces it.</p>
+<div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
+<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-2 sd-row-cols-md-2 sd-row-cols-lg-3 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Models</div>
+<p class="sd-card-text">Bloch’s theorem, Slater-Koster, k·p, Wannier functions.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="history/models_breakthroughs.html"><span class="doc">Breakthroughs in Building and Solving Models</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Fields, strain and disorder</div>
+<p class="sd-card-text">Peierls substitution, Landau levels, Hofstadter’s butterfly, localization.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="history/fields_breakthroughs.html"><span class="doc">Breakthroughs in Fields, Strain and Disorder</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Topology</div>
+<p class="sd-card-text">Berry phases, Chern and Z2 numbers, Weyl points, higher-order phases.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="history/topology_breakthroughs.html"><span class="doc">Breakthroughs in Band Topology</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Response and transport</div>
+<p class="sd-card-text">Hall effects, Landauer transport, Klein tunnelling, optics, screening.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="history/response_breakthroughs.html"><span class="doc">Breakthroughs in Response and Transport</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Interactions</div>
+<p class="sd-card-text">Flat bands, the Hubbard model, altermagnets, density waves, superconductivity.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="history/interactions_breakthroughs.html"><span class="doc">Breakthroughs in Flat Bands and Interactions</span></a></div>
+</div>
+<div class="sd-col sd-d-flex-row docutils">
+<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
+<div class="sd-card-body docutils">
+<div class="sd-card-title sd-font-weight-bold docutils">
+Driven and open systems</div>
+<p class="sd-card-text">Wavepackets, Floquet lattices, non-Hermitian bands.</p>
+</div>
+<a class="sd-stretched-link sd-hide-link-text reference internal" href="history/driven_breakthroughs.html"><span class="doc">Breakthroughs in Driven and Open Systems</span></a></div>
+</div>
+</div>
+</div>
+</section>
+<section id="what-you-can-compute">
+<h2>What you can compute<a class="headerlink" href="#what-you-can-compute" title="Link to this heading">#</a></h2>
 <section id="building-and-solving-models">
 <h3>Building and solving models<a class="headerlink" href="#building-and-solving-models" title="Link to this heading">#</a></h3>
 <p>Finite lattices, defects, several orbitals per site, real space to k-space
 and back, k·p models discretized into lattice models, saved models and
-Wannier90 imports, maximally localized Wannier functions, and solvers for
-very large lattices.</p>
+Wannier90 imports, parameters fitted to reference bands, maximally
+localized Wannier functions, and solvers for very large lattices.</p>
 <a class="reference internal image-reference" href="_images/readme_models.png"><img alt="An impurity bound state, Slater-Koster sp3 graphene bands with overlaps, and the kernel polynomial method on 45,000 sites" src="_images/readme_models.png" style="width: 100%;" />
 </a>
+<p>Examples: <a class="reference internal" href="api/gallery/tight_binding/index.html"><span class="doc">Tight-binding basics</span></a> ·
+<a class="reference internal" href="api/gallery/models/index.html"><span class="doc">Building models</span></a> ·
+<a class="reference internal" href="api/gallery/orbitals/index.html"><span class="doc">Orbitals</span></a> ·
+<a class="reference internal" href="api/gallery/large_scale/index.html"><span class="doc">Large systems</span></a>.
+History: <a class="reference internal" href="history/models_breakthroughs.html"><span class="doc">breakthroughs in models</span></a>.</p>
 </section>
 <section id="fields-strain-and-disorder">
 <h3>Fields, strain and disorder<a class="headerlink" href="#fields-strain-and-disorder" title="Link to this heading">#</a></h3>
 <p>What happens to a lattice under a magnetic field (Peierls substitution),
-under strain, and with disorder.</p>
+under strain, and with disorder, and quasicrystals, which have no period
+at all.</p>
 <a class="reference internal image-reference" href="_images/readme_fields.png"><img alt="Graphene's sqrt(n) Landau ladder, triaxial strain as a pseudo-magnetic field, and Anderson localization" src="_images/readme_fields.png" style="width: 100%;" />
 </a>
+<p>Examples: <a class="reference internal" href="api/gallery/magnetic_field/index.html"><span class="doc">Magnetic field</span></a> ·
+<a class="reference internal" href="api/gallery/strain/index.html"><span class="doc">Strain</span></a> ·
+<a class="reference internal" href="api/gallery/disorder/index.html"><span class="doc">Disorder</span></a>.
+History: <a class="reference internal" href="history/fields_breakthroughs.html"><span class="doc">breakthroughs in fields, strain and disorder</span></a>.</p>
 </section>
 <section id="band-topology">
 <h3>Band topology<a class="headerlink" href="#band-topology" title="Link to this heading">#</a></h3>
@@ -463,21 +656,40 @@ Weyl points and their chirality, Kitaev’s Majorana number, quantum geometry,
 symmetry classes, higher-order and 3D topological phases.</p>
 <a class="reference internal image-reference" href="_images/readme_topology.png"><img alt="Berry curvature of the Haldane model, the Kane-Mele Z2 Wannier flow, and the four corner states of a quadrupole insulator" src="_images/readme_topology.png" style="width: 100%;" />
 </a>
+<p>Examples: <a class="reference internal" href="api/gallery/topology/index.html"><span class="doc">Topology</span></a> ·
+<a class="reference internal" href="api/gallery/higher_order/index.html"><span class="doc">Higher-order topology</span></a> ·
+<a class="reference internal" href="api/gallery/three_dimensions/index.html"><span class="doc">Three dimensions</span></a>.
+History: <a class="reference internal" href="history/topology_breakthroughs.html"><span class="doc">breakthroughs in band topology</span></a>.</p>
 </section>
 <section id="response-and-transport">
 <h3>Response and transport<a class="headerlink" href="#response-and-transport" title="Link to this heading">#</a></h3>
 <p>Hall conductivities at any Fermi level (with the orbital magnetization,
-Nernst and thermal Hall responses), Landauer transport between leads, and
-linear and nonlinear optical response.</p>
+Nernst and thermal Hall responses), Landauer transport between leads
+(with spin densities, spin currents and torques), the transient currents
+of a voltage pulse, semiclassical transport of a
+metal (conductivity, thermopower, magnetoresistance),
+linear and nonlinear optical response, and the response at a finite wave
+vector (nesting, screening, plasmons, spin waves, impurities).</p>
 <a class="reference internal image-reference" href="_images/readme_response.png"><img alt="The anomalous Hall conductivity of the Haldane model, the conductance steps of a quantum point contact, and graphene's universal absorption" src="_images/readme_response.png" style="width: 100%;" />
 </a>
+<p>Examples: <a class="reference internal" href="api/gallery/hall_effects/index.html"><span class="doc">Hall effects</span></a> ·
+<a class="reference internal" href="api/gallery/transport/index.html"><span class="doc">Transport</span></a> ·
+<a class="reference internal" href="api/gallery/optics/index.html"><span class="doc">Optics</span></a> ·
+<a class="reference internal" href="api/gallery/screening/index.html"><span class="doc">Screening</span></a>.
+History: <a class="reference internal" href="history/response_breakthroughs.html"><span class="doc">breakthroughs in response and transport</span></a>.</p>
 </section>
 <section id="flat-bands-and-interactions">
 <h3>Flat bands and interactions<a class="headerlink" href="#flat-bands-and-interactions" title="Link to this heading">#</a></h3>
-<p>Flat bands from lattice geometry and from a moiré twist, the Hubbard model
-in mean field, and superconductivity.</p>
+<p>Flat bands from lattice geometry and from a moiré twist, disorder
+projected onto one band, the Hubbard model in mean field, density waves and electron crystals, lattice
+distortions, and superconductivity.</p>
 <a class="reference internal image-reference" href="_images/readme_interactions.png"><img alt="The flat bands of twisted bilayer graphene, magnetic zigzag edges in Hubbard mean field, and the Majorana end modes of a Kitaev chain" src="_images/readme_interactions.png" style="width: 100%;" />
 </a>
+<p>Examples: <a class="reference internal" href="api/gallery/flat_bands/index.html"><span class="doc">Flat bands</span></a> ·
+<a class="reference internal" href="api/gallery/moire/index.html"><span class="doc">Moiré</span></a> ·
+<a class="reference internal" href="api/gallery/correlations/index.html"><span class="doc">Correlations</span></a> ·
+<a class="reference internal" href="api/gallery/superconductivity/index.html"><span class="doc">Superconductivity</span></a>.
+History: <a class="reference internal" href="history/interactions_breakthroughs.html"><span class="doc">breakthroughs in interactions</span></a>.</p>
 </section>
 <section id="driven-and-open-systems">
 <h3>Driven and open systems<a class="headerlink" href="#driven-and-open-systems" title="Link to this heading">#</a></h3>
@@ -485,38 +697,25 @@ in mean field, and superconductivity.</p>
 non-Hermitian bands with exceptional points.</p>
 <a class="reference internal image-reference" href="_images/readme_driven.png"><img alt="Bloch oscillations in a tilted chain, the Floquet bands of graphene in circularly polarized light, and the non-Hermitian skin effect" src="_images/readme_driven.png" style="width: 100%;" />
 </a>
-</section>
-</section>
-<section id="install">
-<h2>Install<a class="headerlink" href="#install" title="Link to this heading">#</a></h2>
-<p>To use <strong>tbkit</strong>:</p>
-<blockquote>
-<div><ul>
-<li><p>Install Python 3.10 or later and three additional packages:</p>
-<blockquote>
-<div><ul class="simple">
-<li><p>numpy</p></li>
-<li><p>scipy</p></li>
-<li><p>matplotlib</p></li>
-</ul>
-</div></blockquote>
-</li>
-<li><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">tbkit</span></code> or <code class="docutils literal notranslate"><span class="pre">conda</span> <span class="pre">install</span> <span class="pre">-c</span> <span class="pre">conda-forge</span> <span class="pre">tbkit</span></code>, or
-<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code> from a clone of the repository.</p></li>
-</ul>
-</div></blockquote>
-<p>Examples are available at <a class="github reference external" href="https://github.com/cpoli/tbkit/tree/master/examples">cpoli/tbkit</a>,
-and rendered with their output in the <a class="reference internal" href="api/gallery/index.html"><span class="doc">example gallery</span></a>.</p>
+<p>Examples: <a class="reference internal" href="api/gallery/dynamics/index.html"><span class="doc">Dynamics</span></a> ·
+<a class="reference internal" href="api/gallery/floquet/index.html"><span class="doc">Floquet</span></a> ·
+<a class="reference internal" href="api/gallery/non_hermitian/index.html"><span class="doc">Non-Hermitian</span></a>.
+History: <a class="reference internal" href="history/driven_breakthroughs.html"><span class="doc">breakthroughs in driven and open systems</span></a>.</p>
 <p class="rubric">Related toolkits</p>
-<p>Sibling Python toolkits for learning and teaching, built the same way:</p>
+<p>Sibling Python toolkits for learning and teaching, built the same way. For
+physics beyond tight-binding, see physicskit.</p>
 <ul class="simple">
 <li><p><a class="reference external" href="https://cpoli.github.io/blockchainkit/">blockchainkit</a> – cryptography, consensus and blockchain systems</p></li>
 <li><p><a class="reference external" href="https://cpoli.github.io/chemistrykit/">chemistrykit</a> – computational chemistry</p></li>
+<li><p><a class="reference external" href="https://cpoli.github.io/cybersecuritykit/">cybersecuritykit</a> – cybersecurity</p></li>
+<li><p><a class="reference external" href="https://cpoli.github.io/earthsciencekit/">earthsciencekit</a> – Earth-system science</p></li>
 <li><p><a class="reference external" href="https://cpoli.github.io/engineeringkit/">engineeringkit</a> – computational engineering</p></li>
 <li><p><a class="reference external" href="https://cpoli.github.io/financialkit/">financialkit</a> – quantitative finance</p></li>
+<li><p><a class="reference external" href="https://cpoli.github.io/generativeaikit/">generativeaikit</a> – language models and generative AI</p></li>
 <li><p><a class="reference external" href="https://cpoli.github.io/mathematicskit/">mathematicskit</a> – computational mathematics</p></li>
 <li><p><a class="reference external" href="https://cpoli.github.io/physicskit/">physicskit</a> – computational physics</p></li>
 </ul>
+</section>
 </section>
 </section>
 
@@ -531,11 +730,11 @@ and rendered with their output in the <a class="reference internal" href="api/ga
                   
 <div class="prev-next-area">
     <a class="right-next"
-       href="tutorial.html"
+       href="getting_started/index.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Tutorial</p>
+        <p class="prev-next-title">Get started</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>
@@ -546,7 +745,7 @@ and rendered with their output in the <a class="reference internal" href="api/ga
             
             
               
-                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -558,7 +757,10 @@ and rendered with their output in the <a class="reference internal" href="api/ga
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#examples">Examples</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-first-calculation">A first calculation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-start">Where to start</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#history-of-tight-binding">History of tight-binding</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-you-can-compute">What you can compute</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#building-and-solving-models">Building and solving models</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fields-strain-and-disorder">Fields, strain and disorder</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#band-topology">Band topology</a></li>
@@ -567,7 +769,6 @@ and rendered with their output in the <a class="reference internal" href="api/ga
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#driven-and-open-systems">Driven and open systems</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install">Install</a></li>
 </ul>
   </nav></div>
 
@@ -592,9 +793,9 @@ and rendered with their output in the <a class="reference internal" href="api/ga
     </div>
   </div>
   
-  
-  <script defer src="_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
-<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -614,7 +815,8 @@ and rendered with their output in the <a class="reference internal" href="api/ga
         <div class="footer-item">
 
   <p class="sphinx-version">
-    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
   </p>
 </div>
       
@@ -627,7 +829,7 @@ and rendered with their output in the <a class="reference internal" href="api/ga
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
 </p></div>
       
     </div>

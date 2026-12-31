@@ -1,0 +1,1129 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" data-theme="light">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Find a function" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cpoli.github.io/tbkit/how_to.html" />
+<meta property="og:site_name" content="tbkit" />
+<meta property="og:description" content="Look up what you want to do. The middle column links to the reference, the last one to a complete script with its figures. The search box ( Ctrl+ K, or ⌘+ K) finds a function by name. Build a latti..." />
+<meta property="og:image" content="https://cpoli.github.io/tbkit/_static/images/readme_hero.png" />
+<meta property="og:image:alt" content="tbkit" />
+<meta name="description" content="Look up what you want to do. The middle column links to the reference, the last one to a complete script with its figures. The search box ( Ctrl+ K, or ⌘+ K) finds a function by name. Build a latti..." />
+
+    <title>Find a function &#8212; tbkit</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "light";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=cb8930eaaf36d9849b67" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/plot_directive.css?v=7f9a90b1" />
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Vibur" />
+    <link rel="stylesheet" type="text/css" href="_static/jupyterlite_sphinx.css?v=f676e775" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=fd6457a4" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=7df084bf" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=cb8930eaaf36d9849b67"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67" />
+
+    <script src="_static/documentation_options.js?v=7e54ce6f"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="_static/jupyterlite_sphinx.js?v=96e329c5"></script>
+    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'how_to';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="_static/js/force_light.js?v=8e7666d6"></script>
+    <script async="async" data-goatcounter="https://cpoli.goatcounter.com/count" src="https://gc.zgo.at/count.js"></script>
+    <link rel="canonical" href="https://cpoli.github.io/tbkit/how_to.html" />
+    <link rel="author" title="About these documents" href="about.html" />
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Examples" href="api/gallery/index.html" />
+    <link rel="prev" title="The SSH chain: a first topological insulator" href="course/ssh.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.10" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="light">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+    
+    <img src="_static/tbkit_logo.png" class="logo__image only-light" alt="tbkit logo"/>
+    <img src="_static/tbkit_logo.png" class="logo__image only-dark pst-js-only" alt="tbkit logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started/index.html">
+    Get started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="learn/index.html">
+    Learn
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    Find a function
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api/gallery/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="history/index.html">
+    History
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="tbkit.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="coming_from.html">
+    Switch to tbkit
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/cpoli/tbkit" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/tbkit/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="_static/images/pypi.svg" class="icon-link-image" alt="PyPI"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://cpoli.github.io/" title="Charles Poli" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-user fa-lg" aria-hidden="true"></i><span class="visually-hidden">Charles Poli</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Find a function</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="find-a-function">
+<h1>Find a function<a class="headerlink" href="#find-a-function" title="Link to this heading">#</a></h1>
+<p>Look up what you want to do. The middle column links to the reference, the
+last one to a complete script with its figures. The search box (<kbd class="kbd docutils literal notranslate">Ctrl</kbd> +
+<kbd class="kbd docutils literal notranslate">K</kbd>, or <kbd class="kbd docutils literal notranslate">⌘</kbd> + <kbd class="kbd docutils literal notranslate">K</kbd>) finds a function by name.</p>
+<section id="build-a-lattice">
+<h2>Build a lattice<a class="headerlink" href="#build-a-lattice" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 42.0%" />
+<col style="width: 24.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>To</p></th>
+<th class="head"><p>Use</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Use a common lattice</p></td>
+<td><p><a class="reference internal" href="reference/lattices.html#tbkit.lattices.honeycomb" title="tbkit.lattices.honeycomb"><code class="xref py py-func docutils literal notranslate"><span class="pre">honeycomb()</span></code></a>,
+<a class="reference internal" href="reference/lattices.html#tbkit.lattices.square" title="tbkit.lattices.square"><code class="xref py py-func docutils literal notranslate"><span class="pre">square()</span></code></a>,
+<a class="reference internal" href="reference/lattices.html#tbkit.lattices.kagome" title="tbkit.lattices.kagome"><code class="xref py py-func docutils literal notranslate"><span class="pre">kagome()</span></code></a>,
+<a class="reference internal" href="reference/lattices.html#tbkit.lattices.lieb" title="tbkit.lattices.lieb"><code class="xref py py-func docutils literal notranslate"><span class="pre">lieb()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_building_finite_lattices.html"><span class="doc">Building Finite Lattices: Unit Cells, Cuts, and Lattice Arithmetic</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Start from a named model (SSH, Haldane, Kane-Mele, …)</p></td>
+<td><p><a class="reference internal" href="reference/models.html#module-tbkit.models" title="tbkit.models"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.models</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/topology/plot_haldane_topology.html"><span class="doc">The Haldane Model: Berry Curvature and a Topological Phase Transition</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Define my own unit cell</p></td>
+<td><p><a class="reference internal" href="reference/lattice.html#tbkit.lattice.Lattice" title="tbkit.lattice.Lattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">Lattice</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_building_finite_lattices.html"><span class="doc">Building Finite Lattices: Unit Cells, Cuts, and Lattice Arithmetic</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cut a flake into a shape</p></td>
+<td><p><a class="reference internal" href="reference/lattice.html#tbkit.lattice.Lattice.boundary_line" title="tbkit.lattice.Lattice.boundary_line"><code class="xref py py-meth docutils literal notranslate"><span class="pre">boundary_line()</span></code></a>,
+<a class="reference internal" href="reference/lattice.html#tbkit.lattice.Lattice.ellipse_in" title="tbkit.lattice.Lattice.ellipse_in"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ellipse_in()</span></code></a>,
+<a class="reference internal" href="reference/lattice.html#tbkit.lattice.Lattice.remove_dangling" title="tbkit.lattice.Lattice.remove_dangling"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove_dangling()</span></code></a>,
+<a class="reference internal" href="reference/graphene.html#tbkit.graphene.GrapheneLattice" title="tbkit.graphene.GrapheneLattice"><code class="xref py py-class docutils literal notranslate"><span class="pre">GrapheneLattice</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_building_finite_lattices.html"><span class="doc">Building Finite Lattices: Unit Cells, Cuts, and Lattice Arithmetic</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Add vacancies or impurities</p></td>
+<td><p><a class="reference internal" href="reference/lattice.html#tbkit.lattice.Lattice.remove_sites" title="tbkit.lattice.Lattice.remove_sites"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove_sites()</span></code></a>,
+<a class="reference internal" href="reference/system.html#tbkit.system.System.set_onsite_def" title="tbkit.system.System.set_onsite_def"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_onsite_def()</span></code></a>,
+<a class="reference internal" href="reference/system.html#tbkit.system.System.set_hopping_def" title="tbkit.system.System.set_hopping_def"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_hopping_def()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_defects_and_impurities.html"><span class="doc">Defects and Impurities in a Graphene Flake: Vacancy Zero Modes and Bound States</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Build a quasicrystal</p></td>
+<td><p><a class="reference internal" href="reference/lattices.html#tbkit.lattices.penrose" title="tbkit.lattices.penrose"><code class="xref py py-func docutils literal notranslate"><span class="pre">penrose()</span></code></a>,
+<a class="reference internal" href="reference/lattices.html#tbkit.lattices.ammann_beenker" title="tbkit.lattices.ammann_beenker"><code class="xref py py-func docutils literal notranslate"><span class="pre">ammann_beenker()</span></code></a>,
+<a class="reference internal" href="reference/lattices.html#tbkit.lattices.fibonacci" title="tbkit.lattices.fibonacci"><code class="xref py py-func docutils literal notranslate"><span class="pre">fibonacci()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/disorder/plot_penrose_confined_states.html"><span class="doc">Penrose Tiling: Confined States in a Quasicrystal</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Twist two layers</p></td>
+<td><p><a class="reference internal" href="reference/moire.html#tbkit.moire.twisted_bilayer" title="tbkit.moire.twisted_bilayer"><code class="xref py py-func docutils literal notranslate"><span class="pre">twisted_bilayer()</span></code></a>,
+<a class="reference internal" href="reference/moire.html#tbkit.moire.commensurate_angle" title="tbkit.moire.commensurate_angle"><code class="xref py py-func docutils literal notranslate"><span class="pre">commensurate_angle()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/moire/plot_magic_angle_twisted_bilayer.html"><span class="doc">Magic-Angle Twisted Bilayer Graphene: Flat Moiré Bands</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Look at the lattice and its bonds</p></td>
+<td><p><a class="reference internal" href="reference/plot.html#tbkit.plot.Plot.lattice" title="tbkit.plot.Plot.lattice"><code class="xref py py-meth docutils literal notranslate"><span class="pre">lattice()</span></code></a>,
+<a class="reference internal" href="reference/plot.html#tbkit.plot.Plot.lattice_hop" title="tbkit.plot.Plot.lattice_hop"><code class="xref py py-meth docutils literal notranslate"><span class="pre">lattice_hop()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_visualizing_a_model.html"><span class="doc">Visualizing a Model: tbkit.plot.Plot</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="define-the-hamiltonian">
+<h2>Define the Hamiltonian<a class="headerlink" href="#define-the-hamiltonian" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 42.0%" />
+<col style="width: 24.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>To</p></th>
+<th class="head"><p>Use</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Set hoppings by neighbour order</p></td>
+<td><p><a class="reference internal" href="reference/system.html#tbkit.system.System.set_hopping" title="tbkit.system.System.set_hopping"><code class="xref py py-meth docutils literal notranslate"><span class="pre">System.set_hopping()</span></code></a>,
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.set_hopping" title="tbkit.kspace.KSpace.set_hopping"><code class="xref py py-meth docutils literal notranslate"><span class="pre">KSpace.set_hopping()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/models/plot_neighbour_hoppings.html"><span class="doc">Hoppings by Neighbour Order in k-Space: Third-Nearest-Neighbour Graphene</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Make hoppings depend on parameters</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.set_params" title="tbkit.kspace.KSpace.set_params"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_params()</span></code></a>,
+<a class="reference internal" href="reference/values.html#module-tbkit.values" title="tbkit.values"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.values</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_parametrized_hamiltonians.html"><span class="doc">Parametrized Hamiltonians: Sweeping Without Rebuilding</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Put several orbitals on a site</p></td>
+<td><p><a class="reference internal" href="reference/orbital.html#tbkit.orbital.OrbitalSystem" title="tbkit.orbital.OrbitalSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">OrbitalSystem</span></code></a>,
+<a class="reference internal" href="reference/slater_koster.html#tbkit.slater_koster.sk_kspace" title="tbkit.slater_koster.sk_kspace"><code class="xref py py-func docutils literal notranslate"><span class="pre">sk_kspace()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/orbitals/plot_slater_koster.html"><span class="doc">The Slater-Koster Method: Graphene’s sigma and pi Bands</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Add spin and spin-orbit coupling</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace" title="tbkit.kspace.KSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">KSpace</span></code></a>,
+<a class="reference internal" href="reference/orbital.html#tbkit.orbital.OrbitalSystem.set_rashba" title="tbkit.orbital.OrbitalSystem.set_rashba"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_rashba()</span></code></a>,
+<a class="reference internal" href="reference/orbital.html#tbkit.orbital.OrbitalSystem.set_spin_orbit" title="tbkit.orbital.OrbitalSystem.set_spin_orbit"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_spin_orbit()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/orbitals/plot_rashba_spin_orbit_coupling.html"><span class="doc">Rashba Spin-Orbit Coupling: Spin-Split Bands from Broken Inversion Symmetry</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Use a non-orthogonal basis</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.set_overlap" title="tbkit.kspace.KSpace.set_overlap"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_overlap()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/orbitals/plot_lowdin_orthogonalization.html"><span class="doc">Löwdin Orthogonalization and Non-Orthogonal Tight Binding</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Discretize a k·p model</p></td>
+<td><p><a class="reference internal" href="reference/continuum.html#tbkit.continuum.discretize" title="tbkit.continuum.discretize"><code class="xref py py-func docutils literal notranslate"><span class="pre">discretize()</span></code></a>,
+<a class="reference internal" href="reference/continuum.html#tbkit.continuum.discretize_symbolic" title="tbkit.continuum.discretize_symbolic"><code class="xref py py-func docutils literal notranslate"><span class="pre">discretize_symbolic()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/models/plot_kp_theory_on_a_lattice.html"><span class="doc">k·p Theory on a Lattice: from a Continuum Hamiltonian to Tight-Binding</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Fit parameters to reference bands</p></td>
+<td><p><a class="reference internal" href="reference/fitting.html#tbkit.fitting.fit_bands" title="tbkit.fitting.fit_bands"><code class="xref py py-func docutils literal notranslate"><span class="pre">fit_bands()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/models/plot_fitting_bands.html"><span class="doc">Fitting Tight-Binding Parameters to Reference Bands</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Add a magnetic field</p></td>
+<td><p><a class="reference internal" href="reference/system.html#tbkit.system.System.set_magnetic_field" title="tbkit.system.System.set_magnetic_field"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_magnetic_field()</span></code></a>,
+<a class="reference internal" href="reference/system.html#tbkit.system.System.set_peierls_phase" title="tbkit.system.System.set_peierls_phase"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_peierls_phase()</span></code></a>,
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.magnetic_supercell" title="tbkit.kspace.magnetic_supercell"><code class="xref py py-func docutils literal notranslate"><span class="pre">magnetic_supercell()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/magnetic_field/plot_magnetic_field.html"><span class="doc">Aharonov-Bohm Ring: A Magnetic Field on a Lattice</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Add disorder</p></td>
+<td><p><a class="reference internal" href="reference/system.html#tbkit.system.System.set_onsite_dis" title="tbkit.system.System.set_onsite_dis"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_onsite_dis()</span></code></a>,
+<a class="reference internal" href="reference/system.html#tbkit.system.System.set_hopping_dis" title="tbkit.system.System.set_hopping_dis"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_hopping_dis()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/disorder/plot_anderson_localization.html"><span class="doc">Anderson Localization</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Strain graphene</p></td>
+<td><p><a class="reference internal" href="reference/graphene.html#tbkit.graphene.GrapheneSystem.set_hop_linear_strain" title="tbkit.graphene.GrapheneSystem.set_hop_linear_strain"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_hop_linear_strain()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/strain/plot_pseudo_magnetic_field.html"><span class="doc">Strain as a Gauge Field: Pseudo-Landau Levels in Graphene</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="solve-and-plot">
+<h2>Solve and plot<a class="headerlink" href="#solve-and-plot" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 42.0%" />
+<col style="width: 24.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>To</p></th>
+<th class="head"><p>Use</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Get every energy level</p></td>
+<td><p><a class="reference internal" href="reference/system.html#tbkit.system.System.get_eig" title="tbkit.system.System.get_eig"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_eig()</span></code></a>,
+<a class="reference internal" href="reference/plot.html#tbkit.plot.Plot.spectrum" title="tbkit.plot.Plot.spectrum"><code class="xref py py-meth docutils literal notranslate"><span class="pre">spectrum()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_building_finite_lattices.html"><span class="doc">Building Finite Lattices: Unit Cells, Cuts, and Lattice Arithmetic</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Get a few levels of a large system</p></td>
+<td><p><a class="reference internal" href="reference/system.html#tbkit.system.System.get_eig_sparse" title="tbkit.system.System.get_eig_sparse"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_eig_sparse()</span></code></a>,
+<a class="reference internal" href="reference/system.html#tbkit.system.System.get_eig_window" title="tbkit.system.System.get_eig_window"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_eig_window()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/large_scale/plot_spectrum_slicing.html"><span class="doc">Every State in an Energy Window: Spectrum Slicing</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Plot bands along a k-path</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.high_symmetry_path" title="tbkit.kspace.high_symmetry_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">high_symmetry_path()</span></code></a>,
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.k_path" title="tbkit.kspace.KSpace.k_path"><code class="xref py py-meth docutils literal notranslate"><span class="pre">k_path()</span></code></a>,
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.plot_bands" title="tbkit.kspace.KSpace.plot_bands"><code class="xref py py-meth docutils literal notranslate"><span class="pre">plot_bands()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_graphene_bands.html"><span class="doc">Graphene: Real-Space Flake and Reciprocal-Space Bands</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Color bands by orbital or spin</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.band_weights" title="tbkit.kspace.KSpace.band_weights"><code class="xref py py-meth docutils literal notranslate"><span class="pre">band_weights()</span></code></a>,
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.plot_spin_texture" title="tbkit.kspace.KSpace.plot_spin_texture"><code class="xref py py-meth docutils literal notranslate"><span class="pre">plot_spin_texture()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_projected_bands_and_spin_textures.html"><span class="doc">Projected Bands and Spin Textures</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Plot a Fermi surface</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.plot_fermi_surface" title="tbkit.kspace.KSpace.plot_fermi_surface"><code class="xref py py-meth docutils literal notranslate"><span class="pre">plot_fermi_surface()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_fermi_surfaces.html"><span class="doc">Fermi Surfaces and Constant-Energy Contours</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Get a density of states</p></td>
+<td><p><a class="reference internal" href="reference/dos.html#tbkit.dos.density_of_states" title="tbkit.dos.density_of_states"><code class="xref py py-func docutils literal notranslate"><span class="pre">density_of_states()</span></code></a>,
+<a class="reference internal" href="reference/dos.html#tbkit.dos.tetrahedron_dos" title="tbkit.dos.tetrahedron_dos"><code class="xref py py-func docutils literal notranslate"><span class="pre">tetrahedron_dos()</span></code></a>,
+<a class="reference internal" href="reference/kpm.html#tbkit.kpm.dos" title="tbkit.kpm.dos"><code class="xref py py-func docutils literal notranslate"><span class="pre">dos()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_tetrahedron_method.html"><span class="doc">The Tetrahedron Method for the Density of States</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Plot a wavefunction</p></td>
+<td><p><a class="reference internal" href="reference/plot.html#tbkit.plot.Plot.intensity_disk" title="tbkit.plot.Plot.intensity_disk"><code class="xref py py-meth docutils literal notranslate"><span class="pre">intensity_disk()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_zigzag_edge_states.html"><span class="doc">Zigzag Edge States of Graphene Ribbons</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Fill the levels with electrons</p></td>
+<td><p><a class="reference internal" href="reference/system.html#tbkit.system.System.get_fermi_level" title="tbkit.system.System.get_fermi_level"><code class="xref py py-meth docutils literal notranslate"><span class="pre">System.get_fermi_level()</span></code></a>,
+<a class="reference internal" href="reference/system.html#tbkit.system.System.get_charge_density" title="tbkit.system.System.get_charge_density"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_charge_density()</span></code></a>,
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.get_fermi_level" title="tbkit.kspace.KSpace.get_fermi_level"><code class="xref py py-meth docutils literal notranslate"><span class="pre">KSpace.get_fermi_level()</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>Unfold the bands of a supercell</p></td>
+<td><p><a class="reference internal" href="reference/moire.html#tbkit.moire.unfold" title="tbkit.moire.unfold"><code class="xref py py-func docutils literal notranslate"><span class="pre">unfold()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/moire/plot_band_unfolding.html"><span class="doc">Band Unfolding: the Effective Band Structure of a Disordered Supercell</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="go-between-a-crystal-and-a-finite-sample">
+<h2>Go between a crystal and a finite sample<a class="headerlink" href="#go-between-a-crystal-and-a-finite-sample" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 42.0%" />
+<col style="width: 24.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>To</p></th>
+<th class="head"><p>Use</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Cut a finite sample from a crystal</p></td>
+<td><p><a class="reference internal" href="reference/bridges.html#tbkit.bridges.finite_system" title="tbkit.bridges.finite_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">finite_system()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/models/plot_pipeline_bridges.html"><span class="doc">From Real Space to k-Space and Back: the Haldane Model on a Torus</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Turn a finite model into a crystal</p></td>
+<td><p><a class="reference internal" href="reference/bridges.html#tbkit.bridges.kspace_from_system" title="tbkit.bridges.kspace_from_system"><code class="xref py py-func docutils literal notranslate"><span class="pre">kspace_from_system()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/models/plot_pipeline_bridges.html"><span class="doc">From Real Space to k-Space and Back: the Haldane Model on a Torus</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Cut a ribbon and see its edge states</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.ribbon" title="tbkit.kspace.ribbon"><code class="xref py py-func docutils literal notranslate"><span class="pre">ribbon()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/topology/plot_edge_states.html"><span class="doc">Helical Edge States of the Kane-Mele Ribbon</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Get the surface states of a half-infinite crystal</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.surface_spectral_function" title="tbkit.kspace.KSpace.surface_spectral_function"><code class="xref py py-meth docutils literal notranslate"><span class="pre">surface_spectral_function()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/three_dimensions/plot_weyl_semimetal.html"><span class="doc">Weyl Semimetals: Monopoles of Berry Curvature and Fermi Arcs</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Remove the edges of a sample</p></td>
+<td><p><a class="reference internal" href="reference/system.html#tbkit.system.System" title="tbkit.system.System"><code class="xref py py-class docutils literal notranslate"><span class="pre">System</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_periodic_boundaries.html"><span class="doc">Periodic Boundaries in Real Space: Tori and Cylinders</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="topology-and-symmetry">
+<h2>Topology and symmetry<a class="headerlink" href="#topology-and-symmetry" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 42.0%" />
+<col style="width: 24.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>To</p></th>
+<th class="head"><p>Use</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Chern number</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.chern_number" title="tbkit.kspace.KSpace.chern_number"><code class="xref py py-meth docutils literal notranslate"><span class="pre">chern_number()</span></code></a>,
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.plot_berry_curvature" title="tbkit.kspace.KSpace.plot_berry_curvature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">plot_berry_curvature()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/topology/plot_haldane_topology.html"><span class="doc">The Haldane Model: Berry Curvature and a Topological Phase Transition</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Zak or Berry phase</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.berry_phase" title="tbkit.kspace.KSpace.berry_phase"><code class="xref py py-meth docutils literal notranslate"><span class="pre">berry_phase()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/topology/plot_zak_phase.html"><span class="doc">The Zak Phase: Where the SSH Chain’s Electrons Sit</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(\mathbb{Z}_2\)</span> invariant, in 2D or 3D</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.z2_invariant" title="tbkit.kspace.KSpace.z2_invariant"><code class="xref py py-meth docutils literal notranslate"><span class="pre">z2_invariant()</span></code></a>,
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.z2_indices_3d" title="tbkit.kspace.KSpace.z2_indices_3d"><code class="xref py py-meth docutils literal notranslate"><span class="pre">z2_indices_3d()</span></code></a>,
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.parity_z2" title="tbkit.kspace.KSpace.parity_z2"><code class="xref py py-meth docutils literal notranslate"><span class="pre">parity_z2()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/topology/plot_kane_mele_z2.html"><span class="doc">The Kane-Mele Z2 Invariant from Wannier-Centre Flow</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Spin or mirror Chern number</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.spin_chern_number" title="tbkit.kspace.KSpace.spin_chern_number"><code class="xref py py-meth docutils literal notranslate"><span class="pre">spin_chern_number()</span></code></a>,
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.mirror_chern_number" title="tbkit.kspace.KSpace.mirror_chern_number"><code class="xref py py-meth docutils literal notranslate"><span class="pre">mirror_chern_number()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/topology/plot_spin_chern_number.html"><span class="doc">The Spin Chern Number: Quantum Spin Hall Without Spin Conservation</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Topology of a disordered sample</p></td>
+<td><p><a class="reference internal" href="reference/system.html#tbkit.system.System.get_local_chern_marker" title="tbkit.system.System.get_local_chern_marker"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_local_chern_marker()</span></code></a>,
+<a class="reference internal" href="reference/system.html#tbkit.system.System.get_bott_index" title="tbkit.system.System.get_bott_index"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_bott_index()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/topology/plot_local_chern_marker.html"><span class="doc">The Local Chern Marker: Topology Without a Brillouin Zone</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Topology created by disorder</p></td>
+<td><p><a class="reference internal" href="reference/topology.html#tbkit.topology.bott_index" title="tbkit.topology.bott_index"><code class="xref py py-func docutils literal notranslate"><span class="pre">bott_index()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/topology/plot_topological_anderson_insulator.html"><span class="doc">The topological Anderson insulator</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Weyl points</p></td>
+<td><p><a class="reference internal" href="reference/topology.html#tbkit.topology.find_weyl_points" title="tbkit.topology.find_weyl_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_weyl_points()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/three_dimensions/plot_weyl_semimetal.html"><span class="doc">Weyl Semimetals: Monopoles of Berry Curvature and Fermi Arcs</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Corner states and quadrupole moment</p></td>
+<td><p><a class="reference internal" href="reference/higher_order.html#tbkit.higher_order.quadrupole_moment" title="tbkit.higher_order.quadrupole_moment"><code class="xref py py-func docutils literal notranslate"><span class="pre">quadrupole_moment()</span></code></a>,
+<a class="reference internal" href="reference/higher_order.html#tbkit.higher_order.corner_charges" title="tbkit.higher_order.corner_charges"><code class="xref py py-func docutils literal notranslate"><span class="pre">corner_charges()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/higher_order/plot_quadrupole_insulator.html"><span class="doc">Quantized Electric Quadrupole Insulators: the Benalcazar-Bernevig-Hughes Model</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Quantum metric</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.quantum_geometric_tensor" title="tbkit.kspace.KSpace.quantum_geometric_tensor"><code class="xref py py-meth docutils literal notranslate"><span class="pre">quantum_geometric_tensor()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/topology/plot_quantum_geometry.html"><span class="doc">The Quantum Metric: The Geometry of a Bloch Band</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Symmetry class (tenfold way)</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.tenfold_class" title="tbkit.kspace.KSpace.tenfold_class"><code class="xref py py-meth docutils literal notranslate"><span class="pre">tenfold_class()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/topology/plot_tenfold_way.html"><span class="doc">The Tenfold Way: Symmetry Classes of Tight-Binding Models</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Space-group operations and irreps</p></td>
+<td><p><a class="reference internal" href="reference/symmetry.html#tbkit.symmetry.find_symmetries" title="tbkit.symmetry.find_symmetries"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_symmetries()</span></code></a>,
+<a class="reference internal" href="reference/symmetry.html#tbkit.symmetry.irreps" title="tbkit.symmetry.irreps"><code class="xref py py-func docutils literal notranslate"><span class="pre">irreps()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/tight_binding/plot_irreps_of_graphene_bands.html"><span class="doc">Irreducible Representations of the Bands: Why Graphene Has Dirac Points</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Wannier functions</p></td>
+<td><p><a class="reference internal" href="reference/wannier.html#tbkit.wannier.wannierize" title="tbkit.wannier.wannierize"><code class="xref py py-func docutils literal notranslate"><span class="pre">wannierize()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/models/plot_building_maximally_localized_wannier_functions.html"><span class="doc">Maximally Localized Wannier Functions: Projection and Spread Minimization</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="transport-and-response">
+<h2>Transport and response<a class="headerlink" href="#transport-and-response" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 42.0%" />
+<col style="width: 24.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>To</p></th>
+<th class="head"><p>Use</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Conductance between leads</p></td>
+<td><p><a class="reference internal" href="reference/transport.html#tbkit.transport.Transport.attach_lead" title="tbkit.transport.Transport.attach_lead"><code class="xref py py-meth docutils literal notranslate"><span class="pre">attach_lead()</span></code></a>,
+<a class="reference internal" href="reference/transport.html#tbkit.transport.Transport.transmission" title="tbkit.transport.Transport.transmission"><code class="xref py py-meth docutils literal notranslate"><span class="pre">transmission()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/transport/plot_landauer_conductance.html"><span class="doc">The Landauer Formula: Quantized Conductance of a Point Contact</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Scattering matrix</p></td>
+<td><p><a class="reference internal" href="reference/transport.html#tbkit.transport.Transport.smatrix" title="tbkit.transport.Transport.smatrix"><code class="xref py py-meth docutils literal notranslate"><span class="pre">smatrix()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/transport/plot_scattering_matrix.html"><span class="doc">Mode Matching: the Scattering Matrix, Lead Modes and Scattering States</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Conductance of a long device</p></td>
+<td><p><a class="reference internal" href="reference/transport.html#tbkit.transport.RecursiveTransport" title="tbkit.transport.RecursiveTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">RecursiveTransport</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/transport/plot_recursive_green_function.html"><span class="doc">The Recursive Green’s Function: Localization Length of Long Disordered Wires</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Average over many disordered samples</p></td>
+<td><p><a class="reference internal" href="reference/transport.html#tbkit.transport.RecursiveTransport" title="tbkit.transport.RecursiveTransport"><code class="xref py py-class docutils literal notranslate"><span class="pre">RecursiveTransport</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/disorder/plot_weak_localization.html"><span class="doc">Weak localization and universal conductance fluctuations</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Four-terminal (Hall bar) resistance</p></td>
+<td><p><a class="reference internal" href="reference/transport.html#tbkit.transport.Transport.four_terminal_resistance" title="tbkit.transport.Transport.four_terminal_resistance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">four_terminal_resistance()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/transport/plot_hall_bar_edge_channels.html"><span class="doc">Buttiker’s Edge Channels: the Quantized Resistances of a Hall Bar</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Shot noise</p></td>
+<td><p><a class="reference internal" href="reference/transport.html#tbkit.transport.Transport.shot_noise" title="tbkit.transport.Transport.shot_noise"><code class="xref py py-meth docutils literal notranslate"><span class="pre">shot_noise()</span></code></a>,
+<a class="reference internal" href="reference/transport.html#tbkit.transport.Transport.fano_factor" title="tbkit.transport.Transport.fano_factor"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fano_factor()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/transport/plot_shot_noise_fano_factor.html"><span class="doc">Shot Noise: the Fano Factor of Ballistic, Tunnel and Diffusive Conductors</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Thermopower</p></td>
+<td><p><a class="reference internal" href="reference/transport.html#tbkit.transport.Transport.thermoelectric" title="tbkit.transport.Transport.thermoelectric"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Transport.thermoelectric()</span></code></a>,
+<a class="reference internal" href="reference/boltzmann.html#tbkit.boltzmann.thermoelectric" title="tbkit.boltzmann.thermoelectric"><code class="xref py py-func docutils literal notranslate"><span class="pre">boltzmann.thermoelectric()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/transport/plot_thermoelectric_transport.html"><span class="doc">Thermoelectric Transport: the Mott Formula and the Wiedemann-Franz Law</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Current after a voltage pulse</p></td>
+<td><p><a class="reference internal" href="reference/transient.html#module-tbkit.transient" title="tbkit.transient"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.transient</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/transport/plot_transient_current.html"><span class="doc">Transient Current: the Ringing of a Resonant Level</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Potential of a gated device</p></td>
+<td><p><a class="reference internal" href="reference/electrostatics.html#tbkit.electrostatics.Poisson" title="tbkit.electrostatics.Poisson"><code class="xref py py-class docutils literal notranslate"><span class="pre">Poisson</span></code></a>,
+<a class="reference internal" href="reference/electrostatics.html#tbkit.electrostatics.hartree_poisson" title="tbkit.electrostatics.hartree_poisson"><code class="xref py py-func docutils literal notranslate"><span class="pre">hartree_poisson()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/transport/plot_gated_point_contact.html"><span class="doc">Self-Consistent Split Gate</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Anomalous or spin Hall conductivity</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.hall_conductivity" title="tbkit.kspace.KSpace.hall_conductivity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">hall_conductivity()</span></code></a>,
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.spin_hall_conductivity" title="tbkit.kspace.KSpace.spin_hall_conductivity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">spin_hall_conductivity()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/hall_effects/plot_anomalous_hall_effect.html"><span class="doc">The Anomalous Hall Effect: from the Anomalous Velocity to the Berry Phase</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Optical conductivity</p></td>
+<td><p><a class="reference internal" href="reference/optics.html#tbkit.optics.optical_conductivity" title="tbkit.optics.optical_conductivity"><code class="xref py py-func docutils literal notranslate"><span class="pre">optics.optical_conductivity()</span></code></a>,
+<a class="reference internal" href="reference/kpm.html#tbkit.kpm.optical_conductivity" title="tbkit.kpm.optical_conductivity"><code class="xref py py-func docutils literal notranslate"><span class="pre">kpm.optical_conductivity()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/optics/plot_graphene_universal_absorption.html"><span class="doc">The Universal Absorption of Graphene: Opacity Defined by the Fine-Structure Constant</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Shift current and nonlinear Hall effect</p></td>
+<td><p><a class="reference internal" href="reference/optics.html#tbkit.optics.shift_current" title="tbkit.optics.shift_current"><code class="xref py py-func docutils literal notranslate"><span class="pre">shift_current()</span></code></a>,
+<a class="reference internal" href="reference/optics.html#tbkit.optics.berry_curvature_dipole" title="tbkit.optics.berry_curvature_dipole"><code class="xref py py-func docutils literal notranslate"><span class="pre">berry_curvature_dipole()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/optics/plot_bulk_photovoltaic_shift_current.html"><span class="doc">The Bulk Photovoltaic Effect: the Shift Current of Gapped Graphene</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Screening and plasmons</p></td>
+<td><p><a class="reference internal" href="reference/screening.html#tbkit.screening.lindhard" title="tbkit.screening.lindhard"><code class="xref py py-func docutils literal notranslate"><span class="pre">lindhard()</span></code></a>,
+<a class="reference internal" href="reference/screening.html#tbkit.screening.loss_function" title="tbkit.screening.loss_function"><code class="xref py py-func docutils literal notranslate"><span class="pre">loss_function()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/screening/plot_graphene_plasmons.html"><span class="doc">Plasmons of Doped Graphene</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="interactions-and-superconductivity">
+<h2>Interactions and superconductivity<a class="headerlink" href="#interactions-and-superconductivity" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 42.0%" />
+<col style="width: 24.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>To</p></th>
+<th class="head"><p>Use</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Hubbard model in mean field</p></td>
+<td><p><a class="reference internal" href="reference/meanfield.html#tbkit.meanfield.hubbard_mean_field" title="tbkit.meanfield.hubbard_mean_field"><code class="xref py py-func docutils literal notranslate"><span class="pre">hubbard_mean_field()</span></code></a>,
+<a class="reference internal" href="reference/meanfield.html#tbkit.meanfield.hartree_fock" title="tbkit.meanfield.hartree_fock"><code class="xref py py-func docutils literal notranslate"><span class="pre">hartree_fock()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/correlations/plot_hubbard_edge_magnetism.html"><span class="doc">The Hubbard Model: Magnetism of Graphene’s Zigzag Edges</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Magnetic order of a crystal</p></td>
+<td><p><a class="reference internal" href="reference/meanfield.html#tbkit.meanfield.hartree_fock" title="tbkit.meanfield.hartree_fock"><code class="xref py py-func docutils literal notranslate"><span class="pre">hartree_fock()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/correlations/plot_altermagnet.html"><span class="doc">Altermagnets</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Exact diagonalization of a small cluster</p></td>
+<td><p><a class="reference internal" href="reference/manybody.html#tbkit.manybody.exact_diagonalization" title="tbkit.manybody.exact_diagonalization"><code class="xref py py-func docutils literal notranslate"><span class="pre">exact_diagonalization()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/correlations/plot_exact_diagonalization_vs_mean_field.html"><span class="doc">Exact Diagonalization Against Mean Field</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Add pairing (Bogoliubov-de Gennes)</p></td>
+<td><p><a class="reference internal" href="reference/bdg.html#tbkit.bdg.bdg_ham" title="tbkit.bdg.bdg_ham"><code class="xref py py-func docutils literal notranslate"><span class="pre">bdg_ham()</span></code></a>,
+<a class="reference internal" href="reference/bdg.html#tbkit.bdg.bdg_kspace" title="tbkit.bdg.bdg_kspace"><code class="xref py py-func docutils literal notranslate"><span class="pre">bdg_kspace()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/superconductivity/plot_bogoliubov_de_gennes_equations.html"><span class="doc">The Bogoliubov-de Gennes Equations: Andreev Bound States</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Solve the gap equation</p></td>
+<td><p><a class="reference internal" href="reference/bdg.html#tbkit.bdg.s_wave_gap" title="tbkit.bdg.s_wave_gap"><code class="xref py py-func docutils literal notranslate"><span class="pre">s_wave_gap()</span></code></a>,
+<a class="reference internal" href="reference/bdg.html#tbkit.bdg.bond_gap" title="tbkit.bdg.bond_gap"><code class="xref py py-func docutils literal notranslate"><span class="pre">bond_gap()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/superconductivity/plot_bcs_gap_equation.html"><span class="doc">The BCS Gap Equation: Delta(T) and the Universal Ratio Delta(0)/T_c = 1.764</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Find Majorana modes</p></td>
+<td><p><a class="reference internal" href="reference/bdg.html#tbkit.bdg.majorana_number" title="tbkit.bdg.majorana_number"><code class="xref py py-func docutils literal notranslate"><span class="pre">majorana_number()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/superconductivity/plot_kitaev_chain.html"><span class="doc">The Kitaev Chain: Majorana Zero Modes</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="time-driving-and-loss">
+<h2>Time, driving and loss<a class="headerlink" href="#time-driving-and-loss" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 42.0%" />
+<col style="width: 24.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>To</p></th>
+<th class="head"><p>Use</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Propagate a wavepacket</p></td>
+<td><p><a class="reference internal" href="reference/propagation.html#tbkit.propagation.Propagation.get_propagation" title="tbkit.propagation.Propagation.get_propagation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_propagation()</span></code></a>,
+<a class="reference internal" href="reference/kpm.html#tbkit.kpm.time_evolution" title="tbkit.kpm.time_evolution"><code class="xref py py-func docutils literal notranslate"><span class="pre">time_evolution()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/dynamics/plot_bloch_oscillations.html"><span class="doc">Bloch Oscillations and the Wannier-Stark Ladder</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Drive a lattice periodically</p></td>
+<td><p><a class="reference internal" href="reference/floquet.html#tbkit.floquet.FloquetKSpace" title="tbkit.floquet.FloquetKSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">FloquetKSpace</span></code></a>,
+<a class="reference internal" href="reference/floquet.html#tbkit.floquet.DrivenKSpace" title="tbkit.floquet.DrivenKSpace"><code class="xref py py-class docutils literal notranslate"><span class="pre">DrivenKSpace</span></code></a>,
+<a class="reference internal" href="reference/floquet.html#tbkit.floquet.quasienergies" title="tbkit.floquet.quasienergies"><code class="xref py py-func docutils literal notranslate"><span class="pre">quasienergies()</span></code></a>,
+<a class="reference internal" href="reference/floquet.html#tbkit.floquet.sambe_hamiltonian" title="tbkit.floquet.sambe_hamiltonian"><code class="xref py py-func docutils literal notranslate"><span class="pre">sambe_hamiltonian()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/floquet/plot_floquet_chern_insulator.html"><span class="doc">Floquet Engineering: A Chern Insulator From Circularly Polarized Light</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Add gain and loss, or non-reciprocal hoppings</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.set_hopping" title="tbkit.kspace.KSpace.set_hopping"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_hopping()</span></code></a>,
+<a class="reference internal" href="reference/system.html#tbkit.system.System.get_eig" title="tbkit.system.System.get_eig"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_eig()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/non_hermitian/plot_pt_symmetry.html"><span class="doc">PT Symmetry, Exceptional Points, and a Selectively Amplified Edge Mode</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Generalized Brillouin zone and skin effect</p></td>
+<td><p><a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.gbz" title="tbkit.kspace.KSpace.gbz"><code class="xref py py-meth docutils literal notranslate"><span class="pre">gbz()</span></code></a>,
+<a class="reference internal" href="reference/kspace.html#tbkit.kspace.KSpace.spectral_winding" title="tbkit.kspace.KSpace.spectral_winding"><code class="xref py py-meth docutils literal notranslate"><span class="pre">spectral_winding()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/non_hermitian/plot_generalized_brillouin_zone.html"><span class="doc">The Generalized Brillouin Zone and Non-Bloch Band Theory</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Find exceptional points</p></td>
+<td><p><a class="reference internal" href="reference/exceptional.html#tbkit.exceptional.find_exceptional_points" title="tbkit.exceptional.find_exceptional_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_exceptional_points()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/non_hermitian/plot_exceptional_point_vorticity.html"><span class="doc">Exceptional Points in Momentum Space: Vorticity and Exceptional Rings</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="files-units-and-other-codes">
+<h2>Files, units and other codes<a class="headerlink" href="#files-units-and-other-codes" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 42.0%" />
+<col style="width: 24.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>To</p></th>
+<th class="head"><p>Use</p></th>
+<th class="head"><p>Example</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Save and load a model</p></td>
+<td><p><a class="reference internal" href="reference/io.html#tbkit.io.save_model" title="tbkit.io.save_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">save_model()</span></code></a>,
+<a class="reference internal" href="reference/io.html#tbkit.io.load_model" title="tbkit.io.load_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_model()</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/models/plot_save_load.html"><span class="doc">Saving and Reloading Models: a Kane-Mele Model on Disk</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Read Wannier90 output</p></td>
+<td><p><a class="reference internal" href="reference/io.html#tbkit.io.read_wannier90" title="tbkit.io.read_wannier90"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_wannier90()</span></code></a>,
+<a class="reference internal" href="reference/io.html#tbkit.io.read_wannier90_tb" title="tbkit.io.read_wannier90_tb"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_wannier90_tb()</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>Exchange models with Kwant, PythTB, ASE, …</p></td>
+<td><p><a class="reference internal" href="reference/interop.html#module-tbkit.interop" title="tbkit.interop"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.interop</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>Use tesla, kelvin and siemens</p></td>
+<td><p><a class="reference internal" href="reference/units.html#module-tbkit.units" title="tbkit.units"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tbkit.units</span></code></a></p></td>
+<td><p><a class="reference internal" href="api/gallery/magnetic_field/plot_graphene_in_tesla.html"><span class="doc">Graphene in a Magnet: Tesla, eV and Ohm</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Save figures and animations</p></td>
+<td><p><a class="reference internal" href="reference/save.html#tbkit.save.Save" title="tbkit.save.Save"><code class="xref py py-class docutils literal notranslate"><span class="pre">Save</span></code></a></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="course/ssh.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">The SSH chain: a first topological insulator</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="api/gallery/index.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Examples</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#build-a-lattice">Build a lattice</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#define-the-hamiltonian">Define the Hamiltonian</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#solve-and-plot">Solve and plot</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#go-between-a-crystal-and-a-finite-sample">Go between a crystal and a finite sample</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#topology-and-symmetry">Topology and symmetry</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#transport-and-response">Transport and response</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#interactions-and-superconductivity">Interactions and superconductivity</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#time-driving-and-loss">Time, driving and loss</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#files-units-and-other-codes">Files, units and other codes</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="_sources/how_to.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=cb8930eaaf36d9849b67"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=cb8930eaaf36d9849b67"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2014-2026, Charles Poli.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.21.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
