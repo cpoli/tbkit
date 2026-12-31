@@ -406,11 +406,11 @@ class OrbitalSystem(System):
         ----------
         n : Positive integer
             Neighbour order (1 for nearest neighbours).
-        params
-            Dictionary of bond integrals (e.g. ``{'pp_sigma': 5.04,
-            'pp_pi': -3.03}``), or dictionary {tag pair: bond integrals} (e.g.
-            ``{'ab': {...}, 'ba': {...}}``, for bonds from an 'a' to a 'b' site;
-            with longer tags, pairs as keys: ``{('Mo', 'S'): {...}, ...}``).
+        params : Dictionary
+            Bond integrals (e.g. ``{'pp_sigma': 5.04, 'pp_pi': -3.03}``), or {tag
+            pair: bond integrals} (e.g. ``{'ab': {...}, 'ba': {...}}``, for bonds
+            from an 'a' to a 'b' site; with longer tags, pairs as keys: ``{('Mo',
+            'S'): {...}, ...}``).
         overlap : Dictionary, default None
             Bond integrals of the
             overlap matrix :math:`S_{ij} = \langle i|j\rangle`, in the same
@@ -804,6 +804,7 @@ class OrbitalSystem(System):
         Parameters
         ----------
         eigenvec : Boolean, default False
+            Compute the eigenvectors too.
         left : Boolean
             Default value False (orthogonal basis only).
         '''
@@ -834,6 +835,15 @@ class OrbitalSystem(System):
         '''
         Get the eigenpairs closest to *sigma* (see *System.get_eig_sparse*;
         orthogonal basis only).
+
+        Parameters
+        ----------
+        n_eig : Positive integer, default 10
+            Number of eigenpairs.
+        sigma : Number, default 0
+            Energy around which they are searched.
+        eigenvec : Boolean, default False
+            Compute the eigenvectors too.
         '''
         error_handling.orthogonal(self.overlap)
         System.get_eig_sparse(self, n_eig, sigma, eigenvec)
@@ -847,6 +857,15 @@ class OrbitalSystem(System):
         those of the generalized problem :math:`H\psi = ES\psi`: the inertia
         of :math:`H - \sigma S` counts its eigenvalues below :math:`\sigma`,
         and the eigenvectors are normalized as :math:`\psi^\dagger S\psi = 1`.
+
+        Parameters
+        ----------
+        e_min, e_max : Real numbers
+            The energy window.
+        eigenvec : Boolean, default False
+            Compute the eigenvectors too.
+        n_slice : Positive integer, default 50
+            Largest number of eigenvalues solved together.
         '''
         if self.overlap is None:
             return System.get_eig_window(self, e_min, e_max, eigenvec, n_slice)

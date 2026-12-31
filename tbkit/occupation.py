@@ -66,9 +66,8 @@ def fermi_level(
 
     Parameters
     ----------
-    energies
-        Array of real energies, any shape (e.g. *System.en*, or
-        the bands of *KSpace.mesh_bands*).
+    energies : Real array, any shape
+        The energies, e.g. *System.en*, or the bands of *KSpace.mesh_bands*.
     n_electrons : Positive real number or zero
         Number of electrons
         :math:`N_e` (per unit cell, with the weights of a k-mesh).

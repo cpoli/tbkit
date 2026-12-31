@@ -1,3 +1,12 @@
+r"""
+Lattices: the sites of a finite sample and its geometry.
+
+A :class:`Lattice` is a unit cell (tagged sites) and its primitive vectors. The
+sites are stored in *Lattice.coor*, a structured array with the
+coordinates and the sublattice tag of each site. *get_lattice* fills it, and
+the other methods (cuts, shifts, rotations, removal of sites) modify it in
+place.
+"""
 from __future__ import annotations
 
 from typing import Callable, Sequence
@@ -13,6 +22,7 @@ import tbkit.error_handling as error_handling
 PI = np.pi
 #: Longest sublattice tag, in characters.
 TAG_LEN = error_handling.TAG_LEN
+#: Site dtype of a lattice in the plane (coordinates and sublattice tag).
 COOR_DTYPE = [('x', 'f8'), ('y', 'f8'), ('tag', 'U{}'.format(TAG_LEN))]
 #: Site dtype of a lattice in 3D space (*unit_cell* and *prim_vec* given as 3-tuples).
 COOR_DTYPE_3D = [('x', 'f8'), ('y', 'f8'), ('z', 'f8'), ('tag', 'U{}'.format(TAG_LEN))]
@@ -232,7 +242,7 @@ class Lattice():
         # Line-Centered Square lattice
         unit_cell = [{'tag': 'a', 'r0': (0., 0.)}, {'tag': 'a', 'r0': (0., 1.)}]
         prim_vec = [(0, 2), (2, 0)]
-        lat = lattice(unit_cell=unit_cell, prim_vec=prim_vec)
+        lat = Lattice(unit_cell=unit_cell, prim_vec=prim_vec)
     '''
 
     def __init__(self, unit_cell: list[dict], prim_vec: Sequence[tuple[float, ...]]) -> None:
@@ -339,7 +349,7 @@ class Lattice():
             # Line-Centered Square lattice
             unit_cell = [{'tag': 'a', 'r0': (0., 0.)}, {'tag': 'a', 'r0': (0., 1.)}]
             prim_vec = [(0, 2), (2, 0)]
-            lat = lattice(unit_cell=unit_cell, prim_vec=prim_vec)
+            lat = Lattice(unit_cell=unit_cell, prim_vec=prim_vec)
             lat.get_lattice(n1=4, n2=5)
         '''
         error_handling.get_lattice(self.prim_vec, n1, n2, n3)
@@ -411,9 +421,8 @@ class Lattice():
 
         Parameters
         ----------
-        coor
-            Structured array with keys: {'x', 'y', 'tag'}
-            ({'x', 'y', 'z', 'tag'} for a lattice in 3D space), with a tag
+        coor : Structured array
+            Fields 'x', 'y', 'tag' (and 'z' for a lattice in 3D space), with a tag
             field from 'U1' to 'U8'.
 
         Examples
@@ -423,7 +432,7 @@ class Lattice():
             # Square lattice
             unit_cell = [{'tag': 'a', 'r0': (0., 0.)}]
             prim_vec = [(0, 1), (1, 0)]
-            lat = lattice(unit_cell=unit_cell, prim_vec=prim_vec)
+            lat = Lattice(unit_cell=unit_cell, prim_vec=prim_vec)
             lat.get_lattice(n1=2, n2=2)
             coor = np.array([(-1., -1, 'b'), (-2., -2, 'c')],
                                       dtype=[('x', 'f8'), ('y', 'f8'), ('tag', 'U1')])
@@ -455,7 +464,7 @@ class Lattice():
             # Square lattice
             unit_cell = [{'tag': 'a', 'r0': (0., 0.)}]
             prim_vec = [(0, 1), (1, 0)]
-            lat = lattice(unit_cell=unit_cell, prim_vec=prim_vec)
+            lat = Lattice(unit_cell=unit_cell, prim_vec=prim_vec)
             lat.get_lattice(n1=2, n2=2)
             lat.remove_sites([0, 2])
         '''
@@ -536,15 +545,15 @@ class Lattice():
         self.coor['y'] += shift
 
     def change_sign_x(self) -> None:
-        '''
-        Change x coordinates sign.
+        r'''
+        Mirror the lattice: :math:`x \to -x` for every site.
         '''
         error_handling.empty_coor(self.coor)
         self.coor['x'] *= -1
 
     def change_sign_y(self) -> None:
-        '''
-        Change y coordinates sign.
+        r'''
+        Mirror the lattice: :math:`y \to -y` for every site.
         '''
         error_handling.empty_coor(self.coor)
         self.coor['y'] *= -1
@@ -564,8 +573,8 @@ class Lattice():
         self.coor['z'] += shift
 
     def change_sign_z(self) -> None:
-        '''
-        Change z coordinates sign (3D lattices only).
+        r'''
+        Mirror the lattice: :math:`z \to -z` for every site (lattices in 3D space only).
         '''
         error_handling.empty_coor(self.coor)
         error_handling.space_3d(self.space_dim)
@@ -679,8 +688,8 @@ class Lattice():
 
         Parameters
         ----------
-        theta
-            Rotation angle in degrees.
+        theta : Real number
+            Rotation angle in degrees, counterclockwise.
         '''
         error_handling.empty_coor(self.coor)
         error_handling.real_number(theta, 'theta')
@@ -692,7 +701,11 @@ class Lattice():
 
     def clean_coor(self) -> None:
         '''
-        Keep only the sites with different coordinates.
+        Remove duplicate sites.
+
+        Sites whose coordinates agree to 4 decimals are the same site, whatever
+        their tags: only one of them is kept. Use it after joining lattices or
+        adding sites that may overlap.
         '''
         error_handling.empty_coor(self.coor)
         fields = ('x', 'y', 'z')[:self.space_dim]
@@ -890,9 +903,12 @@ class Lattice():
         return fig
 
     def show(self) -> None:
-        """
-        Emulate Matplotlib method plt.show().
-        """
+        '''
+        Display the open figures.
+
+        Calls ``plt.show()``: in a script, the program waits until the windows are
+        closed.
+        '''
         plt.show()
 
 

@@ -260,14 +260,14 @@ def track_eigenvalues(
 
     Parameters
     ----------
-    model
-        2D **KSpace**, or callable of a point of a plane returning
-        a square matrix.
-    loop
-        Closed loop: a callable of :math:`s\in[0, 1]` returning a
-        point (e.g. *circle*), or an array of polygon vertices, shape (m, 2).
-        For a **KSpace**, points are k in the coordinates of *get_ham*, and a
-        loop may close up to a reciprocal lattice vector.
+    model : 2D **KSpace** instance, or callable
+        The Hamiltonian. A callable takes a point of a plane and returns a
+        square matrix.
+    loop : Callable, or real array of shape (m, 2)
+        Closed loop: a function of :math:`s\in[0, 1]` returning a point (e.g.
+        *circle*), or the vertices of a polygon. For a **KSpace**, points are
+        k in the coordinates of *get_ham*, and a loop may close up to a
+        reciprocal lattice vector.
     n_loops : Positive integer, default 1
         Number of turns.
     nk : Positive integer, default 100
@@ -313,15 +313,18 @@ def vorticity(model, loop, bands: tuple[int, int] = (0, 1), nk: int = 100) -> fl
 
     Parameters
     ----------
-    model
-        See *track_eigenvalues*.
-    loop
-        See *track_eigenvalues*. Counterclockwise for the sign above.
+    model : 2D **KSpace** instance, or callable
+        The Hamiltonian. A callable takes a point of a plane and returns a
+        square matrix.
+    loop : Callable, or real array of shape (m, 2)
+        Closed loop: a function of :math:`s\in[0, 1]` returning a point (e.g.
+        *circle*), or the vertices of a polygon. Counterclockwise for the sign
+        above. See *track_eigenvalues*.
     bands : Pair of distinct integers
         Default value (0, 1). Band labels
         :math:`(m, n)` at the start of the loop, sorted by real part.
     nk : Positive integer, default 100
-        See *track_eigenvalues*.
+        Steps per turn before refinement.
 
     Returns
     -------
@@ -401,8 +404,9 @@ def discriminant(model, k: ArrayLike) -> complex:
 
     Parameters
     ----------
-    model
-        See *track_eigenvalues*.
+    model : 2D **KSpace** instance, or callable
+        The Hamiltonian. A callable takes a point of a plane and returns a
+        square matrix.
     k : Tuple/list/ndarray of 2 real numbers
         Point of the plane.
 
@@ -463,10 +467,13 @@ def discriminant_winding(model, loop, nk: int = 100) -> float:
 
     Parameters
     ----------
-    model
-        See *track_eigenvalues*.
-    loop
-        See *track_eigenvalues*. Counterclockwise for the sign above.
+    model : 2D **KSpace** instance, or callable
+        The Hamiltonian. A callable takes a point of a plane and returns a
+        square matrix.
+    loop : Callable, or real array of shape (m, 2)
+        Closed loop: a function of :math:`s\in[0, 1]` returning a point (e.g.
+        *circle*), or the vertices of a polygon. Counterclockwise for the sign
+        above. See *track_eigenvalues*.
     nk : Positive integer, default 100
         Points on the loop; a
         step along which :math:`\arg\Delta` turns by more than :math:`\pi/4`
@@ -516,8 +523,9 @@ def petermann_factors(model, k: ArrayLike) -> tuple[NDArray[np.complex128], NDAr
 
     Parameters
     ----------
-    model
-        See *track_eigenvalues*.
+    model : 2D **KSpace** instance, or callable
+        The Hamiltonian. A callable takes a point of a plane and returns a
+        square matrix.
     k : Tuple/list/ndarray of 2 real numbers
 
     Returns
@@ -906,10 +914,12 @@ def encircle(model, loop, band: int = 0, n_loops: int = 1, nk: int = 100) -> Enc
 
     Parameters
     ----------
-    model
-        See *track_eigenvalues*.
-    loop
-        See *track_eigenvalues*.
+    model : 2D **KSpace** instance, or callable
+        The Hamiltonian. A callable takes a point of a plane and returns a
+        square matrix.
+    loop : Callable, or real array of shape (m, 2)
+        Closed loop: a function of :math:`s\in[0, 1]` returning a point (e.g.
+        *circle*), or the vertices of a polygon. See *track_eigenvalues*.
     band : Integer, default 0
         Label of the state at the start of
         the loop (by real part of the eigenvalue).

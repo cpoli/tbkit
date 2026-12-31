@@ -223,10 +223,9 @@ def sk_kspace(lat, orbitals: dict[str, list[str]], bonds: dict[int, dict],
     ----------
     lat : **Lattice** instance (unit cell and primitive vectors)
     orbitals : Dictionary {tag: list of orbital names}
-    bonds
-        Dictionary {n: bond integrals}: the neighbour orders to
-        connect (1 for nearest neighbours), each with its Slater-Koster
-        parameters (see the module docstring).
+    bonds : Dictionary {n: bond integrals}
+        The neighbour orders to connect (1 for nearest neighbours), each with
+        its Slater-Koster parameters (see the module docstring).
     onsite : Dictionary, default None
         {tag: energy} (every
         orbital of the site) or {tag: {orbital: energy}}.

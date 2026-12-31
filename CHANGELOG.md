@@ -11,6 +11,9 @@
   single page redirect. The tutorial's code now runs from top to bottom, and
   `tests/test_docs_snippets.py` runs the code of these pages. Building the
   docs needs `sphinx-design` (in the `docs` extra).
+- **Docstrings completed.** Every parameter in the API reference has a type and
+  a description, every module an introduction, and the terse or outdated
+  entries (`Plot`, `Lattice`, `lattices`, `screening`) are rewritten.
 - **Twelve history entries**: spin waves (1930/1952), Shirley's Floquet
   Hamiltonian (1965), weak localization and universal conductance
   fluctuations (1979/1985), the Andreev bound states of a Josephson junction

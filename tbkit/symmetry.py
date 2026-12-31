@@ -152,6 +152,23 @@ class Operation():
         The operation :math:`R` about the point *center* :math:`\mathbf{c}`:
         :math:`\boldsymbol\tau = \mathbf{c} - R\mathbf{c}`. Other
         parameters: see :class:`Operation`.
+
+        Parameters
+        ----------
+        rotation : Array, shape (dim, dim)
+            The orthogonal matrix :math:`R`.
+        center : Array, shape (dim,)
+            The fixed point :math:`\mathbf{c}`.
+        orbitals : Array, default None
+            Action on the orbitals.
+        antiunitary : Boolean, default False
+            Combine the operation with time reversal.
+        name : String, default None
+            Label of the operation.
+
+        Returns
+        -------
+        op : **Operation** instance
         '''
         error_handling.operation(rotation, None, orbitals, antiunitary, name)
         rot = np.array(rotation, dtype='f8')

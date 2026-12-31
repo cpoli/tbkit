@@ -37,9 +37,9 @@ def bdg_ham(ham, pairing, mu: float = 0.) -> sparse.csr_matrix:
     Parameters
     ----------
     ham : Square Hermitian matrix, shape (N, N) (e.g. *System.ham*)
-    pairing
-        Square antisymmetric matrix, shape (N, N): :math:`\Delta`
-        (see *pairing_bonds*, *pairing_s_wave*).
+    pairing : Complex ndarray, shape (N, N)
+        Antisymmetric pairing matrix :math:`\Delta` (see *pairing_bonds*,
+        *pairing_s_wave*).
     mu : Real number, default 0
         Chemical potential.
 
@@ -126,10 +126,10 @@ def bdg_kspace(ks, pairing: list[dict], mu: float = 0.):
     Parameters
     ----------
     ks : **KSpace** instance (Hermitian, orthogonal basis)
-    pairing
-        List of dictionaries with keys ('i', 'j', 'R', 'delta'):
-        orbital indices of *ks* (``0 ... norb-1``; with ``spin=True``,
-        ``2*site + spin``), lattice vector, amplitude.
+    pairing : List of dictionaries
+        Keys ('i', 'j', 'R', 'delta'): orbital indices of *ks* (``0 ...
+        norb-1``; with ``spin=True``, ``2*site + spin``), lattice vector,
+        amplitude.
     mu : Real number, default 0
         Chemical potential.
 
@@ -268,9 +268,9 @@ def majorana_number(ks) -> int:
 
     Parameters
     ----------
-    ks
-        **KSpace** instance of a BdG model, 2n orbitals: n particles
-        then their n holes (see *bdg_kspace*).
+    ks : **KSpace** instance
+        A BdG model of 2n orbitals: n particles, then their n holes (see
+        *bdg_kspace*).
 
     Returns
     -------
@@ -318,7 +318,11 @@ class GapResult():
     @property
     def mean_gap(self) -> float:
         r'''
-        Average :math:`|\Delta_i|` over the sites.
+        Average gap :math:`|\Delta_i|` over the sites.
+
+        Returns
+        -------
+        mean_gap : Real number
         '''
         return float(np.mean(np.abs(self.delta)))
 

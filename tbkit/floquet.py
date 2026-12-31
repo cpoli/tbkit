@@ -203,7 +203,7 @@ def quasienergies(
     Parameters
     ----------
     ham_t : Callable
-        See *evolution_operator*.
+        ``ham_t(t)`` returns the Hamiltonian at time *t*, a square matrix.
     period : Positive real
     n_steps : Positive integer, default 100
     epsilon : Real number
@@ -241,7 +241,7 @@ def effective_hamiltonian(
     Parameters
     ----------
     ham_t : Callable
-        See *evolution_operator*.
+        ``ham_t(t)`` returns the Hamiltonian at time *t*, a square matrix.
     period : Positive real
     n_steps : Positive integer, default 100
     epsilon : Real number
@@ -269,7 +269,7 @@ def harmonics(ham_t: Callable, period: float, n_harmonics: int, n_samples: int |
     Parameters
     ----------
     ham_t : Callable
-        See *evolution_operator*.
+        ``ham_t(t)`` returns the Hamiltonian at time *t*, a square matrix.
     period : Positive real
     n_harmonics : Positive integer or zero
     n_samples : Positive integer
@@ -371,8 +371,8 @@ class StepDrive:
 
     Parameters
     ----------
-    hams
-        List of square complex ndarrays, one Hermitian matrix per step (all of one shape).
+    hams : List of complex ndarrays
+        One square Hermitian matrix per step, all of one shape.
     durations : List of positive reals, the step durations :math:`\delta t_n`
     epsilon : Real number, default None
         Default branch cut of
@@ -492,8 +492,8 @@ def step_drive(models: list, durations: ArrayLike, epsilon: float | None = None)
 
     Parameters
     ----------
-    models
-        List of models of one size, all of one kind:
+    models : List of **KSpace**, **System** or square matrices
+        One model per step, of one size and all of one kind:
 
         * **KSpace** instances (including ribbons made by *kspace.ribbon*)
           -- returns a *DrivenKSpace*, whose *get_ham* is the Floquet
@@ -651,17 +651,29 @@ class DrivenKSpace:
 
     # Set by _copy (and _from_steps or __new__) on an instance whose class
     # also derives from type(ks): the rest is the copied KSpace's.
+    #: The static model, without the drive.
     static: KSpace
+    #: Period :math:`T`.
     period: float
+    #: Branch cut of *get_ham*.
     epsilon: float | None
+    #: Models of a stepwise drive (*step_drive*), else None.
     steps: list | None
+    #: Duration of each of the *steps*.
     durations: NDArray[np.float64]
+    #: Time steps per period.
     n_steps: int
+    #: The driven Bloch Hamiltonian, ``ham_kt(k, t)``.
     ham_kt: Callable
+    #: Unit cell and primitive vectors.
     lat: Lattice
+    #: Number of periodic directions.
     dim: int
+    #: Number of orbitals per cell, spin included.
     norb: int
+    #: Whether the orbitals carry a spin.
     spin: bool
+    #: Reciprocal lattice vectors.
     rec_vec_k: NDArray[np.float64]
     _plane_orientation: Callable
 
@@ -800,7 +812,12 @@ class DrivenKSpace:
 
     def is_hermitian(self) -> bool:
         '''
-        The Floquet Hamiltonian of a Hermitian drive is Hermitian.
+        Whether the Floquet Hamiltonian is Hermitian: always, since
+        every step of the drive is.
+
+        Returns
+        -------
+        hermitian : Boolean
         '''
         return True
 
@@ -1041,6 +1058,7 @@ class FloquetKSpace(DrivenKSpace):
         Branch cut of *get_ham*, see *effective_hamiltonian*.
     '''
 
+    #: The vector potential of the drive, a function of time.
     vector_potential: Callable
 
     def __new__(cls, ks, vector_potential: Callable, period: float, n_steps: int = 100,
@@ -1070,6 +1088,11 @@ class FloquetKSpace(DrivenKSpace):
 
     def is_hermitian(self) -> bool:
         '''
-        The Floquet Hamiltonian of a Hermitian drive is Hermitian.
+        Whether the Floquet Hamiltonian is Hermitian: it is when the
+        static model is.
+
+        Returns
+        -------
+        hermitian : Boolean
         '''
         return self.static.is_hermitian()

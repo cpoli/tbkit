@@ -288,7 +288,8 @@ class Poisson():
         positions : Real array, shape (n, dim)
             From the first node of the grid.
         gates : Dictionary {name: energy}
-            See *potential*.
+            Potential energy of an electron on each gate (:math:`-eV_g`). The
+            gates left out are grounded.
 
         Returns
         -------

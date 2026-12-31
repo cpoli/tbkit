@@ -1,3 +1,9 @@
+r"""
+Save figures and animations to files.
+
+The files go to ``figs/<dir_name>`` by default, with names that can carry the
+parameters of the calculation.
+"""
 from __future__ import annotations
 
 import os
@@ -14,7 +20,7 @@ import tbkit.error_handling as error_handling
 class Save():
     '''
     Create folder and save figures / animations obtained via
-    **plot** or **propagation**.
+    **Plot** or **Propagation**.
 
     Parameters
     ----------
@@ -25,8 +31,8 @@ class Save():
         If None, figures are stored under ``'figs/'``.
     params : Dictionary, default None
         Parameters appended to file names.
-    file_format
-        Default value 'png'. Figure format.
+    file_format : String, default 'png'
+        Extension of the figure files.
     '''
     def __init__(
         self,
@@ -49,7 +55,9 @@ class Save():
 
     def create_dir(self) -> None:
         '''
-        Create the directory the figures are stored in, if it does not exist.
+        Create the directory *dir_name* (and *dir_main*) if it does not exist.
+
+        Called when the instance is created.
         '''
         if not os.path.exists(self.dir_main):
             os.makedirs(self.dir_main)
@@ -58,12 +66,13 @@ class Save():
 
     def file_name(self) -> str:
         '''
-        Create the file name.
+        Suffix built from *params*, which *fig* appends to the names of the files.
 
         Returns
         -------
-        file_name
-            File name.
+        file_name : String
+            ``_key`` followed by the value, for each parameter. Values are written
+            as complex numbers, with commas for decimal points.
         '''
         file_name = ''
         for key, val in self.params.items():
@@ -73,6 +82,8 @@ class Save():
     def fig(self, fig: Figure, name: str) -> None:
         '''
         Save the figure in the directory *dir_name*.
+
+        *params* is added to the file name (see *file_name*).
 
         Parameters
         ----------
@@ -90,11 +101,13 @@ class Save():
         '''
         Save the figure in the directory *dir_name*.
 
+        Same as *fig*, without *params* in the file name.
+
         Parameters
         ----------
         fig : Matplotlib fig
         name : String
-            First part of the file name.
+            File name, without extension.
         '''
         error_handling.fig(fig)
         error_handling.string(name, 'name')

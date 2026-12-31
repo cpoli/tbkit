@@ -464,7 +464,8 @@ def berry_curvature_dipole(
         Temperature (:math:`k_B = 1`).
     nk : Positive integer, or tuple of 2, default 100
     positions : Boolean, default True
-        See *KSpace.hall_conductivity*.
+        Include the orbital positions in the bond vectors. See
+        *KSpace.hall_conductivity*.
 
     Returns
     -------
@@ -592,11 +593,11 @@ def shift_current(
     eta : Positive real, default 0.05
         Gaussian width.
     nk : Positive integer, or tuple of 2, default 100
-    component
-        Three letters among 'x', 'y' (current direction, then
-        the two field directions). Default value 'xxx'.
+    component : String of three letters among 'x', 'y', default 'xxx'
+        Current direction, then the two field directions.
     positions : Boolean, default True
-        See *KSpace.hall_conductivity*.
+        Include the orbital positions in the bond vectors. See
+        *KSpace.hall_conductivity*.
 
     Returns
     -------

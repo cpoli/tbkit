@@ -528,8 +528,8 @@ def dos(
         the spectrum. Energies, inside the spectral bounds.
     kernel : String, default 'jackson'
         'jackson' or 'lorentz'.
-    seed
-        Default value None. Seed of the random vectors.
+    seed : Integer, default None
+        Seed of the random vectors.
     bounds : Pair of reals
         Default value None (Gershgorin bounds, see
         *spectral_bounds*). Bounds enclosing the whole spectrum.
@@ -597,12 +597,14 @@ def ldos(
     site : Integer
         Site (row) index.
     n_moments : Positive integer, default 256
-    e_grid
-        See *dos*.
-    kernel
-        See *dos*.
-    bounds
-        See *dos*.
+    e_grid : Real array, default None
+        Energies, inside the spectral bounds. None: 1001 Chebyshev nodes over
+        the spectrum.
+    kernel : String, default 'jackson'
+        'jackson' or 'lorentz'. See *dos*.
+    bounds : Pair of real numbers, default None
+        Energies enclosing the whole spectrum. None: the Gershgorin bounds
+        (see *spectral_bounds*).
 
     Returns
     -------
@@ -643,15 +645,18 @@ def conductivity(
     x : Real array, one coordinate per site (e.g. *lat.coor['x']*)
     n_moments : Positive integer, default 128
     n_random : Positive integer, or None, default 10
-        See *dos*.
-    e_grid
-        See *dos*.
-    kernel
-        See *dos*.
-    seed
-        See *dos*.
-    bounds
-        See *dos*.
+        Number of random vectors for the trace. None: the exact trace (small
+        systems only).
+    e_grid : Real array, default None
+        Energies, inside the spectral bounds. None: 1001 Chebyshev nodes over
+        the spectrum.
+    kernel : String, default 'jackson'
+        'jackson' or 'lorentz'. See *dos*.
+    seed : Integer, default None
+        Seed of the random vectors.
+    bounds : Pair of real numbers, default None
+        Energies enclosing the whole spectrum. None: the Gershgorin bounds
+        (see *spectral_bounds*).
     area : Positive real
         Default value None (the number of sites):
         the area (volume) :math:`\Omega` of the sample.
@@ -764,16 +769,18 @@ def hall_conductivity(
         Number of
         Chebyshev moments :math:`M` (energy resolution about :math:`\pi a/M`).
     n_random : Positive integer, or None, default 10
-        See *dos*.
+        Number of random vectors for the trace. None: the exact trace (small
+        systems only).
     e_grid : Real array
         Default value None: 1001 Chebyshev nodes over
         the spectrum. Fermi energies :math:`\mu`.
     kernel : String, default 'jackson'
-        See *dos*.
-    seed
-        See *dos*.
-    bounds
-        See *dos*.
+        'jackson' or 'lorentz'. See *dos*.
+    seed : Integer, default None
+        Seed of the random vectors.
+    bounds : Pair of real numbers, default None
+        Energies enclosing the whole spectrum. None: the Gershgorin bounds
+        (see *spectral_bounds*).
     area : Positive real
         Default value None (the number of orbitals).
         Area :math:`\Omega` of the sample (e.g. number of cells times the
@@ -937,13 +944,16 @@ def spectral_function(
         The sublattice (orbital) of each row, e.g. ``lat.coor['tag']``;
         None: a single one (one orbital per cell).
     n_moments : Positive integer, default 256
-        See *dos*.
-    e_grid
-        See *dos*.
-    kernel
-        See *dos*.
-    bounds
-        See *dos*.
+        Number of Chebyshev moments: the energy resolution is about :math:`\pi
+        a/M`, with :math:`a` the half-width of the spectrum.
+    e_grid : Real array, default None
+        Energies, inside the spectral bounds. None: 1001 Chebyshev nodes over
+        the spectrum.
+    kernel : String, default 'jackson'
+        'jackson' or 'lorentz'. See *dos*.
+    bounds : Pair of real numbers, default None
+        Energies enclosing the whole spectrum. None: the Gershgorin bounds
+        (see *spectral_bounds*).
 
     Returns
     -------
@@ -1052,13 +1062,15 @@ def optical_conductivity(
         Number of Chebyshev moments :math:`M` (energy resolution about
         :math:`\pi a/M`).
     n_random : Positive integer, or None, default 10
-        See *dos*.
-    kernel
-        See *dos*.
-    seed
-        See *dos*.
-    bounds
-        See *dos*.
+        Number of random vectors for the trace. None: the exact trace (small
+        systems only).
+    kernel : String, default 'jackson'
+        'jackson' or 'lorentz'. See *dos*.
+    seed : Integer, default None
+        Seed of the random vectors.
+    bounds : Pair of real numbers, default None
+        Energies enclosing the whole spectrum. None: the Gershgorin bounds
+        (see *spectral_bounds*).
     area : Positive real
         Default value None (the number of orbitals). Area (volume)
         :math:`\Omega` of the sample.
@@ -1323,13 +1335,15 @@ def nonlinear_optical_conductivity(
     n_moments : Positive integer, default 128
         Number of Chebyshev moments :math:`M`.
     n_random : Positive integer, or None, default 10
-        See *dos*.
-    kernel
-        See *dos*.
-    seed
-        See *dos*.
-    bounds
-        See *dos*.
+        Number of random vectors for the trace. None: the exact trace (small
+        systems only).
+    kernel : String, default 'jackson'
+        'jackson' or 'lorentz'. See *dos*.
+    seed : Integer, default None
+        Seed of the random vectors.
+    bounds : Pair of real numbers, default None
+        Energies enclosing the whole spectrum. None: the Gershgorin bounds
+        (see *spectral_bounds*).
     area : Positive real
         Default value None (the number of orbitals). Area (volume)
         :math:`\Omega` of the sample.

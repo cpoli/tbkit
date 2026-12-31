@@ -249,8 +249,8 @@ def neighbour_hoppings(
     ----------
     lat : **Lattice** instance
         Only *unit_cell* and *prim_vec* are used.
-    list_hop
-        List of dictionaries with keys ('n', 't') and
+    list_hop : List of dictionaries
+        Keys ('n', 't') and
         optionally 'ang' and/or 'tag' (see *System.set_hopping*):
 
         * 'n': Positive integer. Neighbour order (1 for nearest neighbours).
@@ -269,7 +269,8 @@ def neighbour_hoppings(
         When several dictionaries select the same bond, the last one wins,
         as in *System.set_hopping*.
     spin : Boolean, default False
-        See *KSpace*.
+        Two spin components per site: the hoppings may be 2x2 matrices. See
+        *KSpace*.
     hermitian : Boolean, default True
         If True, each bond is
         returned once, in its stored orientation (a hopping given along a

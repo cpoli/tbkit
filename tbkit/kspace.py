@@ -1,3 +1,12 @@
+r"""
+Periodic models: Bloch Hamiltonians, bands and their topology.
+
+A :class:`KSpace` is an infinite crystal, described by its unit cell. It gives
+the bands and what follows from them: density of states, Berry curvature,
+topological invariants, Hall responses, surface states. The functions of the
+module build one from a lattice (*ribbon*, *magnetic_supercell*) or prepare its k-paths
+(*high_symmetry_path*, *cubic_path*).
+"""
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
@@ -34,6 +43,8 @@ _LOOP_BATCH = 4000000
 #: Pauli matrices (plus the identity, key ``'0'``), for building spinful
 #: hoppings/onsite terms (spin-orbit coupling, Zeeman splitting, ...) when
 #: :class:`KSpace` is constructed with ``spin=True``.
+#:
+#: :meta hide-value:
 PAULI = {
     '0': np.eye(2, dtype='c16'),
     'x': np.array([[0., 1.], [1., 0.]], dtype='c16'),
@@ -70,7 +81,7 @@ def reciprocal_vectors(prim_vec: Sequence[tuple[float, ...]]) -> list[tuple[floa
     Parameters
     ----------
     prim_vec : List of one/two/three tuples
-        Primitive vectors (see class **lattice**).
+        Primitive vectors (see class **Lattice**).
 
     Returns
     -------
@@ -96,7 +107,7 @@ def reciprocal_vectors(prim_vec: Sequence[tuple[float, ...]]) -> list[tuple[floa
 class KSpace():
     r'''
     Build and solve the Tight-Binding Bloch Hamiltonian :math:`H(\mathbf{k})`
-    of a periodic lattice defined by the class **lattice**.
+    of a periodic lattice defined by the class **Lattice**.
 
     Hoppings are defined between orbitals of the unit cell, separated by a
     lattice vector :math:`\mathbf{R} = n_1\mathbf{a}_1+n_2\mathbf{a}_2`:
@@ -108,7 +119,7 @@ class KSpace():
 
     Parameters
     ----------
-    lat : **lattice** class instance
+    lat : **Lattice** instance
         Only *unit_cell* and *prim_vec*
         are used (the instance need not call *get_lattice*).
     spin : Boolean, default False
@@ -135,10 +146,15 @@ class KSpace():
                                 {'i': 0, 'j': 1, 'R': (0, -1), 't': 1.}])
     '''
 
-    workers = min(8, os.cpu_count() or 1)  # threads diagonalizing over k, see set_workers
-    # _bloch_sum groups the hoppings by lattice vector when they fill at
-    # least this fraction of the dense (n_R, norb, norb) blocks; sparser
-    # models (large supercells) are summed hopping by hopping
+    #: Number of threads diagonalizing over k (see *set_workers*), by default
+    #: the number of processors, at most 8.
+    #:
+    #: :meta hide-value:
+    workers = min(8, os.cpu_count() or 1)
+    #: The Bloch sum groups the hoppings by lattice vector when they fill at
+    #: least this fraction of the dense (n_R, norb, norb) blocks. Sparser
+    #: models (large supercells) are summed hopping by hopping, with the same
+    #: result.
     group_fill = 0.01
 
     def __init__(self, lat: Lattice, spin: bool = False) -> None:
@@ -301,8 +317,8 @@ class KSpace():
 
         Parameters
         ----------
-        list_hop
-            List of dictionaries with keys ('i', 'j', 'R', 't'):
+        list_hop : List of dictionaries
+            Keys ('i', 'j', 'R', 't'):
 
             * 'i', 'j': Positive integers. Site indices within the unit cell
               (following the order of *unit_cell*).
@@ -444,10 +460,9 @@ class KSpace():
 
         Parameters
         ----------
-        list_hop
-            List of dictionaries ('i', 'j', 'R', 't'), or by
-            neighbour order ('n', 't', optionally 'ang', 'tag'), see
-            *set_hopping* (numbers only, no value functions).
+        list_hop : List of dictionaries
+            Keys ('i', 'j', 'R', 't'), or by neighbour order ('n', 't', optionally
+            'ang', 'tag'). See *set_hopping* (numbers only, no value functions).
         '''
         if error_handling.hopping_form(list_hop):
             list_hop = neighbours.neighbour_hoppings(self.lat, list_hop, self.spin)
@@ -800,9 +815,9 @@ class KSpace():
 
         Parameters
         ----------
-        points
-            List of at least two k-points (each a tuple/list of
-            *dim* real numbers), e.g. from *high_symmetry_path*.
+        points : List of k-points
+            At least two, each a tuple or list of *dim* real numbers, e.g. from
+            *high_symmetry_path*.
         nk : Positive integer
             Number of k-points per path segment.
 
@@ -1111,7 +1126,7 @@ class KSpace():
             Band
             indices in the order set by *gap*.
         nk : Positive integer, or tuple of 2 positive integers, default 30
-            See *berry_curvature*.
+            Number of k-points along each reciprocal vector of the plane.
         kind : 'LR', 'RL', 'RR' or 'LL', default 'LR'
             :math:`\alpha\beta` above.
         gap : 'real' or 'imaginary', default 'real'
@@ -1180,16 +1195,17 @@ class KSpace():
 
         Parameters
         ----------
-        bands
-            See *biorthogonal_berry_curvature*.
-        nk
-            See *biorthogonal_berry_curvature*.
+        bands : Integer, or list of integers
+            Band index, or indices of a group of bands, in the order set by *gap*.
+        nk : Positive integer, or tuple of 2 positive integers, default 30
+            Number of k-points along each reciprocal vector of the plane.
         kind : 'LR', 'RL', 'RR' or 'LL', default 'LR'
         gap : 'real' or 'imaginary', default 'real'
-        plane
-            See *berry_curvature*.
-        k_fixed
-            See *berry_curvature*.
+        plane : Tuple of two distinct integers, default (0, 1)
+            3D only: the reciprocal vectors that span the plane.
+        k_fixed : Real number, default 0
+            3D only: fractional coordinate of the plane along the remaining
+            reciprocal vector.
 
         Returns
         -------
@@ -1257,9 +1273,8 @@ class KSpace():
 
         Parameters
         ----------
-        op
-            Complex ndarray, shape (norb, norb), or callable of k
-            returning one: the Hermitian operator :math:`O`.
+        op : Complex ndarray, shape (norb, norb), or callable
+            The Hermitian operator :math:`O`, or a function of k returning it.
         bands : Band index, or list of band indices
         nk : Positive integer, or tuple of 2 positive integers, default 30
         plane : Tuple of two integers
@@ -1388,9 +1403,9 @@ class KSpace():
 
         Parameters
         ----------
-        mirror
-            Complex ndarray, shape (norb, norb), or callable of k:
-            the unitary mirror operator :math:`M`, with :math:`M^2 = \pm1`.
+        mirror : Complex ndarray, shape (norb, norb), or callable
+            The unitary mirror operator :math:`M`, with :math:`M^2 = \pm1`, or a
+            function of k returning it.
         bands : List of band indices (e.g. the occupied bands)
         nk : Positive integer, or tuple of 2 positive integers, default 30
         plane : Tuple of two integers
@@ -1880,9 +1895,8 @@ class KSpace():
         temperature : Positive real or zero, default 0
             In
             energy units (:math:`k_B = 1`).
-        nk
-            Positive integer, or tuple (two integers for a plane,
-            three for the full 3D conductivity). Default value 60. k-mesh.
+        nk : Positive integer, or tuple of positive integers, default 60
+            k-mesh: two integers for a plane, three for the full 3D response.
         plane : Tuple of two integers
             Default value (0, 1). 3D only:
             the reciprocal vectors spanning the plane (see *berry_curvature*).
@@ -1955,25 +1969,26 @@ class KSpace():
 
         Parameters
         ----------
-        e_fermi
-            See *hall_conductivity*.
-        temperature
-            See *hall_conductivity*.
+        e_fermi : Real number, or array of real numbers
+            Fermi energies, all computed from one diagonalization of the mesh.
+        temperature : Positive real number or zero, default 0
+            In units of energy (:math:`k_B = 1`).
         nk : Positive integer, or tuple of 2 integers, default 60
-        plane
-            See *hall_conductivity*.
+        plane : Tuple of two distinct integers, default (0, 1)
+            3D only: the reciprocal vectors that span the plane.
         k_fixed : Real number or None, default None
             3D only: the
             plane (required in 3D, where only planes are computed).
         positions : Boolean, default True
-            See *hall_conductivity*.
+            Include the orbital positions in the bond vectors.
         spin_axis : 'x', 'y', 'z' or Hermitian array of shape (norb, norb), default 'z'
             Spin component :math:`a` carried by the current, or the matrix
             :math:`s` of another quantity (in units of :math:`\hbar`).
-        refine
+        refine : Positive integer, default 1
+            Submesh points per direction in the refined cells (1: no refinement).
             See *hall_conductivity*.
-        refine_fraction
-            See *hall_conductivity*.
+        refine_fraction : Real number in (0, 1], default 0.05
+            Fraction of the mesh cells that are refined. See *hall_conductivity*.
 
         Returns
         -------
@@ -2027,22 +2042,24 @@ class KSpace():
 
         Parameters
         ----------
-        e_fermi
+        e_fermi : Real number, or array of real numbers
+            Fermi energies, all computed from one diagonalization of the mesh.
+        temperature : Positive real number or zero, default 0
+            In units of energy (:math:`k_B = 1`).
+        nk : Positive integer, or tuple of positive integers, default 60
+            k-mesh: two integers for a plane, three for the full 3D response.
+        plane : Tuple of two distinct integers, default (0, 1)
+            3D only: the reciprocal vectors that span the plane.
+        k_fixed : Real number, default None
+            3D only: fractional coordinate of the plane along the remaining
+            reciprocal vector. None: the full 3D response.
+        positions : Boolean, default True
+            Include the orbital positions in the bond vectors.
+        refine : Positive integer, default 1
+            Submesh points per direction in the refined cells (1: no refinement).
             See *hall_conductivity*.
-        temperature
-            See *hall_conductivity*.
-        nk
-            See *hall_conductivity*.
-        plane
-            See *hall_conductivity*.
-        k_fixed
-            See *hall_conductivity*.
-        positions
-            See *hall_conductivity*.
-        refine
-            See *hall_conductivity*.
-        refine_fraction
-            See *hall_conductivity*.
+        refine_fraction : Real number in (0, 1], default 0.05
+            Fraction of the mesh cells that are refined. See *hall_conductivity*.
 
         Returns
         -------
@@ -2089,22 +2106,24 @@ class KSpace():
 
         Parameters
         ----------
-        e_fermi
-            See *hall_conductivity*.
+        e_fermi : Real number, or array of real numbers
+            Fermi energies, all computed from one diagonalization of the mesh.
         temperature : Positive real number
             In energy units (:math:`k_B = 1`).
-        nk
+        nk : Positive integer, or tuple of positive integers, default 60
+            k-mesh: two integers for a plane, three for the full 3D response.
+        plane : Tuple of two distinct integers, default (0, 1)
+            3D only: the reciprocal vectors that span the plane.
+        k_fixed : Real number, default None
+            3D only: fractional coordinate of the plane along the remaining
+            reciprocal vector. None: the full 3D response.
+        positions : Boolean, default True
+            Include the orbital positions in the bond vectors.
+        refine : Positive integer, default 1
+            Submesh points per direction in the refined cells (1: no refinement).
             See *hall_conductivity*.
-        plane
-            See *hall_conductivity*.
-        k_fixed
-            See *hall_conductivity*.
-        positions
-            See *hall_conductivity*.
-        refine
-            See *hall_conductivity*.
-        refine_fraction
-            See *hall_conductivity*.
+        refine_fraction : Real number in (0, 1], default 0.05
+            Fraction of the mesh cells that are refined. See *hall_conductivity*.
 
         Returns
         -------
@@ -2150,22 +2169,24 @@ class KSpace():
 
         Parameters
         ----------
-        e_fermi
-            See *hall_conductivity*.
+        e_fermi : Real number, or array of real numbers
+            Fermi energies, all computed from one diagonalization of the mesh.
         temperature : Positive real number
             In energy units (:math:`k_B = 1`).
-        nk
+        nk : Positive integer, or tuple of positive integers, default 60
+            k-mesh: two integers for a plane, three for the full 3D response.
+        plane : Tuple of two distinct integers, default (0, 1)
+            3D only: the reciprocal vectors that span the plane.
+        k_fixed : Real number, default None
+            3D only: fractional coordinate of the plane along the remaining
+            reciprocal vector. None: the full 3D response.
+        positions : Boolean, default True
+            Include the orbital positions in the bond vectors.
+        refine : Positive integer, default 1
+            Submesh points per direction in the refined cells (1: no refinement).
             See *hall_conductivity*.
-        plane
-            See *hall_conductivity*.
-        k_fixed
-            See *hall_conductivity*.
-        positions
-            See *hall_conductivity*.
-        refine
-            See *hall_conductivity*.
-        refine_fraction
-            See *hall_conductivity*.
+        refine_fraction : Real number in (0, 1], default 0.05
+            Fraction of the mesh cells that are refined. See *hall_conductivity*.
 
         Returns
         -------
@@ -2275,7 +2296,7 @@ class KSpace():
         theta0 : Real number, default 0
             :math:`\theta` at ``values[0]``.
         positions : Boolean, default True
-            See *hall_conductivity*.
+            Include the orbital positions in the bond vectors.
 
         Returns
         -------
@@ -2442,12 +2463,12 @@ class KSpace():
 
         Parameters
         ----------
-        n_cells
-            See *finite_ham*.
+        n_cells : Positive integer, or tuple of *dim* positive integers
+            Number of unit cells along each primitive vector.
         periodic : Boolean, default False
-            See *finite_ham*.
+            Periodic boundary conditions instead of open ones.
         sparse : Boolean, default False
-            See *finite_ham*.
+            Return sparse CSR matrices instead of dense ones.
 
         Returns
         -------
@@ -2485,14 +2506,14 @@ class KSpace():
 
         Parameters
         ----------
-        n_cells
-            See *finite_ham*.
+        n_cells : Positive integer, or tuple of *dim* positive integers
+            Number of unit cells along each primitive vector.
         component : String
             Cartesian axes, e.g. 'xyy' for :math:`\sigma^{xyy}`.
         periodic : Boolean, default False
-            See *finite_ham*.
+            Periodic boundary conditions instead of open ones.
         sparse : Boolean, default False
-            See *finite_ham*.
+            Return sparse CSR matrices instead of dense ones.
 
         Returns
         -------
@@ -2610,9 +2631,8 @@ class KSpace():
 
         Parameters
         ----------
-        energies
-            Complex array of energies (e.g. open-chain eigenvalues
-            from *finite_ham*).
+        energies : Complex array
+            Energies, e.g. the open-chain eigenvalues from *finite_ham*.
 
         Returns
         -------
@@ -2787,10 +2807,12 @@ class KSpace():
         nk : Positive integer, default 100
             Number of k-points on the loop.
         direction : Integer, default 0
-        k_perp
-            See *berry_phase*.
+        k_perp : Real number (2D) or pair of real numbers (3D), default None
+            Fractional coordinates of the loop along the other reciprocal vectors.
+            None: zero.
         positions : Boolean, default True
-            See *berry_phase*.
+            Include the orbital positions in the Bloch functions, so that the
+            phases locate the Wannier centres. See *berry_phase*.
 
         Returns
         -------
@@ -2829,7 +2851,8 @@ class KSpace():
             3D only: fractional
             coordinate along the remaining reciprocal vector.
         positions : Boolean, default True
-            See *berry_phase*.
+            Include the orbital positions in the Bloch functions, so that the
+            phases locate the Wannier centres. See *berry_phase*.
         k_range : Pair of real numbers
             Default value (0, 1). Range of
             the fractional coordinate along *flow* (both ends included).
@@ -2884,9 +2907,10 @@ class KSpace():
             over the half zone (the flow must be resolved finely enough that
             no two centres cross between neighbouring loops unnoticed).
         direction : Integer, default 0
-            See *wannier_flow*.
+            Reciprocal vector along which the loops run.
         flow : Integer, default None
-            See *wannier_flow*.
+            Reciprocal vector along which the loops are moved. None: the first
+            other direction.
         k_fixed : Real number, default 0
             3D only: a time-reversal
             invariant plane has *k_fixed* 0 or 0.5 (the weak and strong
@@ -2933,9 +2957,10 @@ class KSpace():
         ----------
         bands : List of band indices (an even number of bands)
         nk : Positive integer, default 100
-            See *z2_invariant*.
+            Number of k-points on each loop.
         nk_perp : Positive integer, default 51
-            See *z2_invariant*.
+            Number of loops over the half zone: enough that no two Wannier centres
+            cross unnoticed. See *z2_invariant*.
 
         Returns
         -------
@@ -3061,11 +3086,10 @@ class KSpace():
 
         Parameters
         ----------
-        inversion
-            Complex ndarray, shape (norb, norb), or callable of
-            k returning one: the inversion operator :math:`P`, with
-            :math:`P H(\mathbf{k}) P^{-1} = H(-\mathbf{k})` (e.g. swapping the
-            two sublattices of graphene, and the identity on spin).
+        inversion : Complex ndarray, shape (norb, norb), or callable
+            The inversion operator :math:`P`, or a function of k returning it,
+            with :math:`P H(\mathbf{k}) P^{-1} = H(-\mathbf{k})` (e.g. swapping
+            the two sublattices of graphene, and the identity on spin).
         bands : List of band indices (the occupied Kramers pairs)
 
         Returns
@@ -3176,7 +3200,7 @@ class KSpace():
         particle_hole : Matrix :math:`U_C`, or None (absent)
         chiral : Matrix :math:`U_S`, or None (absent)
         nk : Positive integer, default 5
-            See *symmetry_error*.
+            Points per direction of the (randomly shifted) test mesh.
         tol : Positive real, default 1e-8
             Tolerance of the checks.
 
@@ -3277,7 +3301,7 @@ class KSpace():
             the 38 classes instead (AZ names before AZ† ones, η classes as
             their equivalents without η).
         nk : Positive integer, default 5
-            See *symmetry_error*.
+            Points per direction of the (randomly shifted) test mesh.
         tol : Positive real, default 1e-8
             Tolerance of the checks.
 
@@ -3651,10 +3675,9 @@ class KSpace():
 
         Parameters
         ----------
-        projector
-            Orbital index, list of orbital indices, sublattice
-            tag (all the orbitals, both spins, of the sites with that tag),
-            or a (norb, norb) Hermitian matrix.
+        projector : Integer, list of integers, string, or complex ndarray of shape (norb, norb)
+            An orbital index, a list of them, a sublattice tag (all the orbitals,
+            both spins, of the sites with that tag), or a Hermitian matrix.
         ks : Real array, shape (nk, dim)
             Default value None: the
             k-points of the last *get_bands* or *k_path*.
@@ -3821,10 +3844,10 @@ class KSpace():
         ----------
         energy : Real number, default 0
             The energy.
-        nk
-            See *fermi_surface*.
-        bands
-            See *fermi_surface*.
+        nk : Positive integer, or tuple of *dim* positive integers, default None
+            k-mesh. None: 100 points per direction in 2D, 40 in 3D.
+        bands : Band index, or list of band indices, default None
+            None: all the bands.
         lw : Positive number, default 2
             Linewidth (2D).
         alpha : Real number in (0, 1], default 0.6
@@ -3899,8 +3922,8 @@ class KSpace():
             Approximate
             number of arrows, evenly spaced along the contour. A fully
             polarized in-plane spin is drawn 80% as long as their spacing.
-        cmap
-            Default value 'RdBu_r'. Colormap of :math:`\langle\sigma_z\rangle`.
+        cmap : String, default 'RdBu_r'
+            Colormap of :math:`\langle\sigma_z\rangle`.
         lw : Positive number, default 1
             Linewidth of the contour.
         fs : Positive number, default 20
@@ -3963,16 +3986,18 @@ class KSpace():
 
         Parameters
         ----------
-        bands
-            See *berry_curvature*.
-        nk
-            Default value 60. See *berry_curvature*.
-        plane
-            See *berry_curvature*.
-        k_fixed
-            See *berry_curvature*.
-        cmap
-            Default value 'RdBu_r'. Colormap, centred on zero.
+        bands : Integer, or list of integers
+            Band index, or indices of a group of bands (e.g. all the occupied
+            ones).
+        nk : Positive integer, or tuple of 2 positive integers, default 60
+            Number of k-points along each reciprocal vector of the plane.
+        plane : Tuple of two distinct integers, default (0, 1)
+            3D only: the reciprocal vectors that span the plane.
+        k_fixed : Real number, default 0
+            3D only: fractional coordinate of the plane along the remaining
+            reciprocal vector.
+        cmap : String, default 'RdBu_r'
+            Colormap, centred on zero.
         fs : Positive number, default 20
             Fontsize.
         figsize : Tuple, default None
@@ -4035,26 +4060,29 @@ class KSpace():
 
         Parameters
         ----------
-        bands
-            See *wannier_flow*.
-        nk
-            See *wannier_flow*.
-        nk_perp
-            See *wannier_flow*.
-        direction
-            See *wannier_flow*.
-        flow
-            See *wannier_flow*.
-        k_fixed
-            See *wannier_flow*.
-        positions
-            See *wannier_flow*.
-        k_range
-            See *wannier_flow*.
+        bands : Band index, or list of band indices
+            Bands of the flow. See *wannier_flow*, which takes the same
+            parameters.
+        nk : Positive integer, default 100
+            Number of k-points on each loop.
+        nk_perp : Positive integer, default 51
+            Number of loops.
+        direction : Integer, default 0
+            Reciprocal vector along which the loops run.
+        flow : Integer, default None
+            Reciprocal vector along which the loops are moved. None: the first
+            other direction.
+        k_fixed : Real number, default 0
+            3D only: fractional coordinate along the remaining reciprocal vector.
+        positions : Boolean, default True
+            Include the orbital positions in the Bloch functions, so that the
+            phases locate the Wannier centres. See *berry_phase*.
+        k_range : Pair of real numbers, default (0, 1)
+            Range of the fractional coordinate along *flow*, both ends included.
         ms : Positive number, default 4
             Marker size.
-        c
-            Default value 'b'. Marker color.
+        c : String, default 'b'
+            Marker color.
         fs : Positive number, default 20
             Fontsize.
         figsize : Tuple, default None
@@ -4099,24 +4127,25 @@ class KSpace():
         points : List of at least two k-points, the nodes of the path (see *k_path*)
         energies : Real array
             Energies :math:`E`.
-        direction
-            See *surface_spectral_function*.
+        direction : Integer, between 0 and *dim* - 1
+            Primitive vector that crosses the surface.
         nk : Positive integer, default 60
             Number of k-points per path segment.
-        side
-            See *surface_spectral_function*.
-        eta
-            See *surface_spectral_function*.
-        bulk
-            See *surface_spectral_function*.
+        side : 1 or -1, default 1
+            The crystal extends along :math:`+\mathbf{a}_d` (1) or
+            :math:`-\mathbf{a}_d` (-1), with *d* the *direction*.
+        eta : Positive real number, default 1e-2
+            Broadening.
+        bulk : Boolean, default False
+            Spectral function of a bulk cell instead of the surface.
         node_labels : List of strings, default None
             Labels of *points*.
         log : Boolean, default True
             Logarithmic color scale, over
             four decades below the maximum (the surface states are much
             sharper than the bulk continuum).
-        cmap
-            Default value 'magma'. Colormap.
+        cmap : String, default 'magma'
+            Colormap.
         fs : Positive number, default 20
             Fontsize.
         figsize : Tuple, default None
@@ -4241,8 +4270,8 @@ class KSpace():
             Linewidth.
         ms : Positive number, default 0
             Marker size.
-        c
-            Default value 'b'. Line color.
+        c : String, default 'b'
+            Line color.
         lims : List, default None
             Energy plot limits.
         figsize : Tuple, default None
@@ -4254,9 +4283,9 @@ class KSpace():
             colored by *weights*; 'size': dots of size proportional to
             :math:`|w|` (*ms*, or 8 if *ms* is 0, for the largest) on thin
             lines of color *c*.
-        cmap
-            Default value None ('viridis', or 'RdBu_r', centred on
-            zero, if some weights are negative). Colormap of *style* 'color'.
+        cmap : String, default None
+            Colormap of *style* 'color'. None: 'viridis', or 'RdBu_r', centred on
+            zero, if some weights are negative.
         irreps : List of **Operation**, or True, default None
             Write, at each node of
             the *k_path*, the irreducible representation of each level (see
@@ -4346,7 +4375,10 @@ class KSpace():
 
     def show(self) -> None:
         '''
-        Emulate Matplotlib method plt.show().
+        Display the open figures.
+
+        Calls ``plt.show()``: in a script, the program waits until the windows are
+        closed.
         '''
         plt.show()
 
@@ -4370,13 +4402,12 @@ def ribbon(
 
     Parameters
     ----------
-    lat
-        **Lattice** class instance (2D or 3D, i.e. two or three primitive
-        vectors). Only *unit_cell* and *prim_vec* are used.
-    list_hop
-        List of dictionaries, in the same format passed to
-        *KSpace.set_hopping* -- the hoppings of the periodic (2D) model
-        that the ribbon is cut from.
+    lat : **Lattice** instance
+        2D or 3D (two or three primitive vectors). Only *unit_cell* and
+        *prim_vec* are used.
+    list_hop : List of dictionaries
+        Hoppings of the periodic model that the ribbon is cut from, in the
+        format of *KSpace.set_hopping*.
     width : Positive integer
         Number of unit cells across the ribbon.
     direction : 0 or 1 (or 2, in 3D), default 1
@@ -4388,7 +4419,7 @@ def ribbon(
         same format passed to *KSpace.set_onsite* -- applied identically
         on every row of the ribbon.
     spin : Boolean, default False
-        See *KSpace*.
+        Spinful model, two orbitals per site. See *KSpace*.
 
     Returns
     -------
@@ -4470,9 +4501,9 @@ def magnetic_supercell(
     Parameters
     ----------
     lat : **Lattice** class instance, 2D (two primitive vectors in the plane)
-    list_hop
-        List of dictionaries, the hoppings of the field-free
-        model, in the format of *KSpace.set_hopping*.
+    list_hop : List of dictionaries
+        Hoppings of the field-free model, in the format of
+        *KSpace.set_hopping*.
     p : Integer
         Numerator of the flux per unit cell.
     q : Positive integer
@@ -4482,7 +4513,7 @@ def magnetic_supercell(
         Onsite energies, in the
         format of *KSpace.set_onsite*, applied to every copy.
     spin : Boolean, default False
-        See *KSpace*.
+        Spinful model, two orbitals per site. See *KSpace*.
 
     Returns
     -------
@@ -4766,9 +4797,9 @@ def cubic_path(
     points : Dictionary
         key: label, val: tuple of 3 real numbers,
         the point in units of :math:`2\pi/a`.
-    names
-        List of at least two labels (keys of *points*), the
-        nodes of the path in order.
+    names : List of strings
+        At least two labels (keys of *points*): the nodes of the path, in
+        order.
     a : Positive real, default 1
         Side of the conventional cube.
     axes : Real array, shape (3, 3)
@@ -4881,7 +4912,7 @@ def high_symmetry_path(lat: Lattice) -> tuple[list[NDArray[np.float64]], list[st
 
     Parameters
     ----------
-    lat : **lattice** class instance (only *prim_vec* is used)
+    lat : **Lattice** instance (only *prim_vec* is used)
 
     Returns
     -------

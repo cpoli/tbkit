@@ -488,11 +488,10 @@ def wannierize(
         orbital per band and no window, the group, which must be separated
         in energy from the other bands over the whole mesh; otherwise the
         candidate bands of the disentanglement.
-    trial
-        Trial orbitals, one per Wannier function (at most one per
-        band): a list of orbital indices (each a single orbital of the home
-        cell), or a complex array of shape (norb, n_wann) whose columns are
-        combinations of the orbitals of the home cell (e.g. a bond orbital).
+    trial : List of orbital indices, or complex array of shape (norb, n_wann)
+        Trial orbitals, one per Wannier function (at most one per band):
+        single orbitals of the home cell, or, in the columns of an array,
+        combinations of them (e.g. a bond orbital).
     nk : Positive integer, or tuple of *dim* integers
         Default value
         12. k-mesh, at least 3 along each direction; the Wannier functions

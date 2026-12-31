@@ -1,3 +1,15 @@
+r"""
+Tight-Binding models on finite lattices, in real space.
+
+A :class:`System` is a finite lattice with its onsite energies and hoppings. It
+gives the energy levels, the states and what follows from them: Green's
+functions, occupations, local Chern marker.
+
+The hoppings are stored in *System.hop*, a structured array with one row per
+bond, and the Hamiltonian in *System.ham*, a sparse matrix. The modifiers
+(disorder, defects, magnetic field) edit the hoppings: call them after
+*set_hopping* and before *get_ham*, then *get_eig*.
+"""
 from __future__ import annotations
 
 from typing import Callable
@@ -23,6 +35,8 @@ from tbkit.lattice import Lattice, COOR_DTYPE, TAG_LEN, _tag_pair
 
 PI = np.pi
 ATOL = 1e-3
+#: Hopping dtype (neighbour order, sites *i* and *j*, angle (degrees), tags of
+#: the two sites, amplitude).
 HOP_DTYPE = [('n', 'u2'), ('i', 'u4'), ('j', 'u4'),
                        ('ang', 'f8'), ('tag', 'U{}'.format(2 * TAG_LEN)), ('t', 'c16')]
 
@@ -342,12 +356,12 @@ class _RegionSlice:
 
 class System():
     r'''
-    Solve the Tight-Binding eigenvalue problem of a lattice defined 
-    by the class **lattice**.
+    Solve the Tight-Binding eigenvalue problem of a lattice defined
+    by the class **Lattice**.
 
     Parameters
     ----------
-    lat : **lattice** class instance
+    lat : **Lattice** instance
     periodic : Boolean, or tuple of booleans (one per primitive vector), default False
         Periodic boundary conditions along the
         primitive vectors :math:`\mathbf{a}_i`: the sample is then the
@@ -377,6 +391,7 @@ class System():
 
     #: Largest lattice (number of sites) whose pairwise distances are all computed.
     dense_max = 200
+    #: The same limit for a torus (*periodic*).
     dense_max_periodic = 64
 
     def __init__(self, lat: Lattice, periodic: bool | tuple[bool, ...] = False) -> None:
@@ -391,28 +406,44 @@ class System():
         self.coor_hop = np.array([], dtype=COOR_DTYPE)
         self.vec_hop = np.array([], dtype=[('dis', 'f8'),  ('ang', 'f8')]) # Hopping distances and angles
         self.dist_uni = np.array([], 'f8')  # Different hopping distances
-        self.store_hop: dict = {}  #  Store the relevant hoppings (dynamic programming)
-        self.hop = np.array([], dtype=HOP_DTYPE) #  Hoppings to build-up the Hamiltonian
-        self.onsite = np.array([], 'c16')  #  Onsite energies
+        #: Bonds found so far, a dictionary with the neighbour order as key. Used by
+        #: *set_hopping*, to search each order only once.
+        self.store_hop: dict = {}
+        #: Hoppings, one row per bond (dtype *HOP_DTYPE*).
+        self.hop = np.array([], dtype=HOP_DTYPE)
+        #: Onsite energies, one per site.
+        self.onsite = np.array([], 'c16')
         # Value functions (see tbkit.values): (directed bond keys, function)
         # of the hoppings whose row of `hop` holds a factor 't', and (site
         # indices, function) of the onsite terms added to `onsite`.
         self._hop_values: list = []
         self._onsite_values: list = []
         self._value_rows_cache: tuple | None = None  # see _value_rows
-        self.ham = sparse.csr_matrix(([], ([], [])), shape=(self.lat.sites, self.lat.sites))  # Hamiltonian
-        self.en = np.array([], 'c16')  # Eigenenergies
-        self.rn: NDArray[np.complex128] = np.array([], 'c16')  # Right eigenvectors: H |rn> = en |rn>
-        self.ln: NDArray[np.complex128] = np.array([], 'c16')  # Left eigenvectors:  <ln| H = en <ln|
-        self.intensity: NDArray[np.float64] = np.array([], 'f8')  # Intensities (|rn|**2)
-        self.pola: NDArray[np.float64] = np.array([], 'f8')  # sublattices polarisation (|rn^{(S)}|**2)
-        self.ipr = np.array([], 'f8')  # Inverse Participation Ratio
-        self.petermann = np.array([], 'f8')  # Petermann factors
+        #: Hamiltonian, a sparse matrix (see *get_ham*).
+        self.ham = sparse.csr_matrix(([], ([], [])), shape=(self.lat.sites, self.lat.sites))
+        #: Eigenenergies (see *get_eig*).
+        self.en = np.array([], 'c16')
+        #: Right eigenvectors, one per column, in the order of *en*.
+        self.rn: NDArray[np.complex128] = np.array([], 'c16')
+        #: Left eigenvectors, one per column. Empty unless they are requested
+        #: (see *get_eig*).
+        self.ln: NDArray[np.complex128] = np.array([], 'c16')
+        #: Intensities :math:`|\psi|^2`, one row per site and one column per state.
+        self.intensity: NDArray[np.float64] = np.array([], 'f8')
+        #: Sublattice polarizations, the weight of each state (row) on each
+        #: sublattice (column, in the order of *lat.tags*).
+        self.pola: NDArray[np.float64] = np.array([], 'f8')
+        #: Inverse participation ratio of each state (see *get_ipr*).
+        self.ipr = np.array([], 'f8')
+        #: Petermann factor of each state (see *get_petermann*).
+        self.petermann = np.array([], 'f8')
         self.nmax = 0  # number of different hoppings
 
     def clear_hopping(self) -> None:
         '''
-        Clear structured array *hop*.
+        Remove all the hoppings: empties the structured array *hop*.
+
+        The onsite energies are kept.
         '''
         self.hop = np.array([], dtype=HOP_DTYPE)
         self._hop_values = []
@@ -1432,9 +1463,9 @@ class System():
             Radius along :math:`x`.
         ry : Positive Float
             Radius along :math:`y`.
-        x0 : Float, default 0
+        x0 : Float
             :math:`x` center.
-        y0 : Float, default 0
+        y0 : Float
             :math:`y` center.
         '''
         in1 = (self.lat.coor['x'][self.hop['i']] - x0) ** 2 / rx ** 2 + \
@@ -1493,8 +1524,10 @@ class System():
 
     def get_coor_hop(self) -> None:
         '''
-        Get the site coordinates in hopping space
-        only considering the nearest neighbours hoppings.
+        Get the site coordinates in hopping space, stored in *coor_hop*.
+
+        Only the nearest-neighbour hoppings count: each bond keeps its angle, and
+        its length is the real part of the hopping. See *Plot.lattice_hop*.
         '''
         error_handling.empty_hop(self.hop)
         visited = np.zeros(self.lat.sites, 'u2')
@@ -1655,6 +1688,7 @@ class System():
             eigenvalue, e.g. zero modes at the default *sigma* = 0; the
             eigenvalues themselves are not shifted.
         eigenvec : Boolean, default False
+            Compute the eigenvectors too.
         '''
         error_handling.empty_ham(self.ham)
         error_handling.n_eig(n_eig, self.lat.sites)
@@ -1708,6 +1742,7 @@ class System():
             The window. Eigenvalues within about 1e-9 (relative to the
             largest matrix element) of its ends count as inside.
         eigenvec : Boolean, default False
+            Compute the eigenvectors too.
         n_slice : Positive integer, default 50
             Largest number of eigenvalues solved together (a degenerate
             level that holds more is solved in one slice).
@@ -1772,6 +1807,7 @@ class System():
             Eigenvalues within about 1e-6 (relative to the largest matrix
             element) of its edges count as inside.
         eigenvec : Boolean, default False
+            Compute the eigenvectors too.
         n_slice : Positive integer, default 50
             Number of eigenvalues solved together.
         '''
@@ -1967,11 +2003,15 @@ class System():
 
     def get_ipr(self) -> None:
         r'''
-        Get the Inverse Participation Ratio: 
+        Get the inverse participation ratio of every eigenstate, stored in *ipr*:
 
-        .. math:: 
+        .. math::
 
             IPR_n = \sum_i|\psi_i^{n}|^4\, .
+
+        It is 1 for a state on a single site and :math:`1/N` for a state spread
+        evenly over the :math:`N` sites. Call *get_eig* with ``eigenvec=True``
+        first.
         '''
         error_handling.empty_ndarray(self.rn, 'sys.get_eig(eigenvec=True)')
         self.ipr = np.sum(self.intensity ** 2, axis=0)

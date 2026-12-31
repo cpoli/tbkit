@@ -79,7 +79,11 @@ class MeanFieldResult():
     @property
     def total_spin(self) -> float:
         r'''
-        Total :math:`S_z = \sum_i m_i`.
+        Total magnetization :math:`\sum_i m_i`, summed over the sites.
+
+        Returns
+        -------
+        total_spin : Real number
         '''
         return float(np.sum(self.magnetization))
 
@@ -307,9 +311,8 @@ def hubbard_mean_field(
 
     Parameters
     ----------
-    ham
-        Square Hermitian matrix (sparse or dense), the spin-independent
-        single-particle Hamiltonian (e.g. *System.ham*).
+    ham : Square Hermitian matrix, sparse or dense
+        The spin-independent single-particle Hamiltonian (e.g. *System.ham*).
     U : Real number, or array of one per site
         Onsite repulsion.
     n_electrons : Positive real, at most 2N
@@ -332,8 +335,8 @@ def hubbard_mean_field(
         Convergence threshold on
         the largest density change.
     max_iter : Positive integer, default 20000
-    seed
-        Default value None. Seed of the random initial magnetization.
+    seed : Integer, default None
+        Seed of the random initial magnetization.
     method : {'fast', 'linear'}, default 'fast'
         ``'fast'``: optimal damping (each step lowers the energy) and Newton
         steps near the solution, checked for Thouless stability (an
@@ -450,7 +453,11 @@ class NonCollinearResult():
     @property
     def total_spin(self) -> NDArray[np.float64]:
         r'''
-        Total spin :math:`\sum_i\mathbf{m}_i`, shape (3,).
+        Total magnetization :math:`\sum_i\mathbf{m}_i`, summed over the sites.
+
+        Returns
+        -------
+        total_spin : Real ndarray, shape (3,)
         '''
         return self.magnetization.sum(axis=0)
 
@@ -481,10 +488,10 @@ def hubbard_mean_field_noncollinear(
 
     Parameters
     ----------
-    ham
-        Square Hermitian matrix: the single-particle Hamiltonian,
-        (N, N) spin independent, or, with ``spinful=True``, (2N, 2N) with
-        rows site-major (spin up, down) -- e.g. with spin-orbit coupling.
+    ham : Square Hermitian matrix
+        The single-particle Hamiltonian: (N, N) and spin independent, or, with
+        ``spinful=True``, (2N, 2N) with rows site-major (spin up, down), e.g.
+        with spin-orbit coupling.
     U : Real number, or array of one per site
         Onsite repulsion.
     n_electrons : Positive real, at most 2N
@@ -495,14 +502,14 @@ def hubbard_mean_field_noncollinear(
         (random directions of length 0.1). Initial moments, on top of a
         uniform density.
     spinful : Boolean, default False
-        See *ham*.
+        Whether *ham* acts on both spin components. See *ham*.
     mixing : Real in (0, 1], default 0.5
     tol : Positive real, default 1e-8
         Convergence threshold on
         the largest change of :math:`\rho`.
     max_iter : Positive integer, default 20000
-    seed
-        Default value None. Seed of the random initial moments.
+    seed : Integer, default None
+        Seed of the random initial moments.
     method : {'fast', 'linear'}, default 'fast'
         ``'fast'``: optimal damping (each step lowers the energy) and Newton
         steps near the solution, checked for Thouless stability (an
@@ -754,10 +761,13 @@ def hartree_fock(
     tol : Positive real, default 1e-8
         Convergence threshold on the largest change of :math:`\rho`.
     max_iter : Positive integer, default 20000
-    seed
-        Default value None. Seed of the random start.
+    seed : Integer, default None
+        Seed of the random start.
     method : {'fast', 'linear'}, default 'fast'
-        See *hubbard_mean_field*.
+        ``'fast'``: optimal damping (each step lowers the energy) and Newton
+        steps near the solution, checked for Thouless stability.
+        ``'linear'``: plain linear mixing (many more iterations). See
+        *hubbard_mean_field*.
 
     Returns
     -------
@@ -1108,9 +1118,12 @@ def electron_lattice(
         neighbours. A list: as *V* of *hartree_fock*, 't' the coupling.
     K : Positive real, or list of dictionaries
         Spring constants. A number: on the bonds of *beta*. A list: as *beta*.
-    U, V
-        Interactions, see *hartree_fock*. They do not depend on the
-        displacements.
+    U : Real number, or array of one per site, default 0
+        Onsite repulsion. See *hartree_fock*.
+    V : Real number, or list of dictionaries, default None
+        Repulsion between nearest neighbours (a number), or between the pairs
+        listed as in *KSpace.set_hopping*, each pair once. *U* and *V* do not
+        depend on the displacements.
     displacements : Real array, shape (n_sites, d), default None
         Start. By default random, of 2% of the shortest coupled bond.
     nk : Positive integer, or tuple of *dim* positive integers, default 12
@@ -1119,8 +1132,8 @@ def electron_lattice(
     tol : Positive real, default 1e-7
         Largest change of a displacement at convergence.
     max_iter : Positive integer, default 2000
-    seed
-        Default value None. Seed of the random start.
+    seed : Integer, default None
+        Seed of the random start.
 
     Returns
     -------

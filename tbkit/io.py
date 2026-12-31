@@ -598,7 +598,8 @@ def write_tb(ks: KSpace, path: str | os.PathLike) -> str:
     Parameters
     ----------
     ks : **KSpace** instance
-        See *write_hr*.
+        2D (in the plane) or 3D, without overlap. A spinful model is written
+        orbital by orbital. See *write_hr*.
     path : String or path
         The file to write.
 
@@ -647,7 +648,8 @@ def write_wannier90(ks: KSpace, seedname: str | os.PathLike) -> list[str]:
     Parameters
     ----------
     ks : **KSpace** instance
-        See *write_hr*.
+        2D (in the plane) or 3D, without overlap. A spinful model is written
+        orbital by orbital. See *write_hr*.
     seedname : String or path
         The common prefix of the files.
 
@@ -780,7 +782,7 @@ def read_wannier90_tb(
     tb : String or path
         The ``seedname_tb.dat`` file.
     tags : List of num_wann strings (1 to 8 characters), default None
-        See *read_wannier90*.
+        Sublattice tags. None tags every orbital 'a'.
     dim : 2 or 3, default 3
         See *read_wannier90*. For a 2D model, the position elements with
         :math:`R_3 \neq 0` must vanish too, and their z components are dropped.
@@ -789,7 +791,8 @@ def read_wannier90_tb(
         and the position elements (by the norm of the vector) of size at
         most *cutoff*.
     tol : Positive real number, default 1e-6
-        See *read_wannier90*.
+        Tolerance of the Hermiticity check and, with ``dim=2``, of the check
+        that nothing leaves the plane.
     elements : Boolean, default True
         Keep the position matrix elements other than the centres.
 

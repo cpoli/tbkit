@@ -277,9 +277,9 @@ def find_weyl_points(
     Parameters
     ----------
     ks : **KSpace** instance with three primitive vectors (Hermitian)
-    bands
-        Band index, or list of band indices (e.g. the occupied
-        bands): the touching is between ``max(bands)`` and ``max(bands) + 1``.
+    bands : Band index, or list of band indices
+        E.g. the occupied bands: the touching is between ``max(bands)`` and
+        ``max(bands) + 1``.
     nk : Positive integer, default 20
         Mesh points along each
         reciprocal vector.

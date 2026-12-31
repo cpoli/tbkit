@@ -13,6 +13,8 @@
 # All configuration values have a default; values that are commented out
 # serve to show the default.
 
+import inspect
+import re
 import sys
 import os
 
@@ -581,7 +583,34 @@ def _homepage_at_site_root(app, pagename, templatename, context, doctree):
     app.sitemap_links.put(("", None))
 
 
+_CLASS = re.compile(r"\*\*([A-Z]\w+)\*\*")
+_NAME = re.compile(r"(?<![\w*])\*(\w[^*]*)\*(?![\w*])")
+
+
+def _link_types(app, what, name, obj, options, lines):
+    """Link the tbkit classes in the types of a docstring (``ks : **KSpace**``).
+
+    Napoleon puts a type in italics, where the bold of a class name would show
+    as stray asterisks, like the italics of a parameter (``*ham*``). It leaves
+    a type that holds a role or a literal as it is.
+    """
+    for n, line in enumerate(lines):
+        entry = re.match(r"(\s*[*\w, ]+ : )(.+)", line)
+        if entry:
+            lines[n] = entry[1] + _NAME.sub(r"``\1``", _CLASS.sub(_class_role, entry[2]))
+
+
+def _class_role(match):
+    for module in list(sys.modules.values()):
+        cls = getattr(module, match[1], None)
+        if inspect.isclass(cls) and cls.__module__.startswith("tbkit."):
+            return f":class:`~{cls.__module__}.{cls.__name__}`"
+    return match[1]
+
+
 def setup(app):
+    # Before napoleon (priority 500) formats the sections.
+    app.connect("autodoc-process-docstring", _link_types, priority=400)
     # Before sphinx-gallery (priority 500) decides which examples to skip.
     app.connect('builder-inited', gallery_cache.refresh, priority=100)
     app.connect('env-get-outdated', gallery_cache.refresh_figures)

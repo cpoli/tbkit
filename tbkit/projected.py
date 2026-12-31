@@ -57,8 +57,11 @@ class HybridWannier:
     * **variances** -- Real ndarray, shape (M,). Variance of the position,
       in cells squared.
     '''
+    #: The hybrid Wannier functions :math:`w_j(d, o)`.
     functions: NDArray[np.complex128]
+    #: Their mean positions, in cells.
     centers: NDArray[np.float64]
+    #: The variances of their positions, in cells squared.
     variances: NDArray[np.float64]
 
     def matrix(self, potential: ArrayLike) -> NDArray[np.complex128]:

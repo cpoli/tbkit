@@ -296,14 +296,12 @@ def discretize_symbolic(hamiltonian, dim: int | None = None) -> dict:
 
     Parameters
     ----------
-    hamiltonian
-        sympy expression or Matrix, or a string, in the
-        momenta ``k_x``, ``k_y``, ``k_z``: a polynomial in them with
-        constant coefficients. Any other symbol is a parameter, taken real
-        (the symbols ``x``, ``y``, ``z`` and ``a`` are not allowed). A
-        string may use the Pauli matrices ``sigma_0``, ``sigma_x``,
-        ``sigma_y``, ``sigma_z`` and ``kron`` (Kronecker product); ``I``
-        is the imaginary unit.
+    hamiltonian : sympy expression or Matrix, or string
+        A polynomial in the momenta ``k_x``, ``k_y``, ``k_z``, with constant
+        coefficients. Any other symbol is a parameter, taken real (the symbols
+        ``x``, ``y``, ``z`` and ``a`` are not allowed). A string may use the
+        Pauli matrices ``sigma_0``, ``sigma_x``, ``sigma_y``, ``sigma_z`` and
+        ``kron`` (Kronecker product); ``I`` is the imaginary unit.
     dim : 1, 2 or 3
         Default value None: the last axis whose momentum
         appears (1 if none).
@@ -410,10 +408,10 @@ def discretize(hamiltonian, a: float = 1., dim: int | None = None,
     Parameters
     ----------
     hamiltonian : sympy expression or Matrix, or a string (see *discretize_symbolic*)
-    a
-        Real number, at least :math:`\sqrt{0.1}\approx 0.316` (the
-        shortest primitive vector of a **Lattice**). Default value 1. Grid
-        spacing: to refine the grid, measure lengths in a smaller unit.
+    a : Real number, default 1
+        Grid spacing, at least :math:`\sqrt{0.1}\approx 0.316` (the shortest
+        primitive vector of a **Lattice**): to refine the grid, measure
+        lengths in a smaller unit.
     dim : 1, 2 or 3
         Default value None: the last axis whose momentum
         appears (1 if none).

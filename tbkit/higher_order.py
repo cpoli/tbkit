@@ -340,7 +340,7 @@ def wannier_sector_polarization(
         Direction :math:`d` of the
         first Wilson loop; the polarization is along the other one.
     positions : Boolean, default True
-        See *wannier_bands*.
+        Include the orbital positions in the links. See *wannier_bands*.
 
     Returns
     -------
@@ -394,7 +394,7 @@ def quadrupole_moment(
     nk : Positive integer, or tuple of two, default 40
         Mesh.
     positions : Boolean, default True
-        See *wannier_bands*.
+        Include the orbital positions in the links. See *wannier_bands*.
 
     Returns
     -------

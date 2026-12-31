@@ -1,3 +1,9 @@
+r"""
+Checks of the arguments of the public methods.
+
+Each function returns nothing if its argument is valid. Otherwise it raises a
+TypeError, ValueError or RuntimeError whose message says what is expected.
+"""
 import numpy as np
 import inspect
 
@@ -1286,6 +1292,16 @@ def get_pump(hams):
         empty_ham(ham)
 
 def prop_type(prop_type):
+    '''
+    Check the plotted quantity of the methods of *Propagation*.
+
+    Raises
+    ------
+    TypeError
+        Parameter prop_type must be a string.
+    ValueError
+        Parameter prop_type must be "real", "imag" or "norm".
+    '''
     string(prop_type, 'prop_type')
     if prop_type not in ['real', 'imag', 'norm']:
         raise ValueError('\n\nParameter prop_type must be a string:\n'

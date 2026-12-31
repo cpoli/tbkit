@@ -47,9 +47,9 @@ def cell_orbitals(lat: Lattice) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
 
     Parameters
     ----------
-    lat
-        **Lattice** instance, after *get_lattice* (sites may have
-        been removed, but not moved).
+    lat : **Lattice** instance
+        The lattice, after *get_lattice* (sites may have been removed, but not
+        moved).
 
     Returns
     -------

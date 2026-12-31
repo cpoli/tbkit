@@ -296,8 +296,21 @@ def spin_susceptibility(
     ----------
     ks : **KSpace** instance
         With ``spin=True``, Hermitian.
-    q, omega, e_fermi, temperature, eta, nk, positions
-        See :func:`lindhard`.
+    q : List of *dim* real numbers, or real ndarray, shape (nq, dim)
+        Wave vector, or several, in Cartesian coordinates.
+    omega : Real number or array, default None
+        Frequencies. None: the static limit.
+    e_fermi : Real number, default 0
+        Fermi energy.
+    temperature : Positive real number or zero, default 0
+        In units of energy (:math:`k_B T`).
+    eta : Positive real number, default 0.01
+        Broadening, used only when *omega* is given.
+    nk : Positive integer, or tuple of *dim* positive integers, default 100
+        k-mesh.
+    positions : Boolean, default True
+        Include the orbital positions in the density operator. See
+        :func:`lindhard`.
     U : Real number or array, shape (n_sites,), default 0
         Hubbard interaction (positive: repulsion).
 
@@ -381,8 +394,14 @@ def stoner_interaction(
     ks : **KSpace** instance
         Without spin, the electrons of one spin of the paramagnet; or a
         spinful model.
-    q, e_fermi, temperature, nk
-        See :func:`lindhard`.
+    q : List of *dim* real numbers, or real ndarray, shape (nq, dim)
+        Wave vector, or several, in Cartesian coordinates.
+    e_fermi : Real number, default 0
+        Fermi energy.
+    temperature : Positive real number or zero, default 0
+        In units of energy (:math:`k_B T`).
+    nk : Positive integer, or tuple of *dim* positive integers, default 100
+        k-mesh. See :func:`lindhard`.
 
     Returns
     -------
@@ -438,8 +457,21 @@ def dielectric_function(
 
     Parameters
     ----------
-    ks, omega, e_fermi, temperature, eta, nk, positions
-        See :func:`lindhard`.
+    ks : **KSpace** instance
+        1D to 3D, Hermitian.
+    omega : Real number or array, default None
+        Frequencies. None: the static limit.
+    e_fermi : Real number, default 0
+        Fermi energy.
+    temperature : Positive real number or zero, default 0
+        In units of energy (:math:`k_B T`).
+    eta : Positive real number, default 0.01
+        Broadening, used only when *omega* is given.
+    nk : Positive integer, or tuple of *dim* positive integers, default 100
+        k-mesh.
+    positions : Boolean, default True
+        Include the orbital positions in the density operator. See
+        :func:`lindhard`.
     q : List of *dim* real numbers, or real ndarray, shape (nq, dim)
         Nonzero wave vector(s).
     interaction : Positive real number, or function, default 1

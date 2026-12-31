@@ -505,6 +505,7 @@ class FockSector():
             n_dn = int(n_dn)
         error_handling.fock_sector(n_sites, n_up, n_dn)
         self.n_sites, self.n_up = n_sites, n_up
+        #: Number of spin-down fermions, None for spinless ones.
         self.n_dn: int | None = n_dn
         self.spinless = n_dn is None
         self.up = _patterns(n_sites, n_up)
@@ -544,10 +545,9 @@ class FockSector():
 
         Parameters
         ----------
-        ham
-            Hermitian (N, N) matrix, sparse or dense: the hoppings
-            :math:`t_{ij}` and onsite energies :math:`t_{ii}`, the same
-            for both spins.
+        ham : Hermitian matrix, shape (N, N), sparse or dense
+            The hoppings :math:`t_{ij}` and onsite energies :math:`t_{ii}`, the
+            same for both spins.
         U : Real number, or array of one per site, default 0
             Onsite repulsion :math:`U_i n_{i\uparrow}n_{i\downarrow}`
             (must be 0 for spinless fermions).
@@ -804,8 +804,8 @@ def exact_diagonalization(
 
     Parameters
     ----------
-    ham
-        Hermitian (N, N) matrix, sparse or dense, e.g. *System.ham*.
+    ham : Hermitian matrix, shape (N, N), sparse or dense
+        Single-particle Hamiltonian, e.g. *System.ham*.
     n_up : Integer from 0 to N
         Spin-up electrons (or spinless fermions, with ``n_dn=None``).
     n_dn : Integer from 0 to N, or None, default None

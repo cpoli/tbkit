@@ -347,11 +347,10 @@ def tetrahedron_dos(
 
     Parameters
     ----------
-    energies
-        Real array, shape (n1, n2, ..., nbands): the bands on
-        a periodic mesh of 1, 2 or 3 dimensions, ``energies[i1, i2, ..., n]``
-        at the k-point :math:`\sum_d (i_d/n_d)\mathbf{b}_d` (as given by
-        ``KSpace.mesh_bands(nk).reshape(*nk, norb)``).
+    energies : Real array, shape (n1, n2, ..., nbands)
+        The bands on a periodic mesh of 1, 2 or 3 dimensions: ``energies[i1,
+        i2, ..., n]`` at the k-point :math:`\sum_d (i_d/n_d)\mathbf{b}_d` (as
+        given by ``KSpace.mesh_bands(nk).reshape(*nk, norb)``).
     e_grid : Real ndarray, increasing, default None
         Energies at
         which to evaluate the density of states. If None, 401 points

@@ -1,3 +1,11 @@
+r"""
+Figures of a finite system: the lattice, the spectrum, the intensity of a state.
+
+Call the methods of **System** first: *spectrum* needs *get_eig*, for example.
+Each plot is returned as a Matplotlib figure, to edit or to save with **Save**.
+:class:`~tbkit.kspace.KSpace` has its own plotting methods, such as
+:meth:`~tbkit.kspace.KSpace.plot_bands`.
+"""
 from __future__ import annotations
 
 import numpy as np
@@ -17,13 +25,14 @@ from tbkit.system import System
 
 class Plot:
     '''
-    Plot the results of the classes **lattice** or **system**.
+    Plot the results of the classes **Lattice** and **System**.
 
     Parameters
     ----------
-    sys : class instance **system**
-    colors
-        Default value None. Color plot.
+    sys : **System** instance
+    colors : List of strings, default None
+        One Matplotlib color per sublattice tag, in the order of *lat.tags*.
+        None: ``['b', 'r', 'g', 'y', 'm', 'k']``.
     '''
 
     def __init__(self, sys: System, colors: list[str] | None = None) -> None:
@@ -127,6 +136,8 @@ class Plot:
         ----------
         ms : Positive number, default 20
             Markersize.
+        lw : Positive number, default 5
+            No effect, kept for compatibility: the linewidths are set by *c*.
         c : Positive number, default 3
             Coefficient. Hopping linewidths given by c*|hop['t']|.
         fs : Positive number, default 20
@@ -174,6 +185,8 @@ class Plot:
         ----------
         ms : Positive Float, default 20
             Markersize.
+        lw : Positive number, default 5
+            No effect, kept for compatibility: the linewidths are set by *c*.
         c : Positive Float, default 3
             Coefficient.
             Hopping linewidths given by c*|hop['t']|.
@@ -183,6 +196,8 @@ class Plot:
             Plot axis.
         plt_hop : Boolean, default False
             Plot hoppings.
+        plt_hop_low : Boolean, default False
+            Plot the hoppings stored with a negative angle.
         plt_index : Boolean, default False
             Plot site labels.
         figsize : Tuple, default None
@@ -288,22 +303,25 @@ class Plot:
         petermann: bool | None = None,
     ) -> Figure:
         '''
-        Plot spectrum (eigenenergies real part (blue circles),
-        and sublattice polarization if *pola* not empty (red circles).
+        Plot the spectrum: the real part of the eigenenergies (blue circles).
+
+        A second axis (red circles) shows one property of the eigenstates, the
+        first one requested among *tag_pola*, *ipr* and *petermann*.
 
         Parameters
         ----------
-        ms
-            Default value 10. Markersize.
-        fs
-            Default value 20. Fontsize.
-        lims : List, lims[0] energy min, lims[1] energy max
-        tag_pola
-            Default value None. One-character string. Tag of the sublattice.
-        ipr
-            Default value None. If True plot the Inverse Participation Ratio.
-        petermann
-            Default value None. If True plot the Petermann factor.
+        ms : Positive number, default 10
+            Markersize.
+        fs : Positive number, default 20
+            Fontsize.
+        lims : Pair of real numbers, default None
+            Lowest and highest energies shown. None: the whole spectrum.
+        tag_pola : String, default None
+            Sublattice tag: plot the polarization on this sublattice.
+        ipr : Boolean, default None
+            Plot the inverse participation ratio.
+        petermann : Boolean, default None
+            Plot the Petermann factor.
 
         Returns
         -------
@@ -627,10 +645,10 @@ class Plot:
         ----------
         intensity : np.array
             Field intensity.
-        s
-            Default value 200. Disk size.
-        fs
-            Default value 20. Font size.
+        s : Positive number, default 200
+            Disk size.
+        fs : Positive number, default 20
+            Fontsize.
         lims : List, default None
             Colormap limits.
         figsize : Tuple, default None
@@ -763,9 +781,8 @@ class Plot:
         fs : Positive Float, default 20
             Fontsize.
         lims : List, lims[0] energy min, lims[1] energy max
-        title
-            Default value ''. Figure title. If empty,
-            'Energies depending on strain'.
+        title : String, default ''
+            Figure title. If empty, 'Energies depending on strain'.
 
         Returns
         -------
@@ -800,9 +817,12 @@ class Plot:
         return fig
 
     def show(self) -> None:
-        """
-        Emulate Matplotlib method plt.show().
-        """
+        '''
+        Display the open figures.
+
+        Calls ``plt.show()``: in a script, the program waits until the windows are
+        closed.
+        '''
         plt.show()
 
 

@@ -46,6 +46,12 @@ def chain(a: float = 1.) -> Lattice:
     ----------
     a : Positive real number, default 1
         Lattice constant.
+
+    Returns
+    -------
+    lat : **Lattice** instance
+        The unit cell and primitive vectors: call *get_lattice* for a finite
+        sample, or pass it to **KSpace**.
     '''
     error_handling.positive_real(a, 'a')
     return _lat([{'tag': 'a', 'r0': (0., 0.)}], [(a, 0.)])
@@ -59,6 +65,12 @@ def square(a: float = 1.) -> Lattice:
     ----------
     a : Positive real number, default 1
         Lattice constant.
+
+    Returns
+    -------
+    lat : **Lattice** instance
+        The unit cell and primitive vectors: call *get_lattice* for a finite
+        sample, or pass it to **KSpace**.
     '''
     error_handling.positive_real(a, 'a')
     return _lat([{'tag': 'a', 'r0': (0., 0.)}], [(a, 0.), (0., a)])
@@ -72,6 +84,12 @@ def triangular(a: float = 1.) -> Lattice:
     ----------
     a : Positive real number, default 1
         Lattice constant.
+
+    Returns
+    -------
+    lat : **Lattice** instance
+        The unit cell and primitive vectors: call *get_lattice* for a finite
+        sample, or pass it to **KSpace**.
     '''
     error_handling.positive_real(a, 'a')
     return _lat([{'tag': 'a', 'r0': (0., 0.)}],
@@ -88,6 +106,12 @@ def honeycomb(a: float = 1.) -> Lattice:
     ----------
     a : Positive real number, default 1
         Nearest-neighbor distance.
+
+    Returns
+    -------
+    lat : **Lattice** instance
+        The unit cell and primitive vectors: call *get_lattice* for a finite
+        sample, or pass it to **KSpace**.
     '''
     error_handling.positive_real(a, 'a')
     dx, dy = 0.5*sqrt(3)*a, 0.5*a
@@ -120,6 +144,12 @@ def kagome(a: float = 1.) -> Lattice:
                                 {'i': 0, 'j': 2, 'R': (0, -1), 't': t},
                                 {'i': 1, 'j': 2, 'R': (0, 0), 't': t},
                                 {'i': 1, 'j': 2, 'R': (1, -1), 't': t}])
+
+    Returns
+    -------
+    lat : **Lattice** instance
+        The unit cell and primitive vectors: call *get_lattice* for a finite
+        sample, or pass it to **KSpace**.
     '''
     error_handling.positive_real(a, 'a')
     a1 = (2*a, 0.)
@@ -152,6 +182,12 @@ def lieb(a: float = 1.) -> Lattice:
                                {'i': 0, 'j': 1, 'R': (-1, 0), 't': t},
                                {'i': 0, 'j': 2, 'R': (0, 0), 't': t},
                                {'i': 0, 'j': 2, 'R': (0, -1), 't': t}])
+
+    Returns
+    -------
+    lat : **Lattice** instance
+        The unit cell and primitive vectors: call *get_lattice* for a finite
+        sample, or pass it to **KSpace**.
     '''
     error_handling.positive_real(a, 'a')
     unit_cell = [{'tag': 'a', 'r0': (0., 0.)},

@@ -891,7 +891,9 @@ class SMatrix():
     Attributes
     ----------
     data : Complex ndarray, shape (n_out, n_in)
+        The amplitudes.
     lead_info : List of **LeadModes**, one per lead
+        The modes of each lead, in the order of the rows and columns.
     '''
 
     def __init__(
@@ -1052,22 +1054,27 @@ class Transport(_EnergyWorkers):
     ham : Square matrix (sparse or dense)
         Device Hamiltonian.
     '''
-    solver = 'auto'  # sparse solver: 'auto', 'mumps' or 'superlu'
+    #: Sparse solver, ``'auto'``, ``'mumps'`` or ``'superlu'``.
+    solver = 'auto'
 
     def __init__(self, ham) -> None:
         ham = sp.csr_matrix(ham, dtype='c16')
         error_handling.square_matrix(ham, 'ham')
         self._ham = ham
         self._dense: NDArray[np.complex128] | None = None
-        self.leads: list = []  # list of (h0, v, coupling, sites)
+        #: The leads added so far, a list of ``(h0, v, coupling, sites)``.
+        self.leads: list = []
         self._laws: list = []  # eigenspaces of each lead's conservation law, or None
         self._added_pos = np.zeros((0, 0))  # sites added by attach_lead(extend=True), and tags
         self._added_tags: list[str] = []
 
     @property
     def ham(self) -> NDArray[np.complex128]:
-        r'''
+        '''
         The device Hamiltonian, as a dense complex ndarray.
+
+        It is stored sparse: the dense matrix is built the first time it is read,
+        then kept.
         '''
         if self._dense is None:
             self._dense = self._ham.toarray()
@@ -1144,18 +1151,18 @@ class Transport(_EnergyWorkers):
 
         Parameters
         ----------
-        sys
-            **System** instance (one orbital per site) whose
-            Hamiltonian, in the same site order, is the device of this
-            *Transport* (followed by the sites added by earlier *extend* calls).
-        ks
-            **KSpace** instance, 1D and spinless, with hoppings
-            between neighbouring cells only.
+        sys : **System** instance
+            One orbital per site. Its Hamiltonian, in the same site order, is the
+            device of this *Transport* (followed by the sites added by earlier
+            *extend* calls).
+        ks : **KSpace** instance
+            1D and spinless, with hoppings between neighbouring cells only.
         direction : +1 or -1, default 1
             Direction, along the
             lead's primitive vector, in which the lead extends away from the device.
-        conservation_law : Hermitian complex array, shape (norb, norb), or None, default None
-            See *add_lead*.
+        conservation_law : Hermitian complex array, shape (norb, norb), default None
+            A quantity conserved in the lead, which splits its modes into blocks,
+            numbered in increasing eigenvalue. See *add_lead*.
         extend : Boolean, default False
             Add the missing lead
             sites to the device instead of refusing an incomplete interface.
@@ -1855,8 +1862,9 @@ class Transport(_EnergyWorkers):
         ----------
         energy : Real number
             Fermi energy (chemical potential).
-        eta : Positive real or None, default None
-            See *transmission_matrix*.
+        eta : Positive real number, default None
+            None: the exact modes of the leads. A number: Green's functions of
+            leads broadened by *eta*. See *transmission*.
         temperature : Positive real or zero
             Default value 0 (:math:`k_B = 1`).
         n_points : Positive integer, default 101
@@ -1897,8 +1905,9 @@ class Transport(_EnergyWorkers):
             Fermi energy.
         current : Tuple of two distinct lead indices (source, drain)
         voltage : Tuple of two lead indices (a, b)
-        eta : Positive real or None, default None
-            See *transmission_matrix*.
+        eta : Positive real number, default None
+            None: the exact modes of the leads. A number: Green's functions of
+            leads broadened by *eta*. See *transmission*.
         temperature : Positive real or zero
             Default value 0 (see *conductance_matrix*).
         n_points : Positive integer, default 101
@@ -2207,8 +2216,9 @@ class Transport(_EnergyWorkers):
             Energies.
         lead_in : Integer, default 0
         lead_out : Integer, default 1
-        eta : Positive real or None, default None
-            See *transmission_eigenvalues*.
+        eta : Positive real number, default None
+            None: the exact modes of the leads. A number: Green's functions of
+            leads broadened by *eta*. See *transmission*.
 
         Returns
         -------
@@ -2239,8 +2249,9 @@ class Transport(_EnergyWorkers):
             Energies.
         lead_in : Integer, default 0
         lead_out : Integer, default 1
-        eta : Positive real or None, default None
-            See *transmission_eigenvalues*.
+        eta : Positive real number, default None
+            None: the exact modes of the leads. A number: Green's functions of
+            leads broadened by *eta*. See *transmission*.
 
         Returns
         -------
@@ -2353,14 +2364,13 @@ class RecursiveTransport(_EnergyWorkers):
     ----------
     ham : Square matrix, sparse (preferred for long devices) or dense
         Device Hamiltonian.
-    slices
-        List of lists of site indices: a partition of the device
-        into slices, ordered from the left lead to the right one, with
-        hoppings between neighbouring slices only (see *slices_from_positions*).
-    left
-        Tuple (h0, v, coupling): the left lead (see *Transport.add_lead*),
-        with a coupling of shape (len(slices[0]), len(h0)), its rows in the
-        order of ``slices[0]``.
+    slices : List of lists of site indices
+        A partition of the device into slices, ordered from the left lead to
+        the right one, with hoppings between neighbouring slices only (see
+        *slices_from_positions*).
+    left : Tuple (h0, v, coupling)
+        The left lead (see *Transport.add_lead*), with a coupling of shape
+        (len(slices[0]), len(h0)), its rows in the order of ``slices[0]``.
     right : Tuple (h0, v, coupling): the right lead, coupled to ``slices[-1]``
 
     Examples

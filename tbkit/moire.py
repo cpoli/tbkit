@@ -140,9 +140,9 @@ def supercell(ks: KSpace, matrix: ArrayLike) -> SupercellKSpace:
     Parameters
     ----------
     ks : **KSpace** instance (any dimension; spinful or not)
-    matrix
-        Integer array, shape (dim, dim), nonzero determinant
-        (an integer *n* in 1D is also accepted).
+    matrix : Integer array, shape (dim, dim)
+        Supercell vectors in units of the primitive vectors, with a nonzero
+        determinant. In 1D, an integer is also accepted.
 
     Returns
     -------
@@ -410,7 +410,7 @@ def twisted_bilayer(
     Parameters
     ----------
     m : Positive integer
-        See *commensurate_angle*.
+        Index of the commensurate angle. See *commensurate_angle*.
     lattice : 'honeycomb' or 'square', default 'honeycomb'
     a : Positive real
         Default value 0.142 (graphene, nm). Nearest-neighbour distance.
@@ -530,8 +530,8 @@ def magic_angle_parameter(
         Nearest-neighbour hopping.
     interlayer : Callable
         Default value None (*pz_hopping*). Interlayer hopping.
-    interlayer_scale : Positive real, default 1
-        See *twisted_bilayer*.
+    interlayer_scale : Real number, default 1
+        Factor on the interlayer hoppings. See *twisted_bilayer*.
 
     Returns
     -------

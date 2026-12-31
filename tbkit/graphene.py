@@ -1,3 +1,9 @@
+r"""
+Graphene flakes and strained graphene.
+
+**GrapheneLattice** and **GrapheneSystem** extend **Lattice** and **System**.
+The distance between neighbouring sites is 1.
+"""
 from __future__ import annotations
 
 from tbkit.lattice import *
@@ -117,7 +123,7 @@ class GrapheneLattice(Lattice):
 
     def square(self, n: int) -> None:
         '''
-        Squared flake.
+        Square flake, with zigzag edges along x and armchair edges along y.
 
         Parameters
         ----------
@@ -132,7 +138,7 @@ class GrapheneLattice(Lattice):
 
     def circle(self, n: int) -> None:
         '''
-        Circular flake.
+        Circular flake, centred at the origin. Dangling sites are removed.
 
         Parameters
         ----------
@@ -238,11 +244,11 @@ class GrapheneSystem(System):
 
         Parameters
         ----------
-        t
-            Hopping value without strain.
-        beta
-            Strength of the strain. See *get_beta_lims* for the
-            range that keeps every hopping positive.
+        t : Complex number
+            Hopping without strain.
+        beta : Real number
+            Strength of the strain. *get_beta_lims* gives the range that keeps
+            every hopping positive.
         '''
         error_handling.number(t, 't')
         error_handling.real_number(beta, 'beta')
@@ -280,8 +286,8 @@ class GrapheneSystem(System):
 
         Parameters
         ----------
-        t
-            Unstrained hopping value.
+        t : Complex number
+            Hopping without strain.
         N : Positive integer
             Number of strain values between the
             minimal and maximal strains given by *get_beta_lims*.

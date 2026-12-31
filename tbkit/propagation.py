@@ -1,3 +1,9 @@
+r"""
+Time evolution of a wavefunction on a finite lattice.
+
+*get_propagation* solves the Schrodinger equation and stores the wavefunction
+at every step in *Propagation.prop*. The other methods plot it or animate it.
+"""
 from __future__ import annotations
 
 import numpy as np
@@ -216,7 +222,7 @@ class Propagation():
 
     Parameters
     ----------
-    lat : **lattice** class instance
+    lat : **Lattice** instance
     '''
 
     def __init__(self, lat: Lattice) -> None:
@@ -426,10 +432,10 @@ class Propagation():
 
         Parameters
         ----------
-        s
-            Default value 300. Circle size.
-        fs
-            Default value 20. Fontsize.
+        s : Positive number, default 300
+            Circle size.
+        fs : Positive number, default 20
+            Fontsize.
         prop_type : String, default 'real'
             Plot the real part
             ('real'), the imaginary part ('imag'), or the intensity ('norm').
@@ -498,10 +504,10 @@ class Propagation():
 
         Parameters
         ----------
-        s
-            Default value 300. Circle size.
-        fs
-            Default value 20. Fontsize.
+        s : Positive number, default 300
+            Circle size.
+        fs : Positive number, default 20
+            Fontsize.
         prop_type : String, default 'real'
             Plot the real part
             ('real'), the imaginary part ('imag'), or the intensity ('norm').

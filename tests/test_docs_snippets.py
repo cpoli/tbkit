@@ -1,7 +1,7 @@
 '''
 The code blocks of the documentation pages run as a reader would run them: in
 order, in one session per page. A ``print(...)  # value`` line must print that
-value.
+value (numbers: to 1e-10, their last digits depend on the BLAS library).
 '''
 import re
 from pathlib import Path
@@ -42,6 +42,19 @@ def python_blocks(text):
     return blocks
 
 
+def same(value, expected):
+    try:
+        return abs(float(value) - float(expected)) < 1e-10
+    except ValueError:
+        return value == expected
+
+
+def test_same():
+    assert same('0.9999999999999999', '1.0')
+    assert not same('0.99', '1.0')
+    assert same('True', 'True') and not same('True', '1.0')
+
+
 @pytest.mark.parametrize('page', PAGES)
 def test_page(page, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
@@ -60,4 +73,4 @@ def test_page(page, tmp_path, monkeypatch):
 
     exec(compile('\n'.join(code), page, 'exec'), {'_check': check, '__name__': page})
     plt.close('all')
-    assert [value for value, _ in checks] == [expected for _, expected in checks]
+    assert [c for c in checks if not same(*c)] == []
