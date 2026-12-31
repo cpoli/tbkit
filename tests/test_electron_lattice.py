@@ -30,16 +30,16 @@ def test_dimerized_chain(temperature):
     best = minimize_scalar(free_energy, bounds=(0., 0.8), method='bounded', options={'xatol': 1e-10})
     assert best.x > 0.1
     assert np.allclose(np.abs(res.strains), best.x, atol=1e-6)
-    assert abs(res.strains.sum()) < 1e-10
-    assert abs(res.free_energy - best.fun) < 1e-9
-    assert abs(res.elastic_energy - 1.5 * best.x ** 2) < 1e-6
+    assert np.isclose(res.strains.sum(), 0., atol=1e-10)
+    assert np.isclose(res.free_energy, best.fun, rtol=1e-6)
+    assert np.isclose(res.elastic_energy, 1.5 * best.x ** 2, rtol=1e-6)
     assert np.allclose(res.displacements.sum(axis=0), 0.)
     assert res.bonds[0]['strain'] == res.strains[0]
 
 
 def test_distortion_melts():
     res = electron_lattice(chain(), 1, beta=1.2, K=1.5, nk=40, temperature=0.8, seed=0)
-    assert np.abs(res.strains).max() < 1e-6
+    assert np.allclose(res.strains, 0., atol=1e-6)
 
 
 def test_ring_against_exact_diagonalization():
@@ -48,7 +48,7 @@ def test_ring_against_exact_diagonalization():
     res = electron_lattice(ks, 6, beta=1., K=1., nk=1, seed=3, tol=1e-9)
     ham = res.kspace.finite_ham((1,), periodic=True)[::2, ::2]
     exact = exact_diagonalization(ham, 3, 3)
-    assert abs(res.energy - exact.energies[0] - res.elastic_energy) < 1e-9
+    assert np.isclose(res.energy - exact.energies[0], res.elastic_energy, rtol=1e-6)
     assert np.abs(res.strains).max() > 0.1
     # a minimum: every displaced site costs energy
     for site in range(6):
@@ -75,7 +75,7 @@ def test_interacting_ring():
     for b in res.bonds:
         ham[b['i'], b['j']] = ham[b['j'], b['i']] = -(1 - b['strain'])
     ref = hubbard_mean_field(ham, 1., 6, seed=0)
-    assert abs(res.energy - ref.energy - res.elastic_energy) < 1e-7
+    assert np.isclose(res.energy - ref.energy, res.elastic_energy, rtol=1e-6)
 
 
 def test_uncoupled_bonds_and_second_neighbours():

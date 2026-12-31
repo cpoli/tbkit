@@ -95,10 +95,10 @@ shift_exact = np.array([sum_over_states(ham.toarray(), dense, 'yyy', w, -w, eta,
 shg_exact = np.array([sum_over_states(ham.toarray(), dense, 'yyy', w, w, eta, area) for w in omega])
 print('largest relative error: shift {:.1%}, second harmonic {:.1%}'.format(
     np.max(np.abs(shift / shift_exact - 1)), np.max(np.abs(shg / shg_exact - 1))))
-assert np.all(np.abs(shift / shift_exact - 1) < 0.06)
-assert np.all(np.abs(shg / shg_exact - 1) < 0.06)
+assert np.allclose(shift / shift_exact, 1, rtol=1e-6, atol=0.06)
+assert np.allclose(shg / shg_exact, 1, rtol=1e-6, atol=0.06)
 # a direct current: real, for a linear polarization in a time-reversal-symmetric crystal
-assert np.all(np.abs(shift_exact.imag) < 1e-12 * np.abs(shift_exact.real).max())
+assert np.allclose(shift_exact.imag, 0., atol=1e-12 * np.abs(shift_exact.real).max())
 
 der_x = hbn.finite_derivatives(n, 'yxx', periodic=True, sparse=True)
 shift_yxx = kpm.nonlinear_optical_conductivity(ham, der_x, omega[:4], -omega[:4], 'yxx', eta=eta,
@@ -131,7 +131,7 @@ eta_rm = 0.02
 velocity = np.array([sum_over_states(ham_rm, der_rm, 'xxx', w, -w, eta_rm, cells) for w in omega_rm]).real
 length = optics.shift_current(rm, omega_rm, eta=eta_rm, nk=(20000, 1))
 print('velocity / length gauge: {:.3f} to {:.3f}'.format(np.min(velocity / length), np.max(velocity / length)))
-assert np.all(np.abs(velocity / length - 1) < 0.02)
+assert np.allclose(velocity / length, 1, rtol=1e-6, atol=0.02)
 
 # %%
 fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(13, 3.8))

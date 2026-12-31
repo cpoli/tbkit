@@ -77,7 +77,7 @@ nu_r = models.kane_mele(lambda_so=lam, lambda_v=0.1, lambda_r=0.05).z2_invariant
 assert nu_r == 1
 print('With Rashba coupling: nu = {}.'.format(nu_r))
 # and the total Chern number is zero throughout
-assert abs(models.kane_mele(lambda_so=lam, lambda_v=0.1, lambda_r=0.05).chern_number([0, 1], nk=20)) < 1e-6
+assert np.isclose(models.kane_mele(lambda_so=lam, lambda_v=0.1, lambda_r=0.05).chern_number([0, 1], nk=20), 0., atol=1e-6)
 
 # %%
 # The same model in real space: a spinful flake

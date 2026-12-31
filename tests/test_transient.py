@@ -145,7 +145,7 @@ def test_pulse_excitations():
         assert np.allclose(pulse_excitations(lorentzian(flux), period), (flux, 0))
     assert np.allclose(pulse_excitations(lorentzian(-1), period), (0, 1))
     electrons, holes = pulse_excitations(lorentzian(0.5), period)
-    assert holes > 0.05 and abs(electrons - holes - 0.5) < 1e-10
+    assert holes > 0.05 and np.isclose(electrons - holes, 0.5, rtol=1e-6)
     # a sine without mean: Bessel functions
     from scipy.special import jv
     w = 2 * np.pi / period

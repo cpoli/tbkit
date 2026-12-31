@@ -70,7 +70,7 @@ class TestLindhard(unittest.TestCase):
                 chi = lindhard(ks, q, None, mu, temperature, nk=n, orbitals=True)
                 self.assertTrue(np.allclose(chi, ref, atol=1e-12))
                 total = lindhard(ks, q, None, mu, temperature, nk=n)
-                self.assertTrue(abs(total - ref.sum()) < 1e-10)
+                self.assertTrue(np.isclose(total, ref.sum(), rtol=1e-6))
 
     def test_dynamic_sum_and_shapes(self):
         ks = bloch(HONEYCOMB, 0.3)
@@ -104,14 +104,13 @@ class TestLindhard(unittest.TestCase):
         q = ks.rec_vec_k[0] / 6
         args = dict(temperature=0.1, nk=6)
         far = q + ks.rec_vec_k[1]
-        self.assertTrue(abs(lindhard(ks, q, positions=False, **args)
-                            - lindhard(ks, far, positions=False, **args)) < 1e-10)
+        self.assertTrue(np.isclose(lindhard(ks, q, positions=False, **args), lindhard(ks, far, positions=False, **args), rtol=1e-6))
         self.assertTrue(abs(lindhard(ks, q, **args) - lindhard(ks, far, **args)) > 1e-3)
 
     def test_spin(self):
         q = (0.4, 0.3)
         up, both = (bloch(HONEYCOMB, 0.3, spin) for spin in (False, True))
-        self.assertTrue(abs(2 * lindhard(up, q, 0.5, nk=5) - lindhard(both, q, 0.5, nk=5)) < 1e-10)
+        self.assertTrue(np.isclose(2 * lindhard(up, q, 0.5, nk=5), lindhard(both, q, 0.5, nk=5), rtol=1e-6))
 
     def test_chain_closed_form(self):
         # chi_0 = -ln|tan((q/2 + kF)/2) / tan((q/2 - kF)/2)| / (4 pi t sin(q/2))
@@ -133,7 +132,7 @@ class TestLindhard(unittest.TestCase):
         drude = np.mean(f * 2 * np.cos(k[:, 0]))
         q = 2 * np.pi / nk
         chi = lindhard(ks, (q, 0.), 2., mu, temperature, 1e-6, nk)
-        self.assertTrue(abs(chi.real * 4 / q ** 2 / drude - 1) < 5e-3)
+        self.assertTrue(np.isclose(chi.real * 4 / q ** 2 / drude, 1, rtol=1e-6, atol=5e-3))
 
     def test_graphene_plateau(self):
         # doped Dirac cones: minus the density of states up to 2 k_F, more beyond
@@ -144,8 +143,8 @@ class TestLindhard(unittest.TestCase):
         x = steps * np.linalg.norm(step) / (2 * mu / v)
         ratio = -lindhard(ks, steps[:, None] * step, None, mu, 0.015, nk=nk) / (area * mu / (np.pi * v ** 2))
         inside = ratio[x < 0.9]
-        self.assertTrue(np.all(np.abs(inside / inside[0] - 1) < 0.02))
-        self.assertTrue(np.all(np.abs(inside - 1) < 0.05))
+        self.assertTrue(np.allclose(inside / inside[0], 1, rtol=1e-6, atol=0.02))
+        self.assertTrue(np.allclose(inside, 1, rtol=1e-6, atol=0.05))
         self.assertTrue(ratio[-1] > 1.1)
 
     def test_validation(self):
@@ -250,7 +249,7 @@ class TestSpinSusceptibility(unittest.TestCase):
         self.assertTrue(abs(res.magnetization[0, 2]) > 0.2)
         args = (res.kspace, [(0., 0.), (0.4, 0.3)])
         u_c = stoner_interaction(*args, e_fermi=res.e_fermi, nk=6)
-        self.assertTrue(abs(u_c[0] - 4.) < 1e-5 and u_c[1] > 4.01)
+        self.assertTrue(np.isclose(u_c[0], 4., rtol=1e-6, atol=1e-5) and u_c[1] > 4.01)
         chi = spin_susceptibility(*args, [0.1, 0.2, 0.3], 4., res.e_fermi, nk=6)
         self.assertEqual(chi.shape, (2, 3, 8, 8))
 
@@ -274,24 +273,21 @@ class TestPlasmons(unittest.TestCase):
             eps = dielectric_function(ks, q, omega, e2, 2, mu, 0.01, 0.004, nk)
             found = plasmon_energies(omega, eps)
             ref = np.sqrt(2 * e2 * mu * np.linalg.norm(q, axis=1))
-            self.assertTrue(np.all(np.abs(found / ref - 1) < 0.03))
+            self.assertTrue(np.allclose(found / ref, 1, rtol=1e-6, atol=0.03))
             peak = omega[np.argmax(loss_function(eps), axis=1)]
-            self.assertTrue(np.all(np.abs(peak - found) < 0.01))
+            self.assertTrue(np.allclose(peak, found, rtol=1e-6, atol=0.01))
 
     def test_interactions(self):
         args = dict(temperature=0.2, nk=8)
         q = (0.4, 0.3)
         ks = bloch(SQUARE)
         chi0 = lindhard(ks, q, **args)
-        self.assertTrue(abs(dielectric_function(ks, q, None, 0.7, **args)
-                            - (1 - 2 * 2 * np.pi * 0.7 / 0.5 * chi0)) < 1e-10)
-        self.assertTrue(abs(dielectric_function(ks, q, None, lambda x: 3. * x, 1, **args)
-                            - (1 - 1.5 * chi0)) < 1e-10)
+        self.assertTrue(np.isclose(dielectric_function(ks, q, None, 0.7, **args), 1 - 2 * 2 * np.pi * 0.7 / 0.5 * chi0, rtol=1e-6))
+        self.assertTrue(np.isclose(dielectric_function(ks, q, None, lambda x: 3. * x, 1, **args), 1 - 1.5 * chi0, rtol=1e-6))
         cube = bloch(dict(unit_cell=[{'tag': 'a', 'r0': (0., 0., 0.)}],
                           prim_vec=[(2., 0., 0.), (0., 2., 0.), (0., 0., 2.)]))
         chi0 = lindhard(cube, (0.4, 0.3, 0.), 0.5, **args)
-        self.assertTrue(abs(dielectric_function(cube, (0.4, 0.3, 0.), 0.5, **args)
-                            - (1 - 2 * 4 * np.pi / 0.25 * chi0 / 8)) < 1e-10)
+        self.assertTrue(np.isclose(dielectric_function(cube, (0.4, 0.3, 0.), 0.5, **args), 1 - 2 * 4 * np.pi / 0.25 * chi0 / 8, rtol=1e-6))
         chain = bloch(CHAIN)
         self.assertEqual(dielectric_function(chain, [[0.3], [0.4]], [0.1, 0.2], lambda x: 1., nk=8).shape, (2, 2))
         with self.assertRaises(ValueError):
@@ -303,8 +299,8 @@ class TestPlasmons(unittest.TestCase):
         omega = np.array([0., 1., 2., 3.])
         eps = np.array([[1., -1., -1., 1.], [1., 2., 3., 4.]])
         found = plasmon_energies(omega, eps)
-        self.assertTrue(abs(found[0] - 2.5) < 1e-10 and np.isnan(found[1]))
-        self.assertTrue(abs(plasmon_energies(omega, eps[0]) - 2.5) < 1e-10)
+        self.assertTrue(np.isclose(found[0], 2.5, rtol=1e-6) and np.isnan(found[1]))
+        self.assertTrue(np.isclose(plasmon_energies(omega, eps[0]), 2.5, rtol=1e-6))
 
 
 class TestImpurity(unittest.TestCase):

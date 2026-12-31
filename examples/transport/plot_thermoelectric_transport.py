@@ -88,7 +88,7 @@ g, s, kappa = coeffs.T
 h = 1e-5
 mott = -lorenz * kt * (np.log(dot.transmission(mus + h)) - np.log(dot.transmission(mus - h))) / (2 * h)
 assert np.allclose(g, dot.transmission(mus), rtol=0.02)
-assert np.max(np.abs(s - mott)) < 0.02 * np.max(np.abs(mott))
+assert np.allclose(s, mott, rtol=1e-6, atol=0.02 * np.max(np.abs(mott)))
 assert np.all(s[mus < e_r - 0.1 * width] < 0) and np.all(s[mus > e_r + 0.1 * width] > 0)
 assert np.allclose(kappa / (kt * g), lorenz, rtol=0.02)
 print('k_B T = Gamma/50: Mott formula within 2%, Lorenz ratio = pi^2/3 within 2%.')
@@ -106,7 +106,7 @@ for r in ratios:
     gg, _, kk = dot.thermoelectric(float(e_r), float(r * width))
     lorenz_ratio.append(kk / (r * width * gg) / lorenz)
 lorenz_ratio = np.array(lorenz_ratio)
-assert abs(lorenz_ratio[0] - 1) < 0.01 and lorenz_ratio[-1] < 0.01
+assert np.isclose(lorenz_ratio[0], 1, rtol=1e-6, atol=0.01) and lorenz_ratio[-1] < 0.01
 assert np.all(np.diff(lorenz_ratio) < 1e-6)
 print('Lorenz ratio / (pi^2/3): {:.4f} at k_B T = Gamma/100, {:.4f} at 10 Gamma.'.format(
     lorenz_ratio[0], lorenz_ratio[-1]))

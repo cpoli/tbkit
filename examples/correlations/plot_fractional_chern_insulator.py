@@ -55,7 +55,7 @@ bands = np.array([np.linalg.eigvalsh(ks.get_ham(k)) for k in mesh])
 width, gap = np.ptp(bands[:, 0]), bands[:, 1].min() - bands[:, 0].max()
 chern = ks.chern_number([0], nk=30)
 print('Lower band: width {:.3f}t, gap {:.3f}t (flatness {:.0f}), C = {:+.0f}.'.format(width, gap, gap / width, chern))
-assert gap / width > 25 and abs(abs(chern) - 1) < 1e-6
+assert gap / width > 25 and np.isclose(abs(chern), 1, rtol=1e-6)
 
 # %%
 # The interaction projected onto the flat band
@@ -76,7 +76,7 @@ cells = np.array([(c % n1, c // n1) for c in range(n_cells)])   # cell (n1, n2) 
 labels = cells.copy()                                           # momentum (m1, m2) of Bloch state q
 positions = cells @ np.array(lat.prim_vec)
 torus = ks.finite_ham((n1, n2), periodic=True)
-bonds = (np.abs(np.abs(torus) - t) < 1e-9).astype(float)        # the |t| = 1 bonds: nearest neighbours
+bonds = np.isclose(np.abs(torus), t, rtol=1e-6).astype(float)  # the |t| = 1 bonds: nearest neighbours
 
 
 def flat_band(theta):

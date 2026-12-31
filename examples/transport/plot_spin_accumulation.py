@@ -46,7 +46,7 @@ from_left, from_right, both = (device.density(energy, lead, s_z).reshape(length,
 print('largest s_z density: {:.4f} (from the left lead), {:.1e} (both leads)'.format(
     np.abs(from_left).max(), np.abs(both).max()))
 # in equilibrium time reversal forbids any polarization
-assert np.abs(both).max() < 1e-9 * np.abs(from_left).max() + 1e-12
+assert np.allclose(both, 0., atol=1e-9 * np.abs(from_left).max() + 1e-12)
 # opposite at the two edges, and reversed with the current
 assert np.allclose(from_left, -from_left[:, ::-1], atol=1e-10)
 assert np.allclose(from_left, -from_right, atol=1e-10)

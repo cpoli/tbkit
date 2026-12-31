@@ -232,7 +232,7 @@ class TestNeighbourHoppings(unittest.TestCase):
         rib = ribbon(lat, neighbour_hoppings(lat, [{'n': 1, 't': 1.}]), width=6)
         # zigzag ribbon: flat zero-energy edge band at k = pi / |a1|
         en = rib.get_bands((np.pi / sqrt(3),))[0]
-        self.assertEqual(int(np.sum(np.abs(en) < 1e-9)), 2)
+        self.assertEqual(int(np.sum(np.isclose(en, 0., atol=1e-9))), 2)
 
 
 if __name__ == '__main__':

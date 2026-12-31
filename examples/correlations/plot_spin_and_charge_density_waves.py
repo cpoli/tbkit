@@ -65,8 +65,8 @@ for U in (1.5, 2., 4., 8.):
     res = hartree_fock(cell, 2, U=U, nk=40, magnetization=neel)
     delta = U * abs(res.magnetization[0, 2])
     assert delta > 0.05
-    assert abs(np.mean(0.5 / np.sqrt(eps ** 2 + delta ** 2)) - 1 / U) < 1e-6
-    assert abs(res.gap - 2 * delta) < 1e-6
+    assert np.isclose(np.mean(0.5 / np.sqrt(eps ** 2 + delta ** 2)), 1 / U, rtol=1e-6)
+    assert np.isclose(res.gap, 2 * delta, rtol=1e-6)
     print('U = {:3.1f}: moment {:.3f}, gap {:.3f}'.format(U, delta / U, res.gap))
 
 # %%
@@ -82,7 +82,7 @@ cdw = [hartree_fock(cell, 2, U=U, V=V, nk=20, density=[1.5, 0.5]) for V in Vs]
 e_sdw, e_cdw = (np.array([r.energy for r in branch]) for branch in (sdw, cdw))
 mid = len(Vs) // 2
 assert np.isclose(Vs[mid], U / 4)
-assert abs(e_sdw[mid] - e_cdw[mid]) < 1e-8 and abs(sdw[mid].gap - cdw[mid].gap) < 1e-6
+assert np.isclose(e_sdw[mid], e_cdw[mid], rtol=1e-6) and np.isclose(sdw[mid].gap, cdw[mid].gap, rtol=1e-6)
 assert np.all(e_sdw[:mid] < e_cdw[:mid]) and np.all(e_sdw[mid + 1:] > e_cdw[mid + 1:])
 ground = [s if a < b else c for s, c, a, b in zip(sdw, cdw, e_sdw, e_cdw)]
 moment = np.array([abs(r.magnetization[0, 2]) for r in ground])

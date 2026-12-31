@@ -105,7 +105,7 @@ for g, qq, pp in zip(gammas, q, p_y):
 n = 16
 flake = bbh_model(0.5, 1.)
 en, vec = LA.eigh(flake.finite_ham(n))
-zero = np.abs(en) < 1e-4
+zero = np.isclose(en, 0., atol=1e-4)
 assert zero.sum() == 4 and np.sort(np.abs(en))[4] > 0.3
 pos = flake_positions(flake, n)
 weight = (np.abs(vec[:, zero]) ** 2).sum(axis=1)

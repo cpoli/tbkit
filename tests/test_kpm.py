@@ -539,7 +539,7 @@ class TestNonlinearOpticalConductivity(unittest.TestCase):
                                 for w1, w2 in zip(self.w1, self.w2)])
         sigma = kpm.nonlinear_optical_conductivity(self.ham, der, self.w1, self.w2, 'yyy', eta=0.5,
                                                    n_moments=128, n_random=None)
-        self.assertTrue(np.all(np.abs(sigma / exact - 1) < 0.06))
+        self.assertTrue(np.allclose(sigma / exact, 1, rtol=1e-6, atol=0.06))
         self.assertGreater(abs(exact[1].imag), 0.05)
         # a dense matrix, at a low temperature in the gap: the same
         warm = kpm.nonlinear_optical_conductivity(self.ham.toarray(), dense, 1.5, -1.5, 'yyy', eta=0.5,
@@ -589,7 +589,7 @@ class TestNonlinearOpticalConductivity(unittest.TestCase):
         # the random trace is noisy, about 20% for R N ~ 10^4 (R vectors, N
         # orbitals), falling as 1/sqrt(R N): here R N = 41,000
         noisy = kpm.nonlinear_optical_conductivity(*args, eta=0.5, n_moments=48, n_random=320, seed=0)
-        self.assertTrue(np.all(np.abs(noisy / exact - 1) < 0.15))
+        self.assertTrue(np.allclose(noisy / exact, 1, rtol=1e-6, atol=0.15))
         cell = abs(np.linalg.det(np.array(hbn.lat.prim_vec)))
         per_area = kpm.nonlinear_optical_conductivity(*args, eta=0.5, n_moments=48, n_random=None,
                                                       area=64 * cell, kernel='lorentz')

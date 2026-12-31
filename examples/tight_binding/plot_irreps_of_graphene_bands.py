@@ -62,7 +62,7 @@ for k, name in zip(points[:3], ('Gamma', 'M', 'K')):
     print('{:6s} {:4s} {}  at E = {}'.format(name, res.group, res.labels, np.round(res.energies, 6)))
 dirac = irreps(gra, points[2], unitary)
 assert (dirac.group, dirac.labels, dirac.bands) == ('C3v', ['E'], [[0, 1]])
-assert abs(dirac.energies[0]) < 1e-12
+assert np.isclose(dirac.energies[0], 0., atol=1e-12)
 
 # %%
 # The mass splits the Dirac point

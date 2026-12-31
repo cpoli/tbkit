@@ -64,11 +64,11 @@ omega = np.array([0.2, 0.3, 0.4])
 sigma = 2 * optical_conductivity(gra, omega, e_fermi=0., eta=0.03, nk=400)
 slope, limit = np.polyfit(omega ** 2, sigma.real / sigma_0, 1)
 print('Re sigma(omega -> 0) = {:.4f} sigma_0'.format(limit))
-assert abs(limit - 1.) < 5e-3
+assert np.isclose(limit, 1., rtol=1e-6, atol=5e-3)
 
 absorbance = limit * np.pi * alpha  # Re sigma / (epsilon_0 c)
 print('absorbance of one layer: {:.2f} % (pi alpha = {:.2f} %)'.format(100 * absorbance, 100 * np.pi * alpha))
-assert abs(absorbance - 0.0229) < 2e-4
+assert np.isclose(absorbance, 0.0229, rtol=1e-6, atol=2e-4)
 
 # %%
 # Counting the transitions
@@ -96,7 +96,7 @@ neutral = 2 * optical_conductivity(gra, w, e_fermi=0., eta=0.03, nk=300).real / 
 doped = 2 * optical_conductivity(gra, w, e_fermi=0.4, eta=0.03, nk=300).real / sigma_0
 peak = w[np.argmax(neutral)]
 print('van Hove peak at hbar omega = {:.2f} |t|'.format(peak))
-assert abs(peak - 2 * abs(t)) < 0.05
+assert np.isclose(peak, 2 * abs(t), rtol=1e-6, atol=0.05)
 assert np.all(doped[w < 0.6] < 0.1) and np.allclose(doped[w > 1.6], neutral[w > 1.6], rtol=0.03)
 
 # sphinx_gallery_thumbnail_number = 2

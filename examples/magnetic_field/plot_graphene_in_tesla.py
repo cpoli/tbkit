@@ -35,7 +35,7 @@ ks.set_hopping(hop)
 K = np.array([4 * np.pi / (3 * a), 0.])
 dk = 1e-4
 slope = ks.get_bands([K + [0., dk]])[0, 1] / dk
-assert abs(slope - 1.5 * T * BOND) < 1e-3
+assert np.isclose(slope, 1.5 * T * BOND, rtol=1e-6, atol=1e-3)
 print(f'v_F = {slope:.3f} eV angstrom = {units.velocity(slope):.3g} m/s')
 assert 8e5 < units.velocity(slope) < 9e5
 
@@ -89,7 +89,7 @@ nu = np.array([np.sum(en < gap) - q for gap in gaps])        # per flux quantum
 resistance = 1 / units.siemens(nu, degeneracy=2)
 print('nu per spin:', nu, ' R_xy (ohm):', np.round(resistance, 1))
 assert np.array_equal(nu, [1, 3, 5, 7])
-assert abs(resistance[0] - 12906.4) < 0.1
+assert np.isclose(resistance[0], 12906.4, rtol=1e-6, atol=0.1)
 
 fig, ax = plt.subplots(1, 2, figsize=(10, 4))
 b = np.linspace(0, fields.max(), 200)

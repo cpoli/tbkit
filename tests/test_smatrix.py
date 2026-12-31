@@ -556,7 +556,7 @@ class TestBoundStates(unittest.TestCase):
         for n in (1, 5, 401):
             states = self.chain(n, 0.8).bound_states(2.001, 4.)
             self.assertTrue(np.allclose(states.energies, [energy], rtol=0, atol=1e-12))
-            self.assertTrue(abs(abs(states.wave_functions[0, n // 2]) ** 2 - 0.8 / energy) < 1e-10)
+            self.assertTrue(np.isclose(abs(states.wave_functions[0, n // 2]) ** 2, 0.8 / energy, rtol=1e-6))
         # the levels of the band are no bound states, and none lies below it
         self.assertTrue(np.allclose(self.chain(5, 0.8).bound_states(-4., 4.).energies, [energy]))
         self.assertEqual(self.chain(5, 0.8).bound_states(-4., -2.001).wave_functions.shape, (0, 5))

@@ -83,7 +83,7 @@ class TestOpticalConductivity(unittest.TestCase):
         sigma = optics.optical_conductivity(gra, omega, e_fermi=0., eta=0.03, nk=400)
         c, a = np.polyfit(omega ** 2, sigma.real, 1)
         self.assertAlmostEqual(a / (np.pi / 4), 1., delta=5e-3)
-        self.assertTrue(np.all(np.abs(sigma.real / (np.pi / 4) - 1) < 0.02))
+        self.assertTrue(np.allclose(sigma.real / (np.pi / 4), 1, rtol=1e-6, atol=0.02))
         # isotropic: sigma_yy = sigma_xx; no Hall response with time reversal
         yy = optics.optical_conductivity(gra, omega, eta=0.03, nk=400, component='yy')
         self.assertTrue(np.allclose(yy, sigma, atol=1e-3))

@@ -86,7 +86,7 @@ for L, curve in curves.items():
 
 # weak disorder: extended states, random-matrix statistics; strong
 # disorder: localized, close to Poisson
-assert abs(curves[10][0, 0] - R_GOE) < 0.015 and abs(curves[6][0, 0] - R_GOE) < 0.015
+assert np.isclose(curves[10][0, 0], R_GOE, rtol=1e-6, atol=0.015) and np.isclose(curves[6][0, 0], R_GOE, rtol=1e-6, atol=0.015)
 assert curves[6][-1, 0] < 0.415 and curves[10][-1, 0] < 0.415
 
 

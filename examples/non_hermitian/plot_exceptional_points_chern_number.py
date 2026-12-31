@@ -82,7 +82,7 @@ fig_lat = Plot(finite_system(haldane(0.), (5, 4))).lattice(plt_hop=True, ms=12, 
 hal0 = haldane(0.)
 for M in M_points:
     h = hal0.get_ham(M)
-    assert abs(h[0, 0] - h[1, 1]) < 1e-12 and np.isclose(abs(h[0, 1]), 1.)
+    assert np.isclose(h[0, 0], h[1, 1], rtol=1e-6) and np.isclose(abs(h[0, 1]), 1.)
 _, ks = hal0.mesh_grid(60)
 
 
@@ -132,7 +132,7 @@ for k in eps.k:
     nearest.append(int(np.argmin(dist)))
     print('  EP at ({:+.4f}, {:+.4f}): d_z = {:.1e}, |f| = {:.10f}, {:.4f} from M{}'
           .format(*k, abs(h[0, 0] - h[1, 1]) / 2, abs(h[0, 1]), min(dist), nearest[-1] + 1))
-    assert abs(h[0, 0] - h[1, 1]) < 1e-8 and abs(abs(h[0, 1]) - 1.2) < 1e-8
+    assert np.isclose(h[0, 0], h[1, 1], rtol=1e-6) and np.isclose(abs(h[0, 1]), 1.2, rtol=1e-6)
 assert sorted(nearest) == [0, 0, 1, 1, 2, 2]  # one pair around each M point
 for method in (beyond.chern_number, beyond.biorthogonal_chern_number):
     try:

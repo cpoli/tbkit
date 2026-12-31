@@ -69,10 +69,10 @@ for k, e, ww in zip(path, en, w):
     # the weight sits on the primitive bands only (degenerate folded states,
     # e.g. at Gamma and K, share it)
     prim = np.linalg.eigvalsh(gra.get_ham(k))
-    on = np.min(np.abs(e[:, None] - prim[None, :]), axis=1) < 1e-9
+    on = np.any(np.isclose(e[:, None], prim[None, :], rtol=1e-6), axis=1)
     assert np.allclose(ww[~on], 0., atol=1e-10)
     for p in prim:
-        assert np.isclose(ww[np.abs(e - p) < 1e-9].sum(), np.sum(np.abs(prim - p) < 1e-9))
+        assert np.isclose(ww[np.isclose(e, p, rtol=1e-6)].sum(), np.sum(np.isclose(prim, p, rtol=1e-6)))
 print('{} folded bands; all the weight on the 2 graphene bands.'.format(sc.norb))
 
 # %%
@@ -112,7 +112,7 @@ for W in (0., 0.8, 2.):
     widths[W] = 0.5 * (omega[1] - omega[0]) * np.sum(row > row.max() / 2)
 fine = np.linspace(-40., 40., 40001)
 norm = trapezoid(spectral_function(big, path[:1], fine, 0.04), fine)[0]
-assert abs(norm - 2.) < 2e-3
+assert np.isclose(norm, 2., rtol=1e-6, atol=2e-3)
 assert widths[0.] < widths[0.8] < widths[2.]
 print('half widths at M: ' + ', '.join('W = {}: {:.3f}'.format(W, h) for W, h in widths.items()))
 

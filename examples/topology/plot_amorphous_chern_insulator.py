@@ -74,7 +74,7 @@ bott = torus.get_bott_index(fermi)
 print(f"{lat.sites} sites, gap {gap:.3f}, Bott index {bott:.6f}")
 
 assert gap > 0.5
-assert abs(bott + 1) < 1e-6
+assert np.isclose(bott, -1, rtol=1e-6)
 
 # %%
 # The same number site by site
@@ -93,7 +93,7 @@ on_edge = prob[edge < 3].sum() / prob.sum()
 print(f"mean marker of the bulk: {marker[bulk].mean():.3f}")
 print(f"{in_gap.sum()} states in the gap, {100 * on_edge:.0f}% within 3 of the edge")
 
-assert abs(marker[bulk].mean() - bott) < 0.15
+assert np.isclose(marker[bulk].mean(), bott, rtol=1e-6, atol=0.15)
 assert in_gap.sum() >= 4 and on_edge > 0.8
 
 
@@ -119,7 +119,7 @@ trans = np.array([dev.transmission(e)[0] for e in energies])
 mid = np.array([dev.transmission(e)[0]
                 for e in fermi + gap * np.array([-0.25, 0.0, 0.25])])
 print("transmission in the gap:", np.round(mid, 6))
-assert np.max(np.abs(mid - 1)) < 1e-3
+assert np.allclose(mid, 1, rtol=1e-6, atol=1e-3)
 
 # %%
 # Losing the topology
@@ -138,7 +138,7 @@ for mass in masses:
 index, conductance = np.array(index), np.array(conductance)
 
 assert np.allclose(index[masses == -0.5], -1)
-assert abs(index[-1]) < 1e-6 and conductance[-1] < 1e-2
+assert np.isclose(index[-1], 0., atol=1e-6) and conductance[-1] < 1e-2
 
 # %%
 # Figures

@@ -80,13 +80,13 @@ fig_dim.tight_layout()
 n_cells = 30
 sys_trivial = ssh_open_chain(v=1., w=0.5, n_cells=n_cells)
 sys_trivial.get_eig()
-n_zero_trivial = np.sum(np.abs(sys_trivial.en.real) < 1e-6)
+n_zero_trivial = np.sum(np.isclose(sys_trivial.en.real, 0., atol=1e-6))
 print('Trivial phase (v>w): {} exactly-zero-energy states (expect 0).'.format(n_zero_trivial))
 assert n_zero_trivial == 0
 
 sys_topological = ssh_open_chain(v=0.5, w=1., n_cells=n_cells)
 sys_topological.get_eig(eigenvec=True)
-n_zero_topological = np.sum(np.abs(sys_topological.en.real) < 1e-6)
+n_zero_topological = np.sum(np.isclose(sys_topological.en.real, 0., atol=1e-6))
 print('Topological phase (w>v): {} exactly-zero-energy states (expect 2).'.format(n_zero_topological))
 assert n_zero_topological == 2
 
@@ -164,7 +164,7 @@ fig_def = Plot(ssh_defect_chain(strong=1., weak=0.4, n_cells=6)).lattice(
 sys_defect = ssh_defect_chain(strong=1., weak=0.4, n_cells=14)
 sys_defect.get_eig(eigenvec=True)
 en_defect = sys_defect.en.real
-n_zero = np.sum(np.abs(en_defect) < 1e-10)
+n_zero = np.sum(np.isclose(en_defect, 0., atol=1e-10))
 print('Defect chain: {} exactly-zero-energy state (expect 1).'.format(n_zero))
 assert n_zero == 1
 

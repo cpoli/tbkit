@@ -83,7 +83,7 @@ class TestStatistics(unittest.TestCase):
             fit = fit_bands(graphene(), TRUE, K, np.sort(exact + sigma * rng.normal(size=exact.shape), axis=1))
             pulls.append([(fit.params[n] - TRUE[n]) / fit.errors[n] for n in TRUE])
             self.assertTrue(np.allclose(np.sqrt(np.diag(fit.covariance)), list(fit.errors.values())))
-        self.assertTrue(np.all(np.abs(np.std(pulls, axis=0) - 1.) < 0.35))
+        self.assertTrue(np.allclose(np.std(pulls, axis=0), 1., rtol=1e-6, atol=0.35))
 
     def test_weights(self):
         ref = graphene(**TRUE).get_bands(K)

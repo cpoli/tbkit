@@ -159,7 +159,7 @@ class TestCornerCharges(unittest.TestCase):
         n = 14
         m = bbh_model(0.5, 1.)
         en, vec = LA.eigh(m.finite_ham(n))
-        zero = np.abs(en) < 1e-3
+        zero = np.isclose(en, 0., atol=1e-3)
         self.assertEqual(zero.sum(), 4)
         # in the gap of the bulk and of the edges
         self.assertGreater(np.sort(np.abs(en))[4], 0.3)

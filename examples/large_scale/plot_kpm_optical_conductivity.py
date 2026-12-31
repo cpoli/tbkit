@@ -73,7 +73,7 @@ plateau = (omega > 0.25) & (omega < 0.6)
 print('clean, 0.25 < w < 0.6: sigma / (pi/4) between {:.3f} and {:.3f}'.format(
       *(clean[plateau].min() / (np.pi / 4), clean[plateau].max() / (np.pi / 4))))
 # the mean to 3%, every point to the 1/sqrt(R N) noise of the random trace
-assert abs(clean[plateau].mean() / (np.pi / 4) - 1.) < 0.03
+assert np.isclose(clean[plateau].mean() / (np.pi / 4), 1., rtol=1e-6, atol=0.03)
 assert np.allclose(clean[plateau], np.pi / 4, rtol=0.08)
 # the two broadenings (Jackson kernel, Lorentzian eta) differ at small w,
 # around the van Hove peak and on its tail: compare in between
@@ -82,7 +82,7 @@ print('KPM vs Brillouin zone, 0.25 < w < 1.7: largest deviation {:.1%}'.format(
       np.max(np.abs(clean[between] / bz[between] - 1.))))
 assert np.allclose(clean[between], bz[between], rtol=0.05)
 smooth = np.abs(omega - 2 * t) > 0.2
-assert abs(omega[np.argmax(clean)] - 2 * t) < 0.1
+assert np.isclose(omega[np.argmax(clean)], 2 * t, rtol=1e-6, atol=0.1)
 
 # %%
 # Doping and disorder

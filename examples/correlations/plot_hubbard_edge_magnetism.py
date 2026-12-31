@@ -71,7 +71,7 @@ res = solve(sys, 2.)
 m = res.magnetization
 print('{} sites; U = 2|t|: S_z = {:.1e}; edge moments {:.3f} (A) and {:.3f} (B); bulk |m| {:.3f}.'
           .format(lat.sites, res.total_spin, m[edge & A].mean(), m[edge & ~A].mean(), np.abs(m[~edge]).mean()))
-assert abs(res.total_spin) < 1e-8
+assert np.isclose(res.total_spin, 0., atol=1e-8)
 assert np.all(m[edge & A] > 0) and np.all(m[edge & ~A] < 0)
 assert np.abs(m[edge]).mean() > 2 * np.abs(m[~edge]).mean()
 

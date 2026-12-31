@@ -60,7 +60,7 @@ step = gra.rec_vec_k[0] / nk
 q_static = np.arange(5, 80, 5)[:, None] * step
 x = np.linalg.norm(q_static, axis=1) / (2 * e_f / v)
 ratio = -lindhard(gra, q_static, e_fermi=e_f, temperature=0.015, nk=nk) / cell_area(gra) / (e_f / (np.pi * v ** 2))
-assert np.all(np.abs(ratio[x < 0.9] - 1) < 0.05)
+assert np.allclose(ratio[x < 0.9], 1, rtol=1e-6, atol=0.05)
 assert ratio[-1] > 1.2
 
 # %%
@@ -79,8 +79,8 @@ eps = dielectric_function(gra, qs, omega, e2, e_fermi=e_f, temperature=0.01, eta
 plasmon = plasmon_energies(omega, eps)
 power = np.polyfit(np.log(q_abs[:3]), np.log(plasmon[:3]), 1)[0]
 print('omega_p ~ q^{:.3f}'.format(power))
-assert abs(power - 0.5) < 0.02
-assert np.all(np.abs(plasmon[:3] / np.sqrt(2 * e2 * e_f * q_abs[:3]) - 1) < 0.03)
+assert np.isclose(power, 0.5, rtol=1e-6, atol=0.02)
+assert np.allclose(plasmon[:3] / np.sqrt(2 * e2 * e_f * q_abs[:3]), 1, rtol=1e-6, atol=0.03)
 
 # %%
 # The fourth root of the density
@@ -100,7 +100,7 @@ for level in levels:
 density, energy = np.array(density), np.array(energy)
 power_n = np.polyfit(np.log(density), np.log(energy), 1)[0]
 print('omega_p ~ n^{:.3f}'.format(power_n))
-assert abs(power_n - 0.25) < 0.02
+assert np.isclose(power_n, 0.25, rtol=1e-6, atol=0.02)
 
 # %%
 # The loss function

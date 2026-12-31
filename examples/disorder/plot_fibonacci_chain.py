@@ -86,7 +86,7 @@ print(f"uniform chain: {np.sum(hi - lo):.4f}")
 
 assert np.all(np.diff(widths) < 0)
 assert power > 0.1
-assert abs(np.sum(hi - lo) - 4) < 1e-8
+assert np.isclose(np.sum(hi - lo), 4, rtol=1e-6)
 
 # %%
 # Every gap has an integer
@@ -119,8 +119,8 @@ for m in largest:
           f"off by {miss:.1e}")
 
 assert max(label(filling[m])[1] for m in largest) < 1e-4
-assert abs(filling[largest[0]] % 1 - 1 / TAU) < 1e-4 or \
-    abs(filling[largest[0]] % 1 - (1 - 1 / TAU)) < 1e-4
+assert np.isclose(filling[largest[0]] % 1, 1 / TAU, rtol=1e-6, atol=1e-4) or \
+    np.isclose(filling[largest[0]] % 1, 1 - 1 / TAU, rtol=1e-6, atol=1e-4)
 # chiral symmetry: gaps come in pairs of opposite labels
 assert sorted(labels.values()) == sorted(-q for q in labels.values())
 

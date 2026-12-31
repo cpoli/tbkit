@@ -101,7 +101,7 @@ print('half the length: <G> = {:.2f}, var G = {:.3f}; in the field var G = {:.3f
     short_stats[0, 0], short_stats[0, 2], short_stats[1, 2]))
 assert short_stats[0, 0] > 1.7 * stats[0, 0]
 for table in (stats, short_stats):
-    assert abs(table[0, 2] - 2 / 15) < 0.03
+    assert np.isclose(table[0, 2], 2 / 15, rtol=1e-6, atol=0.03)
     assert 0.4 < table[-1, 2] / table[0, 2] < 0.8
 
 # %%

@@ -70,7 +70,7 @@ fig_lat = Plot(lieb(4, periodic=False)[1]).lattice(plt_hop=True, ms=12, figsize=
 lat, sys = lieb(5, periodic=True)
 a = lat.coor['tag'] == 'a'
 energies, states = np.linalg.eigh(sys.ham.toarray())
-flat = np.abs(energies) < 1e-8
+flat = np.isclose(energies, 0., atol=1e-8)
 assert flat.sum() == a.sum() and np.allclose(states[a][:, flat], 0.)
 print('5x5 torus: {} sites, {} zero-energy states, all on B.'.format(lat.sites, flat.sum()))
 

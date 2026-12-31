@@ -43,7 +43,7 @@ is_a = lat.coor["tag"] == "a"
 print(f"{lat.sites} vertices, {sys.hop.size} edges, "
       f"mean coordination in the bulk {coordination[bulk].mean():.3f}")
 
-assert abs(coordination[bulk].mean() - 4) < 0.05
+assert np.isclose(coordination[bulk].mean(), 4, rtol=1e-6, atol=0.05)
 assert coordination[bulk].min() == 3 and coordination[bulk].max() <= 7
 # bipartite: the edges only join a vertex 'a' to a vertex 'b'
 assert np.all(is_a[sys.hop["i"]] != is_a[sys.hop["j"]])
@@ -57,7 +57,7 @@ z = x + 1j * y
 turned = z * np.exp(2j * np.pi / 5)
 nearest = np.array([np.abs(z - w).min() for w in turned[r < RADIUS - 1]])
 print(f"largest displacement after a rotation of 72 degrees: {nearest.max():.1e}")
-assert nearest.max() < 1e-8
+assert np.allclose(nearest, 0., atol=1e-8)
 
 # %%
 # States at zero energy
@@ -65,7 +65,7 @@ assert nearest.max() < 1e-8
 # The open edge adds zero modes of its own. The weight that the zero-energy
 # states have on the sites far from the edge counts those of the bulk.
 en, vec = np.linalg.eigh(sys.ham.toarray().real)
-zero = np.abs(en) < 1e-9
+zero = np.isclose(en, 0., atol=1e-9)
 weight = np.sum(vec[:, zero] ** 2, axis=1)
 fraction = weight[bulk].mean()
 print(f"{zero.sum()} states at E = 0, bulk fraction {fraction:.4f}")
@@ -102,7 +102,7 @@ state[inside] = vh[-1]
 support = np.abs(state) > 1e-10
 print(f"disk of radius {size:.1f}: confined state on {support.sum()} vertices, "
       f"|H psi| = {np.abs(ham @ state).max():.1e}")
-assert np.abs(ham @ state).max() < 1e-10
+assert np.allclose(ham @ state, 0., atol=1e-10)
 assert len(set(lat.coor["tag"][support])) == 1  # on one sublattice
 
 # %%

@@ -110,7 +110,7 @@ for sample in range(20):
 eigenvalues = np.concatenate(eigenvalues)
 fano = np.sum(eigenvalues * (1 - eigenvalues)) / eigenvalues.sum()
 print('diffusive wire: <G> = {:.1f} e^2/h, F = {:.3f} (Beenakker-Buttiker: 1/3)'.format(eigenvalues.sum() / 20, fano))
-assert abs(fano - 1 / 3) < 0.03
+assert np.isclose(fano, 1 / 3, rtol=1e-6, atol=0.03)
 # the bimodal distribution: the eigenvalues pile up near 0 and near 1,
 # and are rare in between
 open_ = eigenvalues[eigenvalues > 1e-3]

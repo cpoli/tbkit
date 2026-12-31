@@ -107,7 +107,7 @@ except ValueError as err:
 wf = wannierize(flat, list(range(8)), pz, nk=12, frozen=(-2., 2.))
 weight = np.abs(wf.functions.reshape(2, -1, flat.norb)) ** 2
 print('Omega_I = {:.1e}, weight on pz = {}'.format(wf.omega_i, np.sum(weight[:, :, pz], axis=(1, 2))))
-assert abs(wf.omega_i) < 1e-10 and np.allclose(np.sum(weight[:, :, pz], axis=(1, 2)), 1.)
+assert np.isclose(wf.omega_i, 0., atol=1e-10) and np.allclose(np.sum(weight[:, :, pz], axis=(1, 2)), 1.)
 wallace = wf.kspace()
 t = np.array([h[3] for h in wallace._hop])
 print('Wannier model: |t| = {} (the three bonds and their conjugates)'.format(np.round(np.abs(t), 6)))

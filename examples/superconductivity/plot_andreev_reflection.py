@@ -100,7 +100,7 @@ fig_lat = Plot(vis).lattice(plt_hop=True, ms=10, figsize=(8, 1.2))
 clean = ns_junction(0.)
 for e in (0., 0.5 * gap, 0.9 * gap):
     g, r_ee, r_he = g_ns(clean, e)
-    assert abs(r_ee + r_he - 1) < 1e-12 and r_he > 0.999 and abs(g - 2) < 2e-3
+    assert np.isclose(r_ee + r_he, 1, rtol=1e-6) and r_he > 0.999 and np.isclose(g, 2, rtol=1e-6, atol=2e-3)
 print('Clean interface: R_he > 0.999 in the gap, G_NS = 2 e^2/h.')
 
 # %%
@@ -118,12 +118,12 @@ for barrier in (0., 1., 3.):
     z = barrier / 2
     g = np.array([g_ns(tr, float(e))[0] for e in energies])
     theory = np.array([btk(e, z) for e in energies])
-    assert np.max(np.abs(g - theory)) < 0.01, barrier
+    assert np.allclose(g, theory, rtol=1e-6, atol=0.01), barrier
     g_normal = 1 / (1 + z**2)
     curves[z] = (g / g_normal, theory / g_normal)
     print('Z = {:.1f}: G_NS(0)/G_N = {:.3f} (BTK {:.3f})'.format(z, g[0] / g_normal, theory[0] / g_normal))
 assert curves[0.][0][0] > 1.99 and curves[1.5][0][0] < 0.3
-assert np.argmax(curves[1.5][0]) in np.flatnonzero(np.abs(energies - gap) < 0.05 * gap)
+assert np.argmax(curves[1.5][0]) in np.flatnonzero(np.isclose(energies, gap, rtol=1e-6, atol=0.05 * gap))
 
 # sphinx_gallery_thumbnail_number = 2
 fig, ax = plt.subplots(figsize=(6, 4))

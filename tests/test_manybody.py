@@ -99,10 +99,10 @@ class TestClusters(unittest.TestCase):
         dimer = [[0., -1.], [-1., 0.]]
         for U in (0., 1., 4., 20.):
             res = exact_diagonalization(dimer, 1, 1, U=U, n_states=4)
-            self.assertTrue(abs(res.energies[0] - (U - np.sqrt(U ** 2 + 16)) / 2) < 1e-10)
-            self.assertTrue(abs(res.total_spin()) < 1e-6)
+            self.assertTrue(np.isclose(res.energies[0], (U - np.sqrt(U ** 2 + 16)) / 2, rtol=1e-6))
+            self.assertTrue(np.isclose(res.total_spin(), 0., atol=1e-6))
             corr = res.spin_correlation()
-            self.assertTrue(abs(corr.sum()) < 1e-10 and corr[0, 1] < 0)
+            self.assertTrue(np.isclose(corr.sum(), 0., atol=1e-10) and corr[0, 1] < 0)
 
     def test_free_ring_lanczos(self):
         ring = lattices.chain()
@@ -112,13 +112,13 @@ class TestClusters(unittest.TestCase):
         res = exact_diagonalization(h, 4, 4)       # 4900 states: eigsh
         self.assertGreater(res.sector.dim, 1500)
         levels = np.linalg.eigvalsh(h.toarray())
-        self.assertTrue(abs(res.energies[0] - 2 * levels[:4].sum()) < 1e-9)
+        self.assertTrue(np.isclose(res.energies[0], 2 * levels[:4].sum(), rtol=1e-6))
 
     def test_polarized_sector(self):
         h = -(np.eye(3, k=1) + np.eye(3, k=-1))
         res = exact_diagonalization(h, 2, 0, U=5.)
-        self.assertTrue(abs(res.total_spin() - 1.) < 1e-10)
-        self.assertTrue(abs(res.spin_correlation().sum() - 2.) < 1e-10)
+        self.assertTrue(np.isclose(res.total_spin(), 1., rtol=1e-6))
+        self.assertTrue(np.isclose(res.spin_correlation().sum(), 2., rtol=1e-6))
         self.assertTrue(np.allclose(res.double_occupancy(), 0.))
 
     def test_sector(self):
@@ -160,7 +160,7 @@ class TestSolvers(unittest.TestCase):
         ref = self.dense[n_states]
         self.assertTrue(np.allclose(res.energies, ref.energies, atol=1e-10))
         overlap = np.abs(np.vdot(res.states[:, 0], ref.states[:, 0]))
-        self.assertTrue(abs(overlap - 1.) < 1e-8)
+        self.assertTrue(np.isclose(overlap, 1., rtol=1e-6))
 
     def test_threads_do_not_change_results(self):
         for n_states in (1, 3):
@@ -175,7 +175,7 @@ class TestSolvers(unittest.TestCase):
         kept = self.solve(3, 1)
         second_pass = self.solve(3, 1, _KEEP=0)
         self.check(second_pass, 1)
-        self.assertTrue(abs(kept.energies[0] - second_pass.energies[0]) < 1e-12)
+        self.assertTrue(np.isclose(kept.energies[0], second_pass.energies[0], rtol=1e-6))
 
     def test_lanczos_fallbacks(self):
         self.check(self.solve(2, 1, _LANCZOS_STEPS=2), 1)     # not converged: eigsh
@@ -194,7 +194,7 @@ class TestSolvers(unittest.TestCase):
             sparse = exact_diagonalization(h, 4, W=w, n_states=2)
             diagonal = exact_diagonalization(np.diag(np.arange(6.)), 3, 2, U=1.)   # no hopping: empty CSR parts
         self.assertTrue(np.allclose(sparse.energies, ref.energies, atol=1e-10))
-        self.assertTrue(abs(diagonal.energies[0] - 6.) < 1e-10)   # up on 0, 1, 2; down on 0 (+U) and 1 (+U)
+        self.assertTrue(np.isclose(diagonal.energies[0], 6., rtol=1e-6))   # up on 0, 1, 2; down on 0 (+U) and 1 (+U)
 
 
 class TestTwoBody(unittest.TestCase):

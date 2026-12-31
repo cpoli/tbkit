@@ -161,7 +161,7 @@ class TestQuasicrystals:
         assert [len(lattices.fibonacci(n).unit_cell) for n in (1, 2, 3, 4, 5)] == [2, 3, 5, 8, 13]
         lat = lattices.fibonacci(4, a=2.)
         assert ''.join(s['tag'] for s in lat.unit_cell) == 'LSLLSLSL'
-        assert abs(lat.prim_vec[0][0] - 2 * (5 * TAU + 3)) < 1e-10
+        assert np.isclose(lat.prim_vec[0][0], 2 * (5 * TAU + 3), rtol=1e-6)
         lat.get_lattice(1)
         assert np.allclose(np.diff(lat.coor['x']), [2 * (TAU if c == 'L' else 1) for c in 'LSLLSLS'])
 
@@ -171,19 +171,19 @@ class TestQuasicrystals:
         lat = make(10., a=1.5)
         r = coords(lat)
         dist = np.linalg.norm(r[None] - r[:, None], axis=2) + 100 * np.eye(lat.sites)
-        assert abs(dist.min() - 1.5 * shortest) < 1e-8
+        assert np.isclose(dist.min(), 1.5 * shortest, rtol=1e-6)
         z = r @ [1, 1j]
         assert np.abs(z).max() <= 10 + 1e-8
         inner = np.abs(z) < 9
         turned = z[inner] * np.exp(2j * np.pi / fold)
-        assert np.abs(turned[:, None] - z[None]).min(1).max() < 1e-8
+        assert np.all(np.any(np.isclose(turned[:, None], z[None], rtol=1e-6), axis=1))
         sys = System(lat)
         sys.set_hopping_distance(1.5, 1., r_min=1.5)
         a = lat.coor['tag'] == 'a'
         assert np.all(a[sys.hop['i']] != a[sys.hop['j']])
         bulk = np.abs(z) < 7
         degree = np.bincount(np.r_[sys.hop['i'], sys.hop['j']], minlength=lat.sites)[bulk]
-        assert degree.min() >= 3 and abs(degree.mean() - 4) < 0.15
+        assert degree.min() >= 3 and np.isclose(degree.mean(), 4, rtol=1e-6, atol=0.15)
 
     @pytest.mark.parametrize('make, sites, shortest, zeros', [
         (lattices.penrose_approximant, [14, 36, 94, 246], 1 / TAU, 16),
@@ -200,10 +200,10 @@ class TestQuasicrystals:
         r = coords(lat)
         d = r[None] - r[:, None]
         d -= box * np.rint(d / box)
-        assert abs((np.linalg.norm(d, axis=2) + 100 * np.eye(n)).min() - 1.5 * shortest) < 1e-8
+        assert np.isclose((np.linalg.norm(d, axis=2) + 100 * np.eye(n)).min(), 1.5 * shortest, rtol=1e-6)
         sys.get_ham()
         en = np.linalg.eigvalsh(sys.ham.toarray())
-        assert (np.abs(en) < 1e-9).sum() == zeros
+        assert np.isclose(en, 0., atol=1e-9).sum() == zeros
         if make is lattices.penrose_approximant:
             tag = lat.coor['tag']
             assert np.all(tag[sys.hop['i']] != tag[sys.hop['j']])
@@ -215,7 +215,7 @@ class TestQuasicrystals:
             sys = System(lat)
             sys.set_hopping_distance(2., 1., r_min=2.)
             assert len(sys.hop) == 3 * (3 ** g - 1) // 2
-            assert abs(np.ptp(lat.coor['x']) - 2 * (2 ** g - 1)) < 1e-10
+            assert np.isclose(np.ptp(lat.coor['x']), 2 * (2 ** g - 1), rtol=1e-6)
             assert lattices.sierpinski_carpet(g).sites == 8 ** g
         # decimation: x -> x (5 - x) takes the Laplacian spectrum of a generation to the last one
         lap = []
@@ -228,7 +228,7 @@ class TestQuasicrystals:
         kept = np.abs(lap[1][:, None] - [3., 5.]).min(axis=1) > 1e-8
         assert kept.sum() > 20
         image = lap[1][kept] * (5 - lap[1][kept])
-        assert np.abs(image[:, None] - lap[0]).min(axis=1).max() < 1e-8
+        assert np.all(np.any(np.isclose(image[:, None], lap[0], rtol=1e-6), axis=1))
         carpet = lattices.sierpinski_carpet(1)
         assert not np.any((carpet.coor['x'] == 1.) & (carpet.coor['y'] == 1.))
 

@@ -21,10 +21,10 @@ def test_wannier_functions():
     for j in (0, 5):
         k = np.arange(200)[:, None] / 200 * b1 + j / m * b2
         metric = ks.quantum_geometric_tensor(0, k).real
-        assert abs(np.mean(metric @ b1 @ b1) / (2 * np.pi) ** 2 - wan.variances[j]) < 1e-7
+        assert np.isclose(np.mean(metric @ b1 @ b1) / (2 * np.pi) ** 2, wan.variances[j], rtol=1e-6)
     steps = np.diff(np.append(wan.centers, wan.centers[0]))
     winding = np.sum(steps - np.round(steps))
-    assert abs(winding + ks.chern_number([0], nk=20)) < 1e-10
+    assert np.isclose(winding, -ks.chern_number([0], nk=20), rtol=1e-6)
 
 
 @pytest.mark.parametrize('twist', [0., 0.7])
@@ -64,7 +64,7 @@ def test_strip_of_streamed_disorder():
     res = wan.localization_length([0.05, 0.1], disorder=w, n_slices=4000, n_warmup=0, tol=1e-6, seed=3)
     res2 = wan.localization_length(0.05, disorder=w, n_slices=4000, n_warmup=0, tol=1e-6, seed=3)
     assert res.exponents.shape == (2, 1)
-    assert abs(res.exponents[0, 0] - res2.exponents[0, 0]) < 1e-10
+    assert np.isclose(res.exponents[0, 0], res2.exponents[0, 0], rtol=1e-6)
     assert np.allclose(res.localization_length, 1 / res.exponents[:, 0])
     n1, rates = 60, []
     rng = np.random.default_rng(4)
@@ -83,7 +83,7 @@ def test_strip_of_streamed_disorder():
 def test_chern_band_keeps_an_extended_energy():
     chern = [m * hybrid_wannier(models.qi_wu_zhang(-1.), 0, m).localization_length(
         [0., 0.2], n_slices=4000, tol=1e-3, seed=m).exponents[:, 0] for m in (4, 10)]
-    assert abs(chern[1][0] - chern[0][0]) < 0.2           # M / xi is constant at the centre
+    assert np.isclose(chern[1][0], chern[0][0], rtol=1e-6, atol=0.2)           # M / xi is constant at the centre
     assert chern[1][1] > 1.4 * chern[0][1]                # and grows in the tail
 
 

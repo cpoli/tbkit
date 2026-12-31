@@ -57,7 +57,7 @@ for a in 'xyz':
     absorbed.append(j[free[0] - 1, free[0]] - j[free[-1], free[-1] + 1])
 print('torque at 60 degrees:', tau.round(5), ' absorbed spin current:', np.round(absorbed, 5))
 assert np.allclose(tau, absorbed, atol=1e-10)
-assert abs(tau[2]) < 1e-10  # the exchange along z cannot change s_z
+assert np.isclose(tau[2], 0., atol=1e-10)  # the exchange along z cannot change s_z
 
 # %%
 # Dependence on the angle

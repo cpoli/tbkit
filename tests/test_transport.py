@@ -37,7 +37,7 @@ def ribbon_device(width, length, constriction=None):
     if constriction is not None:
         x0, keep = constriction
         drop = [i for i in range(lat.sites)
-                   if abs(lat.coor['x'][i] - x0) < 1e-9 and not keep[0] <= lat.coor['y'][i] <= keep[1]]
+                   if np.isclose(lat.coor['x'][i], x0, rtol=1e-6) and not keep[0] <= lat.coor['y'][i] <= keep[1]]
         lat.remove_sites(drop)
     sys = System(lat)
     sys.set_hopping([{'n': 1, 't': 1.}])
@@ -45,7 +45,7 @@ def ribbon_device(width, length, constriction=None):
     rib = ribbon(lattices.square(), SQUARE, width=width, direction=1)
     tr = Transport(sys.ham)
     for x, direction in ((0., -1), (length - 1., 1)):
-        sites = [i for i in range(lat.sites) if abs(lat.coor['x'][i] - x) < 1e-9]
+        sites = [i for i in range(lat.sites) if np.isclose(lat.coor['x'][i], x, rtol=1e-6)]
         h0, v = lead_from_kspace(rib, direction)
         tr.add_lead(h0, v, np.eye(width), sites)
     return tr

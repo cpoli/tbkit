@@ -95,7 +95,7 @@ lowest_level_mean = en_sq[:degeneracy].mean()
 predicted_n0 = E0 + 0.5 * omega_c
 print('Lowest Landau level (n=0): {} nearly-degenerate states, mean E={:.4f} '
            '(predicted {:.4f}).'.format(degeneracy, lowest_level_mean, predicted_n0))
-assert abs(lowest_level_mean - predicted_n0) < 0.15 * omega_c
+assert np.isclose(lowest_level_mean, predicted_n0, rtol=1e-6, atol=0.15 * omega_c)
 
 fig, ax = plt.subplots()
 window = en_sq[en_sq < -3.]
@@ -139,7 +139,7 @@ plateau = en_gr[(en_gr > 0.6) & (en_gr < 0.9)]
 print('n=1 Landau level: {} states, mean E={:.4f} (predicted {:.4f}).'
            .format(len(plateau), plateau.mean(), predicted_n1))
 assert len(plateau) > 20
-assert abs(plateau.mean() - predicted_n1) < 0.1 * predicted_n1
+assert np.isclose(plateau.mean(), predicted_n1, rtol=1e-6, atol=0.1 * predicted_n1)
 
 fig2, ax2 = plt.subplots()
 window_gr = en_gr[np.abs(en_gr) < 1.2]

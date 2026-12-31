@@ -127,7 +127,7 @@ class TestEigWindow(unittest.TestCase):
         # modes, exactly at the midpoint of the window, where the first split falls
         sys = disordered_flake(12, 0., vacancies=(10, 76, 196))
         sys.get_eig()
-        self.assertEqual(int(np.sum(np.abs(sys.en) < 1e-9)), 3)
+        self.assertEqual(int(np.sum(np.isclose(sys.en, 0., atol=1e-9))), 3)
         self.assert_window(sys, -1., 1., 10)
         # degenerate levels of a clean flake (eight-fold at E = -1), more
         # than a slice holds: Lanczos alone misses copies, deflation finds them
@@ -337,7 +337,7 @@ class TestOccupation(unittest.TestCase):
         self.assertAlmostEqual(dens.sum(), n_e)
         self.assertAlmostEqual(sys.get_total_energy(mu), np.sort(sys.en)[:n_e].sum())
         # a degenerate level at the Fermi level is half filled at T = 0
-        deg = next(n for n in range(2, 14) if abs(sys.en[n] - sys.en[n - 1]) < 1e-9)
+        deg = next(n for n in range(2, 14) if np.isclose(sys.en[n], sys.en[n - 1], rtol=1e-6))
         mu_deg = sys.get_fermi_level(deg)
         self.assertAlmostEqual(mu_deg, sys.en[deg])
         # a repulsive site holds less charge

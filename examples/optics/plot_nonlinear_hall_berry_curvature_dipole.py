@@ -102,13 +102,13 @@ print('largest relative deviation from Sodemann-Fu for 0.03 <= mu <= 0.18: {:.2%
 assert error < 0.015
 # further up, the lattice (sin k, the Wilson mass) bends the cone: the
 # deviation grows with the Fermi wavevector but stays small
-assert np.abs(dipole[mus > 0.03, 0] / reference[mus > 0.03] - 1).max() < 0.03
-assert np.abs(dipole[:, 1]).max() < 1e-12  # the mirror y -> -y forbids D_y
+assert np.allclose(dipole[mus > 0.03, 0] / reference[mus > 0.03], 1, rtol=1e-6, atol=0.03)
+assert np.allclose(dipole[:, 1], 0., atol=1e-12)  # the mirror y -> -y forbids D_y
 # deep in the gap, only the thermal tail of the conduction band is left
-assert abs(dipole[0, 0]) < 0.02 * np.abs(dipole[:, 0]).max()
+assert np.isclose(dipole[0, 0], 0., atol=0.02 * np.abs(dipole[:, 0]).max())
 peak = mus[np.argmax(np.abs(dipole[:, 0]))]
 print('peak at mu = {:.3f} (sqrt(2) m = {:.3f} at T = 0)'.format(peak, np.sqrt(2) * m))
-assert peak == mus[np.argmax(np.abs(reference))] and abs(peak - np.sqrt(2) * m) < 0.015
+assert peak == mus[np.argmax(np.abs(reference))] and np.isclose(peak, np.sqrt(2) * m, rtol=1e-6, atol=0.015)
 
 # %%
 # Only a tilted cone has a dipole

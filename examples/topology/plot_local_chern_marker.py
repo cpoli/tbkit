@@ -76,8 +76,8 @@ clean = haldane_flake(14)
 marker = clean.get_local_chern_marker(0.)
 print('Chern number {:.3f}; bulk marker {:.3f}; total {:.1e}.'
           .format(chern, marker[bulk(clean.lat)].mean(), marker.sum()))
-assert abs(marker[bulk(clean.lat)].mean() - chern) < 0.02
-assert abs(marker.sum()) < 1e-8
+assert np.isclose(marker[bulk(clean.lat)].mean(), chern, rtol=1e-6, atol=0.02)
+assert np.isclose(marker.sum(), 0., atol=1e-8)
 
 # sphinx_gallery_thumbnail_number = 2
 fig, ax = plt.subplots(figsize=(6, 5))
@@ -97,5 +97,5 @@ for w in strengths:
     samples = [haldane_flake(12, w, seed) for seed in range(3)]
     means.append(np.mean([s.get_local_chern_marker(0.)[bulk(s.lat)].mean() for s in samples]))
 print('Onsite disorder W:', strengths, '-> bulk marker:', np.round(means, 3))
-assert abs(means[1] - chern) < 0.1          # weak disorder: still ~C
+assert np.isclose(means[1], chern, rtol=1e-6, atol=0.1)          # weak disorder: still ~C
 assert abs(means[-1]) < 0.3                  # strong disorder: trivial (localized)

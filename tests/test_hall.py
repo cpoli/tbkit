@@ -90,7 +90,7 @@ def torus_kubo(ks, n, e_fermi):
     en, vec = LA.eigh(ham)
     x, y = vec.conj().T @ vx @ vec, vec.conj().T @ vy @ vec
     de = en[:, None] - en[None, :]
-    deg = np.abs(de) < 1e-9
+    deg = np.isclose(de, 0., atol=1e-9)
     w = np.where(deg, 0., np.imag(x * y.T) / np.where(deg, 1., de) ** 2)
     area = n * n * abs(np.linalg.det(np.array(ks.lat.prim_vec)))
     f = (en[None, :] < np.asarray(e_fermi)[:, None]).astype(float)
@@ -139,7 +139,7 @@ class TestHallConductivity(unittest.TestCase):
             ratio = np.array([-2., -1.5, 1.5, 2.])
             sigma = ks.hall_conductivity(ratio * abs(m), nk=400, refine=4, refine_fraction=0.03)
             dirac = m / (2 * np.abs(ratio * m)) - np.sign(m) / 2
-            self.assertTrue(np.all(np.abs(sigma - gap - dirac) < 0.006 * ratio ** 2))
+            self.assertTrue(np.allclose(sigma - gap, dirac, rtol=1e-6, atol=0.006 * ratio ** 2))
 
     def test_continuous_in_e_fermi_and_converges_in_nk(self):
         hal = haldane(M=0.3)

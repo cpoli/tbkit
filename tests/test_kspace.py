@@ -375,7 +375,7 @@ class TestRibbon(unittest.TestCase):
         lat = self.graphene_lat()
         rib = ribbon(lat, GRAPHENE_LIST_HOP, width=30, direction=1)
         en = rib.mesh_bands(nk=300)
-        n_zero_modes = np.sum(np.any(np.abs(en) < 1e-6, axis=1))
+        n_zero_modes = np.sum(np.any(np.isclose(en, 0., atol=1e-6), axis=1))
         self.assertTrue(n_zero_modes > 50)
 
     def test_onsite_applied_per_row(self):

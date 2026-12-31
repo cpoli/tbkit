@@ -68,7 +68,7 @@ report('synthetic, with corrections     ', corrected)
 
 assert pure.goodness < 1e-6 and pure.w_c_interval[1] < W_C
 assert corrected.goodness > 0.01
-assert abs(corrected.w_c - W_C) < 0.05 and abs(corrected.nu - NU) < 0.05
+assert np.isclose(corrected.w_c, W_C, rtol=1e-6, atol=0.05) and np.isclose(corrected.nu, NU, rtol=1e-6, atol=0.05)
 
 # the crossing of two successive sizes moves towards W_c
 fit_x = corrected.evaluate(m_syn, np.linspace(15., 18., 3001))

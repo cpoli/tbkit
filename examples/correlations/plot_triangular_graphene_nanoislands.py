@@ -68,7 +68,7 @@ for n in (3, 5, 7, 9):
     a = lat.coor['tag'] == 'a'
     imbalance = int(a.sum() - (~a).sum())
     energies, states = np.linalg.eigh(sys.ham.toarray())
-    zero = np.abs(energies) < 1e-8
+    zero = np.isclose(energies, 0., atol=1e-8)
     assert zero.sum() == imbalance and np.allclose(states[~a][:, zero], 0.)  # all on A
     spins = [abs(ground_state(lat, sys, U).total_spin) for U in (0.1, 2.)]
     assert np.allclose(spins, imbalance / 2, atol=1e-6)
@@ -84,7 +84,7 @@ for n in (3, 5, 7, 9):
 
 lat, sys = flake('triangle_zigzag', 9)
 energies, states = np.linalg.eigh(sys.ham.toarray())
-rho = np.sum(np.abs(states[:, np.abs(energies) < 1e-8]) ** 2, axis=1)
+rho = np.sum(np.abs(states[:, np.isclose(energies, 0., atol=1e-8)]) ** 2, axis=1)
 m_small = ground_state(lat, sys, 0.05).magnetization
 deviation = np.max(np.abs(np.abs(m_small) - rho / 2))
 print('Triangle, U = 0.05|t|: |m_i| = zero-mode density / 2 to {:.4f}.'.format(deviation))
@@ -92,10 +92,10 @@ assert deviation < 0.005
 m_large = ground_state(lat, sys, 2.).magnetization
 
 hexagon, sys_hex = flake('hexagon_zigzag', 4)
-assert not np.any(np.abs(np.linalg.eigvalsh(sys_hex.ham.toarray())) < 1e-8)
+assert not np.any(np.isclose(np.linalg.eigvalsh(sys_hex.ham.toarray()), 0., atol=1e-8))
 m_hex = ground_state(hexagon, sys_hex, 0.1).magnetization
 print('Hexagon ({} sites), U = 0.1|t|: largest |m_i| = {:.1e}.'.format(hexagon.sites, np.abs(m_hex).max()))
-assert np.abs(m_hex).max() < 1e-6
+assert np.allclose(m_hex, 0., atol=1e-6)
 
 # sphinx_gallery_thumbnail_number = 2
 fig, axes = plt.subplots(1, 3, figsize=(14, 4.5))

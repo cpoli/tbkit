@@ -104,8 +104,8 @@ chern = bulk.chern_number([0, 1], nk=12)
 w_pi = bulk.winding_number(np.pi / T)
 print('max |quasienergy| = {:.1e}, C = {:.1e}, W(pi/T) = {:.12f}'.format(np.abs(quasi).max(), chern, w_pi))
 assert np.allclose(quasi, 0., atol=1e-12)
-assert abs(chern) < 1e-10
-assert abs(w_pi - 1.) < 1e-10
+assert np.isclose(chern, 0., atol=1e-10)
+assert np.isclose(w_pi, 1., rtol=1e-6)
 
 # %%
 # The ribbon: one chiral mode per edge

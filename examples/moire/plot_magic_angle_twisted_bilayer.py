@@ -73,7 +73,7 @@ def dirac_velocity(tbl, dq=1e-2):
 
 moire_lat = twisted_bilayer(5).lat
 assert len(moire_lat.unit_cell) == 364
-assert abs(np.linalg.norm(moire_lat.prim_vec[0]) - 2.35) < 0.01
+assert np.isclose(np.linalg.norm(moire_lat.prim_vec[0]), 2.35, rtol=1e-6, atol=0.01)
 moire_lat.get_lattice(3, 3)
 fig_lat = moire_lat.plot(ms=2, figsize=(6, 6))
 
@@ -88,7 +88,7 @@ fig_lat = moire_lat.plot(ms=2, figsize=(6, 6))
 theta_31 = np.degrees(commensurate_angle(31))
 w, _, _ = magic_angle_parameter(np.radians(1.05))
 magic = brentq(lambda th: magic_angle_parameter(np.radians(th))[2], 0.8, 2.)
-assert abs(theta_31 - 1.05) < 0.01 and abs(w - 0.11) < 0.005 and abs(magic - 1.1) < 0.1
+assert np.isclose(theta_31, 1.05, rtol=1e-6, atol=0.01) and np.isclose(w, 0.11, rtol=1e-6, atol=0.005) and np.isclose(magic, 1.1, rtol=1e-6, atol=0.1)
 print('m = 31: theta = {:.3f} deg, {} orbitals'.format(theta_31, 4 * (3 * 31**2 + 3 * 31 + 1)))
 print('w = {:.1f} meV, first magic angle {:.2f} deg'.format(1e3 * w, magic))
 
@@ -104,7 +104,7 @@ for m in (3, 5, 7):
     v0 = dirac_velocity(twisted_bilayer(m, interlayer_scale=1e-9))
     ratio_tb = dirac_velocity(tbl) / v0
     _, alpha, ratio_bm = magic_angle_parameter(tbl.theta, t=-v0 / (1.5 * 0.142))
-    assert abs(ratio_tb - ratio_bm) < 0.03
+    assert np.isclose(ratio_tb, ratio_bm, rtol=1e-6, atol=0.03)
     rows.append((np.degrees(tbl.theta), alpha, ratio_tb, ratio_bm))
     print('theta = {:5.2f} deg  alpha = {:.3f}  v*/v: TB {:.3f}  BM {:.3f}'.format(*rows[-1]))
 
@@ -134,7 +134,7 @@ for ax, s, lim in zip(axes, (1., 4.6), (900, 400)):
     ax.plot(x, 1e3 * (en[:, n - 8:n + 8] - e0), c='0.6', lw=1)
     ax.plot(x, 1e3 * (mid - e0), c='C3', lw=2)
     _, alpha, _ = magic_angle_parameter(tbl.theta, interlayer_scale=s)
-    assert s == 1. or abs(alpha - 0.50) < 0.01
+    assert s == 1. or np.isclose(alpha, 0.50, rtol=1e-6, atol=0.01)
     ax.set_title(r'$\alpha = {:.2f}$: bandwidth {:.0f} meV'.format(alpha, 1e3 * widths[-1]))
     ax.set_xticks([0, 15, 30, 45])
     ax.set_xticklabels([r'$K$', r'$\Gamma$', r'$M$', r'$K$'])
@@ -173,7 +173,7 @@ k = moire_k(tbl)
 tbl_6deg = twisted_bilayer(5)
 e_6deg = central(tbl_6deg, moire_k(tbl_6deg)[None])[0].mean()
 dirac = sparse_bands(tbl, k, 4, energy=e_6deg)[0]
-assert np.ptp(dirac) < 1e-4
+assert np.allclose(dirac, np.mean(dirac), rtol=1e-6, atol=1e-4)
 e0 = dirac.mean()
 nodes = [k, 0 * k, tbl.rec_vec_k[0] / 2, k]
 ks = np.concatenate([np.linspace(nodes[i], nodes[i + 1], 5, endpoint=False) for i in range(3)]

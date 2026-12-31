@@ -115,7 +115,7 @@ for name, v, e, x in zip(fit_n.params, values, errors, exact):
 scatter = np.sqrt(fit_n.chi2 / fit_n.dof)
 print('scatter: {:.3f} eV, noise: {} eV'.format(scatter, SIGMA))
 assert np.all(np.abs(values - exact) < 3 * errors)
-assert abs(scatter - SIGMA) < 0.2 * SIGMA
+assert np.isclose(scatter, SIGMA, rtol=1e-6, atol=0.2 * SIGMA)
 
 # %%
 # The bands along :math:`\Gamma M K\Gamma`, away from the mesh of the fit, and the hoppings from the noisy band.

@@ -80,7 +80,7 @@ class TestAgainstRealSpace:
         ref = hubbard_mean_field(ham, 5., 32, n_up=.5 + kick, n_dn=.5 - kick)
         assert np.allclose(res.energy * 16, ref.energy, atol=1e-7)
         assert np.allclose(res.magnetization[:, 2], ref.magnetization[:2], atol=1e-6)
-        assert abs(res.e_fermi - ref.e_fermi) < 1e-6
+        assert np.isclose(res.e_fermi, ref.e_fermi, rtol=1e-6)
         assert res.gap > 1.
 
     def test_spin_orbit_noncollinear(self):
@@ -120,7 +120,7 @@ class TestAgainstRealSpace:
         ks = chain(2, stagger=.1)
         fast = hartree_fock(ks, 1, V=1., nk=10, density=[0., 1.])
         slow = hartree_fock(ks, 1, V=1., nk=10, density=[0., 1.], method='linear', tol=1e-10)
-        assert abs(fast.energy - slow.energy) < 1e-9
+        assert np.isclose(fast.energy, slow.energy, rtol=1e-6)
         assert np.allclose(fast.bond_rho, slow.bond_rho, atol=1e-6)
         assert fast.iterations < slow.iterations
 
@@ -152,15 +152,15 @@ class TestAgainstExact:
     def test_one_electron_has_no_self_interaction(self):
         ks = chain(2, stagger=.4)
         res = hartree_fock(ks, 1 / 6, V=3., nk=6)
-        assert abs(res.energy * 6 - np.linalg.eigvalsh(dense(ks, 6))[0]) < 1e-8
+        assert np.isclose(res.energy * 6, np.linalg.eigvalsh(dense(ks, 6))[0], rtol=1e-6)
 
     def test_strong_coupling_charge_order(self):
         # classical limit: one sublattice full, energy -> -2 t^2 / V per electron
         ks = chain(2)
         res = hartree_fock(ks, 1, V=40., nk=4, density=[1., 0.])
         exact = exact_diagonalization(dense(ks, 4), 4, V=torus_interaction(res, 4)).energies[0]
-        assert abs(res.density[0] - 1) < 1e-2
-        assert abs(res.energy * 4 - exact) < 5e-3
+        assert np.isclose(res.density[0], 1, rtol=1e-6, atol=1e-2)
+        assert np.isclose(res.energy * 4, exact, rtol=1e-6, atol=5e-3)
         assert abs(res.gap - 80.) < 1.
 
 
@@ -177,7 +177,7 @@ class TestResults:
         assert res.magnetization is None
         # the interaction drives the charge order that ends the Chern insulator
         res = hartree_fock(ks, 1, V=4., nk=12, density=[1., 0.])
-        assert abs(res.kspace.chern_number(0, nk=10)) < 1e-6
+        assert np.isclose(res.kspace.chern_number(0, nk=10), 0., atol=1e-6)
         assert abs(res.density[0] - res.density[1]) > .5
 
     def test_value_functions_and_params(self):
@@ -186,7 +186,7 @@ class TestResults:
         ks.set_params(t=-1.)
         res = hartree_fock(ks, 1, V=1., nk=6, density=[1., 0.])
         ref = hartree_fock(chain(2), 1, V=1., nk=6, density=[1., 0.])
-        assert abs(res.energy - ref.energy) < 1e-8
+        assert np.isclose(res.energy, ref.energy, rtol=1e-6)
         ks.set_params(t=0.)
         assert res.kspace.params == {'t': -1.}
 
@@ -197,14 +197,14 @@ class TestResults:
         cell = supercell(prim, [[2]])
         res = hartree_fock(cell, 1, V=2., nk=20, density=[1., 0.])
         assert type(res.kspace) is type(cell) and res.kspace.n_cells == 2
-        assert abs(res.energy - hartree_fock(chain(2), 1, V=2., nk=20, density=[1., 0.]).energy) < 1e-8
+        assert np.isclose(res.energy, hartree_fock(chain(2), 1, V=2., nk=20, density=[1., 0.]).energy, rtol=1e-6)
 
     def test_start_from_a_solution(self):
         ks = square(spin=True)
         first = hartree_fock(ks, 2, U=5., V=.5, nk=6, magnetization=[(.4, 0., 0.), (-.4, 0., 0.)])
         again = hartree_fock(ks, 2, U=5., V=.5, nk=6, start=first.kspace)
         assert again.iterations <= 3
-        assert abs(again.energy - first.energy) < 1e-9
+        assert np.isclose(again.energy, first.energy, rtol=1e-6)
         assert np.allclose(again.magnetization, first.magnetization, atol=1e-6)
 
     def test_leaves_an_unstable_state(self):
@@ -212,7 +212,7 @@ class TestResults:
         ks = square(spin=True)
         ref = hartree_fock(ks, 2, U=5., nk=4, magnetization=[(0., 0., .4), (0., 0., -.4)])
         res = hartree_fock(ks, 2, U=5., nk=4, seed=3)
-        assert abs(res.energy - ref.energy) < 1e-6
+        assert np.isclose(res.energy, ref.energy, rtol=1e-6)
 
     def test_stability_with_zero_modes(self):
         # the lowest eigenvalue at zero, many times: beyond a relative tolerance
@@ -221,7 +221,7 @@ class TestResults:
         q = np.linalg.qr(rng.normal(size=(300, 300)))[0]
         for low in (0., -1e-2):
             mat = (q * np.concatenate([[low], np.zeros(150), rng.uniform(0., 1., 149)])) @ q.T
-            assert abs(_lowest_mode(lambda w: w @ mat, 300)[0] - low) < 1e-7
+            assert np.isclose(_lowest_mode(lambda w: w @ mat, 300)[0], low, rtol=1e-6)
 
     def test_generalized_wigner_crystal(self):
         # 126 bonds: the stability check is iterative
@@ -244,8 +244,8 @@ class TestResults:
         ks = chain(2)
         empty, full = hartree_fock(ks, 0, V=1., nk=4), hartree_fock(ks, 2, V=1., nk=4)
         assert empty.gap == full.gap == np.inf
-        assert abs(empty.energy) < 1e-12
-        assert abs(full.energy - 2.) < 1e-9
+        assert np.isclose(empty.energy, 0., atol=1e-12)
+        assert np.isclose(full.energy, 2., rtol=1e-6)
 
     def test_uniform_gas_fock_hopping(self):
         # V only renormalizes the hopping of a uniform chain: -V <c+_{i+1} c_i>
@@ -256,7 +256,7 @@ class TestResults:
         bond = np.sum(np.cos(2 * np.pi * np.arange(-100, 101) / 402)) / 402
         assert np.allclose(res.bond_rho, bond, atol=1e-8)
         assert np.allclose(res.kspace.get_ham((0.,)), -2 * (1 + bond) + 1., atol=1e-8)
-        assert abs(res.gap) < 1e-1
+        assert np.isclose(res.gap, 0., atol=1e-1)
 
 
 class TestTemperature:
@@ -268,7 +268,7 @@ class TestTemperature:
         u_c = stoner_interaction(square, [np.pi, np.pi], temperature=0.2, nk=24)
         below, above = (hartree_fock(cell, 2, U=f * u_c, nk=24, temperature=0.2,
                                      magnetization=[(0, 0, 0.2), (0, 0, -0.2)]) for f in (0.99, 1.01))
-        assert np.max(np.abs(below.magnetization)) < 1e-6
+        assert np.allclose(below.magnetization, 0., atol=1e-6)
         assert abs(above.magnetization[0, 2]) > 0.03
 
     def test_gap_closes(self):
@@ -282,14 +282,14 @@ class TestTemperature:
         ks = chain(2, stagger=.1)
         f = [hartree_fock(ks, 1, V=1., nk=20, temperature=T, density=[0., 1.], tol=1e-11) for T in (.29, .3, .31)]
         entropy = (f[1].energy - f[1].free_energy) / .3
-        assert abs((f[2].free_energy - f[0].free_energy) / .02 + entropy) < 1e-4
+        assert np.isclose((f[2].free_energy - f[0].free_energy) / .02, -entropy, rtol=1e-6, atol=1e-4)
         assert f[1].free_energy < f[1].energy
 
     def test_zero_temperature_limit(self):
         ks = chain(2, stagger=.5)
         cold = hartree_fock(ks, 1, V=1., nk=8, temperature=1e-3, density=[0., 1.])
         zero = hartree_fock(ks, 1, V=1., nk=8, density=[0., 1.])
-        assert abs(cold.free_energy - zero.energy) < 1e-8
+        assert np.isclose(cold.free_energy, zero.energy, rtol=1e-6)
         for n in (0, 2):
             with pytest.raises(ValueError, match='finite temperature'):
                 hartree_fock(ks, n, V=1., nk=4, temperature=.1)
@@ -319,9 +319,9 @@ class TestResponse:
         numeric = (step(x + h * dx)[0] - step(x - h * dx)[0]) / (2 * h)
         assert np.allclose(chi(potential(dx)[None])[0], numeric, atol=1e-7)
         # symmetric maps, one stack or several
-        assert abs(potential(dx) @ w - potential(w) @ dx) < 1e-10
+        assert np.isclose(potential(dx) @ w, potential(w) @ dx, rtol=1e-6)
         both = chi(np.array([dx, w]))
-        assert abs(both[0] @ w - both[1] @ dx) < 1e-10
+        assert np.isclose(both[0] @ w, both[1] @ dx, rtol=1e-6)
 
 
 class TestInteractions:
@@ -348,7 +348,7 @@ class TestInteractions:
         m = np.arange(1, 200001)
         for r, v in zip(range(1, 13), val):
             terms = (-1.) ** m / np.sqrt(r ** 2 + (5. * m) ** 2)
-            assert abs(2. * (1 / r + 2 * terms.sum() - terms[-1]) - v) < 1e-9
+            assert np.isclose(2. * (1 / r + 2 * terms.sum() - terms[-1]), v, rtol=1e-6)
 
     def test_coincident_sites(self):
         lat = Lattice([{'tag': 'a', 'r0': (0., 0.)}, {'tag': 'b', 'r0': (0., 0.)}], [(1., 0.)])

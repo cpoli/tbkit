@@ -78,7 +78,7 @@ def flake(shape, n):
 for n in (3, 5, 7):
     lat, sys = flake('triangle_zigzag', n)
     imbalance = abs(2 * int(np.sum(lat.coor['tag'] == 'a')) - lat.sites)
-    zero_modes = int(np.sum(np.abs(sys.en) < 1e-8))
+    zero_modes = int(np.sum(np.isclose(sys.en, 0., atol=1e-8)))
     print('zigzag triangle, {} sites: {} zero modes (||A| - |B|| = {}).'.format(lat.sites, zero_modes, imbalance))
     assert zero_modes == imbalance
 

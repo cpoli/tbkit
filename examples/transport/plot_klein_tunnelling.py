@@ -153,7 +153,7 @@ ky = np.linspace(-0.6, 0.6, 81) * u / v
 junction = np.array([transmission(k, 0., smooth) for k in ky])
 cheianov = np.exp(-np.pi * v * ky ** 2 / slope)
 print('smooth junction: largest deviation from the formula {:.3f}'.format(np.abs(junction - cheianov).max()))
-assert np.abs(junction - cheianov).max() < 0.03
+assert np.allclose(junction, cheianov, rtol=1e-6, atol=0.03)
 
 fig = plt.figure(figsize=(12, 4), layout='constrained')
 ax = fig.add_subplot(131)

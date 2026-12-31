@@ -62,7 +62,7 @@ for bias in biases:
           'final current {:.5f} (Landauer {:.5f})'.format(
               bias, current.max() / landauer, period, 2 * np.pi / bias, current[-1], landauer))
     assert current.max() > 2 * landauer
-    assert abs(period * bias / (2 * np.pi) - 1) < 0.1
+    assert np.isclose(period * bias / (2 * np.pi), 1, rtol=1e-6, atol=0.1)
     assert np.allclose(res.currents[-1], [landauer, -landauer], atol=1e-5)
 
 # %%

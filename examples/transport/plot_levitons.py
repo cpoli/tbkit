@@ -104,8 +104,8 @@ for barrier in (0., 1., 2.):
     runs[barrier] = trans, res
     print('T = {:.3f}: charge transmitted {:.4f}, T x (charge sent) {:.4f}, '
           'quasi-static {:.4f}'.format(trans, -res.charge[-1, 1], trans * sent, static))
-    assert abs(-res.charge[-1, 1] - static) < 0.005
-    assert abs(-res.charge[-1, 1] - trans * sent) < 0.03
+    assert np.isclose(-res.charge[-1, 1], static, rtol=1e-6, atol=0.005)
+    assert np.isclose(-res.charge[-1, 1], trans * sent, rtol=1e-6, atol=0.03)
     # what entered the device and did not leave is in the device
     gained = np.sum(res.density - res.density[0], axis=1)
     assert np.allclose(np.sum(res.charge, axis=1), gained, atol=1e-3)

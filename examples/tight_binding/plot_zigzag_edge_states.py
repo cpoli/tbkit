@@ -70,7 +70,7 @@ en, vec = zigzag.get_bands(ka[:, None] / a, eigenvec=True)
 lowest = np.sort(np.abs(en), axis=1)[:, :2]
 deep = np.abs(ka) >= 0.75 * np.pi
 print('|E| of the two edge states for |ka| >= 0.75 pi: at most {:.1e}'.format(lowest[deep].max()))
-assert lowest[deep].max() < 1e-4
+assert np.allclose(lowest[deep], 0., atol=1e-4)
 outside = np.abs(ka) <= 0.6 * np.pi
 print('lowest |E| for |ka| <= 0.6 pi: at least {:.3f}'.format(lowest[outside, 0].min()))
 assert lowest[outside, 0].min() > 0.03
@@ -103,9 +103,9 @@ assert np.allclose(ratio, abs(2 * np.cos(0.4 * np.pi)), rtol=1e-3)
 
 ka_fine = np.linspace(-np.pi, np.pi, 3001)[:-1]
 en_fine = zigzag.get_bands(ka_fine[:, None] / a)
-fraction = np.mean(np.sum(np.abs(en_fine) < 1e-2, axis=1) / 2.)
+fraction = np.mean(np.sum(np.isclose(en_fine, 0., atol=1e-2), axis=1) / 2.)
 print('edge states per edge and per k: {:.3f} (expected 1/3, minus the finite-width tail)'.format(fraction))
-assert abs(fraction - 1 / 3) < 0.03
+assert np.isclose(fraction, 1 / 3, rtol=1e-6, atol=0.03)
 
 # %%
 # Armchair ribbons: no edge states, and the 3m + 2 rule

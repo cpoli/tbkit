@@ -132,7 +132,7 @@ for n in range(1, 5):
           .format(n, len(level), level.mean(), predicted,
                   100 * (level.mean() / predicted - 1)))
     assert len(level) >= 2
-    assert abs(level.mean() - predicted) < 0.03 * predicted
+    assert np.isclose(level.mean(), predicted, rtol=1e-6, atol=0.03 * predicted)
 
 # %%
 # The spacing is the Dirac one, not the ordinary one
@@ -165,7 +165,7 @@ for b in [-0.04, -0.05, -0.06]:
     e1 = en_b[np.abs(en_b - predicted) < 0.12 * predicted].mean()
     print('beta={:.2f}: E_1={:.4f} (predicted 1.5*sqrt|beta| = {:.4f}).'
           .format(b, e1, predicted))
-    assert abs(e1 - predicted) < 0.05 * predicted
+    assert np.isclose(e1, predicted, rtol=1e-6, atol=0.05 * predicted)
 
 # %%
 # Cross-check: the same flake in a *real* field of the same strength
@@ -187,7 +187,7 @@ e1_mag = en_mag[np.abs(en_mag - predicted) < 0.12 * predicted].mean()
 print('\nReal field (complex Hamiltonian): E_1={:.4f}; '
       'strain (real Hamiltonian): E_1={:.4f}; predicted {:.4f}.'
       .format(e1_mag, levels[0], predicted))
-assert abs(e1_mag - levels[0]) < 0.03 * predicted
+assert np.isclose(e1_mag, levels[0], rtol=1e-6, atol=0.03 * predicted)
 print('Same Landau ladder, with and without breaking time-reversal symmetry.')
 
 # %%

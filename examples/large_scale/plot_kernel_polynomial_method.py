@@ -104,11 +104,11 @@ for e in (0.3, 0.4):
     kpm_value = np.interp(e, e_grid, rho_clean)
     dirac = e / (np.sqrt(3) * np.pi * t**2)
     print('rho({}) = {:.4f}, Dirac law: {:.4f}'.format(e, kpm_value, dirac))
-    assert abs(kpm_value / dirac - 1.) < 0.08
+    assert np.isclose(kpm_value / dirac, 1., rtol=1e-6, atol=0.08)
 # van Hove singularities at |E| = t
 peak = e_grid[np.argmax(rho_clean * (e_grid > 0))]
 print('van Hove peak at E = {:.3f}'.format(peak))
-assert abs(peak - t) < 0.05
+assert np.isclose(peak, t, rtol=1e-6, atol=0.05)
 assert np.isclose(trapezoid(rho_clean, e_grid), 1., atol=0.01)
 
 # %%

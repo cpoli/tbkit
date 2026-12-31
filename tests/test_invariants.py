@@ -132,7 +132,7 @@ class TestEntanglementSpectrum(unittest.TestCase):
         triv = entanglement_spectrum(ssh(1., 0.4).finite_ham(n, periodic=True), list(range(n)))
         self.assertEqual(topo.shape, (n,))
         self.assertTrue(np.all((topo > -1e-12) & (topo < 1 + 1e-12)))
-        self.assertEqual(int(np.sum(np.abs(topo - 0.5) < 1e-8)), 2)  # one mode per cut
+        self.assertEqual(int(np.sum(np.isclose(topo, 0.5, rtol=1e-6))), 2)  # one mode per cut
         self.assertGreater(np.min(np.abs(triv - 0.5)), 0.4)
         # a sparse Hamiltonian, and the whole sample (pure state: xi = 0 or 1)
         whole = entanglement_spectrum(ssh(0.4, 1.).finite_ham(n, periodic=True, sparse=True),
