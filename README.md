@@ -235,7 +235,8 @@ Rendered docs (tutorial, API reference, example gallery): https://cpoli.github.i
 
 Build the HTML docs with `cd docs && make html` (output in `docs/build/html`),
 or `make html-noplot` to skip running the gallery examples. `make publish`
-builds them in full and pushes them to the gh-pages branch.
+builds them in full and pushes them to the gh-pages branch, which every push
+to `master` also updates once CI passes.
 
 ## Test
 

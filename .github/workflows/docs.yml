@@ -1,0 +1,47 @@
+name: docs
+
+# Publishes the docs that the job `docs` of ci.yml built, once the whole CI
+# run of a push to master has passed. A workflow of its own, because ci.yml is
+# also called by release.yml, where its jobs may not write to the repository.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [master]
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      # A rerun of an old commit, or a slow run, must not replace newer docs.
+      - name: Check that this is still the last commit
+        id: tip
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)
+          if [ "$tip" = "$SHA" ]; then echo "last=true" >> "$GITHUB_OUTPUT"
+          else echo "master is now at $tip; not publishing $SHA"; fi
+      - if: steps.tip.outputs.last == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: docs-html
+          path: html
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - if: steps.tip.outputs.last == 'true'
+        run: test -f html/index.html && test -f html/coverage/index.html && touch html/.nojekyll
+      - if: steps.tip.outputs.last == 'true'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ github.token }}
+          publish_dir: html
+          commit_message: "Deploy docs for ${{ github.event.workflow_run.head_sha }}"

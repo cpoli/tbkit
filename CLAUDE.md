@@ -25,7 +25,7 @@ make -C docs publish                                 # full build + listings, po
 - Coverage of `tbkit` is 100% of lines. New code needs tests that keep it there.
 - CI runs only the tests that a push or PR affects (`docs/affected_tests.py`; locally `python -m pytest tests/ -p docs.affected_tests --affected=.affected/unit.json`). The full suite runs nightly and before a release.
 - `test-minimum-versions` runs on the oldest NumPy/SciPy/matplotlib that `pyproject.toml` allows (Python 3.10). No NumPy 2-only APIs: use `scipy.integrate.trapezoid` and `np.char`, not `np.trapezoid` or `import numpy.char`.
-- `lint`: `ruff check tbkit` (no formatter). `typecheck`: `mypy tbkit`, must pass. `docs`: runs `paper/listings/*.py`, the migration-guide ports `docs/source/migration/*.py` and `make -C docs html`, which executes every gallery example. Publishing is local: `make -C docs publish` runs them all again, adds the coverage report and deploys gh-pages (the release workflow no longer does).
+- `lint`: `ruff check tbkit` (no formatter). `typecheck`: `mypy tbkit`, must pass. `docs`: runs `paper/listings/*.py`, the migration-guide ports `docs/source/migration/*.py` and `make -C docs html`, which executes every gallery example. On a push to `master` it also adds the coverage report, and `docs.yml` deploys the result to gh-pages once CI passes. `make -C docs publish` does the same from a local checkout.
 - `tests/conftest.py` forces the matplotlib `Agg` backend.
 - `paper/` is the SciPost manuscript with its Kwant/PythTB cross-checks and benchmarks (`paper/README.md`, `paper/environment.yml`). Not in CI except the listings.
 - The default branch is `master`.

@@ -815,8 +815,8 @@ Why: `kspace.py` alone has 4,926 lines, a lot for one maintainer. What items
   publishes to PyPI by trusted publishing, creates the GitHub Release from
   the CHANGELOG section and rebuilds gh-pages; `GrapheneLattice` and
   `GrapheneSystem` have docstrings.
-  Since 0.9.0 the docs are published locally (`make -C docs publish`),
-  not by the release workflow.
+  The docs are published after every push to `master` (`docs.yml`), not by
+  the release workflow.
 
 - **Automatic lead attachment** (0.5.0):
   `Transport.attach_lead(sys, ks, direction)` takes a lead as a 1D

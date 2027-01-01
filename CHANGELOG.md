@@ -208,7 +208,8 @@
 - **CI runs the gallery examples again.** The `docs` job runs every
   gallery example, the paper listings and the migration-guide ports on
   each push, so a change that breaks an asserted result fails CI.
-  Publishing the docs stays local (`make -C docs publish`).
+- **Every push to `master` publishes the docs**, with the coverage report, once
+  CI passes (`.github/workflows/docs.yml`). `make -C docs publish` still works.
 - Building the documentation runs only the new gallery examples and those that ran code
   changed since; the other plots are reused.
 - CI runs only the tests affected by a push or pull request (`docs/affected_tests.py`),
