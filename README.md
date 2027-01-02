@@ -26,7 +26,7 @@ topology alongside superconductivity.
 
 ## Install
 
-Requires Python >= 3.10 (tested on 3.10-3.15).
+Requires Python >= 3.10 (tested on 3.10 and 3.15).
 
 ```bash
 pip install tbkit
@@ -247,7 +247,7 @@ pytest tests/
 
 The test suite covers 100% of the lines of the `tbkit` package; see the
 [HTML coverage report](https://cpoli.github.io/tbkit/coverage/). CI runs
-those that a change affects on Python 3.10-3.15, and all of them nightly
+those that a change affects on Python 3.10 and 3.15, and all of them nightly
 and before a release; its docs job re-runs every gallery example, each
 of which asserts its key numbers.
 

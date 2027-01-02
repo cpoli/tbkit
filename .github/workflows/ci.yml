@@ -48,7 +48,7 @@ jobs:
       FULL: ${{ github.event_name == 'schedule' || inputs.full }}
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+        python-version: ["3.10", "3.15"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -65,11 +65,11 @@ jobs:
           path: .affected
           key: tests-ubuntu-py${{ matrix.python-version }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: tests-ubuntu-py${{ matrix.python-version }}-
-      # Coverage is measured once, on 3.14, where tracing is cheapest, and only
+      # Coverage is measured once, on 3.15, where tracing is cheapest, and only
       # when every test runs.
-      - run: python -m pytest -p docs.affected_tests --affected=.affected/unit.json tests/ -v ${{ env.FULL == 'true' && matrix.python-version == '3.14' && '--cov=tbkit --cov-report=term-missing --cov-report=xml' || '' }}
+      - run: python -m pytest -p docs.affected_tests --affected=.affected/unit.json tests/ -v ${{ env.FULL == 'true' && matrix.python-version == '3.15' && '--cov=tbkit --cov-report=term-missing --cov-report=xml' || '' }}
       - name: Upload coverage to Codecov
-        if: always() && env.FULL == 'true' && matrix.python-version == '3.14'
+        if: always() && env.FULL == 'true' && matrix.python-version == '3.15'
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}

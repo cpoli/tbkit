@@ -9,7 +9,7 @@ pip install -e ".[test]"          # tests
 pip install -e ".[docs]"          # docs (sphinx, pydata-sphinx-theme, sphinx-gallery)
 
 pytest tests/                                        # full suite, in parallel (pytest-xdist, set in pyproject addopts)
-pytest tests/ --cov=tbkit --cov-report=term-missing  # what CI runs nightly and before a release (Python 3.10-3.15)
+pytest tests/ --cov=tbkit --cov-report=term-missing  # what CI runs nightly and before a release (Python 3.10 and 3.15)
 pytest tests/test_kspace.py::test_name -q -n0        # a single test, without worker startup
 pytest tests/ --fragile                              # also list test-side near-ties and exact float asserts (tests/fragile_probe.py)
 
